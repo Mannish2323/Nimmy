@@ -8,6 +8,7 @@ import '../../features/dashboard/dashboard_screen.dart';
 import '../../features/memory/memory_screen.dart';
 import '../../features/more/more_screen.dart';
 import '../../features/notes/notes_screen.dart';
+import '../../features/onboarding/splash_screen.dart';
 import '../../features/permissions/permission_center_screen.dart';
 import '../../features/reminders/reminders_screen.dart';
 import '../../features/settings/settings_screen.dart';
@@ -21,8 +22,23 @@ class NimmyRouter {
 
   static final router = GoRouter(
     navigatorKey: _rootNavigatorKey,
-    initialLocation: '/home',
+    initialLocation: '/splash',
     routes: [
+      // Splash & onboarding (full-screen, outside shell)
+      GoRoute(
+        path: '/splash',
+        pageBuilder: (context, state) => NoTransitionPage(
+          child: const SplashScreen(),
+        ),
+      ),
+      GoRoute(
+        path: '/onboarding',
+        pageBuilder: (context, state) => NoTransitionPage(
+          child: const OnboardingScreen(),
+        ),
+      ),
+
+      // Shell routes with bottom navigation
       ShellRoute(
         navigatorKey: _shellNavigatorKey,
         builder: (context, state, child) => AppShell(child: child),
@@ -34,6 +50,33 @@ class NimmyRouter {
           _shellRoute('/more', const MoreScreen()),
         ],
       ),
+
+      // Magic tools (modal for now, can be promoted to shell later)
+      GoRoute(
+        path: '/magic-tools',
+        pageBuilder: (context, state) => CustomTransitionPage(
+          child: const MagicToolsScreen(),
+          transitionDuration: const Duration(milliseconds: 280),
+          reverseTransitionDuration: const Duration(milliseconds: 220),
+          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            final curved = CurvedAnimation(
+              parent: animation,
+              curve: Curves.easeOutCubic,
+            );
+            return FadeTransition(
+              opacity: curved,
+              child: SlideTransition(
+                position: Tween<Offset>(
+                  begin: const Offset(0, 0.035),
+                  end: Offset.zero,
+                ).animate(curved),
+                child: child,
+              ),
+            );
+          },
+        ),
+      ),
+
       _modalRoute('/voice', const VoiceScreen()),
       _modalRoute('/reminders', const RemindersScreen()),
       _modalRoute('/audit', const AuditScreen()),

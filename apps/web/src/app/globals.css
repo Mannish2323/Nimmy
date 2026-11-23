@@ -1,106 +1,214 @@
 @import "tailwindcss";
 
 :root {
-  --background: #070510;
-  --foreground: #f8fafc;
-  --card: #0e0921;
-  --card-elevated: #150f32;
-  --card-border: rgba(139, 92, 246, 0.18);
-  --card-border-hover: rgba(168, 85, 247, 0.45);
-  
-  --nimmy-purple: #8b5cf6;
-  --nimmy-violet: #7c3aed;
-  --nimmy-fuchsia: #c084fc;
-  --nimmy-cyan: #06b6d4;
-  --nimmy-emerald: #10b981;
-  --nimmy-amber: #f59e0b;
-  --nimmy-pink: #ec4899;
-}
+  /* 🪄 Jadugar Nimmy AI — Magical Brand Palette */
+  --background: #24163F;
+  --foreground: #FFF4E5;
+  --card: #FFF4E5;
+  --card-elevated: #FFF4E5;
+  --card-border: rgba(121, 80, 216, 0.25);
+  --card-border-hover: rgba(255, 214, 107, 0.5);
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-elevated: var(--card-elevated);
-  --color-card-border: var(--card-border);
-  --color-nimmy-purple: var(--nimmy-purple);
-  --color-nimmy-violet: var(--nimmy-violet);
-  --color-nimmy-fuchsia: var(--nimmy-fuchsia);
-  --color-nimmy-cyan: var(--nimmy-cyan);
-  --color-nimmy-emerald: var(--nimmy-emerald);
-  --color-nimmy-amber: var(--nimmy-amber);
-  --color-nimmy-pink: var(--nimmy-pink);
+  /* Magical Brand Colors */
+  --magical-purple: #7950D8;
+  --lavender: #BBA5F5;
+  --soft-pink: #F7D8EA;
+  --cream-paper: #FFF4E5;
+  --midnight-purple: #24163F;
+  --golden-accent: #FFD66B;
+  --soft-white: #FFFCFF;
+
+  /* Legacy Studio Ghibli palette — preserved for backward compatibility */
+  --ghibli-amber: #f59e0b;
+  --ghibli-lantern: #fbbf24;
+  --ghibli-sunlight: #fef08a;
+  --ghibli-sunset: #ea580c;
+  --ghibli-terracotta: #c2410c;
+  --ghibli-meadow: #10b981;
+  --ghibli-moss: #059669;
+  --ghibli-forest: #047857;
+  --ghibli-sky: #38bdf8;
+  --ghibli-twilight: #6366f1;
+  --ghibli-night: #1e1b4b;
+  --ghibli-parchment: #f7f4ee;
+  --ghibli-parchment-border: #e7e2d6;
+  --ghibli-ink: #1c1917;
+
+  /* Legacy aliases */
+  --nimmy-purple: #7950D8;
+  --nimmy-violet: #BBA5F5;
+  --nimmy-fuchsia: #F7D8EA;
+  --nimmy-cyan: #FFD66B;
+  --nimmy-emerald: #BBA5F5;
+  --nimmy-amber: #FFD66B;
+  --nimmy-pink: #F7D8EA;
+
+  --background-surface: #FFF4E5;
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
   overflow-x: hidden;
-  selection-background-color: #8b5cf6;
-  selection-color: #ffffff;
+  selection-background-color: #7950D8;
+  selection-color: #FFF4E5;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
-/* Custom Cyber Grid Background */
-.cyber-grid {
-  background-size: 40px 40px;
-  background-image: 
-    linear-gradient(to right, rgba(139, 92, 246, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(139, 92, 246, 0.05) 1px, transparent 1px);
+/* 🪄 Magical Paper Canvas Texture */
+.magical-canvas {
+  background-size: 48px 48px;
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(255, 214, 107, 0.1) 1px, transparent 0),
+    linear-gradient(to right, rgba(121, 80, 216, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(121, 80, 216, 0.05) 1px, transparent 1px);
 }
 
-/* Glassmorphism Styles */
-.glass-panel {
-  background: rgba(14, 9, 33, 0.72);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(139, 92, 246, 0.18);
+/* Legacy cyber-grid — preserved for backward compatibility */
+.cyber-grid,
+.ghibli-canvas {
+  background-size: 48px 48px;
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(251, 191, 36, 0.08) 1px, transparent 0),
+    linear-gradient(to right, rgba(99, 102, 241, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(99, 102, 241, 0.03) 1px, transparent 1px);
 }
 
-.glass-panel-elevated {
-  background: rgba(21, 15, 50, 0.8);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(168, 85, 247, 0.28);
-}
-
-.glass-card {
-  background: rgba(14, 9, 33, 0.65);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(139, 92, 246, 0.14);
+/* Folded Paper Cards — Magical */
+.magical-card {
+  background: var(--cream-paper);
+  color: #3A1A5E;
+  border: 1px solid rgba(121, 80, 216, 0.2);
+  border-radius: 1.25rem;
+  box-shadow: 0 10px 30px -4px rgba(36, 22, 63, 0.1), 0 2px 6px rgba(36, 22, 63, 0.05);
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.glass-card:hover {
-  background: rgba(22, 15, 52, 0.85);
-  border-color: rgba(168, 85, 247, 0.42);
-  transform: translateY(-2px);
-  box-shadow: 0 12px 32px -8px rgba(124, 58, 237, 0.25);
+.magical-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 36px -6px rgba(36, 22, 63, 0.15), 0 4px 12px rgba(121, 80, 216, 0.1);
+  border-color: rgba(121, 80, 216, 0.4);
 }
 
-/* Glowing text and effects */
+/* Legacy warm gouache panels — preserved */
+.glass-panel {
+  background: rgba(19, 28, 46, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(245, 158, 11, 0.16);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.36);
+}
+
+.glass-panel-elevated {
+  background: rgba(26, 37, 60, 0.85);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.45);
+}
+
+.glass-card {
+  background: rgba(19, 28, 46, 0.7);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top-color: rgba(251, 191, 36, 0.22);
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.25);
+}
+
+.glass-card:hover {
+  background: rgba(26, 37, 60, 0.88);
+  border-color: rgba(251, 191, 36, 0.38);
+  transform: translateY(-2px);
+  box-shadow: 0 16px 36px -8px rgba(245, 158, 11, 0.18), 0 0 20px rgba(99, 102, 241, 0.12);
+}
+
+/* Legacy Studio Ghibli card — preserved */
+.ghibli-card {
+  background: #fdfbf7;
+  color: #1c1917;
+  border: 1px solid #e7e2d6;
+  border-radius: 1.25rem;
+  box-shadow: 0 10px 30px -4px rgba(44, 34, 20, 0.07), 0 2px 6px rgba(44, 34, 20, 0.04);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ghibli-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 36px -6px rgba(44, 34, 20, 0.12), 0 4px 12px rgba(44, 34, 20, 0.06);
+  border-color: #d6cebf;
+}
+
+/* Magical Glow Effects */
 .glow-purple {
-  box-shadow: 0 0 40px rgba(139, 92, 246, 0.35);
+  box-shadow: 0 0 40px rgba(121, 80, 216, 0.32);
+}
+
+.glow-gold {
+  box-shadow: 0 0 40px rgba(255, 214, 107, 0.32);
+}
+
+.glow-lavender {
+  box-shadow: 0 0 40px rgba(187, 165, 245, 0.32);
+}
+
+/* Legacy glows — preserved */
+.glow-amber {
+  box-shadow: 0 0 48px rgba(245, 158, 11, 0.35);
+}
+
+.glow-lantern {
+  box-shadow: 0 0 32px rgba(251, 191, 36, 0.4), 0 0 64px rgba(245, 158, 11, 0.2);
 }
 
 .glow-cyan {
-  box-shadow: 0 0 40px rgba(6, 182, 212, 0.35);
+  box-shadow: 0 0 40px rgba(56, 189, 248, 0.32);
 }
 
-.text-gradient {
-  background: linear-gradient(135deg, #ffffff 0%, #d8b4fe 50%, #c084fc 100%);
+/* Typography & Headings */
+.font-magical {
+  font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+}
+
+.font-ghibli {
+  font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+}
+
+.text-gradient-magical {
+  background: linear-gradient(135deg, #FFF4E5 0%, #FFD66B 40%, #7950D8 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-.text-gradient-purple {
-  background: linear-gradient(135deg, #c084fc 0%, #a855f7 40%, #6366f1 100%);
+/* Legacy text gradients — preserved */
+.text-gradient {
+  background: linear-gradient(135deg, #ffffff 0%, #fef3c7 40%, #fbbf24 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-gradient-purple,
+.text-gradient-ghibli {
+  background: linear-gradient(135deg, #fef08a 0%, #f59e0b 35%, #ec4899 75%, #8b5cf6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-gradient-amber {
+  background: linear-gradient(135deg, #fffbeb 0%, #fbbf24 45%, #d97706 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-gradient-meadow {
+  background: linear-gradient(135deg, #d1fae5 0%, #34d399 50%, #059669 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .text-gradient-cyan {
-  background: linear-gradient(135deg, #67e8f9 0%, #06b6d4 50%, #3b82f6 100%);
+  background: linear-gradient(135deg, #e0f2fe 0%, #38bdf8 50%, #0284c7 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -108,51 +216,103 @@ body {
 /* Animations */
 @keyframes float {
   0%, 100% {
-    transform: translateY(0px);
+    transform: translateY(0px) rotate(0deg);
   }
   50% {
-    transform: translateY(-8px);
+    transform: translateY(-8px) rotate(0.4deg);
   }
 }
 
 .animate-float {
-  animation: float 4s ease-in-out infinite;
+  animation: float 5s ease-in-out infinite;
+}
+
+@keyframes firefly {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.7;
+  }
+  33% {
+    transform: translate(8px, -12px) scale(1.15);
+    opacity: 1;
+  }
+  66% {
+    transform: translate(-6px, -6px) scale(0.9);
+    opacity: 0.55;
+  }
+}
+
+.animate-firefly {
+  animation: firefly 7s ease-in-out infinite;
 }
 
 @keyframes pulse-ring {
   0% {
-    transform: scale(0.95);
+    transform: scale(0.96);
     opacity: 0.6;
   }
   50% {
-    transform: scale(1.05);
-    opacity: 0.9;
+    transform: scale(1.04);
+    opacity: 0.95;
   }
   100% {
-    transform: scale(0.95);
+    transform: scale(0.96);
     opacity: 0.6;
   }
 }
 
 .animate-pulse-ring {
-  animation: pulse-ring 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  animation: pulse-ring 3.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
-/* Custom Scrollbar */
+/* Wand glow animation */
+@keyframes wand-glow {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(121, 80, 216, 0.4);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 40px rgba(121, 80, 216, 0.8);
+    transform: scale(1.05);
+  }
+}
+
+.animate-wand-glow {
+  animation: wand-glow 2s ease-in-out infinite;
+}
+
+/* Sparkle animation */
+@keyframes sparkle {
+  0%, 100% {
+    opacity: 0.4;
+    transform: scale(0.8) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2) rotate(180deg);
+  }
+}
+
+.animate-sparkle {
+  animation: sparkle 2s ease-in-out infinite;
+}
+
+/* Custom Magical Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #070510;
+  background: #24163F;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #251b47;
-  border-radius: 4px;
+  background: #7950D8;
+  border-radius: 999px;
+  border: 2px solid #24163F;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3f2e73;
+  background: #FFD66B;
 }

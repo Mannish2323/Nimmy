@@ -6,6 +6,7 @@ import 'core/bootstrap/app_bootstrap.dart';
 import 'core/router/app_router.dart';
 import 'core/state/nimmy_controller.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/jadugar_theme.dart';
 import 'services/auth/auth_service.dart';
 import 'services/permissions/permission_service.dart';
 import 'services/voice/voice_service.dart';
@@ -21,7 +22,7 @@ Future<void> main() async {
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
       statusBarIconBrightness: Brightness.light,
-      systemNavigationBarColor: NimmyColors.voidBlack,
+      systemNavigationBarColor: JadugarColors.midnightPurple,
       systemNavigationBarIconBrightness: Brightness.light,
     ),
   );
@@ -54,7 +55,7 @@ class NimmyApp extends StatelessWidget {
       child: MaterialApp.router(
         title: 'Nimmy',
         debugShowCheckedModeBanner: false,
-        theme: NimmyTheme.darkTheme,
+        theme: JadugarTheme.magicalTheme,
         routerConfig: NimmyRouter.router,
       ),
     );

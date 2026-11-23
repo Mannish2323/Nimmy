@@ -2,27 +2,40 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const viewport: Viewport = {
-  themeColor: "#070510",
+  themeColor: "#7950D8",
   width: "device-width",
   initialScale: 1,
 };
 
 export const metadata: Metadata = {
-  title: "Nimmy — Autonomous Multi-Language AI Assistant",
+  title: "Jadugar Nimmy AI — Magic Begins With Nimmy!",
   description:
-    "Next-generation autonomous AI assistant built with a unified multi-language architecture: Flutter, Kotlin, Next.js, Three.js, Python FastAPI, Go Gateway, Rust DSP, and PostgreSQL.",
+    "Jadugar Nimmy AI is your cute wizard companion for voice-first AI conversations, magical AI tools, and creative creation. Chat, generate images, write content, code, study, translate, and more — all with Nimmy's magical charm.",
   keywords: [
-    "Nimmy",
+    "Jadugar Nimmy AI",
+    "Nimmy AI",
     "AI Assistant",
-    "Autonomous Agent",
-    "Flutter",
-    "Next.js",
-    "Three.js",
-    "Python AI",
-    "Go Gateway",
-    "Rust DSP",
+    "Voice AI",
+    "Magical AI",
+    "AI Chat",
+    "AI Tools",
+    "Personal AI",
+    "Wizard AI",
   ],
-  authors: [{ name: "Nimmy Intelligence Systems" }],
+  authors: [{ name: "Jadugar Nimmy AI" }],
+  openGraph: {
+    title: "Jadugar Nimmy AI — Magic Begins With Nimmy!",
+    description: "Your cute wizard companion for voice-first AI conversations and magical tools.",
+    type: "website",
+    locale: "en_IN",
+    siteName: "Jadugar Nimmy AI",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Jadugar Nimmy AI — Magic Begins With Nimmy!",
+    description: "Your cute wizard companion for voice-first AI conversations.",
+    creator: "@jadugarnimmy",
+  },
 };
 
 export default function RootLayout({
@@ -32,7 +45,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="dark">
-      <body className="min-h-screen bg-[#070510] text-[#f8fafc] font-sans antialiased selection:bg-purple-600 selection:text-white">
+      <body className="min-h-screen bg-midnight-purple text-cream-paper font-sans antialiased selection:bg-magical-purple selection:text-soft-white">
         {children}
       </body>
     </html>

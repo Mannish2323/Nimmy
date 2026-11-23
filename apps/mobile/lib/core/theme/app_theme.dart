@@ -1,32 +1,42 @@
 import 'package:flutter/material.dart';
 
 abstract final class NimmyColors {
-  static const Color voidBlack = Color(0xFF05050A);
-  static const Color background = Color(0xFF080810);
-  static const Color surface = Color(0xFF11111C);
-  static const Color surfaceRaised = Color(0xFF181827);
-  static const Color surfaceSoft = Color(0xFF202034);
-  static const Color border = Color(0xFF2B2A43);
-  static const Color borderBright = Color(0xFF4A4770);
+  // Ghibli Studio Twilight & Gouache Palette
+  static const Color voidBlack = Color(0xFF070B14);
+  static const Color background = Color(0xFF0B101D);
+  static const Color surface = Color(0xFF131C2E);
+  static const Color surfaceRaised = Color(0xFF1A253C);
+  static const Color surfaceSoft = Color(0xFF222F4C);
+  static const Color border = Color(0x33F59E0B);
+  static const Color borderBright = Color(0x55FBBF24);
 
-  static const Color purple = Color(0xFFA970FF);
-  static const Color purpleLight = Color(0xFFD4B8FF);
-  static const Color purpleDark = Color(0xFF6E3DEB);
-  static const Color indigo = Color(0xFF5B66F6);
-  static const Color cyan = Color(0xFF54D9FF);
-  static const Color pink = Color(0xFFFF5DA8);
-  static const Color amber = Color(0xFFFFBE5C);
-  static const Color green = Color(0xFF5CE0A0);
-  static const Color red = Color(0xFFFF6680);
+  // Ghibli Natural Color Accents
+  static const Color amber = Color(0xFFF59E0B);
+  static const Color amberLantern = Color(0xFFFBBF24);
+  static const Color green = Color(0xFF10B981);
+  static const Color meadow = Color(0xFF34D399);
+  static const Color cyan = Color(0xFF38BDF8);
+  static const Color sky = Color(0xFF0284C7);
+  static const Color red = Color(0xFFF43F5E);
+  static const Color terracotta = Color(0xFFEA580C);
+  static const Color purple = Color(0xFF8B5CF6);
+  static const Color purpleLight = Color(0xFFC084FC);
+  static const Color purpleDark = Color(0xFF6366F1);
+  static const Color indigo = Color(0xFF4F46E5);
+  static const Color pink = Color(0xFFFB7185);
 
-  static const Color textPrimary = Color(0xFFF7F5FF);
-  static const Color textSecondary = Color(0xFFBBB7CF);
-  static const Color textMuted = Color(0xFF817D96);
+  static const Color parchment = Color(0xFFF7F4EE);
+  static const Color ink = Color(0xFF1C1917);
 
-  static const Color purpleGlow = Color(0x55A970FF);
+  static const Color textPrimary = Color(0xFFFAF8F5);
+  static const Color textSecondary = Color(0xFFCBD5E1);
+  static const Color textMuted = Color(0xFF94A3B8);
+
+  static const Color amberGlow = Color(0x55F59E0B);
+  static const Color purpleGlow = Color(0x558B5CF6);
 
   static const LinearGradient primaryGradient = LinearGradient(
-    colors: [purpleDark, purple, indigo],
+    colors: [amber, terracotta, purpleDark],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );

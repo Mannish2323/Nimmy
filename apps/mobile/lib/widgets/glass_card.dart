@@ -22,17 +22,22 @@ class GlassCard extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(NimmyRadius.lg),
-        border: Border.all(color: borderColor ?? NimmyColors.border),
+        border: Border.all(color: borderColor ?? const Color(0x33F59E0B)),
         gradient: const LinearGradient(
-          colors: [Color(0xE61A1928), Color(0xD611111C)],
+          colors: [Color(0xF2161F33), Color(0xF20F1626)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x22000000),
-            blurRadius: 24,
-            offset: Offset(0, 12),
+            color: Color(0x33000000),
+            blurRadius: 28,
+            offset: Offset(0, 14),
+          ),
+          BoxShadow(
+            color: Color(0x0DF59E0B),
+            blurRadius: 16,
+            offset: Offset(0, 0),
           ),
         ],
       ),

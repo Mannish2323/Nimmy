@@ -32,21 +32,21 @@ const STATE_CONFIG: Record<
   idle: {
     label: "Awake & Listening",
     subtext: "Say “Hey Nimmy” or speak anytime",
-    primaryColor: "#8b5cf6", // Deep Violet
-    accentColor: "#38bdf8",  // Electric Sky
-    glowColor: "rgba(139, 92, 246, 0.45)",
+    primaryColor: "#f59e0b", // Warm Ghibli Amber Firefly
+    accentColor: "#fbbf24",  // Celestial Lantern Gold
+    glowColor: "rgba(245, 158, 11, 0.45)",
     speed: 0.85,
     bloomRadius: 1.15,
     particleSpread: 1.6,
-    particleCount: 850,
+    particleCount: 950,
     icon: Sparkles,
   },
   listening: {
     label: "Capturing Voice…",
     subtext: "Voice stream active • 48 kHz",
-    primaryColor: "#00F5FF", // Neon Cyan
-    accentColor: "#38bdf8",  // Bright Azure
-    glowColor: "rgba(0, 245, 255, 0.65)",
+    primaryColor: "#38bdf8", // Ghibli Sky Cerulean
+    accentColor: "#34d399",  // Meadow Mist Green
+    glowColor: "rgba(56, 189, 248, 0.6)",
     speed: 2.2,
     bloomRadius: 1.85,
     particleSpread: 2.3,
@@ -56,21 +56,21 @@ const STATE_CONFIG: Record<
   thinking: {
     label: "Synthesizing Intelligence…",
     subtext: "Multi-lingual cognitive reasoning",
-    primaryColor: "#a855f7", // Vibrant Purple
-    accentColor: "#f59e0b",  // Warm Amber
-    glowColor: "rgba(168, 85, 247, 0.6)",
-    speed: 2.6,
-    bloomRadius: 1.55,
-    particleSpread: 2.0,
+    primaryColor: "#ea580c", // Calcifer Sunset Ember
+    accentColor: "#fbbf24",  // Radiant Warm Gold
+    glowColor: "rgba(234, 88, 12, 0.58)",
+    speed: 2.5,
+    bloomRadius: 1.65,
+    particleSpread: 2.1,
     particleCount: 1100,
     icon: BrainCircuit,
   },
   speaking: {
     label: "Nimmy Speaking",
     subtext: "Fluid natural voice audio",
-    primaryColor: "#10b981", // Emerald
-    accentColor: "#6ee7b7",  // Mint Glow
-    glowColor: "rgba(16, 185, 129, 0.6)",
+    primaryColor: "#10b981", // Enchanted Forest Emerald
+    accentColor: "#fde047",  // Sunlit Blossom Gold
+    glowColor: "rgba(16, 185, 129, 0.55)",
     speed: 1.9,
     bloomRadius: 1.75,
     particleSpread: 2.2,

@@ -169,36 +169,45 @@ class _NimmyParticleOrbPainter extends CustomPainter {
   final bool isTouching;
 
   Color get primaryColor => switch (state) {
-    NimmyOrbState.wakeDetected => const Color(0xFF06B6D4), // Cyan
-    NimmyOrbState.listening => const Color(0xFF38BDF8),    // Sky
+    NimmyOrbState.wakeDetected => const Color(0xFFF59E0B), // Warm Ghibli Lantern Amber
+    NimmyOrbState.listening => const Color(0xFF38BDF8),    // Ghibli Sky Cerulean
     NimmyOrbState.transcribing ||
     NimmyOrbState.understanding ||
-    NimmyOrbState.thinking => const Color(0xFF6366F1),      // Indigo
-    NimmyOrbState.confirming => const Color(0xFFF59E0B),    // Amber
-    NimmyOrbState.executing => const Color(0xFFA855F7),     // Purple
-    NimmyOrbState.success => const Color(0xFF10B981),       // Emerald
-    NimmyOrbState.speaking => const Color(0xFFC084FC),      // Lavender
-    NimmyOrbState.error => const Color(0xFFEC4899),         // Pink/Red
-    NimmyOrbState.recording => const Color(0xFFEF4444),     // Red
+    NimmyOrbState.thinking => const Color(0xFFEA580C),      // Calcifer Sunset Amber
+    NimmyOrbState.confirming => const Color(0xFFF59E0B),    // Warm Amber
+    NimmyOrbState.executing => const Color(0xFF8B5CF6),     // Starlight Violet
+    NimmyOrbState.success => const Color(0xFF10B981),       // Enchanted Forest Emerald
+    NimmyOrbState.speaking => const Color(0xFF34D399),      // Spring Meadow Green
+    NimmyOrbState.error => const Color(0xFFF43F5E),         // Terracotta Red
+    NimmyOrbState.recording => const Color(0xFFEF4444),     // Lantern Crimson
     NimmyOrbState.cancelled ||
-    NimmyOrbState.offline => const Color(0xFF94A3B8),      // Slate
-    NimmyOrbState.idle => const Color(0xFF8B5CF6),          // Deep Purple
+    NimmyOrbState.offline => const Color(0xFF94A3B8),      // Quiet Slate
+    NimmyOrbState.idle => const Color(0xFFF59E0B),          // Warm Firefly Gold
   };
 
   Color get accentColor => switch (state) {
-    NimmyOrbState.listening => const Color(0xFF00F5FF),
-    NimmyOrbState.speaking => const Color(0xFFE879F9),
-    NimmyOrbState.success => const Color(0xFF34D399),
-    NimmyOrbState.thinking => const Color(0xFFFBBF24),
-    _ => const Color(0xFF38BDF8),
+    NimmyOrbState.listening => const Color(0xFF34D399),    // Meadow Mist
+    NimmyOrbState.speaking => const Color(0xFFFDE047),     // Sunlight Blossom
+    NimmyOrbState.success => const Color(0xFFFBBF24),      // Golden Warmth
+    NimmyOrbState.thinking => const Color(0xFFF59E0B),     // Amber Ember
+    NimmyOrbState.wakeDetected => const Color(0xFFFBBF24), // Awakening Spark
+    _ => const Color(0xFFFBBF24),                          // Warm Gold
   };
 
   double get speedMultiplier => switch (state) {
     NimmyOrbState.thinking => 2.4,
-    NimmyOrbState.listening || NimmyOrbState.speaking => 1.8,
-    NimmyOrbState.wakeDetected => 2.2,
-    _ => 1.0,
+    NimmyOrbState.listening || NimmyOrbState.speaking => 2.0,
+    NimmyOrbState.wakeDetected => 2.6,
+    _ => 0.85,
   };
+
+  bool get isAwake =>
+      state == NimmyOrbState.wakeDetected ||
+      state == NimmyOrbState.listening ||
+      state == NimmyOrbState.speaking ||
+      state == NimmyOrbState.thinking ||
+      state == NimmyOrbState.confirming ||
+      state == NimmyOrbState.executing;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -206,21 +215,26 @@ class _NimmyParticleOrbPainter extends CustomPainter {
     final radius = (size.shortestSide / 2) * 0.72;
     final responsiveAudio = (state == NimmyOrbState.listening || state == NimmyOrbState.speaking)
         ? audioLevel
-        : (state == NimmyOrbState.thinking ? 0.45 : 0.2);
+        : (state == NimmyOrbState.thinking ? 0.45 : 0.15);
 
     // 1. Layered Ambient Chromatic Glow
     _drawAtmosphere(canvas, center, radius, responsiveAudio);
 
-    // 2. ChatGPT-Style Swirling Quantum Particle Cloud
-    _drawParticleCloud(canvas, center, radius, responsiveAudio);
+    // 2. Radiant Light Beams on Awake Command
+    if (isAwake) {
+      _drawRadiantBeams(canvas, center, radius, responsiveAudio);
+    }
 
-    // 3. Central Luminous Sphere Core
+    // 3. Floating Beam Particles (Surging & Floating Upward on Awake Voice Command)
+    _drawFloatingBeamParticles(canvas, center, radius, responsiveAudio);
+
+    // 4. Central Luminous Sphere Core
     _drawLuminousCore(canvas, center, radius, responsiveAudio);
 
-    // 4. Two Expressive Animated Eyes
+    // 5. Two Expressive Animated Eyes
     _drawExpressiveEyes(canvas, center, radius);
 
-    // 5. Audio Wave Energy Ribbons (Active in listening / speaking)
+    // 6. Audio Wave Energy Ribbons (Active in listening / speaking)
     if (state == NimmyOrbState.listening || state == NimmyOrbState.speaking) {
       _drawVoiceWavelets(canvas, center, radius, responsiveAudio);
     }
@@ -231,8 +245,8 @@ class _NimmyParticleOrbPainter extends CustomPainter {
     final glowPaint = Paint()
       ..shader = RadialGradient(
         colors: [
-          primaryColor.withValues(alpha: 0.28 + audio * 0.15),
-          accentColor.withValues(alpha: 0.12),
+          primaryColor.withValues(alpha: (isAwake ? 0.38 : 0.22) + audio * 0.15),
+          accentColor.withValues(alpha: (isAwake ? 0.22 : 0.08)),
           Colors.transparent,
         ],
         stops: const [0.0, 0.55, 1.0],
@@ -241,21 +255,55 @@ class _NimmyParticleOrbPainter extends CustomPainter {
     canvas.drawCircle(center, glowRadius, glowPaint);
   }
 
-  void _drawParticleCloud(Canvas canvas, Offset center, double radius, double audio) {
+  void _drawRadiantBeams(Canvas canvas, Offset center, double radius, double audio) {
+    final beamCount = 12;
+    final beamLength = radius * (1.45 + audio * 0.4);
+    final beamPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.0
+      ..strokeCap = StrokeCap.round;
+
+    for (var i = 0; i < beamCount; i++) {
+      final angle = (phase * math.pi * 2 * 0.4) + (i * (math.pi * 2 / beamCount));
+      final innerDist = radius * 0.65;
+      final outerDist = innerDist + (beamLength - innerDist) * (0.6 + 0.4 * math.sin(phase * 4 + i));
+
+      final p1 = center + Offset(math.cos(angle) * innerDist, math.sin(angle) * innerDist);
+      final p2 = center + Offset(math.cos(angle) * outerDist, math.sin(angle) * outerDist);
+
+      beamPaint.shader = LinearGradient(
+        colors: [
+          accentColor.withValues(alpha: 0.6 + audio * 0.3),
+          Colors.transparent,
+        ],
+      ).createShader(Rect.fromPoints(p1, p2));
+
+      canvas.drawLine(p1, p2, beamPaint);
+    }
+  }
+
+  void _drawFloatingBeamParticles(Canvas canvas, Offset center, double radius, double audio) {
     final rng = math.Random(1994);
-    const particleCount = 110;
+    // When awake: dense swarm of 160 floating beam particles; when idle: 35 calm fireflies
+    final particleCount = isAwake ? 160 : 35;
 
     for (var i = 0; i < particleCount; i++) {
       final baseAngle = rng.nextDouble() * math.pi * 2;
-      final distanceRatio = 0.5 + rng.nextDouble() * 0.75;
-      final orbitSpeed = (0.6 + rng.nextDouble() * 0.8) * speedMultiplier;
+      final distanceRatio = isAwake ? (0.45 + rng.nextDouble() * 0.95) : (0.55 + rng.nextDouble() * 0.5);
+      final orbitSpeed = (0.5 + rng.nextDouble() * 0.9) * speedMultiplier;
       final direction = i % 3 == 0 ? -1.0 : 1.0;
+
+      // Upward floating beam drift simulation
+      final upwardDrift = isAwake
+          ? ((phase * orbitSpeed * 1.6 + (i * 0.05)) % 1.0) * (radius * 0.8) - (radius * 0.4)
+          : 0.0;
+
       final angle = baseAngle + phase * math.pi * 2 * orbitSpeed * direction;
 
-      // Particle position
-      var dist = radius * distanceRatio * (1.0 + breath * 0.04 + audio * 0.16);
+      // Particle radial distance with audio reaction
+      var dist = radius * distanceRatio * (1.0 + breath * 0.05 + audio * 0.28);
       var px = center.dx + math.cos(angle) * dist;
-      var py = center.dy + math.sin(angle) * dist * (0.8 + 0.2 * math.cos(angle * 2));
+      var py = center.dy + math.sin(angle) * dist * 0.85 - upwardDrift;
 
       // Finger touch repulsion
       if (isTouching) {
@@ -269,15 +317,31 @@ class _NimmyParticleOrbPainter extends CustomPainter {
         }
       }
 
-      // Particle size and luminous opacity
+      // Depth, size and radiant beam tail
       final depthFactor = (math.sin(angle + i) + 1.0) / 2.0;
-      final pRadius = (1.1 + rng.nextDouble() * 2.2) * (0.8 + depthFactor * 0.5);
+      final pRadius = (1.2 + rng.nextDouble() * 2.6) * (0.8 + depthFactor * 0.6 + (isAwake ? 0.3 : 0.0));
       final pColor = Color.lerp(
-        primaryColor.withValues(alpha: 0.35 + depthFactor * 0.5),
-        accentColor.withValues(alpha: 0.85),
-        rng.nextDouble() * 0.6,
+        primaryColor.withValues(alpha: (isAwake ? 0.5 : 0.3) + depthFactor * 0.5),
+        accentColor.withValues(alpha: 0.95),
+        rng.nextDouble() * 0.7,
       )!;
 
+      // Draw particle tail / beam line when awake
+      if (isAwake && i % 2 == 0) {
+        final tailLength = (6.0 + rng.nextDouble() * 12.0) * (1.0 + audio * 0.8);
+        final tailPaint = Paint()
+          ..color = pColor.withValues(alpha: 0.45)
+          ..strokeWidth = pRadius * 0.7
+          ..strokeCap = StrokeCap.round;
+
+        final tailOffset = Offset(
+          math.cos(angle - 0.2 * direction) * tailLength,
+          math.sin(angle - 0.2 * direction) * tailLength + (upwardDrift * 0.15),
+        );
+        canvas.drawLine(Offset(px, py), Offset(px - tailOffset.dx, py - tailOffset.dy), tailPaint);
+      }
+
+      // Draw luminous particle head
       final pPaint = Paint()
         ..color = pColor
         ..style = PaintingStyle.fill;

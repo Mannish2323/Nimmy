@@ -1,16 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-import 'dart:async';
 
 import '../../core/state/nimmy_controller.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/theme/jadugar_theme.dart';
 import '../../models/reminder.dart';
 import '../../services/permissions/permission_service.dart';
 import '../../services/voice/voice_service.dart';
 import '../../services/voice/wake_word_service.dart';
 import '../../widgets/confirmation_sheet.dart';
-import '../../widgets/status_badge.dart';
 import '../nimmy_orb/nimmy_orb_widget.dart';
 
 class VoiceScreen extends StatefulWidget {
@@ -219,19 +220,71 @@ class _VoiceScreenState extends State<VoiceScreen> {
     }
   }
 
+  JadugarMascotExpression _expressionForState(NimmyOrbState state) {
+    switch (state) {
+      case NimmyOrbState.idle:
+        return JadugarMascotExpression.happy;
+      case NimmyOrbState.listening:
+        return JadugarMascotExpression.thinking;
+      case NimmyOrbState.wakeDetected:
+        return JadugarMascotExpression.excited;
+      case NimmyOrbState.transcribing:
+        return JadugarMascotExpression.thinking;
+      case NimmyOrbState.thinking:
+        return JadugarMascotExpression.thinking;
+      case NimmyOrbState.confirmation:
+        return JadugarMascotExpression.confused;
+      case NimmyOrbState.executing:
+        return JadugarMascotExpression.working;
+      case NimmyOrbState.speaking:
+        return JadugarMascotExpression.excited;
+      case NimmyOrbState.success:
+        return JadugarMascotExpression.magicalSuccess;
+      case NimmyOrbState.error:
+        return JadugarMascotExpression.confused;
+      case NimmyOrbState.cancelled:
+        return JadugarMascotExpression.sleeping;
+      case NimmyOrbState.offline:
+        return JadugarMascotExpression.sleeping;
+    }
+  }
+
+  bool _orbAnimating(NimmyOrbState state) {
+    switch (state) {
+      case NimmyOrbState.listening:
+      case NimmyOrbState.wakeDetected:
+      case NimmyOrbState.speaking:
+        return true;
+      case NimmyOrbState.idle:
+      case NimmyOrbState.transcribing:
+      case NimmyOrbState.thinking:
+      case NimmyOrbState.confirmation:
+      case NimmyOrbState.executing:
+      case NimmyOrbState.success:
+      case NimmyOrbState.error:
+      case NimmyOrbState.cancelled:
+      case NimmyOrbState.offline:
+        return false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<NimmyController>();
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final orbState = controller.orbState;
+    final mascotExpression = _expressionForState(orbState);
+    final isAnimating = _orbAnimating(orbState);
+
     return Scaffold(
-      backgroundColor: NimmyColors.voidBlack,
+      backgroundColor: JadugarColors.midnightPurple,
       body: SafeArea(
         child: Column(
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(
-                horizontal: NimmySpacing.xs,
-                vertical: NimmySpacing.xs,
+                horizontal: JadugarSpacing.xs,
+                vertical: JadugarSpacing.xs,
               ),
               child: Row(
                 children: [
@@ -240,39 +293,46 @@ class _VoiceScreenState extends State<VoiceScreen> {
                     onPressed: () => context.pop(),
                     icon: const Icon(
                       Icons.keyboard_arrow_down_rounded,
+                      color: JadugarColors.softWhite,
                       size: 32,
                     ),
                   ),
                   const Expanded(
                     child: Text(
-                      'Nimmy',
+                      'Jadugar Nimmy',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.5,
+                        color: JadugarColors.softWhite,
                       ),
                     ),
                   ),
                   IconButton(
                     tooltip: 'Activity history',
                     onPressed: () => context.push('/audit'),
-                    icon: const Icon(Icons.history_rounded),
+                    icon: const Icon(
+                      Icons.history_rounded,
+                      color: JadugarColors.lavender,
+                      size: 28,
+                    ),
                   ),
                 ],
               ),
             ),
             if (controller.isLocalOnly)
               const Padding(
-                padding: EdgeInsets.only(top: NimmySpacing.xs),
-                child: StatusBadge(
+                padding: EdgeInsets.only(top: JadugarSpacing.xs),
+                child: MagicalStatusBadge(
                   label: 'LOCAL MODE • CLOUD SYNC NOT CONFIGURED',
-                  color: NimmyColors.amber,
+                  color: JadugarColors.goldenAccent,
                   icon: Icons.cloud_off_outlined,
                 ),
               ),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(NimmySpacing.lg),
+                padding: const EdgeInsets.all(JadugarSpacing.lg),
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
                     minHeight:
@@ -281,34 +341,77 @@ class _VoiceScreenState extends State<VoiceScreen> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      NimmyOrbWidget(
-                        size: 230,
-                        state: controller.orbState,
-                        audioLevel: _isListening ? 0.72 : 0.28,
+                      // Magical mascot + orb combined
+                      Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          // Floating stars behind
+                          const MagicalStarsBackground(starCount: 10),
+                          // Wand glow when speaking/listening
+                          if (orbState == NimmyOrbState.speaking ||
+                              orbState == NimmyOrbState.listening)
+                            WandGlow(
+                              active: true,
+                              glowColor: orbState == NimmyOrbState.speaking
+                                  ? JadugarColors.softPink
+                                  : JadugarColors.purpleGlow,
+                            ),
+                          // Magical voice orb
+                          MagicalVoiceOrb(
+                            size: 220,
+                            state: orbState,
+                            onTap: controller.isBusy ? null : _toggleListening,
+                            audioLevel: _isListening ? 0.72 : 0.28,
+                          ),
+                          // Mascot overlay at bottom of orb
+                          Positioned(
+                            top: 220 * 0.55,
+                            child: NimmyMascot(
+                              expression: mascotExpression,
+                              pose: JadugarMascotPose.holdingWand,
+                              size: 110,
+                              animating: isAnimating,
+                              onTap: controller.isBusy
+                                  ? null
+                                  : _toggleListening,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: NimmySpacing.xl),
-                      AnimatedSwitcher(
-                        duration: NimmyDurations.medium,
-                        child: Text(
-                          controller.assistantMessage,
-                          key: ValueKey(controller.assistantMessage),
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.titleLarge
-                              ?.copyWith(
-                                color:
-                                    controller.orbState == NimmyOrbState.error
-                                    ? NimmyColors.red
-                                    : NimmyColors.textPrimary,
-                              ),
+                      const SizedBox(height: JadugarSpacing.xl),
+                      // Assistant message — folded paper style
+                      FoldedPaperCard(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: JadugarSpacing.lg,
+                          vertical: JadugarSpacing.md,
+                        ),
+                        surfaceColor: JadugarColors.creamPaper,
+                        border: Border.all(
+                          color: JadugarColors.magicalPurple.withValues(alpha: 0.3),
+                          width: 1.5,
+                        ),
+                        child: AnimatedSwitcher(
+                          duration: JadugarDurations.medium,
+                          child: Text(
+                            controller.assistantMessage,
+                            key: ValueKey(controller.assistantMessage),
+                            textAlign: TextAlign.center,
+                            style: JadugarTypography.spellText.copyWith(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                              color: orbState == NimmyOrbState.error
+                                  ? Colors.red.shade700
+                                  : JadugarColors.parchmentInk,
+                            ),
+                          ),
                         ),
                       ),
                       if (controller.warning != null) ...[
-                        const SizedBox(height: NimmySpacing.sm),
-                        Text(
-                          controller.warning!,
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(color: NimmyColors.amber),
+                        const SizedBox(height: JadugarSpacing.sm),
+                        MagicalStatusBadge(
+                          label: controller.warning!,
+                          color: JadugarColors.goldenAccent,
+                          icon: Icons.warning_amber_rounded,
                         ),
                       ],
                     ],
@@ -316,94 +419,147 @@ class _VoiceScreenState extends State<VoiceScreen> {
                 ),
               ),
             ),
+            // Folded paper input area
             Container(
-              padding: const EdgeInsets.fromLTRB(
-                NimmySpacing.md,
-                NimmySpacing.sm,
-                NimmySpacing.md,
-                NimmySpacing.lg,
+              margin: const EdgeInsets.only(
+                left: JadugarSpacing.md,
+                right: JadugarSpacing.md,
+                bottom: JadugarSpacing.lg,
               ),
-              decoration: const BoxDecoration(
-                color: NimmyColors.surface,
-                border: Border(top: BorderSide(color: NimmyColors.border)),
-              ),
-              child: Column(
-                children: [
-                  TextField(
-                    controller: _textController,
-                    focusNode: _focusNode,
-                    enabled: !controller.isBusy,
-                    textInputAction: TextInputAction.send,
-                    onSubmitted: _submit,
-                    decoration: InputDecoration(
-                      hintText: 'Ask Nimmy to remind or remember…',
-                      prefixIcon: const Icon(Icons.keyboard_rounded),
-                      suffixIcon: IconButton(
-                        tooltip: 'Send',
-                        onPressed: controller.isBusy
-                            ? null
-                            : () => _submit(_textController.text),
-                        icon: const Icon(Icons.arrow_upward_rounded),
+              child: FoldedPaperCard(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: JadugarSpacing.md,
+                  vertical: JadugarSpacing.sm,
+                ),
+                surfaceColor: JadugarColors.creamPaper,
+                border: Border.all(
+                  color: JadugarColors.magicalPurple.withValues(alpha: 0.4),
+                  width: 2,
+                ),
+                child: Column(
+                  children: [
+                    TextField(
+                      controller: _textController,
+                      focusNode: _focusNode,
+                      enabled: !controller.isBusy,
+                      textInputAction: TextInputAction.send,
+                      onSubmitted: _submit,
+                      decoration: InputDecoration(
+                        hintText: 'Ask Nimmy to remind or remember…',
+                        hintStyle: TextStyle(
+                          color: JadugarColors.parchmentMuted.withValues(alpha: 0.6),
+                          fontStyle: FontStyle.italic,
+                        ),
+                        prefixIcon: const Icon(
+                          Icons.keyboard_rounded,
+                          color: JadugarColors.magicalPurple,
+                        ),
+                        suffixIcon: IconButton(
+                          tooltip: 'Send',
+                          onPressed: controller.isBusy
+                              ? null
+                              : () => _submit(_textController.text),
+                          icon: const Icon(
+                            Icons.arrow_upward_rounded,
+                            color: JadugarColors.magicalPurple,
+                          ),
+                        ),
+                        border: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        errorBorder: InputBorder.none,
+                        disabledBorder: InputBorder.none,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: JadugarSpacing.md,
+                          vertical: JadugarSpacing.md,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: NimmySpacing.sm),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      IconButton.filledTonal(
-                        tooltip: 'Use keyboard',
-                        onPressed: () => _focusNode.requestFocus(),
-                        icon: const Icon(Icons.keyboard_rounded),
-                      ),
-                      const SizedBox(width: NimmySpacing.lg),
-                      Semantics(
-                        button: true,
-                        label: _isListening
-                            ? 'Stop listening'
-                            : 'Start listening',
-                        child: AnimatedContainer(
-                          duration: NimmyDurations.fast,
-                          width: _isListening ? 76 : 68,
-                          height: _isListening ? 76 : 68,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: _isListening
-                                ? const LinearGradient(
-                                    colors: [NimmyColors.red, NimmyColors.pink],
-                                  )
-                                : NimmyColors.primaryGradient,
-                            boxShadow: const [
-                              BoxShadow(
-                                color: NimmyColors.purpleGlow,
-                                blurRadius: 28,
-                                spreadRadius: 1,
-                              ),
-                            ],
+                    const SizedBox(height: JadugarSpacing.sm),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        IconButton.filledTonal(
+                          tooltip: 'Use keyboard',
+                          onPressed: () => _focusNode.requestFocus(),
+                          icon: const Icon(
+                            Icons.keyboard_rounded,
+                            color: JadugarColors.magicalPurple,
                           ),
-                          child: IconButton(
-                            onPressed: controller.isBusy
-                                ? null
-                                : _toggleListening,
-                            icon: Icon(
-                              _isListening
-                                  ? Icons.stop_rounded
-                                  : Icons.mic_rounded,
-                              color: Colors.white,
-                              size: 30,
+                          style: IconButton.styleFrom(
+                            backgroundColor: JadugarColors.magicalPurple.withValues(alpha: 0.1),
+                            shape: const CircleBorder(),
+                          ),
+                        ),
+                        const SizedBox(width: JadugarSpacing.lg),
+                        Semantics(
+                          button: true,
+                          label: _isListening
+                              ? 'Stop listening'
+                              : 'Start listening',
+                          child: AnimatedContainer(
+                            duration: JadugarDurations.fast,
+                            width: _isListening ? 80 : 70,
+                            height: _isListening ? 80 : 70,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: const LinearGradient(
+                                colors: [
+                                  JadugarColors.magicalPurple,
+                                  JadugarColors.midnightPurple,
+                                ],
+                              ),
+                              boxShadow: [
+                                      colors: [
+                                        JadugarColors.magicalPurple,
+                                        JadugarColors.midnightPurple,
+                                      ],
+                                    ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: JadugarColors.purpleGlow.withValues(
+                                    alpha: _isListening ? 0.6 : 0.3,
+                                  ),
+                                  blurRadius: _isListening ? 20 : 12,
+                                  spreadRadius: _isListening ? 2 : 0,
+                                ),
+                              ],
+                            ),
+                            child: IconButton(
+                              onPressed: controller.isBusy
+                                  ? null
+                                  : _toggleListening,
+                              icon: Icon(
+                                _isListening
+                                    ? Icons.stop_rounded
+                                    : Icons.mic_rounded,
+                                color: JadugarColors.softWhite,
+                                size: 30,
+                              ),
+                              style: IconButton.styleFrom(
+                                backgroundColor: Colors.transparent,
+                                shape: const CircleBorder(),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: NimmySpacing.lg),
-                      IconButton.filledTonal(
-                        tooltip: 'Permissions',
-                        onPressed: () => context.push('/permissions'),
-                        icon: const Icon(Icons.shield_outlined),
-                      ),
-                    ],
-                  ),
-                ],
+                        const SizedBox(width: JadugarSpacing.lg),
+                        IconButton.filledTonal(
+                          tooltip: 'Permissions',
+                          onPressed: () => context.push('/permissions'),
+                          icon: const Icon(
+                            Icons.shield_outlined,
+                            color: JadugarColors.magicalPurple,
+                          ),
+                          style: IconButton.styleFrom(
+                            backgroundColor: JadugarColors.magicalPurple.withValues(alpha: 0.1),
+                            shape: const CircleBorder(),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
