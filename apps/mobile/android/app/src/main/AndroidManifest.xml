@@ -1,14 +1,51 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Permissions for Nimmy Android Native Core -->
+    <!--
+      Nimmy Android permissions — declared with justification.
+
+      INTERNET                      — AI API, Supabase, LiveKit cloud voice transport.
+      ACCESS_NETWORK_STATE          — Offline-first connectivity detection.
+      RECORD_AUDIO                  — Microphone; requested at runtime only when user
+                                      explicitly taps the mic button or enables wake detection.
+      POST_NOTIFICATIONS            — Reminder delivery; requested at runtime before first reminder.
+      FOREGROUND_SERVICE            — Required to run NimmyForegroundService for wake detection.
+      FOREGROUND_SERVICE_MICROPHONE — Android 14+ explicit microphone FGS type.
+
+      Gallery / File access (runtime-requested when feature is first used):
+        READ_MEDIA_IMAGES           — Android 13+ (API 33+): read photos/images from gallery.
+        READ_MEDIA_VIDEO            — Android 13+ (API 33+): read video from gallery.
+        READ_MEDIA_AUDIO            — Android 13+ (API 33+): read audio files.
+        READ_EXTERNAL_STORAGE       — Android ≤12 (API ≤32): legacy gallery/file read access.
+                                      maxSdkVersion=32 ensures it is never granted on API 33+.
+        WRITE_EXTERNAL_STORAGE      — Android ≤9 (API ≤28) only: on API 29+ Android enforces
+                                      scoped storage so this is a no-op; kept for older devices.
+
+      NOT declared (not used in this build):
+        CAMERA, READ_CONTACTS, ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION,
+        BLUETOOTH, SCHEDULE_EXACT_ALARM, RECEIVE_BOOT_COMPLETED, VIBRATE,
+        PROCESS_OUTGOING_CALLS, MANAGE_EXTERNAL_STORAGE.
+    -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
-    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!-- Gallery / file access — runtime-requested only when the feature is used -->
+    <!-- Android 13+ granular media permissions -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <!-- Android ≤12 legacy storage read (automatically ignored on API 33+) -->
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <!-- Android ≤9 legacy storage write (scoped storage enforced from API 29+) -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
 
     <application
         android:label="Nimmy"
@@ -22,7 +59,10 @@
             android:theme="@style/LaunchTheme"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
             android:hardwareAccelerated="true"
-            android:windowSoftInputMode="adjustResize">
+            android:windowSoftInputMode="adjustResize"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:showOnLockScreen="true">
             <meta-data
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"

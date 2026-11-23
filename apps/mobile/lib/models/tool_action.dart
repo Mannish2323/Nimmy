@@ -17,6 +17,7 @@ enum NimmyIntent {
   rescheduleCalendarEvent,
   rescheduleReminder,
   deleteReminder,
+  launchApp,
   unknown,
 }
 
@@ -313,6 +314,16 @@ class DeleteReminderInput extends ToolInput {
 
   @override
   Map<String, dynamic> toJson() => {'id': id};
+}
+
+class LaunchAppInput extends ToolInput {
+  const LaunchAppInput({required this.appName, required this.packageName});
+
+  final String appName;
+  final String packageName;
+
+  @override
+  Map<String, dynamic> toJson() => {'app_name': appName, 'package_name': packageName};
 }
 
 class ToolProposal {

@@ -43,9 +43,12 @@ class NimmyIntentParser {
     if (_looksLikeTaskIntent(lower)) {
       return _parseTask(normalized, original, source);
     }
+    if (_looksLikeLaunchAppIntent(lower)) {
+      return _parseLaunchApp(normalized, original, source);
+    }
 
     return const IntentParseResult.error(
-      'This build currently supports reminders, calendar events, tasks, and explicit “remember this” requests.',
+      'This build currently supports reminders, calendar events, tasks, launching apps, and explicit “remember this” requests.',
     );
   }
 
@@ -478,6 +481,90 @@ class NimmyIntentParser {
         originalText: original,
       ),
     );
+  }
+
+  bool _looksLikeLaunchAppIntent(String text) {
+    return text.startsWith('open ') ||
+        text.startsWith('launch ') ||
+        text.startsWith('start ') ||
+        text.startsWith('khol ') ||
+        text.startsWith('kholo ') ||
+        text.endsWith(' kholo') ||
+        text.endsWith(' khol do') ||
+        text.startsWith('ouvre ') ||
+        text.endsWith('を開いて') ||
+        text.endsWith('あけて');
+  }
+
+  IntentParseResult _parseLaunchApp(
+    String text,
+    String original,
+    InteractionSource source,
+  ) {
+    var rawName = text
+        .replaceFirst(RegExp(r'^(?:open|launch|start|khol|kholo|ouvre)\s+(?:the\s+)?', caseSensitive: false), '')
+        .replaceFirst(RegExp(r'\s+(?:kholo|khol\s+do|chalu\s+karo)$', caseSensitive: false), '')
+        .replaceFirst(RegExp(r'(?:を開いて|あけて)$'), '')
+        .trim();
+
+    rawName = _trimTrailingPunctuation(rawName);
+
+    if (rawName.isEmpty) {
+      return const IntentParseResult.clarification(
+        'Which app would you like me to open?',
+      );
+    }
+
+    final lower = rawName.toLowerCase();
+    final (displayName, packageName) = _resolveAppPackage(lower, rawName);
+
+    return IntentParseResult.proposal(
+      ToolProposal(
+        requestId: _uuid.v4(),
+        intent: NimmyIntent.launchApp,
+        toolName: 'launch_app',
+        input: LaunchAppInput(
+          appName: displayName,
+          packageName: packageName,
+        ),
+        source: source,
+        originalText: original,
+      ),
+    );
+  }
+
+  (String, String) _resolveAppPackage(String lower, String raw) {
+    const knownApps = <String, (String, String)>{
+      'youtube': ('YouTube', 'com.google.android.youtube'),
+      'whatsapp': ('WhatsApp', 'com.whatsapp'),
+      'camera': ('Camera', 'com.android.camera'),
+      'settings': ('Settings', 'com.android.settings'),
+      'chrome': ('Google Chrome', 'com.android.chrome'),
+      'browser': ('Browser', 'com.android.chrome'),
+      'spotify': ('Spotify', 'com.spotify.music'),
+      'music': ('Music', 'com.spotify.music'),
+      'calculator': ('Calculator', 'com.google.android.calculator'),
+      'gallery': ('Gallery', 'com.google.android.apps.photos'),
+      'photos': ('Google Photos', 'com.google.android.apps.photos'),
+      'maps': ('Google Maps', 'com.google.android.apps.maps'),
+      'gmail': ('Gmail', 'com.google.android.gm'),
+      'mail': ('Gmail', 'com.google.android.gm'),
+      'phone': ('Phone', 'com.google.android.dialer'),
+      'dialer': ('Phone', 'com.google.android.dialer'),
+      'messages': ('Messages', 'com.google.android.apps.messaging'),
+      'sms': ('Messages', 'com.google.android.apps.messaging'),
+      'telegram': ('Telegram', 'org.telegram.messenger'),
+      'instagram': ('Instagram', 'com.instagram.android'),
+    };
+
+    for (final entry in knownApps.entries) {
+      if (lower.contains(entry.key)) {
+        return entry.value;
+      }
+    }
+
+    // Default fallback: attempt direct package or friendly name
+    return (_sentenceCase(raw), lower.contains('.') ? lower : 'com.$lower');
   }
 
   String _sentenceCase(String value) {

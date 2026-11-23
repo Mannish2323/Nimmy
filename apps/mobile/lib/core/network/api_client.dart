@@ -51,6 +51,65 @@ class NimmyApiClient {
       );
     }
   }
+
+  Future<Map<String, dynamic>> planDay({
+    List<Map<String, dynamic>> tasks = const [],
+    List<Map<String, dynamic>> reminders = const [],
+    List<Map<String, dynamic>> events = const [],
+    String? date,
+  }) async {
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/api/v1/skills/plan-day',
+        data: jsonEncode({
+          'tasks': tasks,
+          'reminders': reminders,
+          'events': events,
+          if (date != null) 'date': date,
+        }),
+      );
+      return response.data ?? {};
+    } catch (_) {
+      return {'summary': 'Offline mode active. Planning with local data.'};
+    }
+  }
+
+  Future<Map<String, dynamic>> getDailyBriefing({
+    List<Map<String, dynamic>> pendingTasks = const [],
+    List<Map<String, dynamic>> upcomingReminders = const [],
+    int memoriesCount = 0,
+  }) async {
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/api/v1/skills/daily-briefing',
+        data: jsonEncode({
+          'pending_tasks': pendingTasks,
+          'upcoming_reminders': upcomingReminders,
+          'memories_count': memoriesCount,
+        }),
+      );
+      return response.data ?? {};
+    } catch (_) {
+      return {
+        'greeting': 'Welcome back! Nimmy is running in local offline mode.',
+        'task_summary': '${pendingTasks.length} pending tasks saved locally.',
+        'reminder_alert': '${upcomingReminders.length} reminders scheduled on device.',
+        'motivational_note': 'Small steps every day lead to big results.',
+      };
+    }
+  }
+
+  Future<Map<String, dynamic>> checkMood(String text) async {
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/api/v1/skills/mood-check',
+        data: jsonEncode({'text': text}),
+      );
+      return response.data ?? {};
+    } catch (_) {
+      return {'mood': 'neutral', 'confidence': 0.5, 'emoji': '😐', 'suggestion': 'Ready when you are.'};
+    }
+  }
 }
 
 class NimmyApiException implements Exception {

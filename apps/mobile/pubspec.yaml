@@ -51,6 +51,7 @@ dependencies:
   speech_to_text: ^7.5.0
   livekit_client: ^2.14.0
   permission_handler: ^13.0.2
+  device_info_plus: ^10.1.4
   uuid: ^4.6.0
 
 dev_dependencies:

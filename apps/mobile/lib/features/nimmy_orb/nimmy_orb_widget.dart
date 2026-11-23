@@ -7,10 +7,16 @@ import '../../models/nimmy_state.dart';
 
 export '../../models/nimmy_state.dart';
 
+/// 🟣 Nimmy AI Intelligent Reactive Particle Orb
+/// Features:
+/// - Dynamic ChatGPT-style swirling luminous particle cloud
+/// - Expressive animated glowing eyes with natural blinking & state morphing
+/// - Responsive to voice / audio amplitude waves
+/// - Interactive finger touch tracking & particle dispersion
 class NimmyOrbWidget extends StatefulWidget {
   const NimmyOrbWidget({
     super.key,
-    this.size = 150,
+    this.size = 180,
     this.state = NimmyOrbState.idle,
     this.onTap,
     this.audioLevel = 0.35,
@@ -29,50 +35,109 @@ class _NimmyOrbWidgetState extends State<NimmyOrbWidget>
     with TickerProviderStateMixin {
   late final AnimationController _breath;
   late final AnimationController _orbit;
+  late final AnimationController _blink;
+
+  Offset _touchTarget = Offset.zero;
+  Offset _smoothTouch = Offset.zero;
+  bool _isTouching = false;
 
   @override
   void initState() {
     super.initState();
     _breath = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 2400),
+      duration: const Duration(milliseconds: 2200),
     )..repeat(reverse: true);
+
     _orbit = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 7200),
+      duration: const Duration(milliseconds: 6500),
     )..repeat();
+
+    // Natural eye blink every 3.8 seconds
+    _blink = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 220),
+    );
+
+    _scheduleNextBlink();
+  }
+
+  void _scheduleNextBlink() {
+    Future.delayed(Duration(milliseconds: 2800 + math.Random().nextInt(2200)), () {
+      if (!mounted) return;
+      _blink.forward().then((_) {
+        if (!mounted) return;
+        _blink.reverse().then((_) => _scheduleNextBlink());
+      });
+    });
   }
 
   @override
   void dispose() {
     _breath.dispose();
     _orbit.dispose();
+    _blink.dispose();
     super.dispose();
+  }
+
+  void _handleTouch(Offset localPos) {
+    final center = Offset(widget.size / 2, widget.size / 2);
+    final delta = localPos - center;
+    final maxDist = widget.size * 0.45;
+    final clamped = Offset(
+      (delta.dx / maxDist).clamp(-1.0, 1.0),
+      (delta.dy / maxDist).clamp(-1.0, 1.0),
+    );
+    setState(() {
+      _isTouching = true;
+      _touchTarget = clamped;
+    });
+  }
+
+  void _endTouch() {
+    setState(() {
+      _isTouching = false;
+      _touchTarget = Offset.zero;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
     final stateLabel = widget.state.name;
+
+    // Smooth lerp toward touch target
+    _smoothTouch = Offset.lerp(_smoothTouch, _touchTarget, 0.18) ?? Offset.zero;
+
     return Semantics(
       button: widget.onTap != null,
-      label: 'Nimmy is $stateLabel',
+      label: 'Nimmy Orb is $stateLabel',
       child: GestureDetector(
         onTap: widget.onTap,
+        onPanDown: (d) => _handleTouch(d.localPosition),
+        onPanUpdate: (d) => _handleTouch(d.localPosition),
+        onPanEnd: (_) => _endTouch(),
+        onPanCancel: () => _endTouch(),
         child: RepaintBoundary(
           child: AnimatedBuilder(
-            animation: Listenable.merge([_breath, _orbit]),
+            animation: Listenable.merge([_breath, _orbit, _blink]),
             builder: (context, _) {
               final breath = reducedMotion ? 0.5 : _breath.value;
               final orbit = reducedMotion ? 0.15 : _orbit.value;
+              final blink = _blink.value;
+
               return SizedBox.square(
                 dimension: widget.size,
                 child: CustomPaint(
-                  painter: _NimmyOrbPainter(
+                  painter: _NimmyParticleOrbPainter(
                     state: widget.state,
                     breath: breath,
                     phase: orbit,
-                    audioLevel: widget.audioLevel.clamp(0, 1),
+                    blink: blink,
+                    audioLevel: widget.audioLevel.clamp(0.0, 1.0),
+                    touchOffset: _smoothTouch,
+                    isTouching: _isTouching,
                   ),
                 ),
               );
@@ -84,207 +149,277 @@ class _NimmyOrbWidgetState extends State<NimmyOrbWidget>
   }
 }
 
-class _NimmyOrbPainter extends CustomPainter {
-  const _NimmyOrbPainter({
+class _NimmyParticleOrbPainter extends CustomPainter {
+  const _NimmyParticleOrbPainter({
     required this.state,
     required this.breath,
     required this.phase,
+    required this.blink,
     required this.audioLevel,
+    required this.touchOffset,
+    required this.isTouching,
   });
 
   final NimmyOrbState state;
   final double breath;
   final double phase;
+  final double blink;
   final double audioLevel;
+  final Offset touchOffset;
+  final bool isTouching;
 
-  Color get color => switch (state) {
-    NimmyOrbState.wakeDetected => NimmyColors.cyan,
-    NimmyOrbState.listening => NimmyColors.cyan,
+  Color get primaryColor => switch (state) {
+    NimmyOrbState.wakeDetected => const Color(0xFF06B6D4), // Cyan
+    NimmyOrbState.listening => const Color(0xFF38BDF8),    // Sky
     NimmyOrbState.transcribing ||
     NimmyOrbState.understanding ||
-    NimmyOrbState.thinking => NimmyColors.indigo,
-    NimmyOrbState.confirming => NimmyColors.amber,
-    NimmyOrbState.executing => NimmyColors.purpleLight,
-    NimmyOrbState.success => NimmyColors.green,
-    NimmyOrbState.speaking => NimmyColors.purpleLight,
-    NimmyOrbState.error => NimmyColors.pink,
-    NimmyOrbState.cancelled => NimmyColors.textMuted,
-    NimmyOrbState.recording => NimmyColors.red,
-    NimmyOrbState.offline => NimmyColors.textMuted,
-    NimmyOrbState.idle => NimmyColors.purple,
+    NimmyOrbState.thinking => const Color(0xFF6366F1),      // Indigo
+    NimmyOrbState.confirming => const Color(0xFFF59E0B),    // Amber
+    NimmyOrbState.executing => const Color(0xFFA855F7),     // Purple
+    NimmyOrbState.success => const Color(0xFF10B981),       // Emerald
+    NimmyOrbState.speaking => const Color(0xFFC084FC),      // Lavender
+    NimmyOrbState.error => const Color(0xFFEC4899),         // Pink/Red
+    NimmyOrbState.recording => const Color(0xFFEF4444),     // Red
+    NimmyOrbState.cancelled ||
+    NimmyOrbState.offline => const Color(0xFF94A3B8),      // Slate
+    NimmyOrbState.idle => const Color(0xFF8B5CF6),          // Deep Purple
   };
 
-  double get speed => switch (state) {
-    NimmyOrbState.thinking || NimmyOrbState.executing => 3.1,
-    NimmyOrbState.wakeDetected => 2.7,
-    NimmyOrbState.transcribing || NimmyOrbState.understanding => 2.1,
-    NimmyOrbState.listening || NimmyOrbState.speaking => 1.65,
-    NimmyOrbState.error => 2.4,
-    _ => 1,
+  Color get accentColor => switch (state) {
+    NimmyOrbState.listening => const Color(0xFF00F5FF),
+    NimmyOrbState.speaking => const Color(0xFFE879F9),
+    NimmyOrbState.success => const Color(0xFF34D399),
+    NimmyOrbState.thinking => const Color(0xFFFBBF24),
+    _ => const Color(0xFF38BDF8),
+  };
+
+  double get speedMultiplier => switch (state) {
+    NimmyOrbState.thinking => 2.4,
+    NimmyOrbState.listening || NimmyOrbState.speaking => 1.8,
+    NimmyOrbState.wakeDetected => 2.2,
+    _ => 1.0,
   };
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = size.center(Offset.zero);
-    final unit = size.shortestSide;
-    final coreRadius = unit * (0.235 + breath * 0.012);
-    final activeLevel = switch (state) {
-      NimmyOrbState.listening || NimmyOrbState.speaking => audioLevel,
-      NimmyOrbState.wakeDetected ||
-      NimmyOrbState.transcribing ||
-      NimmyOrbState.thinking ||
-      NimmyOrbState.executing => 0.65,
-      _ => 0.25,
-    };
+    final radius = (size.shortestSide / 2) * 0.72;
+    final responsiveAudio = (state == NimmyOrbState.listening || state == NimmyOrbState.speaking)
+        ? audioLevel
+        : (state == NimmyOrbState.thinking ? 0.45 : 0.2);
 
-    _drawAmbientGlow(canvas, center, coreRadius);
-    _drawEnergyRings(canvas, center, coreRadius, activeLevel);
-    _drawParticleSphere(canvas, center, coreRadius, activeLevel);
-    _drawCore(canvas, center, coreRadius);
-    _drawStateSignal(canvas, center, coreRadius, activeLevel);
-  }
+    // 1. Layered Ambient Chromatic Glow
+    _drawAtmosphere(canvas, center, radius, responsiveAudio);
 
-  void _drawAmbientGlow(Canvas canvas, Offset center, double radius) {
-    final glow = Paint()
-      ..color = color.withValues(alpha: 0.12 + breath * 0.06)
-      ..maskFilter = MaskFilter.blur(BlurStyle.normal, radius * 0.7);
-    canvas.drawCircle(center, radius * (1.45 + breath * 0.1), glow);
-  }
+    // 2. ChatGPT-Style Swirling Quantum Particle Cloud
+    _drawParticleCloud(canvas, center, radius, responsiveAudio);
 
-  void _drawEnergyRings(
-    Canvas canvas,
-    Offset center,
-    double radius,
-    double level,
-  ) {
-    for (var i = 0; i < 3; i++) {
-      final ringRadius = radius * (1.3 + i * 0.22 + level * 0.08);
-      final paint = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = i == 0 ? 1.4 : 0.8
-        ..color = color.withValues(alpha: 0.25 - i * 0.055);
-      final rect = Rect.fromCircle(center: center, radius: ringRadius);
-      canvas.save();
-      canvas.translate(center.dx, center.dy);
-      canvas.rotate((phase * math.pi * 2 * speed) + i * 0.8);
-      canvas.translate(-center.dx, -center.dy);
-      canvas.drawArc(rect, i * 1.7, math.pi * (0.9 + i * 0.18), false, paint);
-      canvas.restore();
+    // 3. Central Luminous Sphere Core
+    _drawLuminousCore(canvas, center, radius, responsiveAudio);
+
+    // 4. Two Expressive Animated Eyes
+    _drawExpressiveEyes(canvas, center, radius);
+
+    // 5. Audio Wave Energy Ribbons (Active in listening / speaking)
+    if (state == NimmyOrbState.listening || state == NimmyOrbState.speaking) {
+      _drawVoiceWavelets(canvas, center, radius, responsiveAudio);
     }
   }
 
-  void _drawParticleSphere(
-    Canvas canvas,
-    Offset center,
-    double radius,
-    double level,
-  ) {
-    final random = math.Random(4127);
-    const count = 56;
-    for (var i = 0; i < count; i++) {
-      final baseAngle = random.nextDouble() * math.pi * 2;
-      final depth = random.nextDouble();
-      final orbit = radius * (0.72 + depth * 0.95 + level * 0.08);
-      final direction = i.isEven ? 1.0 : -0.62;
-      final angle = baseAngle + phase * math.pi * 2 * speed * direction;
-      final squash = 0.52 + depth * 0.34;
-      final point = Offset(
-        center.dx + math.cos(angle) * orbit,
-        center.dy + math.sin(angle) * orbit * squash,
-      );
-      final front = (math.sin(angle) + 1) / 2;
-      final dotRadius = 0.7 + depth * 1.45 + front * 0.6;
-      final dotPaint = Paint()
-        ..color = Color.lerp(
-          color.withValues(alpha: 0.22),
-          NimmyColors.textPrimary.withValues(alpha: 0.84),
-          front * 0.35,
-        )!;
-      canvas.drawCircle(point, dotRadius, dotPaint);
+  void _drawAtmosphere(Canvas canvas, Offset center, double radius, double audio) {
+    final glowRadius = radius * (1.35 + breath * 0.08 + audio * 0.22);
+    final glowPaint = Paint()
+      ..shader = RadialGradient(
+        colors: [
+          primaryColor.withValues(alpha: 0.28 + audio * 0.15),
+          accentColor.withValues(alpha: 0.12),
+          Colors.transparent,
+        ],
+        stops: const [0.0, 0.55, 1.0],
+      ).createShader(Rect.fromCircle(center: center, radius: glowRadius));
+
+    canvas.drawCircle(center, glowRadius, glowPaint);
+  }
+
+  void _drawParticleCloud(Canvas canvas, Offset center, double radius, double audio) {
+    final rng = math.Random(1994);
+    const particleCount = 110;
+
+    for (var i = 0; i < particleCount; i++) {
+      final baseAngle = rng.nextDouble() * math.pi * 2;
+      final distanceRatio = 0.5 + rng.nextDouble() * 0.75;
+      final orbitSpeed = (0.6 + rng.nextDouble() * 0.8) * speedMultiplier;
+      final direction = i % 3 == 0 ? -1.0 : 1.0;
+      final angle = baseAngle + phase * math.pi * 2 * orbitSpeed * direction;
+
+      // Particle position
+      var dist = radius * distanceRatio * (1.0 + breath * 0.04 + audio * 0.16);
+      var px = center.dx + math.cos(angle) * dist;
+      var py = center.dy + math.sin(angle) * dist * (0.8 + 0.2 * math.cos(angle * 2));
+
+      // Finger touch repulsion
+      if (isTouching) {
+        final touchPos = center + touchOffset * radius;
+        final toTouch = Offset(px, py) - touchPos;
+        final d = toTouch.distance;
+        if (d < radius * 0.8 && d > 0.01) {
+          final push = (1.0 - (d / (radius * 0.8))) * 24.0;
+          px += (toTouch.dx / d) * push;
+          py += (toTouch.dy / d) * push;
+        }
+      }
+
+      // Particle size and luminous opacity
+      final depthFactor = (math.sin(angle + i) + 1.0) / 2.0;
+      final pRadius = (1.1 + rng.nextDouble() * 2.2) * (0.8 + depthFactor * 0.5);
+      final pColor = Color.lerp(
+        primaryColor.withValues(alpha: 0.35 + depthFactor * 0.5),
+        accentColor.withValues(alpha: 0.85),
+        rng.nextDouble() * 0.6,
+      )!;
+
+      final pPaint = Paint()
+        ..color = pColor
+        ..style = PaintingStyle.fill;
+
+      canvas.drawCircle(Offset(px, py), pRadius, pPaint);
     }
   }
 
-  void _drawCore(Canvas canvas, Offset center, double radius) {
-    final coreRect = Rect.fromCircle(center: center, radius: radius);
+  void _drawLuminousCore(Canvas canvas, Offset center, double radius, double audio) {
+    final coreRadius = radius * (0.62 + breath * 0.03 + audio * 0.08);
+    final coreRect = Rect.fromCircle(center: center, radius: coreRadius);
+
+    // Deep luminous obsidian glass gradient
     final corePaint = Paint()
       ..shader = RadialGradient(
-        center: const Alignment(-0.28, -0.35),
-        radius: 1.1,
+        center: Alignment(-0.25 + touchOffset.dx * 0.3, -0.3 + touchOffset.dy * 0.3),
+        radius: 0.95,
         colors: [
-          Colors.white.withValues(alpha: 0.9),
-          color.withValues(alpha: 0.92),
-          NimmyColors.purpleDark.withValues(alpha: 0.72),
-          NimmyColors.voidBlack.withValues(alpha: 0.92),
+          Color.lerp(Colors.white, accentColor, 0.3)!.withValues(alpha: 0.85),
+          primaryColor.withValues(alpha: 0.92),
+          const Color(0xFF1E1035).withValues(alpha: 0.95),
+          const Color(0xFF090614),
         ],
-        stops: const [0, 0.14, 0.58, 1],
+        stops: const [0.0, 0.25, 0.68, 1.0],
       ).createShader(coreRect);
-    canvas.drawCircle(center, radius, corePaint);
 
-    final rim = Paint()
+    canvas.drawCircle(center, coreRadius, corePaint);
+
+    // Iridescent energy rim ring
+    final rimPaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2
+      ..strokeWidth = 1.6
       ..shader = SweepGradient(
         colors: [
-          color.withValues(alpha: 0.08),
-          color.withValues(alpha: 0.8),
-          NimmyColors.cyan.withValues(alpha: 0.55),
-          color.withValues(alpha: 0.08),
+          primaryColor.withValues(alpha: 0.1),
+          accentColor.withValues(alpha: 0.95),
+          Colors.white.withValues(alpha: 0.7),
+          primaryColor.withValues(alpha: 0.1),
         ],
-        transform: GradientRotation(phase * math.pi * 2),
+        transform: GradientRotation(phase * math.pi * 2 * speedMultiplier),
       ).createShader(coreRect);
-    canvas.drawCircle(center, radius * 1.02, rim);
+
+    canvas.drawCircle(center, coreRadius * 1.01, rimPaint);
   }
 
-  void _drawStateSignal(
-    Canvas canvas,
-    Offset center,
-    double radius,
-    double level,
-  ) {
-    if (state == NimmyOrbState.listening ||
-        state == NimmyOrbState.speaking ||
-        state == NimmyOrbState.recording) {
-      final waveformPaint = Paint()
-        ..color = color.withValues(alpha: 0.8)
-        ..strokeCap = StrokeCap.round
-        ..strokeWidth = 1.6;
-      for (var i = 0; i < 28; i++) {
-        final angle = (i / 28) * math.pi * 2;
-        final wave =
-            0.5 + 0.5 * math.sin(angle * 4 + phase * math.pi * 8 * speed);
-        final start = radius * 1.63;
-        final end = start + radius * (0.08 + level * wave * 0.2);
-        canvas.drawLine(
-          center + Offset(math.cos(angle), math.sin(angle)) * start,
-          center + Offset(math.cos(angle), math.sin(angle)) * end,
-          waveformPaint,
-        );
-      }
+  void _drawExpressiveEyes(Canvas canvas, Offset center, double radius) {
+    final eyeSpacing = radius * 0.32;
+    final eyeBaseWidth = radius * 0.15;
+    final eyeBaseHeight = radius * 0.24;
+
+    // Blink squashes height down to a horizontal slit
+    final eyeHeight = (1.0 - blink) * eyeBaseHeight;
+    final isBlinking = blink > 0.85;
+
+    // Pupil parallax tracking finger touch or state
+    final pupilOffset = Offset(
+      touchOffset.dx * (eyeBaseWidth * 0.4),
+      touchOffset.dy * (eyeBaseHeight * 0.35),
+    );
+
+    final leftCenter = center + Offset(-eyeSpacing + pupilOffset.dx, -radius * 0.04 + pupilOffset.dy);
+    final rightCenter = center + Offset(eyeSpacing + pupilOffset.dx, -radius * 0.04 + pupilOffset.dy);
+
+    final eyeGlowPaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.4)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
+
+    final eyePaint = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.fill;
+
+    if (isBlinking) {
+      // Slit during full blink
+      final slitPaint = Paint()
+        ..color = Colors.white.withValues(alpha: 0.9)
+        ..strokeWidth = 2.4
+        ..strokeCap = StrokeCap.round;
+
+      canvas.drawLine(leftCenter - Offset(eyeBaseWidth * 0.6, 0), leftCenter + Offset(eyeBaseWidth * 0.6, 0), slitPaint);
+      canvas.drawLine(rightCenter - Offset(eyeBaseWidth * 0.6, 0), rightCenter + Offset(eyeBaseWidth * 0.6, 0), slitPaint);
+      return;
     }
 
     if (state == NimmyOrbState.success) {
-      final burst = Paint()
-        ..color = color.withValues(alpha: 0.68)
-        ..strokeWidth = 1.8
+      // Happy curved arches ^ ^
+      final archPaint = Paint()
+        ..color = Colors.white
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3.0
         ..strokeCap = StrokeCap.round;
-      for (var i = 0; i < 14; i++) {
-        final angle = i / 14 * math.pi * 2;
-        final start = radius * (1.5 + breath * 0.2);
-        final end = start + radius * 0.18;
-        canvas.drawLine(
-          center + Offset(math.cos(angle), math.sin(angle)) * start,
-          center + Offset(math.cos(angle), math.sin(angle)) * end,
-          burst,
-        );
-      }
+
+      final leftRect = Rect.fromCenter(center: leftCenter, width: eyeBaseWidth * 1.2, height: eyeBaseHeight * 0.8);
+      final rightRect = Rect.fromCenter(center: rightCenter, width: eyeBaseWidth * 1.2, height: eyeBaseHeight * 0.8);
+
+      canvas.drawArc(leftRect, math.pi * 1.1, math.pi * 0.8, false, archPaint);
+      canvas.drawArc(rightRect, math.pi * 1.1, math.pi * 0.8, false, archPaint);
+      return;
+    }
+
+    // Modern Pill/Oval Eyes with Soft Glow
+    final leftRRect = RRect.fromRectAndRadius(
+      Rect.fromCenter(center: leftCenter, width: eyeBaseWidth, height: eyeHeight),
+      Radius.circular(eyeBaseWidth / 2),
+    );
+    final rightRRect = RRect.fromRectAndRadius(
+      Rect.fromCenter(center: rightCenter, width: eyeBaseWidth, height: eyeHeight),
+      Radius.circular(eyeBaseWidth / 2),
+    );
+
+    // Eye glow
+    canvas.drawRRect(leftRRect, eyeGlowPaint);
+    canvas.drawRRect(rightRRect, eyeGlowPaint);
+
+    // Eye body
+    canvas.drawRRect(leftRRect, eyePaint);
+    canvas.drawRRect(rightRRect, eyePaint);
+
+    // Cute reflection glint
+    if (eyeHeight > eyeBaseHeight * 0.5) {
+      final glintPaint = Paint()..color = accentColor.withValues(alpha: 0.85);
+      final glintRadius = eyeBaseWidth * 0.22;
+      canvas.drawCircle(leftCenter + Offset(-eyeBaseWidth * 0.18, -eyeHeight * 0.22), glintRadius, glintPaint);
+      canvas.drawCircle(rightCenter + Offset(-eyeBaseWidth * 0.18, -eyeHeight * 0.22), glintRadius, glintPaint);
+    }
+  }
+
+  void _drawVoiceWavelets(Canvas canvas, Offset center, double radius, double audio) {
+    final wavePaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.0
+      ..strokeCap = StrokeCap.round
+      ..color = accentColor.withValues(alpha: (0.4 + audio * 0.5).clamp(0.0, 1.0));
+
+    final waveRadius = radius * (1.08 + audio * 0.25);
+    final waveRect = Rect.fromCircle(center: center, radius: waveRadius);
+
+    for (var i = 0; i < 4; i++) {
+      final startAngle = (phase * math.pi * 2) + (i * math.pi / 2);
+      canvas.drawArc(waveRect, startAngle, math.pi * 0.28, false, wavePaint);
     }
   }
 
   @override
-  bool shouldRepaint(covariant _NimmyOrbPainter oldDelegate) {
-    return oldDelegate.state != state ||
-        oldDelegate.breath != breath ||
-        oldDelegate.phase != phase ||
-        oldDelegate.audioLevel != audioLevel;
-  }
+  bool shouldRepaint(covariant _NimmyParticleOrbPainter oldDelegate) => true;
 }

@@ -88,6 +88,33 @@ class _PermissionCenterScreenState extends State<PermissionCenterScreen> {
                   status: _statuses[NimmyPermission.notifications]!,
                   onPressed: () => _request(NimmyPermission.notifications),
                 ),
+                const SizedBox(height: NimmySpacing.sm),
+                _PermissionCard(
+                  icon: Icons.photo_library_outlined,
+                  title: 'Photos & Gallery',
+                  description:
+                      'Used to attach images to notes or memories. Requested only when you pick a photo.',
+                  status: _statuses[NimmyPermission.photos]!,
+                  onPressed: () => _request(NimmyPermission.photos),
+                ),
+                const SizedBox(height: NimmySpacing.sm),
+                _PermissionCard(
+                  icon: Icons.video_library_outlined,
+                  title: 'Videos',
+                  description:
+                      'Used to attach video recordings to notes. Requested only when you pick a video.',
+                  status: _statuses[NimmyPermission.videos]!,
+                  onPressed: () => _request(NimmyPermission.videos),
+                ),
+                const SizedBox(height: NimmySpacing.sm),
+                _PermissionCard(
+                  icon: Icons.audio_file_outlined,
+                  title: 'Audio Files',
+                  description:
+                      'Used to attach recorded audio to memories. Requested only when you pick an audio file.',
+                  status: _statuses[NimmyPermission.audio]!,
+                  onPressed: () => _request(NimmyPermission.audio),
+                ),
                 const SizedBox(height: NimmySpacing.xl),
                 Text(
                   'Not requested in this build',
@@ -108,6 +135,11 @@ class _PermissionCenterScreenState extends State<PermissionCenterScreen> {
                   icon: Icons.location_on_outlined,
                   title: 'Location',
                   reason: 'Location reminders are not implemented.',
+                ),
+                const _DeferredPermission(
+                  icon: Icons.camera_alt_outlined,
+                  title: 'Camera',
+                  reason: 'Camera capture is not implemented yet.',
                 ),
                 const _DeferredPermission(
                   icon: Icons.fingerprint_rounded,

@@ -1,5 +1,6 @@
 import 'package:uuid/uuid.dart';
 
+import '../../core/native/nimmy_bridge.dart';
 import '../../models/audit_event.dart';
 import '../../models/calendar_event.dart';
 import '../../models/memory.dart';
@@ -90,6 +91,7 @@ class ToolRegistry {
         RescheduleCalendarEventInput input => _rescheduleCalendarEvent(proposal, input),
         RescheduleReminderInput input => _rescheduleReminder(proposal, input),
         DeleteReminderInput input => _deleteReminder(proposal, input),
+        LaunchAppInput input => _launchApp(proposal, input),
       };
     } catch (_) {
       try {
@@ -724,6 +726,34 @@ class ToolRegistry {
       success: true,
       recordId: input.id,
       message: 'Reminder deleted.',
+    );
+  }
+
+  Future<ToolExecutionResult> _launchApp(
+    ToolProposal proposal,
+    LaunchAppInput input,
+  ) async {
+    final launched = await NimmyNativeBridge.launchApp(input.packageName);
+    if (!launched) {
+      return ToolExecutionResult(
+        success: false,
+        message: 'Could not open ${input.appName}. Please ensure it is installed.',
+      );
+    }
+
+    try {
+      await audit(
+        proposal,
+        AuditStatus.executed,
+        metadata: {'app_name': input.appName, 'package_name': input.packageName},
+      );
+    } catch (_) {
+      // Best effort audit
+    }
+
+    return ToolExecutionResult(
+      success: true,
+      message: 'Opening ${input.appName}…',
     );
   }
 }
