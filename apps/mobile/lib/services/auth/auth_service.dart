@@ -72,6 +72,16 @@ class AuthService extends ChangeNotifier {
 
   bool get isCloudAvailable => _client != null;
 
+  /// Short-lived Supabase access token used only to request scoped server
+  /// credentials (for example a LiveKit voice token). Never persisted here.
+  String? get accessToken {
+    try {
+      return _client?.auth.currentSession?.accessToken;
+    } catch (_) {
+      return null;
+    }
+  }
+
   static const _tokenKey = 'nimmy_auth_token';
   static const _refreshTokenKey = 'nimmy_auth_refresh_token';
 

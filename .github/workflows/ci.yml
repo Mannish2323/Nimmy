@@ -39,6 +39,22 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python -m pytest tests/ -v || true
 
+  # ---- LiveKit Voice Agent ----
+  voice-agent:
+    name: 🎙️ Voice Agent (Python)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/voice-agent
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m compileall app
+      - run: python -m pytest tests/ -v
+
   # ---- Go Gateway ----
   gateway:
     name: 🔵 Gateway (Go)

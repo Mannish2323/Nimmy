@@ -22,3 +22,5 @@ sentence-transformers==4.1.0
 python-multipart==0.0.20
 supabase==2.15.0
 python-jose[cryptography]==3.4.0
+# LiveKit access-token issuance for the voice transport (server-side only).
+livekit-api==2.0.1

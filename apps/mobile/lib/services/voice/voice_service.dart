@@ -53,6 +53,9 @@ abstract interface class VoiceGateway {
   Future<bool> speak(String text);
 
   Future<bool> stopSpeaking();
+
+  /// Releases microphone and transport resources. Safe to call more than once.
+  Future<void> shutdown();
 }
 
 class VoiceService implements VoiceGateway {
@@ -157,6 +160,13 @@ class VoiceService implements VoiceGateway {
 
   @override
   Future<bool> stopSpeaking() => NimmyNativeBridge.stopSpeaking();
+
+  @override
+  Future<void> shutdown() async {
+    if (_speech.isListening) {
+      await _speech.cancel();
+    }
+  }
 
   void _handleSpeechError(SpeechRecognitionError error) {
     final normalized = error.errorMsg.toLowerCase();

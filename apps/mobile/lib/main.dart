@@ -45,7 +45,7 @@ class NimmyApp extends StatelessWidget {
         ChangeNotifierProvider<AuthService>.value(
           value: bootstrap.authService,
         ),
-        Provider<VoiceService>.value(value: bootstrap.voiceService),
+        Provider<VoiceGateway>.value(value: bootstrap.voiceService),
         Provider<PermissionService>.value(value: bootstrap.permissionService),
         ChangeNotifierProvider<WakeWordService>.value(
           value: bootstrap.wakeWordService,

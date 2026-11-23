@@ -8,7 +8,7 @@ Orchestrates LLM calls, semantic memory retrieval, task parsing, and summarizati
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from .config import settings
-from .routers import chat, memory, summarize, tasks, intelligence
+from .routers import chat, memory, summarize, tasks, intelligence, voice
 
 app = FastAPI(
     title="Nimmy AI Brain",
@@ -33,6 +33,7 @@ app.include_router(memory.router, prefix="/api/v1/memory", tags=["Semantic Memor
 app.include_router(summarize.router, prefix="/api/v1/summarize", tags=["Summarization"])
 app.include_router(tasks.router, prefix="/api/v1/tasks", tags=["Task Intelligence"])
 app.include_router(intelligence.router)
+app.include_router(voice.router, prefix="/api/v1/voice", tags=["Voice Transport"])
 
 
 @app.get("/")
@@ -47,6 +48,8 @@ async def root():
             "/api/v1/memory",
             "/api/v1/summarize",
             "/api/v1/tasks/parse",
+            "/api/v1/voice/token",
+            "/api/v1/voice/status",
         ],
     }
 

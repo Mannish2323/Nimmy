@@ -227,3 +227,23 @@ class TaskParseResponse(BaseModel):
     estimated_minutes: Optional[int] = 30
     tags: List[str] = []
     suggested_action: str
+
+
+# -------------------------------------------------------------
+# 🎙️ VOICE TRANSPORT SCHEMAS
+# -------------------------------------------------------------
+
+class VoiceTokenResponse(BaseModel):
+    url: str
+    token: str
+    room: str
+    identity: str
+    agent_name: str
+    expires_at: str
+
+
+class VoiceStatusResponse(BaseModel):
+    configured: bool
+    agent_name: str
+    local_identity_allowed: bool
+    token_ttl_seconds: int

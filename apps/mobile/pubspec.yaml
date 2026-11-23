@@ -49,6 +49,7 @@ dependencies:
   iconsax_flutter: ^1.0.0
   supabase: ^2.16.1
   speech_to_text: ^7.5.0
+  livekit_client: ^2.14.0
   permission_handler: ^13.0.2
   uuid: ^4.6.0
 

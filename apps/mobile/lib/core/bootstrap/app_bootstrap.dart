@@ -10,6 +10,7 @@ import '../../services/storage/nimmy_repository.dart';
 import '../../services/storage/offline_first_nimmy_repository.dart';
 import '../../services/storage/supabase_nimmy_repository.dart';
 import '../../services/tools/tool_registry.dart';
+import '../../services/voice/voice_gateway_factory.dart';
 import '../../services/voice/voice_service.dart';
 import '../../services/voice/wake_word_service.dart';
 import '../native/nimmy_wake_word_platform.dart';
@@ -32,7 +33,7 @@ class AppBootstrap {
 
   final AppConfig config;
   final NimmyController controller;
-  final VoiceService voiceService;
+  final VoiceGateway voiceService;
   final PermissionService permissionService;
   final AuthService authService;
   final WakeWordService wakeWordService;
@@ -214,10 +215,15 @@ class AppBootstrap {
     );
     await wakeWordService.initialize();
 
+    final voiceService = await createVoiceGateway(
+      config: config,
+      authService: authService,
+    );
+
     return AppBootstrap(
       config: config,
       controller: controller,
-      voiceService: VoiceService(),
+      voiceService: voiceService,
       permissionService: PermissionService(),
       authService: authService,
       wakeWordService: wakeWordService,

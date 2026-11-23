@@ -84,6 +84,9 @@
 | Intent parser | Voice | ✅ | — | — | — | — | — | ✅ | — | — | ✅ (5) | — | intent_parser.dart | IN_PROGRESS |
 | Confirmation gate | Voice | ✅ | ✅ | — | — | — | ✅ | — | — | ✅ | ✅ | — | confirmation_policy.dart | IN_PROGRESS |
 | Audit trail | Audit | ✅ | ✅ | ✅ | — | — | — | ✅ | Partial | ✅ | ✅ | — | audit_event.dart | IN_PROGRESS |
+| **Voice Transport (LiveKit)** | Voice Center | ✅ | ✅ | — | ✅ | Microphone + token | ✅ | Partial | Partial | ✅ logging | ✅ (16+5) | Pending | protocol_test.py, token_test.py | IN_PROGRESS |
+| Voice Transport (device) | Voice Center | ✅ | — | — | — | Microphone | ✅ | ✅ | Partial | — | ✅ (81) | Pending | voice_screen.dart, wake_word_service.dart | IN_PROGRESS |
+| Intent parser | Voice | ✅ | — | — | — | — | — | ✅ | — | — | ✅ (5) | — | intent_parser.dart | IN_PROGRESS |
 
 ## Phase 6 — Hands-free Voice
 
@@ -92,5 +95,7 @@
 | Local wake-word event bridge | Voice | ✅ | — | — | ✅ | Microphone + notification | — | — | — | ✅ logging | ✅ analyzer + unit target | Pending | `lib/core/native/nimmy_wake_word_platform.dart`, `WakeWordRuntime.kt` | IN_PROGRESS |
 | Hands-free wake → STT → controlled tool path | Voice | ✅ | ✅ existing MVP path | ✅ existing MVP path | ✅ bridge | Microphone | ✅ | Partial | Partial | ✅ | Analyzer passes; full runner timed out | Pending | `voice_screen.dart`, `wake_word_service.dart`, `nimmy_controller.dart` | IN_PROGRESS |
 | Visible microphone foreground service | Android | — | — | — | ✅ | Microphone + foreground service + notification | — | — | — | ✅ structured errors | Android build/device pending | Pending | `NimmyForegroundService.kt`, `AndroidManifest.xml` | IN_PROGRESS |
+| Voice Transport: LiveKit room + agent | Voice Center | ✅ | ✅ new API routes ✅ | — | ✅ new routes | Microphone | ✅ | Partial | Partial | ✅ | Analyzer passes; full runner timed out | Pending | voice protocols, token issuance tests | IN_PROGRESS |
+| Voice Transport: on-device STT+TTS | Voice Center | ✅ | existing MVP path | ✅ existing MVP path | — | Microphone | ✅ | ✅ | Partial | — | ✅ (81) | Pending | voice_screen.dart, native bridge | IN_PROGRESS |
 
 > Phases 3–18 features will be added to this matrix as each phase begins.

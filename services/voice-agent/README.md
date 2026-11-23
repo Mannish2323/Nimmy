@@ -1,0 +1,98 @@
+# Nimmy Voice Agent (LiveKit)
+
+LiveKit Agents worker that gives Nimmy server-grade STT and TTS without moving
+any authority out of the app.
+
+```text
+Nimmy Flutter app
+  ├─ acquires a scoped LiveKit token from the AI brain
+  ├─ joins a per-session room and publishes the microphone
+  └─ sends/receives JSON on the `nimmy.voice` data topic
+        ↕
+LiveKit Cloud room
+        ↕
+This agent (Python)
+  ├─ LiveKit Inference STT  → transcript packets
+  ├─ LiveKit Inference TTS  ← exact text sent by the app
+  └─ no LLM, no database, no tools, no audit writes
+```
+
+## Why no LLM in the agent
+
+Nimmy already has one brain: the app's intent parser, confirmation gate, and
+`ToolRegistry`. Adding a second conversational LLM would bypass that pipeline
+and let the model mutate state directly. The agent therefore only transcribes
+and speaks. The app still runs:
+
+```text
+transcript → intent → confirmation → ToolRegistry → repository/audit → response text
+```
+
+## Configuration
+
+| Variable | Required | Default |
+|----------|----------|---------|
+| `LIVEKIT_URL` | yes | — |
+| `LIVEKIT_API_KEY` | yes | — |
+| `LIVEKIT_API_SECRET` | yes | — |
+| `NIMMY_VOICE_AGENT_NAME` | no | `nimmy-voice` |
+| `NIMMY_VOICE_STT_MODEL` | no | `assemblyai/assemblyai-stt-3-7-realtime-agent` |
+| `NIMMY_VOICE_STT_LANGUAGE` | no | `multi` |
+| `NIMMY_VOICE_TTS_MODEL` | no | `fishaudio/s2.1-pro` |
+| `NIMMY_VOICE_TTS_VOICE` | no | LiveKit Inference default voice |
+| `NIMMY_VOICE_LOG_LEVEL` | no | `INFO` |
+
+`LIVEKIT_API_SECRET` must never be shipped to Flutter or the web bundle. The
+mobile app only receives short-lived, per-session tokens from the AI brain.
+
+## Run
+
+```bash
+cd services/voice-agent
+python -m venv .venv
+. .venv/bin/activate
+pip install -r requirements.txt
+python -m app.agent dev
+```
+
+Then start a voice session from the app, or run with LiveKit Cloud:
+
+```bash
+lk agent create   # first deployment
+lk agent deploy   # later deployments
+```
+
+The worker registers as `nimmy-voice` and is only dispatched explicitly by the
+token issued from `POST /api/v1/voice/token` on the AI brain.
+
+## Protocol
+
+See `app/protocol.py` for the authoritative message contract and
+`docs/VOICE.md` for the full architecture and verification status.
+
+Client → agent:
+
+- `capture.start` `{request_id}`
+- `capture.stop` / `capture.cancel` `{request_id}`
+- `speak` `{request_id, text}` (text ≤ 1200 chars)
+- `speak.stop` `{request_id}`
+- `ping`
+
+Agent → client:
+
+- `transcript` `{request_id, text, final, language?}`
+- `speech.started` `{request_id}`
+- `speech.done` `{request_id, status}`
+- `state` `{value}`
+- `error` `{code, message, request_id?}`
+
+## Tests
+
+```bash
+cd services/voice-agent
+python -m pytest tests/ -v
+```
+
+The unit tests cover the dependency-free protocol/config layer. A live agent
+session requires LiveKit Cloud credentials and has not been verified in this
+repository yet.

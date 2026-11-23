@@ -15,8 +15,29 @@ services:
       - GEMINI_API_KEY=${GEMINI_API_KEY}
       - SUPABASE_URL=${SUPABASE_URL}
       - SUPABASE_KEY=${SUPABASE_KEY}
+      - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}
+      - LIVEKIT_URL=${LIVEKIT_URL}
+      - LIVEKIT_API_KEY=${LIVEKIT_API_KEY}
+      - LIVEKIT_API_SECRET=${LIVEKIT_API_SECRET}
+      - NIMMY_VOICE_AGENT_NAME=${NIMMY_VOICE_AGENT_NAME:-nimmy-voice}
+      - NIMMY_VOICE_ALLOW_LOCAL=${NIMMY_VOICE_ALLOW_LOCAL:-false}
     volumes:
       - ./services/ai-brain:/app
+    restart: unless-stopped
+
+  # 🎙️ LiveKit Voice Agent (STT/TTS transport only)
+  voice-agent:
+    build: ./services/voice-agent
+    container_name: nimmy-voice-agent
+    environment:
+      - LIVEKIT_URL=${LIVEKIT_URL}
+      - LIVEKIT_API_KEY=${LIVEKIT_API_KEY}
+      - LIVEKIT_API_SECRET=${LIVEKIT_API_SECRET}
+      - NIMMY_VOICE_AGENT_NAME=${NIMMY_VOICE_AGENT_NAME:-nimmy-voice}
+      - NIMMY_VOICE_STT_MODEL=${NIMMY_VOICE_STT_MODEL:-assemblyai/assemblyai-stt-3-7-realtime-agent}
+      - NIMMY_VOICE_STT_LANGUAGE=${NIMMY_VOICE_STT_LANGUAGE:-multi}
+      - NIMMY_VOICE_TTS_MODEL=${NIMMY_VOICE_TTS_MODEL:-fishaudio/s2.1-pro}
+      - NIMMY_VOICE_TTS_VOICE=${NIMMY_VOICE_TTS_VOICE:-fa4c9eb3dccc4806b382b40d61c6b10a}
     restart: unless-stopped
 
   # 🔵 Go API Gateway

@@ -22,6 +22,7 @@
 - [x] Android Gradle debug build pipeline verified (`build/app/outputs/flutter-apk/app-debug.apk` 211.7 MB built clean, exit code 0)
 - [x] Web Next.js 16.3.5 Turbopack production build verified (`npm run build`, exit code 0, 5/5 static pages)
 - [x] AI Brain test suite verified (13/13 tests passing in 0.161s in `services/ai-brain/tests/test_ai_brain.py`)
+- [x] Voice transport protocol + token tests scaffolded (16/16 in `tests/test_protocol.py`, 5/5 in `tests/test_voice_tokens.py`)
 - [ ] Integrate FastAPI AI brain with mobile app for Phase 5
 - [ ] Replace the partial FastAPI Gemini boundary with an authenticated provider adapter and application-owned tool proposal endpoint; no direct AI persistence or side effects.
 - [ ] Android device verification for notifications, voice, recording

@@ -25,14 +25,14 @@ class _VoiceScreenState extends State<VoiceScreen> {
   final _focusNode = FocusNode();
   bool _isListening = false;
   bool _finalTranscriptHandled = false;
-  VoiceService? _voiceService;
+  VoiceGateway? _voiceService;
   WakeWordService? _wakeWordService;
   StreamSubscription? _wakeSubscription;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _voiceService ??= context.read<VoiceService>();
+    _voiceService ??= context.read<VoiceGateway>();
     if (_wakeWordService == null) {
       _wakeWordService = context.read<WakeWordService>();
       _wakeSubscription = _wakeWordService!.detections.listen(_onWakeDetected);
@@ -44,6 +44,7 @@ class _VoiceScreenState extends State<VoiceScreen> {
   void dispose() {
     _voiceService?.cancelListening();
     _voiceService?.stopSpeaking();
+    _voiceService?.shutdown();
     _wakeSubscription?.cancel();
     _textController.dispose();
     _focusNode.dispose();
@@ -72,7 +73,7 @@ class _VoiceScreenState extends State<VoiceScreen> {
   }
 
   Future<void> _captureCommand({bool handsFree = false}) async {
-    final voice = context.read<VoiceService>();
+    final voice = context.read<VoiceGateway>();
     final controller = context.read<NimmyController>();
     _finalTranscriptHandled = false;
     if (mounted) setState(() => _isListening = true);
@@ -111,14 +112,14 @@ class _VoiceScreenState extends State<VoiceScreen> {
   }
 
   Future<void> _finishCapture(String text, {required bool handsFree}) async {
-    await context.read<VoiceService>().stopListening();
+    await context.read<VoiceGateway>().stopListening();
     if (mounted) setState(() => _isListening = false);
     await _submit(text, source: InteractionSource.voice);
     if (handsFree && mounted) await _wakeWordService!.resume();
   }
 
   Future<void> _toggleListening() async {
-    final voice = context.read<VoiceService>();
+    final voice = context.read<VoiceGateway>();
     final controller = context.read<NimmyController>();
     if (_isListening) {
       await voice.stopListening();
@@ -199,7 +200,7 @@ class _VoiceScreenState extends State<VoiceScreen> {
         if (!mounted || result == null) return;
         if (result.success) {
           controller.setOrbState(NimmyOrbState.speaking);
-          await context.read<VoiceService>().speak(result.message);
+          await context.read<VoiceGateway>().speak(result.message);
           if (mounted) controller.setOrbState(NimmyOrbState.success);
         }
         break;

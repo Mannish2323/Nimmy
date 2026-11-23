@@ -1,0 +1,6 @@
+# Nimmy LiveKit voice agent
+# Transport-only STT/TTS worker. No LLM, database, or tool authority.
+
+livekit-agents>=1.8.13,<2
+livekit-api>=2.0.1,<3
+python-dotenv>=1.1.0,<2

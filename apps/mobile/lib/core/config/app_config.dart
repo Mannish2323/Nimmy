@@ -4,6 +4,7 @@ class AppConfig {
     required this.supabaseAnonKey,
     required this.aiBaseUrl,
     required this.defaultTimezone,
+    required this.voiceTransport,
   });
 
   factory AppConfig.fromEnvironment() {
@@ -18,6 +19,10 @@ class AppConfig {
         'NIMMY_TIMEZONE',
         defaultValue: 'UTC',
       ),
+      voiceTransport: String.fromEnvironment(
+        'NIMMY_VOICE_TRANSPORT',
+        defaultValue: 'device',
+      ),
     );
   }
 
@@ -25,7 +30,11 @@ class AppConfig {
   final String supabaseAnonKey;
   final String aiBaseUrl;
   final String defaultTimezone;
+  final String voiceTransport;
 
   bool get hasSupabaseConfiguration =>
       supabaseUrl.trim().isNotEmpty && supabaseAnonKey.trim().isNotEmpty;
+
+  bool get usesLiveKitVoice =>
+      voiceTransport.trim().toLowerCase() == 'livekit';
 }

@@ -30,7 +30,7 @@
 | 3 | Tasks + Projects + Goals + Habits | IN_PROGRESS | Domain models, Hive boxes, Supabase repo, ToolRegistry (5 tools), intent parser, state controller, 4-tab UI, and tests verified passing; physical device verification pending |
 | 4 | Calendar + Reminders + Scheduling | IN_PROGRESS | `NimmyCalendarEvent` domain model, Hive & Supabase repos, 6 controlled tools, natural language intent parsing, glassmorphic `CalendarScreen`, `RemindersScreen` real reschedule flow, 81/81 tests passing; physical device notification verification pending |
 | 5 | AI Brain + Tool System | IN_PROGRESS | FastAPI service clean; `llm_engine.py` refactored to typed Tool Proposals with zero direct DB mutations; live integration test pending |
-| 6 | Voice + STT + TTS + Nimmy Orb | IN_PROGRESS | Native TTS & STT wired; `wakeword/nimmy.onnx` absent — wake-word non-functional; physical device unverified |
+| 6 | Voice + STT + TTS + Nimmy Orb | IN_PROGRESS | LiveKit agent scaffolded; Python protocol + token tests 16/16 passing; Flutter wiring not yet compiled; live agent session unverified on device. Native wake-word classifier absent. Local transport device mode works without network. LiveKit transport requires network & server-side token service. |
 | 7 | Memory + Learning + Corrections | NOT_STARTED | `save_memory` MVP tool exists; correction engine & user edit UI require integration |
 | 7B | Correction Engine | NOT_STARTED | Phase 7 |
 | 8 | Recording + Transcription + AI Summary | NOT_STARTED | AudioRecordingDaemon.kt exists; recording_processor.py exists; no lifecycle verification |

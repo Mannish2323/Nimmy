@@ -1,0 +1,474 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:livekit_client/livekit_client.dart' as lk;
+import 'package:uuid/uuid.dart';
+
+import '../../core/logging/nimmy_logger.dart';
+import '../../models/voice_interaction_state.dart';
+import 'voice_protocol.dart';
+import 'voice_service.dart';
+import 'voice_token_client.dart';
+
+/// LiveKit-backed implementation of [VoiceGateway].
+///
+/// The agent handles STT and TTS only. Final transcripts are passed to the
+/// existing Nimmy intent → confirmation → ToolRegistry pipeline unchanged, and
+/// the agent speaks only the exact response text the app provides.
+class LiveKitVoiceService implements VoiceGateway {
+  LiveKitVoiceService({
+    required VoiceTokenSource tokenSource,
+    lk.Room Function()? roomFactory,
+    this.connectTimeout = const Duration(seconds: 15),
+    this.speechTimeout = const Duration(seconds: 45),
+    this.finalTranscriptGrace = const Duration(milliseconds: 1200),
+  }) : _tokenSource = tokenSource,
+       _roomFactory = roomFactory ?? (() => lk.Room());
+
+  final VoiceTokenSource _tokenSource;
+  final lk.Room Function() _roomFactory;
+  final Duration connectTimeout;
+  final Duration speechTimeout;
+  final Duration finalTranscriptGrace;
+
+  lk.Room? _room;
+  lk.EventsListener<lk.RoomEvent>? _roomListener;
+  Future<void>? _connecting;
+  bool _connected = false;
+  bool _disposed = false;
+
+  bool _isListening = false;
+  bool _finalDelivered = false;
+  String? _captureRequestId;
+  String _partialTranscript = '';
+  TranscriptCallback? _onTranscript;
+  VoiceCaptureErrorCallback? _onError;
+  VoiceCaptureStatusCallback? _onStatus;
+
+  String? _speechRequestId;
+  Completer<bool>? _speechDone;
+
+  @override
+  bool get isListening => _isListening;
+
+  Future<bool> initialize() async {
+    try {
+      await _ensureConnected();
+      return true;
+    } on VoiceTokenException catch (error) {
+      NimmyLogger.warn(
+        'LiveKit voice initialization failed',
+        category: LogCategory.voice,
+        error: error,
+      );
+      return false;
+    }
+  }
+
+  @override
+  Future<VoiceCaptureStartResult> startCommandCapture({
+    required TranscriptCallback onTranscript,
+    required VoiceCaptureErrorCallback onError,
+    required VoiceCaptureStatusCallback onStatus,
+    VoiceSoundLevelCallback? onSoundLevel,
+    bool onDevice = false,
+    Duration listenFor = const Duration(seconds: 15),
+    Duration pauseFor = const Duration(seconds: 2),
+  }) async {
+    if (_isListening) {
+      return const VoiceCaptureStartResult(
+        VoiceCaptureStartStatus.alreadyListening,
+      );
+    }
+
+    _onTranscript = onTranscript;
+    _onError = onError;
+    _onStatus = onStatus;
+
+    try {
+      await _ensureConnected();
+    } on VoiceTokenException catch (error) {
+      final failure = VoiceCaptureError(
+        code: error.code == 'authentication_required'
+            ? VoiceFailureCode.micPermissionDenied
+            : VoiceFailureCode.networkError,
+        message: error.message,
+        permanent: error.code == 'authentication_required',
+      );
+      onError(failure);
+      return VoiceCaptureStartResult(
+        VoiceCaptureStartStatus.failed,
+        error: failure,
+      );
+    } catch (error) {
+      NimmyLogger.warn(
+        'LiveKit voice connection failed',
+        category: LogCategory.voice,
+        error: error,
+      );
+      const failure = VoiceCaptureError(
+        code: VoiceFailureCode.networkError,
+        message:
+            'Nimmy could not open the voice channel. Try again or type instead.',
+        permanent: false,
+      );
+      onError(failure);
+      return const VoiceCaptureStartResult(
+        VoiceCaptureStartStatus.failed,
+        error: failure,
+      );
+    }
+
+    _captureRequestId = const Uuid().v4();
+    _partialTranscript = '';
+    _finalDelivered = false;
+    _isListening = true;
+    await _publish(<String, Object?>{
+      'type': VoiceClientMessage.captureStart,
+      'request_id': _captureRequestId,
+    });
+    onStatus('listening');
+    return const VoiceCaptureStartResult(VoiceCaptureStartStatus.started);
+  }
+
+  @override
+  Future<void> stopListening() async {
+    if (!_isListening && _captureRequestId == null) return;
+    final requestId = _captureRequestId;
+    _isListening = false;
+    _onStatus?.call('notListening');
+    if (requestId != null) {
+      await _publish(<String, Object?>{
+        'type': VoiceClientMessage.captureStop,
+        'request_id': requestId,
+      });
+    }
+    final partial = _partialTranscript.trim();
+    if (partial.isNotEmpty && !_finalDelivered) {
+      unawaited(_deliverFinalAfterGrace(requestId, partial));
+    }
+  }
+
+  @override
+  Future<void> cancelListening() async {
+    final requestId = _captureRequestId;
+    _captureRequestId = null;
+    _isListening = false;
+    _finalDelivered = true;
+    _partialTranscript = '';
+    if (requestId != null) {
+      await _publish(<String, Object?>{
+        'type': VoiceClientMessage.captureCancel,
+        'request_id': requestId,
+      });
+    }
+  }
+
+  @override
+  Future<bool> speak(String text) async {
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) return false;
+
+    try {
+      await _ensureConnected();
+    } on VoiceTokenException catch (error) {
+      NimmyLogger.warn(
+        'LiveKit speech connection failed',
+        category: LogCategory.voice,
+        error: error,
+      );
+      return false;
+    } catch (error) {
+      NimmyLogger.warn(
+        'LiveKit speech connection failed',
+        category: LogCategory.voice,
+        error: error,
+      );
+      return false;
+    }
+
+    final clipped = trimmed.length > VoiceProtocol.maxSpeakChars
+        ? trimmed.substring(0, VoiceProtocol.maxSpeakChars)
+        : trimmed;
+    final requestId = const Uuid().v4();
+    final completer = Completer<bool>();
+
+    final previous = _speechDone;
+    if (previous != null && !previous.isCompleted) previous.complete(false);
+
+    _speechRequestId = requestId;
+    _speechDone = completer;
+    await _publish(<String, Object?>{
+      'type': VoiceClientMessage.speak,
+      'request_id': requestId,
+      'text': clipped,
+    });
+    _onStatus?.call('speaking');
+
+    try {
+      return await completer.future.timeout(speechTimeout);
+    } on TimeoutException {
+      if (identical(_speechDone, completer)) {
+        _speechDone = null;
+        _speechRequestId = null;
+      }
+      await _publish(<String, Object?>{
+        'type': VoiceClientMessage.speakStop,
+        'request_id': requestId,
+      });
+      return false;
+    }
+  }
+
+  @override
+  Future<void> stopSpeaking() async {
+    final requestId = _speechRequestId;
+    final completer = _speechDone;
+    _speechDone = null;
+    _speechRequestId = null;
+    if (completer != null && !completer.isCompleted) completer.complete(false);
+    if (requestId != null) {
+      await _publish(<String, Object?>{
+        'type': VoiceClientMessage.speakStop,
+        'request_id': requestId,
+      });
+    }
+  }
+
+  @override
+  Future<void> shutdown() async {
+    if (_disposed) return;
+    _disposed = true;
+    _isListening = false;
+    _captureRequestId = null;
+    final completer = _speechDone;
+    _speechDone = null;
+    _speechRequestId = null;
+    if (completer != null && !completer.isCompleted) completer.complete(false);
+    await _disconnectRoom();
+    _tokenSource.close();
+  }
+
+  // -- connection ---------------------------------------------------------
+
+  Future<void> _ensureConnected() {
+    if (_disposed) {
+      return Future<void>.error(
+        const VoiceTokenException(
+          'The voice channel has been closed.',
+          code: 'closed',
+        ),
+      );
+    }
+    if (_connected) return Future<void>.value();
+    final inFlight = _connecting;
+    if (inFlight != null) return inFlight;
+
+    final future = _connect();
+    _connecting = future;
+    return future.whenComplete(() => _connecting = null);
+  }
+
+  Future<void> _connect() async {
+    await _disconnectRoom();
+    final credentials = await _tokenSource.fetch();
+    if (credentials.isExpired) {
+      throw const VoiceTokenException(
+        'The voice session token expired before connecting.',
+        code: 'token_expired',
+      );
+    }
+
+    final room = _roomFactory();
+    final listener = room.createListener()
+      ..on<lk.DataReceivedEvent>((event) {
+        if (event.topic != VoiceProtocol.topic) return;
+        _handleServerPacket(event.data);
+      })
+      ..on<lk.RoomDisconnectedEvent>((event) => _handleDisconnected());
+
+    _room = room;
+    _roomListener = listener;
+
+    try {
+      await room.connect(credentials.url, credentials.token).timeout(
+        connectTimeout,
+      );
+      final local = room.localParticipant;
+      if (local == null) {
+        throw StateError('LiveKit room has no local participant.');
+      }
+      await local.setMicrophoneEnabled(true);
+      _connected = true;
+      NimmyLogger.info(
+        'LiveKit voice channel connected',
+        category: LogCategory.voice,
+        context: {'room': credentials.room},
+      );
+    } on TimeoutException {
+      await _disconnectRoom();
+      throw const VoiceTokenException(
+        'Timed out connecting to the voice channel.',
+        code: 'connect_timeout',
+      );
+    } catch (error) {
+      await _disconnectRoom();
+      NimmyLogger.warn(
+        'LiveKit room connection failed',
+        category: LogCategory.voice,
+        error: error,
+      );
+      throw const VoiceTokenException(
+        'Could not connect to the voice channel.',
+        code: 'connect_failed',
+      );
+    }
+  }
+
+  Future<void> _disconnectRoom() async {
+    _connected = false;
+    final listener = _roomListener;
+    _roomListener = null;
+    final room = _room;
+    _room = null;
+    listener?.dispose();
+    if (room == null) return;
+    try {
+      await room.disconnect();
+    } catch (error) {
+      NimmyLogger.warn(
+        'LiveKit room disconnect failed',
+        category: LogCategory.voice,
+        error: error,
+      );
+    }
+    try {
+      await room.dispose();
+    } catch (error) {
+      NimmyLogger.warn(
+        'LiveKit room dispose failed',
+        category: LogCategory.voice,
+        error: error,
+      );
+    }
+  }
+
+  void _handleDisconnected() {
+    _connected = false;
+    final wasListening = _isListening;
+    _isListening = false;
+    _onStatus?.call('disconnected');
+    final speech = _speechDone;
+    _speechDone = null;
+    _speechRequestId = null;
+    if (speech != null && !speech.isCompleted) speech.complete(false);
+    if (wasListening) {
+      _onError?.call(
+        const VoiceCaptureError(
+          code: VoiceFailureCode.networkError,
+          message:
+              'The voice connection dropped. Tap the microphone to reconnect, or type instead.',
+          permanent: false,
+        ),
+      );
+    }
+  }
+
+  // -- packets ------------------------------------------------------------
+
+  Future<void> _publish(Map<String, Object?> message) async {
+    final room = _room;
+    final local = room?.localParticipant;
+    if (local == null) return;
+    final payload = Uint8List.fromList(
+      utf8.encode(VoiceProtocol.encode(message)),
+    );
+    try {
+      await local.publishData(
+        payload,
+        reliable: true,
+        topic: VoiceProtocol.topic,
+      );
+    } catch (error) {
+      NimmyLogger.warn(
+        'LiveKit voice packet publish failed',
+        category: LogCategory.voice,
+        error: error,
+      );
+    }
+  }
+
+  void _handleServerPacket(List<int> bytes) {
+    final message = VoiceProtocol.decode(bytes);
+    if (message == null) return;
+    final type = VoiceProtocol.stringField(message, 'type');
+    switch (type) {
+      case VoiceServerMessage.transcript:
+        _handleTranscript(message);
+        break;
+      case VoiceServerMessage.speechDone:
+        _handleSpeechDone(message);
+        break;
+      case VoiceServerMessage.speechStarted:
+        _onStatus?.call('speaking');
+        break;
+      case VoiceServerMessage.state:
+        final value = VoiceProtocol.stringField(message, 'value');
+        if (value != null) _onStatus?.call(value);
+        break;
+      case VoiceServerMessage.error:
+        final text =
+            VoiceProtocol.stringField(message, 'message') ??
+            'The voice service reported an error.';
+        _onError?.call(
+          VoiceCaptureError(
+            code: VoiceFailureCode.unknown,
+            message: text,
+            permanent: false,
+          ),
+        );
+        break;
+    }
+  }
+
+  void _handleTranscript(Map<String, Object?> message) {
+    final requestId = VoiceProtocol.stringField(message, 'request_id');
+    if (requestId == null || requestId != _captureRequestId) return;
+    final text = VoiceProtocol.stringField(message, 'text') ?? '';
+    if (text.isNotEmpty) _partialTranscript = text;
+    final isFinal = VoiceProtocol.boolField(message, 'final') ?? false;
+    _onTranscript?.call(
+      text.isEmpty ? _partialTranscript : text,
+      isFinal,
+    );
+    if (isFinal) {
+      _finalDelivered = true;
+      _isListening = false;
+    }
+  }
+
+  void _handleSpeechDone(Map<String, Object?> message) {
+    final requestId = VoiceProtocol.stringField(message, 'request_id');
+    if (requestId == null || requestId != _speechRequestId) return;
+    final status = VoiceProtocol.stringField(message, 'status') ?? 'error';
+    final completer = _speechDone;
+    _speechDone = null;
+    _speechRequestId = null;
+    if (completer != null && !completer.isCompleted) {
+      completer.complete(status == 'completed');
+    }
+    _onStatus?.call('idle');
+  }
+
+  Future<void> _deliverFinalAfterGrace(
+    String? requestId,
+    String text,
+  ) async {
+    await Future<void>.delayed(finalTranscriptGrace);
+    if (_finalDelivered || _captureRequestId != requestId) return;
+    _finalDelivered = true;
+    _isListening = false;
+    _onTranscript?.call(text, true);
+  }
+}
