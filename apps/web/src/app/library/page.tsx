@@ -14,6 +14,7 @@ import {
   Folder,
   Star,
 } from "lucide-react";
+import { JadugarButton, JadugarCard } from "@/components/JadugarComponents";
 
 export default function MyLibrary() {
   const [memories, setMemories] = useState<MemoryNode[]>([]);
@@ -89,12 +90,11 @@ export default function MyLibrary() {
           </div>
         </div>
 
-        {/* Empty State */}
         {isLoading ? (
           <div className="flex flex-col items-center justify-center h-64 text-center">
             <Wand2 className="w-8 h-8 text-magical-purple mb-4 animate-float" />
             <p className="text-midnight-purple text-sm font-medium">
-              Nimmy is gathering your memories...
+              Nimmy is gathering your memories…
             </p>
           </div>
         ) : filteredMemories.length === 0 ? (
@@ -114,10 +114,11 @@ export default function MyLibrary() {
             </Link>
           </div>
         ) : (
-          {/* Memories Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredMemories.map((memory) => {
-              const colorClass = categoryColors[memory.category] || "border-magical-purple/30 text-magical-purple";
+              const colorClass =
+                categoryColors[memory.category] ||
+                "border-magical-purple/30 text-magical-purple";
               return (
                 <div
                   key={memory.id}

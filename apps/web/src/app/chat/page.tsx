@@ -281,7 +281,6 @@ export default function AIChat() {
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Ask Nimmy anything..."
                 rows={1}
-                maxRows={4}
                 className="flex-1 resize-none bg-transparent border-none text-midnight-purple placeholder-text-midnight-purple/50 text-sm font-medium focus:ring-0 outline-none min-h-[48px]"
               />
               <button

@@ -11,9 +11,9 @@ import {
   BookOpen,
   Languages,
   HelpCircle,
-  Summarize,
   Star,
 } from "lucide-react";
+import { motion } from "framer-motion";
 
 export default function MagicToolsScreen() {
   const tools = [

@@ -23,6 +23,7 @@ import {
   Users,
   CreditCard,
   HelpCircle,
+  Star,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { JadugarMascot, MagicalVoiceOrb, JadugarStatusBadge, MagicalStarsBackground, WandGlow, JadugarButton, JadugarCard } from "@/components/JadugarComponents";
