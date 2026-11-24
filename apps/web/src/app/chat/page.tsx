@@ -13,15 +13,19 @@ import {
   MessageCircle,
   Loader2,
   X,
+  Mic,
+  MicOff,
 } from "lucide-react";
 import { sendChatMessage } from "@/lib/api";
 import type { ChatMessage } from "@/lib/api";
+import { JadugarButton, JadugarCard } from "@/components/JadugarComponents";
 
 export default function AIChat() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [sessionId] = useState(() => `web-${Date.now()}`);
+  const [isListening, setIsListening] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -147,6 +151,10 @@ export default function AIChat() {
     }
   };
 
+  const handleToggleListening = () => {
+    setIsListening(!isListening);
+  };
+
   return (
     <div className="relative min-h-screen flex flex-col bg-midnight-purple text-cream-paper overflow-hidden magical-canvas">
       <Link href="/" className="fixed top-4 left-4 z-50">
@@ -267,14 +275,28 @@ export default function AIChat() {
         {/* Input Area */}
         <div className="mt-6 rounded-2xl border border-magical-purple/30 bg-cream-paper p-3 shadow-lg shadow-magical-purple/10">
           <form onSubmit={sendMessage} className="flex items-end gap-3">
-            <textarea
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask Nimmy anything..."
-              rows={1}
-              maxRows={4}
-              className="flex-1 resize-none bg-transparent border-none text-midnight-purple placeholder-text-midnight-purple/50 text-sm font-medium focus:ring-0 outline-none min-h-[48px]"
-            />
+            <div className="relative flex-1">
+              <textarea
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="Ask Nimmy anything..."
+                rows={1}
+                maxRows={4}
+                className="flex-1 resize-none bg-transparent border-none text-midnight-purple placeholder-text-midnight-purple/50 text-sm font-medium focus:ring-0 outline-none min-h-[48px]"
+              />
+              <button
+                type="button"
+                onClick={handleToggleListening}
+                className="absolute right-3 top-3 p-2 rounded-lg hover:bg-magical-purple/20 transition-colors"
+                title={isListening ? "Stop listening" : "Start listening"}
+              >
+                {isListening ? (
+                  <MicOff className="w-4 h-4 text-pink" />
+                ) : (
+                  <Mic className="w-4 h-4 text-magical-purple" />
+                )}
+              </button>
+            </div>
             <button
               type="submit"
               disabled={isSending || !input.trim()}

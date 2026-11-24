@@ -25,10 +25,12 @@ import {
   HelpCircle,
 } from "lucide-react";
 import { motion } from "framer-motion";
+import { JadugarMascot, MagicalVoiceOrb, JadugarStatusBadge, MagicalStarsBackground, WandGlow, JadugarButton, JadugarCard } from "@/components/JadugarComponents";
 
 export default function Home() {
   const [orbState, setOrbState] = useState<OrbState>("idle");
   const [simulatedPrompt, setSimulatedPrompt] = useState<string | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
 
   const samplePrompts = [
     {
@@ -84,7 +86,7 @@ export default function Home() {
               {/* CTA Action Buttons */}
               <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
                 <Link
-                  href="/dashboard"
+                  href="/chat"
                   id="hero-launch-dashboard-btn"
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl text-sm font-bold text-midnight-purple bg-gradient-to-r from-golden-accent via-soft-pink to-magical-purple hover:from-soft-pink hover:to-magical-purple shadow-xl shadow-magical-purple/30 hover:shadow-magical-purple/50 transition-all duration-200 cursor-pointer font-magical"
                 >
@@ -336,7 +338,7 @@ export default function Home() {
                   <span className="text-xs font-bold text-midnight-purple uppercase tracking-wider">Pro</span>
                 </div>
                 <div className="text-4xl font-bold text-midnight-purple mb-4 font-magical">
-                  ₹99 <span className="text-lg text-midnight-purple/60">/month</span>
+                  ₹299 <span className="text-lg text-midnight-purple/60">/month</span>
                 </div>
                 <ul className="space-y-3 mb-8">
                   <li className="flex items-center gap-2 text-midnight-purple/80 text-sm">
@@ -376,7 +378,7 @@ export default function Home() {
                   <span className="text-xs font-bold text-midnight-purple uppercase tracking-wider">Ultimate</span>
                 </div>
                 <div className="text-4xl font-bold text-midnight-purple mb-4 font-magical">
-                  ₹299 <span className="text-lg text-midnight-purple/60">/month</span>
+                  ₹999 <span className="text-lg text-midnight-purple/60">/month</span>
                 </div>
                 <ul className="space-y-3 mb-8">
                   <li className="flex items-center gap-2 text-midnight-purple/80 text-sm">
@@ -387,7 +389,7 @@ export default function Home() {
                     <CheckCircle2 className="w-3 h-3 text-magical-purple" />
                     Highest usage limits
                   </li>
-                    <li className="flex items-center gap-2 text-midnight-purple/80 text-sm">
+                  <li className="flex items-center gap-2 text-midnight-purple/80 text-sm">
                     <CheckCircle2 className="w-3 h-3 text-magical-purple" />
                     Priority processing
                   </li>

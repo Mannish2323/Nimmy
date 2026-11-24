@@ -1,5 +1,33 @@
 @import "tailwindcss";
 
+@theme {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-elevated: var(--card-elevated);
+  --color-card-border: var(--card-border);
+  --color-magical-purple: var(--magical-purple);
+  --color-shadow-magical-purple: var(--magical-purple);
+  --color-lavender: var(--lavender);
+  --color-shadow-lavender: var(--lavender);
+  --color-soft-pink: var(--soft-pink);
+  --color-cream-paper: var(--cream-paper);
+  --color-midnight-purple: var(--midnight-purple);
+  --color-shadow-midnight-purple: var(--midnight-purple);
+  --color-golden-accent: var(--golden-accent);
+  --color-shadow-golden-accent: var(--golden-accent);
+  --color-soft-white: var(--soft-white);
+  --color-ghibli-amber: var(--ghibli-amber);
+  --color-ghibli-lantern: var(--ghibli-lantern);
+  --color-ghibli-meadow: var(--ghibli-meadow);
+  --color-ghibli-sky: var(--ghibli-sky);
+  --color-ghibli-parchment: var(--ghibli-parchment);
+  --color-nimmy-purple: var(--nimmy-purple);
+  --color-nimmy-cyan: var(--nimmy-cyan);
+  --color-nimmy-emerald: var(--nimmy-emerald);
+  --color-nimmy-amber: var(--nimmy-amber);
+}
+
 :root {
   /* 🪄 Jadugar Nimmy AI — Magical Brand Palette */
   --background: #24163F;
