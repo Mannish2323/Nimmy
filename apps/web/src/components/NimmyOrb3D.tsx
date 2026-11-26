@@ -248,6 +248,14 @@ export default function NimmyOrb3D({
 
       const speed = config.speed;
 
+      const isAwake =
+        stateRef.current === "listening" ||
+        stateRef.current === "speaking" ||
+        stateRef.current === "thinking";
+
+      // Dynamically adjust particle size on awake command
+      particleMat.size = isAwake ? 0.125 : 0.085;
+
       for (let i = 0; i < particleCount; i++) {
         const ox = originalPositions[i * 3];
         const oy = originalPositions[i * 3 + 1];
@@ -255,22 +263,38 @@ export default function NimmyOrb3D({
         const offset = phaseOffsets[i];
 
         // Fluid undulating harmonic wave displacement
-        const wave = Math.sin(time * 2.4 * speed + offset) * 0.12 * currentScale;
-        const wave2 = Math.cos(time * 1.8 * speed + ox * 2.0) * 0.08;
+        const wave = Math.sin(time * 2.4 * speed + offset) * 0.14 * currentScale;
+        const wave2 = Math.cos(time * 1.8 * speed + ox * 2.0) * 0.09;
 
-        const dynamicR = currentScale + wave + wave2;
+        // Floating particle beam vertical drift on awake command
+        const upwardFloat = isAwake
+          ? Math.sin(time * 2.5 + offset * 2.0) * 0.28 + (Math.cos(time * 1.5 + ox) * 0.15)
+          : 0.0;
+
+        // Beam particle outward flare for a subset of particles
+        const beamBurst = (isAwake && i % 4 === 0)
+          ? 1.35 + Math.sin(time * 4.0 + offset) * 0.25
+          : 1.0;
+
+        const dynamicR = (currentScale + wave + wave2) * beamBurst;
 
         currentPos[i * 3] = ox * dynamicR;
-        currentPos[i * 3 + 1] = oy * dynamicR;
+        currentPos[i * 3 + 1] = (oy * dynamicR) + upwardFloat;
         currentPos[i * 3 + 2] = oz * dynamicR;
 
-        // Dynamic color breathing
+        // Dynamic color breathing & golden beam sparkle
         const rColor = (colorAttr.array as Float32Array);
         const lerpFactor = (Math.sin(time * speed + offset) + 1) / 2;
         const col = targetColorA.clone().lerp(targetColorB, lerpFactor);
-        rColor[i * 3] = col.r;
-        rColor[i * 3 + 1] = col.g;
-        rColor[i * 3 + 2] = col.b;
+
+        // Extra golden beam sparkle for awake particles
+        if (isAwake && i % 5 === 0) {
+          col.addScalar(0.2);
+        }
+
+        rColor[i * 3] = Math.min(col.r, 1.0);
+        rColor[i * 3 + 1] = Math.min(col.g, 1.0);
+        rColor[i * 3 + 2] = Math.min(col.b, 1.0);
       }
 
       posAttr.needsUpdate = true;

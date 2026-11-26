@@ -341,40 +341,28 @@ class _VoiceScreenState extends State<VoiceScreen> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      // Magical mascot + orb combined
+                      // Floating beam particle orb hero
                       Stack(
                         alignment: Alignment.center,
                         children: [
                           // Floating stars behind
-                          const MagicalStarsBackground(starCount: 10),
-                          // Wand glow when speaking/listening
+                          const MagicalStarsBackground(starCount: 14),
+                          // Luminous bloom when active
                           if (orbState == NimmyOrbState.speaking ||
-                              orbState == NimmyOrbState.listening)
+                              orbState == NimmyOrbState.listening ||
+                              orbState == NimmyOrbState.wakeDetected)
                             WandGlow(
                               active: true,
                               glowColor: orbState == NimmyOrbState.speaking
                                   ? JadugarColors.softPink
                                   : JadugarColors.purpleGlow,
                             ),
-                          // Magical voice orb
+                          // Full Floating Beam Particle Orb
                           MagicalVoiceOrb(
-                            size: 220,
+                            size: 240,
                             state: orbState,
                             onTap: controller.isBusy ? null : _toggleListening,
                             audioLevel: _isListening ? 0.72 : 0.28,
-                          ),
-                          // Mascot overlay at bottom of orb
-                          Positioned(
-                            top: 220 * 0.55,
-                            child: NimmyMascot(
-                              expression: mascotExpression,
-                              pose: JadugarMascotPose.holdingWand,
-                              size: 110,
-                              animating: isAnimating,
-                              onTap: controller.isBusy
-                                  ? null
-                                  : _toggleListening,
-                            ),
                           ),
                         ],
                       ),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../features/nimmy_orb/nimmy_orb_widget.dart';
+
 /// 🪄 JADUGAR NIMMY AI — Magical Design System
 ///
 /// New magical theme layered on top of existing Nimmy architecture.
@@ -1001,8 +1003,8 @@ class _MagicalLoadingAnimationState extends State<MagicalLoadingAnimation>
   }
 }
 
-/// Voice-reactive orb — replaces the simple orb with magical Nimmy
-class MagicalVoiceOrb extends StatefulWidget {
+/// Voice-reactive orb — features full floating beam particles, glowing atmosphere, and responsive dynamics
+class MagicalVoiceOrb extends StatelessWidget {
   final NimmyOrbState state;
   final double size;
   final VoidCallback? onTap;
@@ -1017,205 +1019,13 @@ class MagicalVoiceOrb extends StatefulWidget {
   });
 
   @override
-  State<MagicalVoiceOrb> createState() => _MagicalVoiceOrbState();
-}
-
-class _MagicalVoiceOrbState extends State<MagicalVoiceOrb>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _pulseController;
-  late final Animation<double> _pulse;
-  late final AnimationController _spinController;
-  late final Animation<double> _spin;
-
-  @override
-  void initState() {
-    super.initState();
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 3),
-    );
-    _pulse = Tween<double>(begin: 0.9, end: 1.1).animate(
-      CurvedAnimation(parent: _pulseController, curve: Curves.easeInOutSine),
-    );
-    _spinController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 4),
-    );
-    _spin = Tween<double>(begin: 0, end: 6.28318).animate(
-      CurvedAnimation(parent: _spinController, curve: Curves.linear),
-    );
-
-    _updateAnimation(widget.state);
-  }
-
-  @override
-  void didUpdateWidget(covariant MagicalVoiceOrb oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.state != widget.state) {
-      _updateAnimation(widget.state);
-    }
-  }
-
-  void _updateAnimation(NimmyOrbState state) {
-    switch (state) {
-      case NimmyOrbState.idle:
-      case NimmyOrbState.success:
-      case NimmyOrbState.error:
-        _pulseController.stop();
-        _spinController.stop();
-        break;
-      case NimmyOrbState.listening:
-      case NimmyOrbState.wakeDetected:
-        _pulseController.repeat(reverse: true);
-        break;
-      case NimmyOrbState.transcribing:
-      case NimmyOrbState.thinking:
-      case NimmyOrbState.confirmation:
-      case NimmyOrbState.executing:
-        _pulseController.stop();
-        _spinController.repeat();
-        break;
-      case NimmyOrbState.speaking:
-        _pulseController.repeat(reverse: true);
-        _spinController.repeat();
-        break;
-      case NimmyOrbState.cancelled:
-      case NimmyOrbState.offline:
-        _pulseController.stop();
-        _spinController.stop();
-        break;
-    }
-  }
-
-  Color _stateColor() {
-    switch (widget.state) {
-      case NimmyOrbState.idle:
-        return JadugarColors.midnightPurple;
-      case NimmyOrbState.listening:
-        return JadugarColors.magicalPurple;
-      case NimmyOrbState.wakeDetected:
-        return JadugarColors.goldenAccent;
-      case NimmyOrbState.transcribing:
-      case NimmyOrbState.thinking:
-      case NimmyOrbState.confirmation:
-      case NimmyOrbState.executing:
-        return JadugarColors.lavender;
-      case NimmyOrbState.speaking:
-        return JadugarColors.softPink;
-      case NimmyOrbState.success:
-        return JadugarColors.goldenAccent;
-      case NimmyOrbState.error:
-        return Colors.redAccent;
-      case NimmyOrbState.cancelled:
-        return JadugarColors.midnightPurple;
-      case NimmyOrbState.offline:
-        return Colors.grey;
-    }
-  }
-
-  @override
-  void dispose() {
-    _pulseController.dispose();
-    _spinController.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final color = _stateColor();
-
-    return GestureDetector(
-      onTap: widget.onTap,
-      child: AnimatedBuilder(
-        animation: Listenable.merge([_pulse, _spin]),
-        builder: (context, child) {
-          return Container(
-            width: widget.size,
-            height: widget.size,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: RadialGradient(
-                colors: [
-                  color.withValues(alpha: 0.1),
-                  color.withValues(alpha: 0.4),
-                  color.withValues(alpha: 0.8),
-                ],
-                stops: const [0.4, 0.7, 1.0],
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: color.withValues(alpha: 0.35),
-                  blurRadius: widget.state == NimmyOrbState.listening ||
-                          widget.state == NimmyOrbState.speaking
-                      ? 30
-                      : 15,
-                  spreadRadius: widget.state == NimmyOrbState.listening ||
-                          widget.state == NimmyOrbState.speaking
-                      ? 4
-                      : 0,
-                ),
-              ],
-            ),
-            child: Transform.rotate(
-              angle: widget.state == NimmyOrbState.speaking ||
-                      widget.state == NimmyOrbState.thinking
-                  ? _spin.value
-                  : 0,
-              child: Center(
-                child: Container(
-                  width: widget.size * 0.5,
-                  height: widget.size * 0.5,
-                  decoration: BoxDecoration(
-                    color: JadugarColors.creamPaper,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.1),
-                        blurRadius: 4,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: Icon(
-                    _stateIcon(),
-                    color: color,
-                    size: widget.size * 0.22,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        },
-      ),
+    return NimmyOrbWidget(
+      size: size,
+      state: state,
+      onTap: onTap,
+      audioLevel: audioLevel,
     );
-  }
-
-  IconData _stateIcon() {
-    switch (widget.state) {
-      case NimmyOrbState.idle:
-        return Icons.circle;
-      case NimmyOrbState.listening:
-      case NimmyOrbState.wakeDetected:
-        return Icons.mic_rounded;
-      case NimmyOrbState.transcribing:
-        return Icons.transcribe_rounded;
-      case NimmyOrbState.thinking:
-        return Icons.psychology_rounded;
-      case NimmyOrbState.confirmation:
-        return Icons.check_circle_outline_rounded;
-      case NimmyOrbState.executing:
-        return Icons.build_rounded;
-      case NimmyOrbState.speaking:
-        return Icons.chat_bubble_rounded;
-      case NimmyOrbState.success:
-        return Icons.emoji_events_rounded;
-      case NimmyOrbState.error:
-        return Icons.error_outline_rounded;
-      case NimmyOrbState.cancelled:
-        return Icons.cancel_outlined;
-      case NimmyOrbState.offline:
-        return Icons.wifi_off_rounded;
-    }
   }
 }
 
