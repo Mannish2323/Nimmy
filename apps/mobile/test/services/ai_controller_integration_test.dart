@@ -90,9 +90,16 @@ void main() {
     expect(controller.pendingProposal!.toolName, 'create_reminder');
     expect((await repository.listReminders()).isEmpty, isTrue);
 
-    final exec = await controller.confirmPending();
+    final pending = controller.pendingProposal!;
+    final revised = CreateReminderInput(title: 'Refill bottle',
+      scheduledAt: DateTime.parse(futureIso).add(const Duration(minutes: 15)),
+      timezone: 'Asia/Kolkata');
+    final exec = await controller.confirmPending(expectedProposal: pending,
+      reviewedReminder: revised);
     expect(exec?.success, isTrue);
-    expect((await repository.listReminders()).length, 1);
+    final saved = (await repository.listReminders()).single;
+    expect(saved.title, revised.title);
+    expect(saved.scheduledAt.isAtSameMomentAs(revised.scheduledAt), isTrue);
   });
 
   test('NimmyController falls back to Hinglish local parser when AI Brain throws', () async {

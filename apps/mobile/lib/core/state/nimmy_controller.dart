@@ -669,9 +669,17 @@ class NimmyController extends ChangeNotifier {
 
   Future<ToolExecutionResult?> confirmPending({
     Map<String, dynamic> auditMetadata = const {},
+    ToolProposal? expectedProposal,
+    CreateReminderInput? reviewedReminder,
   }) async {
-    final proposal = _pendingProposal;
-    if (proposal == null || _isBusy) return null;
+    final pending = _pendingProposal;
+    if (pending == null || _isBusy ||
+        (expectedProposal != null && !identical(expectedProposal, pending))) return null;
+    if (reviewedReminder != null && (expectedProposal == null || pending.input is! CreateReminderInput)) return null;
+    final proposal = reviewedReminder == null ? pending : ToolProposal(
+      requestId: pending.requestId, intent: pending.intent, toolName: pending.toolName,
+      input: reviewedReminder, source: pending.source, originalText: pending.originalText,
+    );
 
     _isBusy = true;
     _orbState = NimmyOrbState.executing;

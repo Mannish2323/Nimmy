@@ -78,7 +78,8 @@ class NimmyRouter {
         ),
       ),
 
-      _modalRoute('/voice', const VoiceScreen()),
+      GoRoute(path: '/voice', parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, state) => VoiceScreen(compose: state.uri.queryParameters['compose'])),
       _modalRoute('/reminders', const RemindersScreen()),
       _modalRoute('/audit', const AuditScreen()),
       _modalRoute('/permissions', const PermissionCenterScreen()),

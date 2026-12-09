@@ -5,16 +5,19 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/state/nimmy_controller.dart';
-import '../../core/theme/jadugar_theme.dart';
+import '../../widgets/paper_surface.dart';
+import '../../widgets/reminder_review.dart';
+import '../../models/tool_action.dart';
 import '../../models/reminder.dart';
 import '../../services/permissions/permission_service.dart';
 import '../../services/voice/voice_service.dart';
 import '../../services/voice/wake_word_service.dart';
 import '../../widgets/confirmation_sheet.dart';
-import '../nimmy_orb/nimmy_orb_widget.dart';
+import '../../models/nimmy_state.dart';
 
 class VoiceScreen extends StatefulWidget {
-  const VoiceScreen({super.key});
+  const VoiceScreen({super.key, this.compose});
+  final String? compose;
 
   @override
   State<VoiceScreen> createState() => _VoiceScreenState();
@@ -28,6 +31,26 @@ class _VoiceScreenState extends State<VoiceScreen> {
   VoiceGateway? _voiceService;
   WakeWordService? _wakeWordService;
   StreamSubscription? _wakeSubscription;
+
+  bool _typing = false;
+  double _level = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    final prefix = switch (widget.compose) {
+      'reminder' => 'Remind me ',
+      'memory' => 'Remember that ',
+      _ => '',
+    };
+    if (prefix.isNotEmpty) {
+      _typing = true;
+      _textController.value = TextEditingValue(
+        text: prefix,
+        selection: TextSelection.collapsed(offset: prefix.length),
+      );
+    }
+  }
 
   @override
   void didChangeDependencies() {
@@ -98,7 +121,15 @@ class _VoiceScreenState extends State<VoiceScreen> {
         if (handsFree) unawaited(_wakeWordService!.resume());
       },
       onStatus: (_) {},
-      onSoundLevel: (level) {},
+      onSoundLevel: (level) {
+        if (mounted &&
+            level.isFinite &&
+            !MediaQuery.disableAnimationsOf(context)) {
+          setState(
+            () => _level = (level.abs() / 40).clamp(0.0, 1.0).toDouble(),
+          );
+        }
+      },
     );
     if (!mounted || result.started) return;
     setState(() => _isListening = false);
@@ -113,7 +144,8 @@ class _VoiceScreenState extends State<VoiceScreen> {
 
   Future<void> _finishCapture(String text, {required bool handsFree}) async {
     await context.read<VoiceGateway>().stopListening();
-    if (mounted) setState(() => _isListening = false);
+    if (!mounted) return;
+    setState(() => _isListening = false);
     await _submit(text, source: InteractionSource.voice);
     if (handsFree && mounted) await _wakeWordService!.resume();
   }
@@ -140,44 +172,15 @@ class _VoiceScreenState extends State<VoiceScreen> {
     if (permission != NimmyPermissionStatus.allowed) {
       controller.setOrbState(
         NimmyOrbState.error,
-        message:
-            'Microphone access is off. You can type instead or enable it in Permissions.',
+        message: 'Microphone access is off. You can type instead or enable it in Permissions.',
       );
       return;
     }
 
-    final started = (await voice.startCommandCapture(
-      onTranscript: (text, isFinal) {
-        if (!mounted) return;
-        setState(() {
-          _textController.text = text;
-          _textController.selection = TextSelection.collapsed(
-            offset: _textController.text.length,
-          );
-        });
-        if (isFinal && !_finalTranscriptHandled) {
-          _finalTranscriptHandled = true;
-          unawaited(_finishCapture(text, handsFree: false));
-        }
-      },
-      onError: (error) =>
-          controller.setOrbState(NimmyOrbState.error, message: error.message),
-      onStatus: (_) {},
-    )).started;
-    if (!mounted) return;
-    if (!started) {
-      controller.setOrbState(
-        NimmyOrbState.error,
-        message:
-            'Speech recognition is unavailable on this device. Please type your request.',
-      );
-      return;
+    await _captureCommand();
+    if (mounted && _isListening) {
+      controller.setOrbState(NimmyOrbState.listening, message: 'Listening…');
     }
-    setState(() => _isListening = true);
-    controller.setOrbState(
-      NimmyOrbState.listening,
-      message: 'Listening… Speak naturally.',
-    );
   }
 
   Future<void> _submit(
@@ -203,11 +206,26 @@ class _VoiceScreenState extends State<VoiceScreen> {
     }
 
     final proposal = controller.pendingProposal!;
-    final decision = await showNimmyConfirmationSheet(context, proposal);
+    CreateReminderInput? reviewed;
+    final ConfirmationDecision? decision;
+    if (proposal.input case final CreateReminderInput input) {
+      reviewed = await Navigator.push<CreateReminderInput>(
+        context,
+        MaterialPageRoute(builder: (_) => ReminderReview(input: input)),
+      );
+      decision = reviewed == null
+          ? ConfirmationDecision.cancel
+          : ConfirmationDecision.confirm;
+    } else {
+      decision = await showNimmyConfirmationSheet(context, proposal);
+    }
     if (!mounted) return;
     switch (decision) {
       case ConfirmationDecision.confirm:
-        final result = await controller.confirmPending();
+        final result = await controller.confirmPending(
+          expectedProposal: proposal,
+          reviewedReminder: reviewed,
+        );
         if (!mounted || result == null) return;
         if (result.success) {
           controller.setOrbState(NimmyOrbState.speaking);
@@ -218,6 +236,7 @@ class _VoiceScreenState extends State<VoiceScreen> {
       case ConfirmationDecision.edit:
         await controller.cancelPending(reason: 'user_requested_edit');
         if (!mounted) return;
+        setState(() => _typing = true);
         _textController.text = proposal.originalText;
         _textController.selection = TextSelection.collapsed(
           offset: _textController.text.length,
@@ -270,416 +289,143 @@ class _VoiceScreenState extends State<VoiceScreen> {
     editor.dispose();
     if (corrected == null || corrected.isEmpty || !mounted) return;
     await context.read<NimmyController>().submitCorrection(
-          originalText: originalMessage,
-          correctedText: corrected,
-        );
+      originalText: originalMessage,
+      correctedText: corrected,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<NimmyController>();
-    final orbState = controller.orbState;
-    final history = controller.conversationHistory;
-
-    return Scaffold(
-      backgroundColor: JadugarColors.midnightPurple,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: JadugarSpacing.xs,
-                vertical: JadugarSpacing.xs,
-              ),
-              child: Row(
-                children: [
-                  IconButton(
-                    tooltip: 'Close',
-                    onPressed: () => context.pop(),
-                    icon: const Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      color: JadugarColors.softWhite,
-                      size: 32,
-                    ),
-                  ),
-                  const Expanded(
-                    child: Text(
-                      'Jadugar Nimmy',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.5,
-                        color: JadugarColors.softWhite,
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'Activity history',
-                    onPressed: () => context.push('/audit'),
-                    icon: const Icon(
-                      Icons.history_rounded,
-                      color: JadugarColors.lavender,
-                      size: 28,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Wrap(
-              spacing: 8,
-              alignment: WrapAlignment.center,
-              children: [
-                if (controller.isLocalOnly)
-                  const MagicalStatusBadge(
-                    label: 'LOCAL MODE • CLOUD SYNC NOT CONFIGURED',
-                    color: JadugarColors.goldenAccent,
-                    icon: Icons.cloud_off_outlined,
-                  ),
-                MagicalStatusBadge(
-                  label: controller.aiBrainReachable
-                      ? 'AI BRAIN CONNECTED'
-                      : 'ON-DEVICE COGNITIVE FALLBACK',
-                  color: controller.aiBrainReachable
-                      ? JadugarColors.lavender
-                      : JadugarColors.goldenAccent,
-                  icon: controller.aiBrainReachable
-                      ? Icons.psychology_rounded
-                      : Icons.memory_rounded,
+    return PaperSurface(
+      child: Scaffold(
+        appBar: AppBar(
+          centerTitle: true,
+          title: const Text('Voice'),
+          leading: IconButton(
+            tooltip: 'Close',
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () => context.pop(),
+          ),
+          actions: [
+            PopupMenuButton<String>(
+              onSelected: (route) => context.push(route),
+              itemBuilder: (_) => const [
+                PopupMenuItem(value: '/audit', child: Text('Activity history')),
+                PopupMenuItem(
+                  value: '/permissions',
+                  child: Text('Permissions'),
                 ),
               ],
             ),
-            const SizedBox(height: JadugarSpacing.sm),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: JadugarSpacing.lg,
-                  vertical: JadugarSpacing.sm,
-                ),
-                children: [
-                  Center(
-                    child: Stack(
-                      alignment: Alignment.center,
+          ],
+        ),
+        body: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.all(20),
+            children: [
+              Image.asset(
+                'assets/paper/orb.webp',
+                height: 220,
+                excludeFromSemantics: true,
+              ),
+              if (_isListening)
+                ExcludeSemantics(
+                  child: SizedBox(
+                    height: 32,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const MagicalStarsBackground(starCount: 14),
-                        if (orbState == NimmyOrbState.speaking ||
-                            orbState == NimmyOrbState.listening ||
-                            orbState == NimmyOrbState.wakeDetected)
-                          WandGlow(
-                            active: true,
-                            glowColor: orbState == NimmyOrbState.speaking
-                                ? JadugarColors.softPink
-                                : JadugarColors.purpleGlow,
+                        for (final height in const [
+                          4,
+                          8,
+                          14,
+                          20,
+                          12,
+                          24,
+                          30,
+                          18,
+                          12,
+                          22,
+                          10,
+                          6,
+                        ])
+                          Container(
+                            width: 4,
+                            height: 3 + height * _level,
+                            margin: const EdgeInsets.symmetric(horizontal: 2),
+                            decoration: BoxDecoration(
+                              color: PaperSurface.plum,
+                              borderRadius: BorderRadius.circular(3),
+                            ),
                           ),
-                        MagicalVoiceOrb(
-                          size: history.isEmpty ? 220 : 148,
-                          state: orbState,
-                          onTap: controller.isBusy ? null : _toggleListening,
-                          audioLevel: _isListening ? 0.72 : 0.28,
-                        ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: JadugarSpacing.md),
-                  if (history.isEmpty)
-                    FoldedPaperCard(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: JadugarSpacing.lg,
-                        vertical: JadugarSpacing.md,
-                      ),
-                      surfaceColor: JadugarColors.creamPaper,
-                      border: Border.all(
-                        color: JadugarColors.magicalPurple.withValues(alpha: 0.3),
-                        width: 1.5,
-                      ),
-                      child: AnimatedSwitcher(
-                        duration: JadugarDurations.medium,
-                        child: Text(
-                          controller.assistantMessage,
-                          key: ValueKey(controller.assistantMessage),
-                          textAlign: TextAlign.center,
-                          style: JadugarTypography.spellText.copyWith(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w600,
-                            color: orbState == NimmyOrbState.error
-                                ? Colors.red.shade700
-                                : JadugarColors.parchmentInk,
-                          ),
-                        ),
-                      ),
-                    )
-                  else
-                    ...history.map((turn) {
-                      final isUser = turn.role == 'user';
-                      return Align(
-                        alignment: isUser
-                            ? Alignment.centerRight
-                            : Alignment.centerLeft,
-                        child: Container(
-                          margin: const EdgeInsets.only(bottom: 10),
-                          constraints: BoxConstraints(
-                            maxWidth: MediaQuery.sizeOf(context).width * 0.82,
-                          ),
-                          child: FoldedPaperCard(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 10,
-                            ),
-                            surfaceColor: isUser
-                                ? JadugarColors.goldenAccent
-                                : JadugarColors.creamPaper,
-                            border: Border.all(
-                              color: turn.isError
-                                  ? Colors.red.shade400
-                                  : JadugarColors.magicalPurple
-                                      .withValues(alpha: 0.35),
-                              width: 1.3,
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  turn.text,
-                                  style: TextStyle(
-                                    fontSize: 14.5,
-                                    fontWeight: isUser
-                                        ? FontWeight.w700
-                                        : FontWeight.w500,
-                                    color: turn.isError
-                                        ? Colors.red.shade800
-                                        : JadugarColors.parchmentInk,
-                                  ),
-                                ),
-                                if (!isUser) ...[
-                                  const SizedBox(height: 4),
-                                  Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      if (turn.toolSummary != null) ...[
-                                        Text(
-                                          turn.toolSummary!,
-                                          style: const TextStyle(
-                                            fontSize: 10.5,
-                                            fontWeight: FontWeight.w700,
-                                            color: JadugarColors.magicalPurple,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 8),
-                                      ],
-                                      InkWell(
-                                        onTap: () =>
-                                            _openCorrectionDialog(turn.text),
-                                        child: const Padding(
-                                          padding: EdgeInsets.symmetric(
-                                            vertical: 2,
-                                            horizontal: 4,
-                                          ),
-                                          child: Text(
-                                            'Correct Nimmy',
-                                            style: TextStyle(
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.w700,
-                                              color:
-                                                  JadugarColors.parchmentMuted,
-                                              decoration:
-                                                  TextDecoration.underline,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                        ),
-                      );
-                    }),
-                  if (controller.warning != null) ...[
-                    const SizedBox(height: JadugarSpacing.sm),
-                    Center(
-                      child: MagicalStatusBadge(
-                        label: controller.warning!,
-                        color: JadugarColors.goldenAccent,
-                        icon: Icons.warning_amber_rounded,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(
-                horizontal: JadugarSpacing.md,
-                vertical: 6,
-              ),
-              child: Row(
-                children: [
-                  'What should I do now?',
-                  'Plan my day',
-                  'What happened today?',
-                  'Remind me in 30 minutes to stretch',
-                ].map((prompt) {
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ActionChip(
-                      label: Text(
-                        prompt,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: JadugarColors.midnightPurple,
-                        ),
-                      ),
-                      backgroundColor: JadugarColors.creamPaper,
-                      onPressed: controller.isBusy ? null : () => _submit(prompt),
-                    ),
-                  );
-                }).toList(),
-              ),
-            ),
-            Container(
-              margin: const EdgeInsets.only(
-                left: JadugarSpacing.md,
-                right: JadugarSpacing.md,
-                bottom: JadugarSpacing.lg,
-              ),
-              child: FoldedPaperCard(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: JadugarSpacing.md,
-                  vertical: JadugarSpacing.sm,
                 ),
-                surfaceColor: JadugarColors.creamPaper,
-                border: Border.all(
-                  color: JadugarColors.magicalPurple.withValues(alpha: 0.4),
-                  width: 2,
-                ),
-                child: Column(
-                  children: [
-                    TextField(
-                      controller: _textController,
-                      focusNode: _focusNode,
-                      enabled: !controller.isBusy,
-                      textInputAction: TextInputAction.send,
-                      onSubmitted: _submit,
-                      decoration: InputDecoration(
-                        hintText: 'Ask Nimmy anything in English or Hinglish…',
-                        hintStyle: TextStyle(
-                          color: JadugarColors.parchmentMuted
-                              .withValues(alpha: 0.6),
-                          fontStyle: FontStyle.italic,
-                        ),
-                        prefixIcon: const Icon(
-                          Icons.keyboard_rounded,
-                          color: JadugarColors.magicalPurple,
-                        ),
-                        suffixIcon: IconButton(
-                          tooltip: 'Send',
-                          onPressed: controller.isBusy
-                              ? null
-                              : () => _submit(_textController.text),
-                          icon: const Icon(
-                            Icons.arrow_upward_rounded,
-                            color: JadugarColors.magicalPurple,
-                          ),
-                        ),
-                        border: InputBorder.none,
-                        focusedBorder: InputBorder.none,
-                        enabledBorder: InputBorder.none,
-                        errorBorder: InputBorder.none,
-                        disabledBorder: InputBorder.none,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: JadugarSpacing.md,
-                          vertical: JadugarSpacing.md,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: JadugarSpacing.sm),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        IconButton.filledTonal(
-                          tooltip: 'Use keyboard',
-                          onPressed: () => _focusNode.requestFocus(),
-                          icon: const Icon(
-                            Icons.keyboard_rounded,
-                            color: JadugarColors.magicalPurple,
-                          ),
-                          style: IconButton.styleFrom(
-                            backgroundColor: JadugarColors.magicalPurple
-                                .withValues(alpha: 0.1),
-                            shape: const CircleBorder(),
-                          ),
-                        ),
-                        const SizedBox(width: JadugarSpacing.lg),
-                        Semantics(
-                          button: true,
-                          label: _isListening
-                              ? 'Stop listening'
-                              : 'Start listening',
-                          child: AnimatedContainer(
-                            duration: JadugarDurations.fast,
-                            width: _isListening ? 80 : 70,
-                            height: _isListening ? 80 : 70,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: const LinearGradient(
-                                colors: [
-                                  JadugarColors.magicalPurple,
-                                  JadugarColors.midnightPurple,
-                                ],
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: JadugarColors.purpleGlow.withValues(
-                                    alpha: _isListening ? 0.6 : 0.3,
-                                  ),
-                                  blurRadius: _isListening ? 20 : 12,
-                                  spreadRadius: _isListening ? 2 : 0,
-                                ),
-                              ],
-                            ),
-                            child: IconButton(
-                              onPressed: controller.isBusy
-                                  ? null
-                                  : _toggleListening,
-                              icon: Icon(
-                                _isListening
-                                    ? Icons.stop_rounded
-                                    : Icons.mic_rounded,
-                                color: JadugarColors.softWhite,
-                                size: 30,
-                              ),
-                              style: IconButton.styleFrom(
-                                backgroundColor: Colors.transparent,
-                                shape: const CircleBorder(),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: JadugarSpacing.lg),
-                        IconButton.filledTonal(
-                          tooltip: 'Permissions',
-                          onPressed: () => context.push('/permissions'),
-                          icon: const Icon(
-                            Icons.shield_outlined,
-                            color: JadugarColors.magicalPurple,
-                          ),
-                          style: IconButton.styleFrom(
-                            backgroundColor: JadugarColors.magicalPurple
-                                .withValues(alpha: 0.1),
-                            shape: const CircleBorder(),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  _isListening ? 'Listening…' : controller.assistantMessage,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontFamily: 'serif', fontSize: 22),
                 ),
               ),
-            ),
-          ],
+              const SizedBox(height: 18),
+              if (_typing || _textController.text.isNotEmpty)
+                TextField(
+                  controller: _textController,
+                  focusNode: _focusNode,
+                  autofocus: _typing,
+                  readOnly: _isListening,
+                  minLines: 1,
+                  maxLines: 4,
+                  decoration: InputDecoration(
+                    filled: true,
+                    fillColor: PaperSurface.lavender,
+                    hintText: 'Type your request',
+                    suffixIcon: IconButton(
+                      tooltip: 'Send',
+                      icon: const Icon(Icons.send),
+                      onPressed: controller.isBusy || _isListening
+                          ? null
+                          : () => _submit(_textController.text),
+                    ),
+                  ),
+                ),
+              if (controller.warning != null) Text(controller.warning!),
+              const SizedBox(height: 24),
+              FilledButton.icon(
+                onPressed: controller.isBusy ? null : _toggleListening,
+                icon: Icon(_isListening ? Icons.stop : Icons.mic_none),
+                label: Text(
+                  _isListening ? 'Stop listening' : 'Start listening',
+                ),
+              ),
+              OutlinedButton.icon(
+                onPressed: () async {
+                  if (_isListening) await _toggleListening();
+                  if (!mounted) return;
+                  setState(() => _typing = true);
+                  _focusNode.requestFocus();
+                },
+                icon: const Icon(Icons.keyboard),
+                label: const Text('Type instead'),
+              ),
+              for (final turn in controller.conversationHistory.reversed)
+                ListTile(
+                  title: Text(turn.text),
+                  subtitle: turn.role == 'user'
+                      ? null
+                      : TextButton(
+                          onPressed: () => _openCorrectionDialog(turn.text),
+                          child: const Text('Correct Nimmy'),
+                        ),
+                ),
+              if (controller.isLocalOnly)
+                const Text('Local mode', textAlign: TextAlign.center),
+            ],
+          ),
         ),
       ),
     );
