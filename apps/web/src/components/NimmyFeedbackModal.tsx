@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { X, CheckCircle2, AlertTriangle, MessageSquare, Send } from "lucide-react";
+import { X, CheckCircle2, AlertTriangle, Send } from "lucide-react";
 import { submitFeedback, submitCorrection } from "@/lib/api";
 
 interface NimmyFeedbackModalProps {

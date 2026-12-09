@@ -232,7 +232,7 @@ class _OrbHero extends StatelessWidget {
                     color: JadugarColors.midnightPurple,
                   ),
                   label: const Text(
-                    'Awaken Voice',
+                    'Ask Nimmy',
                     style: TextStyle(
                       color: JadugarColors.midnightPurple,
                     ),
@@ -241,7 +241,7 @@ class _OrbHero extends StatelessWidget {
               ),
               const SizedBox(width: JadugarSpacing.sm),
               OutlinedButton.icon(
-                onPressed: () => context.push('/notes'),
+                onPressed: () => context.push('/bubble-studio'),
                 style: OutlinedButton.styleFrom(
                   side: const BorderSide(
                     color: JadugarColors.magicalPurple,
@@ -250,11 +250,11 @@ class _OrbHero extends StatelessWidget {
                   foregroundColor: JadugarColors.magicalPurple,
                 ),
                 icon: const Icon(
-                  Icons.menu_book_rounded,
+                  Icons.palette_outlined,
                   color: JadugarColors.magicalPurple,
                 ),
                 label: const Text(
-                  'Journal',
+                  'Studio',
                   style: TextStyle(
                     color: JadugarColors.magicalPurple,
                   ),
@@ -277,7 +277,7 @@ class _QuickActions extends StatelessWidget {
   Widget build(BuildContext context) {
     final actions = [
       ('Voice', Icons.mic_rounded, '/voice', JadugarColors.magicalPurple),
-      ('Journal', Icons.menu_book_rounded, '/notes', JadugarColors.goldenAccent),
+      ('Studio', Icons.palette_outlined, '/bubble-studio', const Color(0xFF38BDF8)),
       ('Reminders', Icons.alarm_rounded, '/reminders', JadugarColors.lavender),
       ('Timeline', Icons.history_rounded, '/audit', JadugarColors.goldenAccent),
     ];

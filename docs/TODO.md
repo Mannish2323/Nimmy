@@ -6,47 +6,40 @@
 ---
 
 ## BLOCKING
-- [ ] **No `.env` file configured** — Supabase and Gemini API keys needed for cloud features. Local-only mode works without them.
-- [x] **State management consolidation** — pubspec lists only `provider`. Consolidated and verified.
-- [x] **Flutter SDK located** — Verified at `flutter\bin\flutter.bat`.
+- [ ] **Cloud keys empty in `.env`** — `GEMINI_API_KEY`, `SUPABASE_URL`, and `SUPABASE_ANON_KEY` are currently empty (local cognitive mode & SQLite store work without them).
+- [ ] **Flutter SDK absent on Termux host** — Mobile Dart changes (`voice_screen.dart`, `nimmy_controller.dart`, `api_client.dart`, `confirmation_sheet.dart`, `jadugar_theme.dart`, `app_shell.dart`, `ai_controller_integration_test.dart`) require `flutter analyze` and `flutter test` on a Flutter-equipped host.
+- [x] **State management consolidation** — pubspec lists only `provider`.
 
 ## HIGH
 
-- [ ] Create all `docs/phases/PHASE_X.md` documents as each phase begins (PHASE_0, PHASE_1, PHASE_2, PHASE_3, PHASE_4 created)
-- [x] Build comprehensive test suite (81 unit and widget tests passing with 100% success rate across mobile codebase)
-- [x] Wire Supabase Auth UI and AuthService for Phase 2
-- [x] Implement Phase 3 Task domain models (NimmyTask, NimmyProject, NimmyGoal, NimmyHabit) with local Hive & Supabase storage
-- [x] Implement Phase 3 Controlled Tools (create_task, edit_task, complete_task, delete_task, reschedule_task) with confirmation policy and audit logging
-- [x] Implement Phase 3 Task Management UI (tasks_screen.dart) with project filtering, completion toggles, and modal creation
-- [x] Implement Phase 4 Calendar + Reminders + Scheduling with multi-layer repo, 6 controlled tools, natural language intent parser, glassmorphic UI, and 81 tests passing
-- [x] Android Gradle debug build pipeline verified (`build/app/outputs/flutter-apk/app-debug.apk` 211.7 MB built clean, exit code 0)
-- [x] Web Next.js 16.3.5 Turbopack production build verified (`npm run build`, exit code 0, 5/5 static pages)
-- [x] AI Brain test suite verified (13/13 tests passing in 0.161s in `services/ai-brain/tests/test_ai_brain.py`)
-- [x] Voice transport protocol + token tests scaffolded (16/16 in `tests/test_protocol.py`, 5/5 in `tests/test_voice_tokens.py`)
-- [ ] Integrate FastAPI AI brain with mobile app for Phase 5
-- [ ] Replace the partial FastAPI Gemini boundary with an authenticated provider adapter and application-owned tool proposal endpoint; no direct AI persistence or side effects.
-- [ ] Android device verification for notifications, voice, recording
-- [ ] Provide and evaluate `apps/mobile/android/app/src/main/assets/wakeword/nimmy.onnx`; the local detector intentionally refuses to start without this app-specific classifier.
+- [x] Create `docs/phases/PHASE_5.md` and update `docs/IMPLEMENTATION_STATUS.md`
+- [ ] Create `docs/phases/PHASE_7.md` .. `PHASE_18.md` as each phase completes verification
+- [x] Upgrade `services/ai-brain` cognitive core (`llm_engine.py`, `tool_engine.py`, `storage_store.py`, `auth_guard.py`, `memory_vault.py`, `nlp_datetime.py`) with Gemini function calling, Hinglish NLU, self-correction, real timeline, and 7-day retention deletion
+- [x] Verify `services/ai-brain` (26/26 pytest passing including negative security & Gemini mock tests) and `services/voice-agent` (16/16 pytest passing)
+- [x] Wire FastAPI AI brain with mobile `NimmyController` & `NimmyApiClient` (awaiting Flutter test rerun)
+- [x] Upgrade `apps/web` (`/chat`, `/dashboard`, `/library`, `/tools`, `api.ts`) to real persistent backend + confirmation gates (`tsc`, `node --test`, `next build` verified)
+- [ ] Implement Supabase `goals` and `habits` migrations + real CRUD in `SupabaseNimmyRepository` (currently no-op stubs at lines 348–366)
+- [ ] Implement native `AudioRecordingDaemon.kt` for Phase 8 foreground audio capture
+- [ ] Android physical device verification for notifications, voice, recording, and offline-reconnect sync
+- [ ] Provide and evaluate `apps/mobile/android/app/src/main/assets/wakeword/nimmy.onnx`
 
 ## MEDIUM
 
-- [ ] Remove Go gateway from docker-compose (not needed in MVP, per PRODUCT_SPEC)
-- [ ] Create Dockerfile for AI brain service
-- [ ] Add CI/CD pipeline (.github/workflows/)
-- [x] Add structured logging throughout the app (`nimmy_logger.dart` with auto-redaction and active app wiring)
-- [x] Implement `flutter_secure_storage` for sensitive data (Keystore-backed auth tokens in `auth_service.dart`)
+- [ ] Remove Go gateway from `docker-compose.yml` or wire production auth parity (currently optional/unused by mobile & web)
+- [ ] Create Dockerfile for `services/ai-brain` service
+- [ ] Add CI/CD pipeline (`.github/workflows/`)
+- [x] Add structured logging throughout mobile app (`nimmy_logger.dart`)
+- [x] Implement `flutter_secure_storage` for auth tokens (`auth_service.dart`)
 
 ## LOW
 
-- [ ] Add app icon and splash screen assets
-- [ ] Configure ProGuard/R8 rules for release build
+- [ ] Add custom adaptive app icon and production splash assets
+- [ ] Configure ProGuard/R8 rules for Android release build
 - [ ] Add code coverage reporting
-- [ ] Add pre-commit hooks for linting
 
 ## FUTURE
 
-- [ ] Rust/C++/Go modules (only if benchmarks justify — §26)
-- [ ] Multi-device sync with conflict resolution UI
-- [ ] Knowledge graph / pgvector RAG pipeline
+- [ ] Rust/C++/Go modules (only if benchmarks justify — `AGENTS.md` §8)
+- [ ] Multi-device sync conflict resolution UI
+- [ ] Supabase `pgvector` server-side embedding search parity
 - [ ] Desktop and wearable platforms
-- [ ] Android Auto / smart home integrations

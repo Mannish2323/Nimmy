@@ -14,8 +14,9 @@ class ConfirmationPolicy {
       'complete_task' ||
       'create_calendar_event' ||
       'edit_calendar_event' ||
-      'reschedule_calendar_event' => ActionRisk.persistent,
-      'send_message' || 'share_content' => ActionRisk.external,
+      'reschedule_calendar_event' ||
+      'create_note' => ActionRisk.persistent,
+      'send_message' || 'share_content' || 'launch_app' => ActionRisk.external,
       'delete_memory' ||
       'delete_recording' ||
       'delete_reminder' ||

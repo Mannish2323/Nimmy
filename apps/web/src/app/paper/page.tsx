@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, BookOpen, Feather, Sparkles, Check, Trash2, Search, Heart } from "lucide-react";
+import { ArrowLeft, Feather, Trash2, Search, Heart } from "lucide-react";
 
 interface PaperNote {
   id: string;

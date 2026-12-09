@@ -1092,10 +1092,6 @@ class JadugarTheme {
   static ThemeData get magicalTheme {
     return NimmyTheme.darkTheme.copyWith(
       scaffoldBackgroundColor: JadugarColors.midnightPurple,
-      scaffoldBackgroundImage: const DecorationImage(
-        image: AssetImage('packages/jadugar_assets/images/magical_background.png'),
-        fit: BoxFit.cover,
-      ),
       appBarTheme: const AppBarTheme(
         elevation: 0,
         scrolledUnderElevation: 0,
@@ -1159,7 +1155,6 @@ class JadugarTheme {
         modalBackgroundColor: JadugarColors.creamPaper,
         showDragHandle: true,
         dragHandleColor: JadugarColors.goldenAccent,
-        backgroundFilterColor: Colors.black45,
       ),
       textTheme: NimmyTheme.darkTheme.textTheme.copyWith(
         displayLarge: const TextStyle(

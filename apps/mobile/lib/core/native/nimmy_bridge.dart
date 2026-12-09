@@ -174,4 +174,61 @@ class NimmyNativeBridge {
       return {'recordAudio': false, 'notifications': false};
     }
   }
+
+  static Future<bool> canDrawOverlays() async {
+    try {
+      final result = await _channel.invokeMethod<bool>('canDrawOverlays');
+      return result ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<bool> requestOverlayPermission() async {
+    try {
+      final result = await _channel.invokeMethod<bool>(
+        'requestOverlayPermission',
+      );
+      return result ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<bool> startFloatingBubbleOverlay({
+    String theme = 'magicBlue',
+    String hat = 'auto',
+  }) async {
+    try {
+      final result = await _channel.invokeMethod<bool>(
+        'startFloatingBubbleOverlay',
+        {'theme': theme, 'hat': hat},
+      );
+      return result ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<bool> stopFloatingBubbleOverlay() async {
+    try {
+      final result = await _channel.invokeMethod<bool>(
+        'stopFloatingBubbleOverlay',
+      );
+      return result ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<bool> isFloatingBubbleRunning() async {
+    try {
+      final result = await _channel.invokeMethod<bool>(
+        'isFloatingBubbleRunning',
+      );
+      return result ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
 }

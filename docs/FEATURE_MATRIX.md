@@ -86,6 +86,9 @@
 | Audit trail | Audit | ✅ | ✅ | ✅ | — | — | — | ✅ | Partial | ✅ | ✅ | — | audit_event.dart | IN_PROGRESS |
 | **Voice Transport (LiveKit)** | Voice Center | ✅ | ✅ | — | ✅ | Microphone + token | ✅ | Partial | Partial | ✅ logging | ✅ (16+5) | Pending | protocol_test.py, token_test.py | IN_PROGRESS |
 | Voice Transport (device) | Voice Center | ✅ | — | — | — | Microphone | ✅ | ✅ | Partial | — | ✅ (81) | Pending | voice_screen.dart, wake_word_service.dart | IN_PROGRESS |
+| Hydro Liquid Bubble Orb + Floating Beam Particles | Web & Mobile | ✅ | — | — | — | — | — | ✅ | — | — | ✅ (Web node + `tsc`; Flutter test written) | Pending | `NimmyOrb3D.tsx`, `HydroSlimeMascot.tsx`, `nimmy_orb_widget.dart` | IN_PROGRESS |
+| Floating Hydro Assistant Bubble + Drag-to-Bin Shatter + System Overlay | Global Shell + Android | ✅ | ✅ | ✅ | ✅ | Mic + SYSTEM_ALERT_WINDOW (optional) | ✅ | ✅ | Partial | ✅ | ✅ (`hydroBubblePhysics.test.ts`, `hydro_bubble_overlay_test.dart`) | Pending | `HydroAssistantBubble.tsx`, `nimmy_hydro_bubble_overlay.dart`, `NimmyFloatingBubbleService.kt` | IN_PROGRESS |
+| Bubble Studio + 10-Category Companion Settings | `/studio` (Web) + `/bubble-studio`, `/settings` (Mobile) | ✅ | — | Local Hive / localStorage | Native overlay bridge | SYSTEM_ALERT_WINDOW (optional) | — | ✅ | — | — | ✅ (`hydroStudioConfig.test.ts`, `companion_studio_settings_test.dart`) | Pending | `bubble_studio_screen.dart`, `settings_screen.dart`, `studio/page.tsx`, `companion_settings_controller.dart` | IN_PROGRESS |
 | Intent parser | Voice | ✅ | — | — | — | — | — | ✅ | — | — | ✅ (5) | — | intent_parser.dart | IN_PROGRESS |
 
 ## Phase 6 — Hands-free Voice
@@ -98,4 +101,21 @@
 | Voice Transport: LiveKit room + agent | Voice Center | ✅ | ✅ new API routes ✅ | — | ✅ new routes | Microphone | ✅ | Partial | Partial | ✅ | Analyzer passes; full runner timed out | Pending | voice protocols, token issuance tests | IN_PROGRESS |
 | Voice Transport: on-device STT+TTS | Voice Center | ✅ | existing MVP path | ✅ existing MVP path | — | Microphone | ✅ | ✅ | Partial | — | ✅ (81) | Pending | voice_screen.dart, native bridge | IN_PROGRESS |
 
-> Phases 3–18 features will be added to this matrix as each phase begins.
+## Phase 5 / 7 / 9 / 14 — Cognitive OS, Memory, Timeline & Web
+
+| Feature | Screen | Frontend | Backend | Database | API | Permission | Confirmation | Offline | Sync | Audit | Tests | Real Device | Evidence | Status |
+|---------|--------|----------|---------|----------|-----|------------|--------------|---------|------|-------|-------|-------------|----------|--------|
+| Context-aware Chat & Gemini Function Calling | Voice / Web Chat | ✅ | ✅ | ✅ | ✅ | — | ✅ | ✅ | Partial | ✅ | ✅ (26) | Pending | `llm_engine.py`, `nimmy_controller.dart`, `test_cognitive_os.py` | IN_PROGRESS |
+| Controlled Server Tool Engine | Voice / Web | ✅ | ✅ | ✅ | ✅ | — | ✅ | ✅ | Partial | ✅ | ✅ (26) | Pending | `tool_engine.py`, `routers/tools.py`, `confirmation_sheet.dart` | IN_PROGRESS |
+| Persistent Semantic Memory Vault | Memory / Library | ✅ | ✅ | ✅ | ✅ | — | ✅ | ✅ | Partial | ✅ | ✅ (26) | Pending | `memory_vault.py`, `storage_store.py`, `library/page.tsx` | IN_PROGRESS |
+| Multi-turn Correction Engine | Voice / Web | ✅ | ✅ | ✅ | ✅ | — | ✅ | Partial | Partial | ✅ | ✅ (26) | Pending | `correction_engine.py`, `voice_screen.dart`, `NimmyFeedbackModal.tsx` | IN_PROGRESS |
+| "What Happened?" Timeline | Notes / Dashboard | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | Partial | — | ✅ (26) | Pending | `what_happened_engine.py`, `dashboard/page.tsx` | IN_PROGRESS |
+| 7-Day Recording Retention Deletion | Tools Workbench | ✅ | ✅ | ✅ | ✅ | Microphone | ✅ | Partial | — | — | ✅ (26) | Pending | `recording_processor.py`, `storage_store.py` | IN_PROGRESS |
+| Web Control Center & Magic Tools | /dashboard, /chat, /tools, /library | ✅ | ✅ | ✅ | ✅ | Mic (Web Speech) | ✅ | ✅ | Partial | ✅ | ✅ (`tsc`, `next build` 10/10, 9 node) | N/A | `apps/web/src/app/dashboard/page.tsx`, `HudControlsBar.tsx`, `AudioVisualizerHUD.tsx`, `AutomationsHudPanel.tsx`, `hudTheme.ts` | IN_PROGRESS |
+| Local-First LLM Engines (Ollama / OpenAI-compat) | Voice / Web Chat | — | ✅ | — | ✅ | — | ✅ | ✅ | — | ✅ | ✅ (`test_local_inference.py`, 3) | Pending | `services/ai-brain/app/services/inference/` | IN_PROGRESS |
+| FTS5 + RRF Hybrid Memory & Chunking | Memory / Library | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | Partial | — | ✅ (`test_memory_fts_hybrid.py`, 3) | Pending | `storage_store.py`, `memory_vault.py`, `chunking.py` | IN_PROGRESS |
+| Execution Traces FTS5 & Complexity Router | Telemetry / Intelligence | — | ✅ | ✅ | ✅ | — | — | ✅ | — | — | ✅ (`test_traces_and_routing.py`, 2) | Pending | `app/services/traces/`, `routers/intelligence.py` | IN_PROGRESS |
+| Security Guardrails (Scanners, SSRF, Rate Limiter) | All `/api/v1/*` | — | ✅ | ✅ | ✅ | — | — | ✅ | — | ✅ | ✅ (`test_security_guardrails.py`, 6) | N/A | `app/services/security/`, `main.py` | IN_PROGRESS |
+| Phase 10 Automation Scheduler, TOML Skills & MCP Bridge | Automations | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | — | ✅ | ✅ (`test_automation_skills_mcp.py`, 3) | Pending | `app/services/automation/`, `routers/automations.py` | IN_PROGRESS |
+
+> Flutter analyzer/tests require a host with Flutter SDK installed; physical Android verification pending device testing.

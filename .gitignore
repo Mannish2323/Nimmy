@@ -89,6 +89,8 @@ cmake-build-*/
 # ---- Database ----
 *.sqlite
 *.db
+*.db-wal
+*.db-shm
 
 # ---- Docker ----
 docker-compose.override.yml

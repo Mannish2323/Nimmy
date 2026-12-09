@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import HydroAssistantBubble from "@/components/HydroAssistantBubble";
 
 export const viewport: Viewport = {
-  themeColor: "#7950D8",
+  themeColor: "#060a14",
   width: "device-width",
   initialScale: 1,
 };
@@ -47,6 +48,7 @@ export default function RootLayout({
     <html lang="en" className="dark">
       <body className="min-h-screen bg-midnight-purple text-cream-paper font-sans antialiased selection:bg-magical-purple selection:text-soft-white">
         {children}
+        <HydroAssistantBubble />
       </body>
     </html>
   );

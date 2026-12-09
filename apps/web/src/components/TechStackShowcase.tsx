@@ -12,7 +12,6 @@ import {
   Zap,
   ShieldCheck,
   Database,
-  Terminal,
   Layers,
   ChevronRight,
 } from "lucide-react";

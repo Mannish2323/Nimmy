@@ -21,6 +21,8 @@ Two interchangeable voice transports are supported:
 - Versioned `nimmy.voice` data protocol for transcripts, exact-text speech, and
   transport errors.
 - Agent speaks only app-authored text; it has no LLM and no tool authority.
+- **Hydro Liquid Bubble Orb + Floating Beam Particles** (`NimmyOrb3D.tsx` WebGL Fresnel/caustics shader + `NimmyOrbWidget` Flutter fluid membrane) with state-reactive colors/motion (`idle`, `listening`, `thinking`, `speaking`, etc.) and ascending beam particles.
+- **Floating Draggable Hydro AI Assistant Bubble + Drag-to-Bin Particle Shatter** (`HydroAssistantBubble.tsx` on Web, `NimmyHydroBubbleOverlay` in Mobile `AppShell`), with edge snapping, bottom dismiss bin with radial droplet/beam shatter burst + restore pill, and tap-to-open command/chat sheet wired to controlled confirmation & backend/local pipelines.
 
 ## DEPENDENCIES
 
@@ -103,6 +105,13 @@ $ cd services/voice-agent && python -m pytest tests/ -v
 
 $ cd services/ai-brain && python -m pytest tests/test_voice_tokens.py -v
 ============================== 5 passed in 1.05s ===============================
+
+$ cd apps/web && node --test tests/hydroBubblePhysics.test.ts
+ℹ tests 4 | pass 4 | fail 0
+
+$ cd apps/web && npx tsc --noEmit && npm run build
+✓ Compiled successfully in 23.1s
+✓ Generating static pages using 1 worker (9/9) in 1445ms
 ```
 
 - Protocol tests cover version/type/request-id validation, malformed UTF-8 and
@@ -185,8 +194,44 @@ New:
 - `apps/mobile/lib/services/voice/voice_gateway_factory.dart`
 - `apps/mobile/test/services/voice_protocol_test.dart`
 - `apps/mobile/test/services/voice_token_client_test.dart`
+- `apps/mobile/lib/features/nimmy_orb/hydro_bubble_physics.dart`
+- `apps/mobile/lib/features/nimmy_orb/nimmy_hydro_bubble_overlay.dart`
+- `apps/mobile/test/features/hydro_bubble_overlay_test.dart`
+- `apps/mobile/lib/models/companion_config.dart`
+- `apps/mobile/lib/core/state/companion_settings_controller.dart`
+- `apps/mobile/lib/features/bubble_studio/bubble_studio_screen.dart`
+- `apps/mobile/test/features/companion_studio_settings_test.dart`
+- `apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/NimmyFloatingBubbleService.kt`
+- `apps/web/src/lib/hydroBubblePhysics.ts`
+- `apps/web/src/lib/hydroStudioConfig.ts`
+- `apps/web/src/components/HydroAssistantBubble.tsx`
+- `apps/web/src/components/HydroSlimeMascot.tsx`
+- `apps/web/src/app/studio/page.tsx`
+- `apps/web/tests/hydroBubblePhysics.test.ts`
+- `apps/web/tests/hydroStudioConfig.test.ts`
 
 Modified:
+
+- `apps/mobile/lib/features/nimmy_orb/nimmy_orb_widget.dart`
+- `apps/mobile/lib/features/shell/app_shell.dart`
+- `apps/mobile/lib/features/settings/settings_screen.dart`
+- `apps/mobile/lib/features/more/more_screen.dart`
+- `apps/mobile/lib/features/dashboard/dashboard_screen.dart`
+- `apps/mobile/lib/core/router/app_router.dart`
+- `apps/mobile/lib/core/native/nimmy_bridge.dart`
+- `apps/mobile/android/app/src/main/AndroidManifest.xml`
+- `apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/NimmyBridgeChannel.kt`
+- `apps/web/src/components/NimmyOrb3D.tsx`
+- `apps/web/src/components/Navbar.tsx`
+- `apps/web/src/components/FeatureGrid.tsx`
+- `apps/web/src/components/JadugarComponents.tsx`
+- `apps/web/src/components/NimmyFeedbackModal.tsx`
+- `apps/web/src/components/TechStackShowcase.tsx`
+- `apps/web/src/app/globals.css`
+- `apps/web/src/app/layout.tsx`
+- `apps/web/src/app/page.tsx`
+- `apps/web/src/app/paper/page.tsx`
+- `apps/web/src/app/dashboard/page.tsx`
 
 - `services/ai-brain/app/main.py`
 - `services/ai-brain/app/config.py`

@@ -4,7 +4,7 @@ class AppConfig {
     required this.supabaseAnonKey,
     required this.aiBaseUrl,
     required this.defaultTimezone,
-    required this.voiceTransport,
+    this.voiceTransport = 'device',
   });
 
   factory AppConfig.fromEnvironment() {

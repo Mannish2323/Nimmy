@@ -6,10 +6,12 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import androidx.core.content.ContextCompat
@@ -75,6 +77,11 @@ class NimmyBridgeChannel(private val context: Context) :
             "pauseWakeWordDetection" -> pauseWakeWordDetection(call, result)
             "resumeWakeWordDetection" -> resumeWakeWordDetection(result)
             "isServiceRunning" -> result.success(WakeWordRuntime.serviceRunning)
+            "canDrawOverlays" -> result.success(canDrawOverlays())
+            "requestOverlayPermission" -> requestOverlayPermission(result)
+            "startFloatingBubbleOverlay" -> startFloatingBubbleOverlay(call, result)
+            "stopFloatingBubbleOverlay" -> stopFloatingBubbleOverlay(result)
+            "isFloatingBubbleRunning" -> result.success(NimmyFloatingBubbleService.isRunning)
             "startBackgroundService",
             "stopBackgroundService",
             "startVoiceRecording",
@@ -395,6 +402,50 @@ class NimmyBridgeChannel(private val context: Context) :
                 "notifications" to hasNotificationPermission()
             )
         )
+    }
+
+    private fun canDrawOverlays(): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(context)
+
+    private fun requestOverlayPermission(result: MethodChannel.Result) {
+        if (canDrawOverlays()) {
+            result.success(true)
+            return
+        }
+        val intent = Intent(
+            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+            Uri.parse("package:${context.packageName}")
+        ).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(intent)
+        result.success(false)
+    }
+
+    private fun startFloatingBubbleOverlay(call: MethodCall, result: MethodChannel.Result) {
+        if (!canDrawOverlays()) {
+            result.error(
+                "OVERLAY_PERMISSION_DENIED",
+                "Display over other apps permission is required.",
+                null
+            )
+            return
+        }
+        val intent = Intent(context, NimmyFloatingBubbleService::class.java).apply {
+            action = NimmyFloatingBubbleService.ACTION_START
+            putExtra(NimmyFloatingBubbleService.EXTRA_THEME, call.argument<String>("theme") ?: "magicBlue")
+            putExtra(NimmyFloatingBubbleService.EXTRA_HAT, call.argument<String>("hat") ?: "auto")
+        }
+        context.startService(intent)
+        result.success(true)
+    }
+
+    private fun stopFloatingBubbleOverlay(result: MethodChannel.Result) {
+        val intent = Intent(context, NimmyFloatingBubbleService::class.java).apply {
+            action = NimmyFloatingBubbleService.ACTION_STOP
+        }
+        context.startService(intent)
+        result.success(true)
     }
 
     private fun hasPermission(permission: String): Boolean =

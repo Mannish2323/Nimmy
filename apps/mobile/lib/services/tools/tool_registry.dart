@@ -91,6 +91,7 @@ class ToolRegistry {
         RescheduleCalendarEventInput input => _rescheduleCalendarEvent(proposal, input),
         RescheduleReminderInput input => _rescheduleReminder(proposal, input),
         DeleteReminderInput input => _deleteReminder(proposal, input),
+        CreateNoteInput input => _createNote(proposal, input),
         LaunchAppInput input => _launchApp(proposal, input),
       };
     } catch (_) {
@@ -726,6 +727,60 @@ class ToolRegistry {
       success: true,
       recordId: input.id,
       message: 'Reminder deleted.',
+    );
+  }
+
+  Future<ToolExecutionResult> _createNote(
+    ToolProposal proposal,
+    CreateNoteInput input,
+  ) async {
+    final trimmed = input.content.trim();
+    if (trimmed.isEmpty) {
+      throw const FormatException('Note content is required.');
+    }
+
+    final duplicate = await _repository.findMemoryByRequestId(proposal.requestId);
+    if (duplicate != null) {
+      return ToolExecutionResult(
+        success: true,
+        message: 'That note is already saved.',
+        recordId: duplicate.id,
+        wasDuplicate: true,
+      );
+    }
+
+    final now = _clock().toUtc();
+    final content = input.title.trim().isNotEmpty
+        ? '${input.title.trim()}: $trimmed'
+        : trimmed;
+    final memory = NimmyMemory(
+      id: _uuid.v4(),
+      userId: userId,
+      requestId: proposal.requestId,
+      content: content,
+      category: MemoryCategory.note,
+      importance: MemoryImportance.normal,
+      source: proposal.source,
+      createdAt: now,
+      updatedAt: now,
+    );
+
+    await _repository.saveMemory(memory);
+    try {
+      await audit(
+        proposal,
+        AuditStatus.executed,
+        metadata: {'record_id': memory.id, 'kind': 'note'},
+      );
+    } catch (_) {
+      await _repository.deleteMemory(memory.id);
+      rethrow;
+    }
+
+    return ToolExecutionResult(
+      success: true,
+      recordId: memory.id,
+      message: 'Done. Note saved to your journal.',
     );
   }
 

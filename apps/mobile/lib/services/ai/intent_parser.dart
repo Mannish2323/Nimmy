@@ -34,6 +34,9 @@ class NimmyIntentParser {
     if (_looksLikeMemoryIntent(lower)) {
       return _parseMemory(normalized, original, source);
     }
+    if (_looksLikeNoteIntent(lower)) {
+      return _parseNote(normalized, original, source);
+    }
     if (_looksLikeReminderIntent(lower)) {
       return _parseReminder(normalized, original, source);
     }
@@ -48,7 +51,7 @@ class NimmyIntentParser {
     }
 
     return const IntentParseResult.error(
-      'This build currently supports reminders, calendar events, tasks, launching apps, and explicit “remember this” requests.',
+      'This build currently supports reminders, calendar events, tasks, notes, launching apps, and explicit “remember this” requests.',
     );
   }
 
@@ -63,17 +66,31 @@ class NimmyIntentParser {
         text.startsWith('add event') ||
         text == 'new event' ||
         text.startsWith('new event') ||
-        text.startsWith('event:');
+        text.startsWith('event:') ||
+        text.startsWith('meeting rakho');
   }
 
   bool _looksLikeMemoryIntent(String text) {
     return text.startsWith('remember this') ||
         text.startsWith('remember that') ||
-        text.startsWith('save this as');
+        text.startsWith('save this as') ||
+        text.startsWith('yaad rakh') ||
+        text.startsWith('yaad kar');
+  }
+
+  bool _looksLikeNoteIntent(String text) {
+    return text.startsWith('make a note') ||
+        text.startsWith('quick note') ||
+        text.startsWith('note karo') ||
+        text.startsWith('likh lo') ||
+        text.startsWith('likh do');
   }
 
   bool _looksLikeReminderIntent(String text) {
-    return text.contains('remind me') || text.startsWith('every ');
+    return text.contains('remind me') ||
+        text.startsWith('every ') ||
+        text.contains('yaad dilao') ||
+        text.contains('reminder lagao');
   }
 
   IntentParseResult _parseMemory(
@@ -85,6 +102,8 @@ class NimmyIntentParser {
     final patterns = [
       RegExp(r'^remember\s+this\s*:?\s*', caseSensitive: false),
       RegExp(r'^remember\s+that\s+', caseSensitive: false),
+      RegExp(r'^yaad\s+rakh(?:na)?\s*:?\s*', caseSensitive: false),
+      RegExp(r'^yaad\s+kar(?:na)?\s*:?\s*', caseSensitive: false),
       RegExp(
         r'^save\s+this\s+as\s+(?:an?\s+)?(?:important\s+)?note\s*:?\s*',
         caseSensitive: false,
@@ -319,7 +338,41 @@ class NimmyIntentParser {
         text.startsWith('new task') ||
         text.startsWith('task:') ||
         text.startsWith('todo:') ||
-        text.startsWith('to-do:');
+        text.startsWith('to-do:') ||
+        text.startsWith('task banao') ||
+        text.startsWith('kaam add');
+  }
+
+  IntentParseResult _parseNote(
+    String text,
+    String original,
+    InteractionSource source,
+  ) {
+    var content = text
+        .replaceFirst(
+          RegExp(
+            r'^(?:make\s+a\s+note|quick\s+note|note\s+karo|likh\s+lo|likh\s+do)\s*:?\s*',
+            caseSensitive: false,
+          ),
+          '',
+        )
+        .trim();
+    content = _trimTrailingPunctuation(content);
+    if (content.isEmpty) {
+      return const IntentParseResult.clarification(
+        'What would you like me to save in the note?',
+      );
+    }
+    return IntentParseResult.proposal(
+      ToolProposal(
+        requestId: _uuid.v4(),
+        intent: NimmyIntent.createNote,
+        toolName: 'create_note',
+        input: CreateNoteInput(content: content),
+        source: source,
+        originalText: original,
+      ),
+    );
   }
 
   IntentParseResult _parseTask(

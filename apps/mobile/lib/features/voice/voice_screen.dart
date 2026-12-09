@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/state/nimmy_controller.dart';
-import '../../core/theme/app_theme.dart';
 import '../../core/theme/jadugar_theme.dart';
 import '../../models/reminder.dart';
 import '../../services/permissions/permission_service.dart';
@@ -187,10 +186,21 @@ class _VoiceScreenState extends State<VoiceScreen> {
   }) async {
     final text = value.trim();
     if (text.isEmpty) return;
+    _textController.clear();
     FocusScope.of(context).unfocus();
     final controller = context.read<NimmyController>();
     await controller.submitCommand(text, source: source);
-    if (!mounted || controller.pendingProposal == null) return;
+    if (!mounted) return;
+
+    if (controller.pendingProposal == null) {
+      if (source == InteractionSource.voice &&
+          controller.assistantMessage.isNotEmpty) {
+        controller.setOrbState(NimmyOrbState.speaking);
+        await context.read<VoiceGateway>().speak(controller.assistantMessage);
+        if (mounted) controller.setOrbState(NimmyOrbState.idle);
+      }
+      return;
+    }
 
     final proposal = controller.pendingProposal!;
     final decision = await showNimmyConfirmationSheet(context, proposal);
@@ -220,61 +230,56 @@ class _VoiceScreenState extends State<VoiceScreen> {
     }
   }
 
-  JadugarMascotExpression _expressionForState(NimmyOrbState state) {
-    switch (state) {
-      case NimmyOrbState.idle:
-        return JadugarMascotExpression.happy;
-      case NimmyOrbState.listening:
-        return JadugarMascotExpression.thinking;
-      case NimmyOrbState.wakeDetected:
-        return JadugarMascotExpression.excited;
-      case NimmyOrbState.transcribing:
-        return JadugarMascotExpression.thinking;
-      case NimmyOrbState.thinking:
-        return JadugarMascotExpression.thinking;
-      case NimmyOrbState.confirmation:
-        return JadugarMascotExpression.confused;
-      case NimmyOrbState.executing:
-        return JadugarMascotExpression.working;
-      case NimmyOrbState.speaking:
-        return JadugarMascotExpression.excited;
-      case NimmyOrbState.success:
-        return JadugarMascotExpression.magicalSuccess;
-      case NimmyOrbState.error:
-        return JadugarMascotExpression.confused;
-      case NimmyOrbState.cancelled:
-        return JadugarMascotExpression.sleeping;
-      case NimmyOrbState.offline:
-        return JadugarMascotExpression.sleeping;
-    }
-  }
-
-  bool _orbAnimating(NimmyOrbState state) {
-    switch (state) {
-      case NimmyOrbState.listening:
-      case NimmyOrbState.wakeDetected:
-      case NimmyOrbState.speaking:
-        return true;
-      case NimmyOrbState.idle:
-      case NimmyOrbState.transcribing:
-      case NimmyOrbState.thinking:
-      case NimmyOrbState.confirmation:
-      case NimmyOrbState.executing:
-      case NimmyOrbState.success:
-      case NimmyOrbState.error:
-      case NimmyOrbState.cancelled:
-      case NimmyOrbState.offline:
-        return false;
-    }
+  Future<void> _openCorrectionDialog(String originalMessage) async {
+    final editor = TextEditingController();
+    final corrected = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Correct Nimmy'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'What should Nimmy have done or remembered instead?',
+              style: Theme.of(ctx).textTheme.bodySmall,
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: editor,
+              autofocus: true,
+              maxLines: 3,
+              decoration: const InputDecoration(
+                hintText: 'e.g., No, 9 PM instead of 8 PM',
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, editor.text.trim()),
+            child: const Text('Submit correction'),
+          ),
+        ],
+      ),
+    );
+    editor.dispose();
+    if (corrected == null || corrected.isEmpty || !mounted) return;
+    await context.read<NimmyController>().submitCorrection(
+          originalText: originalMessage,
+          correctedText: corrected,
+        );
   }
 
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<NimmyController>();
-    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     final orbState = controller.orbState;
-    final mascotExpression = _expressionForState(orbState);
-    final isAnimating = _orbAnimating(orbState);
+    final history = controller.conversationHistory;
 
     return Scaffold(
       backgroundColor: JadugarColors.midnightPurple,
@@ -321,93 +326,220 @@ class _VoiceScreenState extends State<VoiceScreen> {
                 ],
               ),
             ),
-            if (controller.isLocalOnly)
-              const Padding(
-                padding: EdgeInsets.only(top: JadugarSpacing.xs),
-                child: MagicalStatusBadge(
-                  label: 'LOCAL MODE • CLOUD SYNC NOT CONFIGURED',
-                  color: JadugarColors.goldenAccent,
-                  icon: Icons.cloud_off_outlined,
-                ),
-              ),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(JadugarSpacing.lg),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight:
-                        MediaQuery.sizeOf(context).height - 310 - bottomInset,
+            Wrap(
+              spacing: 8,
+              alignment: WrapAlignment.center,
+              children: [
+                if (controller.isLocalOnly)
+                  const MagicalStatusBadge(
+                    label: 'LOCAL MODE • CLOUD SYNC NOT CONFIGURED',
+                    color: JadugarColors.goldenAccent,
+                    icon: Icons.cloud_off_outlined,
                   ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      // Floating beam particle orb hero
-                      Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          // Floating stars behind
-                          const MagicalStarsBackground(starCount: 14),
-                          // Luminous bloom when active
-                          if (orbState == NimmyOrbState.speaking ||
-                              orbState == NimmyOrbState.listening ||
-                              orbState == NimmyOrbState.wakeDetected)
-                            WandGlow(
-                              active: true,
-                              glowColor: orbState == NimmyOrbState.speaking
-                                  ? JadugarColors.softPink
-                                  : JadugarColors.purpleGlow,
-                            ),
-                          // Full Floating Beam Particle Orb
-                          MagicalVoiceOrb(
-                            size: 240,
-                            state: orbState,
-                            onTap: controller.isBusy ? null : _toggleListening,
-                            audioLevel: _isListening ? 0.72 : 0.28,
+                MagicalStatusBadge(
+                  label: controller.aiBrainReachable
+                      ? 'AI BRAIN CONNECTED'
+                      : 'ON-DEVICE COGNITIVE FALLBACK',
+                  color: controller.aiBrainReachable
+                      ? JadugarColors.lavender
+                      : JadugarColors.goldenAccent,
+                  icon: controller.aiBrainReachable
+                      ? Icons.psychology_rounded
+                      : Icons.memory_rounded,
+                ),
+              ],
+            ),
+            const SizedBox(height: JadugarSpacing.sm),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: JadugarSpacing.lg,
+                  vertical: JadugarSpacing.sm,
+                ),
+                children: [
+                  Center(
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        const MagicalStarsBackground(starCount: 14),
+                        if (orbState == NimmyOrbState.speaking ||
+                            orbState == NimmyOrbState.listening ||
+                            orbState == NimmyOrbState.wakeDetected)
+                          WandGlow(
+                            active: true,
+                            glowColor: orbState == NimmyOrbState.speaking
+                                ? JadugarColors.softPink
+                                : JadugarColors.purpleGlow,
                           ),
-                        ],
-                      ),
-                      const SizedBox(height: JadugarSpacing.xl),
-                      // Assistant message — folded paper style
-                      FoldedPaperCard(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: JadugarSpacing.lg,
-                          vertical: JadugarSpacing.md,
-                        ),
-                        surfaceColor: JadugarColors.creamPaper,
-                        border: Border.all(
-                          color: JadugarColors.magicalPurple.withValues(alpha: 0.3),
-                          width: 1.5,
-                        ),
-                        child: AnimatedSwitcher(
-                          duration: JadugarDurations.medium,
-                          child: Text(
-                            controller.assistantMessage,
-                            key: ValueKey(controller.assistantMessage),
-                            textAlign: TextAlign.center,
-                            style: JadugarTypography.spellText.copyWith(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w600,
-                              color: orbState == NimmyOrbState.error
-                                  ? Colors.red.shade700
-                                  : JadugarColors.parchmentInk,
-                            ),
-                          ),
-                        ),
-                      ),
-                      if (controller.warning != null) ...[
-                        const SizedBox(height: JadugarSpacing.sm),
-                        MagicalStatusBadge(
-                          label: controller.warning!,
-                          color: JadugarColors.goldenAccent,
-                          icon: Icons.warning_amber_rounded,
+                        MagicalVoiceOrb(
+                          size: history.isEmpty ? 220 : 148,
+                          state: orbState,
+                          onTap: controller.isBusy ? null : _toggleListening,
+                          audioLevel: _isListening ? 0.72 : 0.28,
                         ),
                       ],
-                    ],
+                    ),
                   ),
-                ),
+                  const SizedBox(height: JadugarSpacing.md),
+                  if (history.isEmpty)
+                    FoldedPaperCard(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: JadugarSpacing.lg,
+                        vertical: JadugarSpacing.md,
+                      ),
+                      surfaceColor: JadugarColors.creamPaper,
+                      border: Border.all(
+                        color: JadugarColors.magicalPurple.withValues(alpha: 0.3),
+                        width: 1.5,
+                      ),
+                      child: AnimatedSwitcher(
+                        duration: JadugarDurations.medium,
+                        child: Text(
+                          controller.assistantMessage,
+                          key: ValueKey(controller.assistantMessage),
+                          textAlign: TextAlign.center,
+                          style: JadugarTypography.spellText.copyWith(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w600,
+                            color: orbState == NimmyOrbState.error
+                                ? Colors.red.shade700
+                                : JadugarColors.parchmentInk,
+                          ),
+                        ),
+                      ),
+                    )
+                  else
+                    ...history.map((turn) {
+                      final isUser = turn.role == 'user';
+                      return Align(
+                        alignment: isUser
+                            ? Alignment.centerRight
+                            : Alignment.centerLeft,
+                        child: Container(
+                          margin: const EdgeInsets.only(bottom: 10),
+                          constraints: BoxConstraints(
+                            maxWidth: MediaQuery.sizeOf(context).width * 0.82,
+                          ),
+                          child: FoldedPaperCard(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 10,
+                            ),
+                            surfaceColor: isUser
+                                ? JadugarColors.goldenAccent
+                                : JadugarColors.creamPaper,
+                            border: Border.all(
+                              color: turn.isError
+                                  ? Colors.red.shade400
+                                  : JadugarColors.magicalPurple
+                                      .withValues(alpha: 0.35),
+                              width: 1.3,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  turn.text,
+                                  style: TextStyle(
+                                    fontSize: 14.5,
+                                    fontWeight: isUser
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                    color: turn.isError
+                                        ? Colors.red.shade800
+                                        : JadugarColors.parchmentInk,
+                                  ),
+                                ),
+                                if (!isUser) ...[
+                                  const SizedBox(height: 4),
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      if (turn.toolSummary != null) ...[
+                                        Text(
+                                          turn.toolSummary!,
+                                          style: const TextStyle(
+                                            fontSize: 10.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: JadugarColors.magicalPurple,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                      ],
+                                      InkWell(
+                                        onTap: () =>
+                                            _openCorrectionDialog(turn.text),
+                                        child: const Padding(
+                                          padding: EdgeInsets.symmetric(
+                                            vertical: 2,
+                                            horizontal: 4,
+                                          ),
+                                          child: Text(
+                                            'Correct Nimmy',
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w700,
+                                              color:
+                                                  JadugarColors.parchmentMuted,
+                                              decoration:
+                                                  TextDecoration.underline,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+                  if (controller.warning != null) ...[
+                    const SizedBox(height: JadugarSpacing.sm),
+                    Center(
+                      child: MagicalStatusBadge(
+                        label: controller.warning!,
+                        color: JadugarColors.goldenAccent,
+                        icon: Icons.warning_amber_rounded,
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
-            // Folded paper input area
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(
+                horizontal: JadugarSpacing.md,
+                vertical: 6,
+              ),
+              child: Row(
+                children: [
+                  'What should I do now?',
+                  'Plan my day',
+                  'What happened today?',
+                  'Remind me in 30 minutes to stretch',
+                ].map((prompt) {
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ActionChip(
+                      label: Text(
+                        prompt,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: JadugarColors.midnightPurple,
+                        ),
+                      ),
+                      backgroundColor: JadugarColors.creamPaper,
+                      onPressed: controller.isBusy ? null : () => _submit(prompt),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
             Container(
               margin: const EdgeInsets.only(
                 left: JadugarSpacing.md,
@@ -433,9 +565,10 @@ class _VoiceScreenState extends State<VoiceScreen> {
                       textInputAction: TextInputAction.send,
                       onSubmitted: _submit,
                       decoration: InputDecoration(
-                        hintText: 'Ask Nimmy to remind or remember…',
+                        hintText: 'Ask Nimmy anything in English or Hinglish…',
                         hintStyle: TextStyle(
-                          color: JadugarColors.parchmentMuted.withValues(alpha: 0.6),
+                          color: JadugarColors.parchmentMuted
+                              .withValues(alpha: 0.6),
                           fontStyle: FontStyle.italic,
                         ),
                         prefixIcon: const Icon(
@@ -475,7 +608,8 @@ class _VoiceScreenState extends State<VoiceScreen> {
                             color: JadugarColors.magicalPurple,
                           ),
                           style: IconButton.styleFrom(
-                            backgroundColor: JadugarColors.magicalPurple.withValues(alpha: 0.1),
+                            backgroundColor: JadugarColors.magicalPurple
+                                .withValues(alpha: 0.1),
                             shape: const CircleBorder(),
                           ),
                         ),
@@ -497,12 +631,6 @@ class _VoiceScreenState extends State<VoiceScreen> {
                                   JadugarColors.midnightPurple,
                                 ],
                               ),
-                              boxShadow: [
-                                      colors: [
-                                        JadugarColors.magicalPurple,
-                                        JadugarColors.midnightPurple,
-                                      ],
-                                    ),
                               boxShadow: [
                                 BoxShadow(
                                   color: JadugarColors.purpleGlow.withValues(
@@ -540,7 +668,8 @@ class _VoiceScreenState extends State<VoiceScreen> {
                             color: JadugarColors.magicalPurple,
                           ),
                           style: IconButton.styleFrom(
-                            backgroundColor: JadugarColors.magicalPurple.withValues(alpha: 0.1),
+                            backgroundColor: JadugarColors.magicalPurple
+                                .withValues(alpha: 0.1),
                             shape: const CircleBorder(),
                           ),
                         ),

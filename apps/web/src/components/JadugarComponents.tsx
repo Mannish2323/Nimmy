@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Wand2, Sparkles, ArrowRight, Crown, BookOpen, Wand } from "lucide-react";
+import { Wand2, Sparkles, Crown, BookOpen, Wand } from "lucide-react";
 import { motion } from "framer-motion";
 
 export interface JadugarButtonProps {
@@ -23,7 +23,7 @@ export function JadugarButton({
   isDisabled = false,
   className = "",
 }: JadugarButtonProps) {
-  const handleClick = (e: React.MouseEvent) => {
+  const handleClick = () => {
     if (isDisabled || isLoading || !onClick) return;
     onClick();
   };
@@ -131,7 +131,6 @@ export function MagicalStarsBackground({ starCount = 12 }: { starCount?: number 
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none">
       {Array.from({ length: starCount }).map((_, i) => {
-        const angle = (i * 0.618034) % (Math.PI * 2);
         const distance = 40 + i * 15;
         const x = -distance + (i % 2 === 0 ? distance * 0.5 : distance * 1.5);
         const y = -distance + ((i * 0.381966) % distance);
@@ -289,7 +288,7 @@ export function MagicalVoiceOrb({
       onTap={onTap}
       whileHover={{ scale: 1.05 }}
       animate={{
-        scale: state === "listening" || state === "speaking" ? [0.95, 1.05, 0.95] : 1,
+        scale: state === "listening" || state === "speaking" ? [0.95, 1.0 + Math.min(0.15, audioLevel * 0.2), 0.95] : 1,
         rotate: state === "speaking" || state === "thinking" ? 360 : 0,
       }}
       transition={{

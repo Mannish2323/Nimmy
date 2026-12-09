@@ -29,22 +29,22 @@
 }
 
 :root {
-  /* 🪄 Jadugar Nimmy AI — Magical Brand Palette */
-  --background: #24163F;
-  --foreground: #FFF4E5;
-  --card: #FFF4E5;
-  --card-elevated: #FFF4E5;
-  --card-border: rgba(121, 80, 216, 0.25);
-  --card-border-hover: rgba(255, 214, 107, 0.5);
+  /* Hydro Liquid Glass Palette + Backward-compatible Brand Tokens */
+  --background: #060a14;
+  --foreground: #f8fafc;
+  --card: rgba(15, 23, 42, 0.72);
+  --card-elevated: rgba(15, 23, 42, 0.88);
+  --card-border: rgba(56, 189, 248, 0.22);
+  --card-border-hover: rgba(56, 189, 248, 0.45);
 
-  /* Magical Brand Colors */
-  --magical-purple: #7950D8;
-  --lavender: #BBA5F5;
-  --soft-pink: #F7D8EA;
-  --cream-paper: #FFF4E5;
-  --midnight-purple: #24163F;
-  --golden-accent: #FFD66B;
-  --soft-white: #FFFCFF;
+  /* Core Theme Colors */
+  --magical-purple: #38bdf8;
+  --lavender: #a5b4fc;
+  --soft-pink: #67e8f9;
+  --cream-paper: #f8fafc;
+  --midnight-purple: #060a14;
+  --golden-accent: #38bdf8;
+  --soft-white: #ffffff;
 
   /* Legacy Studio Ghibli palette — preserved for backward compatibility */
   --ghibli-amber: #f59e0b;
@@ -72,6 +72,17 @@
   --nimmy-pink: #F7D8EA;
 
   --background-surface: #FFF4E5;
+
+  /* JARVIS HUD Dynamic Theme Tokens (default Hydro Cyan hue=199) */
+  --hud-hue: 199;
+  --hud-accent-rgb: 56, 189, 248;
+  --hud-accent-secondary-rgb: 37, 138, 197;
+  --hud-accent-tertiary-rgb: 163, 226, 254;
+  --hud-accent-hex: #38bdf8;
+}
+
+html {
+  scroll-padding-top: 5rem;
 }
 
 body {
@@ -83,13 +94,14 @@ body {
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
-/* 🪄 Magical Paper Canvas Texture */
+/* Subtle Deep Hydro Grid Canvas */
 .magical-canvas {
-  background-size: 48px 48px;
+  background-color: #060a14;
+  background-size: 56px 56px;
   background-image:
-    radial-gradient(circle at 1px 1px, rgba(255, 214, 107, 0.1) 1px, transparent 0),
-    linear-gradient(to right, rgba(121, 80, 216, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(121, 80, 216, 0.05) 1px, transparent 1px);
+    radial-gradient(circle at 1px 1px, rgba(56, 189, 248, 0.08) 1px, transparent 0),
+    linear-gradient(to right, rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
 }
 
 /* Legacy cyber-grid — preserved for backward compatibility */
@@ -97,25 +109,29 @@ body {
 .ghibli-canvas {
   background-size: 48px 48px;
   background-image:
-    radial-gradient(circle at 1px 1px, rgba(251, 191, 36, 0.08) 1px, transparent 0),
+    radial-gradient(circle at 1px 1px, rgba(56, 189, 248, 0.08) 1px, transparent 0),
     linear-gradient(to right, rgba(99, 102, 241, 0.03) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(99, 102, 241, 0.03) 1px, transparent 1px);
 }
 
-/* Folded Paper Cards — Magical */
-.magical-card {
-  background: var(--cream-paper);
-  color: #3A1A5E;
-  border: 1px solid rgba(121, 80, 216, 0.2);
+/* Sleek Frosted Hydro Glass Cards */
+.magical-card,
+.hydro-glass {
+  background: rgba(15, 23, 42, 0.68);
+  color: #f8fafc;
+  border: 1px solid rgba(56, 189, 248, 0.18);
   border-radius: 1.25rem;
-  box-shadow: 0 10px 30px -4px rgba(36, 22, 63, 0.1), 0 2px 6px rgba(36, 22, 63, 0.05);
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 12px 34px -8px rgba(2, 6, 23, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
-.magical-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 16px 36px -6px rgba(36, 22, 63, 0.15), 0 4px 12px rgba(121, 80, 216, 0.1);
-  border-color: rgba(121, 80, 216, 0.4);
+.magical-card:hover,
+.hydro-glass:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 42px -10px rgba(14, 165, 233, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  border-color: rgba(56, 189, 248, 0.42);
 }
 
 /* Legacy warm gouache panels — preserved */
@@ -196,15 +212,15 @@ body {
 
 /* Typography & Headings */
 .font-magical {
-  font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 .font-ghibli {
-  font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 .text-gradient-magical {
-  background: linear-gradient(135deg, #FFF4E5 0%, #FFD66B 40%, #7950D8 100%);
+  background: linear-gradient(135deg, #ffffff 0%, #38bdf8 48%, #818cf8 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -343,4 +359,75 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
   background: #FFD66B;
+}
+
+/* ── JARVIS HUD Components, Accessibility & Power Save ── */
+.font-hud-mono {
+  font-family: "Share Tech Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.hud-panel {
+  background: rgba(8, 13, 25, 0.82);
+  border: 1px solid rgba(var(--hud-accent-rgb), 0.28);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    0 12px 32px -8px rgba(2, 6, 23, 0.72),
+    0 0 24px -10px rgba(var(--hud-accent-rgb), 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.hud-panel:hover {
+  border-color: rgba(var(--hud-accent-rgb), 0.48);
+}
+
+.hud-grid-bg {
+  background-color: #060a14;
+  background-size: 44px 44px;
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(var(--hud-accent-rgb), 0.14) 1px, transparent 0),
+    linear-gradient(to right, rgba(var(--hud-accent-rgb), 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(var(--hud-accent-rgb), 0.04) 1px, transparent 1px);
+}
+
+.hud-accent-text {
+  color: rgb(var(--hud-accent-rgb));
+}
+
+.hud-accent-border {
+  border-color: rgba(var(--hud-accent-rgb), 0.42);
+}
+
+.hud-accent-bg {
+  background-color: rgba(var(--hud-accent-rgb), 0.16);
+}
+
+*:focus-visible {
+  outline: 2px solid rgb(var(--hud-accent-rgb));
+  outline-offset: 2px;
+}
+
+/* Power Save Mode (15fps, reduced blur & animations) */
+body.power-save .hud-panel,
+body.power-save .glass-card,
+body.power-save .glass-panel,
+body.power-save .glass-panel-elevated {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body.power-save .hud-animated {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -6,31 +6,32 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/logging/nimmy_logger.dart';
 import '../../core/theme/jadugar_theme.dart';
+import '../nimmy_orb/nimmy_hydro_bubble_overlay.dart';
 
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.child});
 
   final Widget child;
 
-  /// Bottom navigation destinations with magical labels.
+  /// Bottom navigation destinations matching each route screen.
   static const _destinations = [
     ('/home', Icons.home_rounded, Icons.home_outlined, 'Home', JadugarColors.magicalPurple),
-    ('/tasks', Icons.chat_bubble_rounded, Icons.chat_bubble_outlined, 'Chat', JadugarColors.lavender),
+    ('/tasks', Icons.check_circle_rounded, Icons.check_circle_outline_rounded, 'Tasks', JadugarColors.lavender),
     (
       '/calendar',
-      Icons.wand_magic_rounded,
-      Icons.wand_magic_outlined,
-      'Magic',
+      Icons.calendar_month_rounded,
+      Icons.calendar_month_outlined,
+      'Calendar',
       JadugarColors.goldenAccent,
     ),
     (
       '/memory',
-      Icons.library_rounded,
-      Icons.library_outlined,
-      'Library',
+      Icons.auto_awesome_rounded,
+      Icons.auto_awesome_outlined,
+      'Memory',
       JadugarColors.magicalPurple,
     ),
-    ('/more', Icons.person_rounded, Icons.person_outlined, 'Profile', JadugarColors.goldenAccent),
+    ('/more', Icons.grid_view_rounded, Icons.grid_view_outlined, 'More', JadugarColors.goldenAccent),
   ];
 
   int _selectedIndex(BuildContext context) {
@@ -44,7 +45,7 @@ class AppShell extends StatelessWidget {
     final selected = _selectedIndex(context);
     return Scaffold(
       extendBody: true,
-      body: child,
+      body: NimmyHydroBubbleOverlay(child: child),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       floatingActionButton: Semantics(
         button: true,

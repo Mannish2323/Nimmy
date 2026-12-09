@@ -1,0 +1,139 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+
+import '../../models/companion_config.dart';
+import '../native/nimmy_bridge.dart';
+
+abstract class CompanionConfigStore {
+  Future<String?> readRaw();
+  Future<void> writeRaw(String value);
+}
+
+class HiveCompanionConfigStore implements CompanionConfigStore {
+  static const _boxName = 'nimmy_companion_settings';
+  static const _key = 'config_v1';
+
+  @override
+  Future<String?> readRaw() async {
+    final box = await Hive.openBox<String>(_boxName);
+    return box.get(_key);
+  }
+
+  @override
+  Future<void> writeRaw(String value) async {
+    final box = await Hive.openBox<String>(_boxName);
+    await box.put(_key, value);
+  }
+}
+
+class InMemoryCompanionConfigStore implements CompanionConfigStore {
+  String? _data;
+
+  @override
+  Future<String?> readRaw() async => _data;
+
+  @override
+  Future<void> writeRaw(String value) async {
+    _data = value;
+  }
+}
+
+/// Manages real persisted Bubble Studio & 10-category Companion Settings,
+/// plus Android SYSTEM_ALERT_WINDOW overlay bridge state.
+class CompanionSettingsController extends ChangeNotifier {
+  CompanionSettingsController({CompanionConfigStore? store})
+      : _store = store ?? HiveCompanionConfigStore();
+
+  final CompanionConfigStore _store;
+
+  NimmyCompanionConfig _config = const NimmyCompanionConfig();
+  bool _overlayPermissionGranted = false;
+  bool _systemOverlayRunning = false;
+  String? _overlayError;
+
+  NimmyCompanionConfig get config => _config;
+  bool get overlayPermissionGranted => _overlayPermissionGranted;
+  bool get systemOverlayRunning => _systemOverlayRunning;
+  String? get overlayError => _overlayError;
+
+  Future<void> initialize() async {
+    try {
+      final raw = await _store.readRaw();
+      if (raw != null && raw.isNotEmpty) {
+        final decoded = jsonDecode(raw);
+        if (decoded is Map<String, dynamic>) {
+          _config = NimmyCompanionConfig.fromJson(decoded);
+        }
+      }
+    } catch (_) {
+      _config = const NimmyCompanionConfig();
+    }
+    await refreshSystemOverlayStatus();
+    notifyListeners();
+  }
+
+  Future<void> refreshSystemOverlayStatus() async {
+    _overlayPermissionGranted = await NimmyNativeBridge.canDrawOverlays();
+    _systemOverlayRunning = await NimmyNativeBridge.isFloatingBubbleRunning();
+    notifyListeners();
+  }
+
+  Future<void> update(NimmyCompanionConfig next) async {
+    _config = next;
+    _overlayError = null;
+    notifyListeners();
+    try {
+      await _store.writeRaw(jsonEncode(next.toJson()));
+    } catch (_) {
+      // Non-fatal in-memory session continuation
+    }
+    if (_systemOverlayRunning) {
+      await NimmyNativeBridge.startFloatingBubbleOverlay(
+        theme: next.theme.name,
+        hat: next.hat.name,
+      );
+    }
+  }
+
+  Future<void> resetDefaults() async {
+    await stopSystemOverlay();
+    await update(const NimmyCompanionConfig());
+  }
+
+  Future<bool> toggleSystemOverlay(bool enable) async {
+    _overlayError = null;
+    if (!enable) {
+      await stopSystemOverlay();
+      return true;
+    }
+
+    final permitted = await NimmyNativeBridge.canDrawOverlays();
+    _overlayPermissionGranted = permitted;
+    if (!permitted) {
+      _overlayError =
+          'Enable "Display over other apps" in Android settings, then retry.';
+      await NimmyNativeBridge.requestOverlayPermission();
+      await update(_config.copyWith(systemOverlayEnabled: false));
+      return false;
+    }
+
+    final started = await NimmyNativeBridge.startFloatingBubbleOverlay(
+      theme: _config.theme.name,
+      hat: _config.hat.name,
+    );
+    _systemOverlayRunning = started;
+    if (!started) {
+      _overlayError = 'Could not start Android floating overlay service.';
+    }
+    await update(_config.copyWith(systemOverlayEnabled: started));
+    return started;
+  }
+
+  Future<void> stopSystemOverlay() async {
+    await NimmyNativeBridge.stopFloatingBubbleOverlay();
+    _systemOverlayRunning = false;
+    await update(_config.copyWith(systemOverlayEnabled: false));
+  }
+}

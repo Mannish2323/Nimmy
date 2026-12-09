@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'core/bootstrap/app_bootstrap.dart';
 import 'core/router/app_router.dart';
+import 'core/state/companion_settings_controller.dart';
 import 'core/state/nimmy_controller.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/jadugar_theme.dart';
@@ -50,6 +51,9 @@ class NimmyApp extends StatelessWidget {
         Provider<PermissionService>.value(value: bootstrap.permissionService),
         ChangeNotifierProvider<WakeWordService>.value(
           value: bootstrap.wakeWordService,
+        ),
+        ChangeNotifierProvider<CompanionSettingsController>.value(
+          value: bootstrap.companionSettings,
         ),
       ],
       child: MaterialApp.router(

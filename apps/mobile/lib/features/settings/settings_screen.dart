@@ -2,23 +2,41 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/state/companion_settings_controller.dart';
 import '../../core/state/nimmy_controller.dart';
 import '../../core/theme/app_theme.dart';
+import '../../models/companion_config.dart';
 import '../../services/auth/auth_service.dart';
 import '../../widgets/glass_card.dart';
 import '../../widgets/nimmy_dialog.dart';
 import '../../widgets/nimmy_snackbar.dart';
 import '../../widgets/status_badge.dart';
 
+/// Complete 10-section Settings screen backed by persisted Hive companion config,
+/// live permission/overlay bridges, and cloud account controls.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
+
+  CompanionSettingsController? _maybeCompanion(BuildContext context) {
+    try {
+      return context.watch<CompanionSettingsController>();
+    } catch (_) {
+      return null;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<NimmyController>();
     final authService = context.watch<AuthService>();
+    final companion = _maybeCompanion(context);
+    final cfg = companion?.config ?? const NimmyCompanionConfig();
     final isAuthenticated = authService.isAuthenticated;
     final user = authService.currentUser;
+
+    Future<void> save(NimmyCompanionConfig next) async {
+      await companion?.update(next);
+    }
 
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
@@ -87,7 +105,8 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: NimmySpacing.xl),
-          if (isAuthenticated) ...[
+
+          if (isAuthenticated)
             _Section(
               title: 'Account',
               children: [
@@ -99,7 +118,8 @@ class SettingsScreen extends StatelessWidget {
                     final confirm = await NimmyDialog.showConfirmation(
                       context,
                       title: 'Sign Out',
-                      message: 'Are you sure you want to sign out? Your local data will be preserved.',
+                      message:
+                          'Are you sure you want to sign out? Your local data will be preserved.',
                       confirmLabel: 'Sign Out',
                       isDestructive: false,
                     );
@@ -117,98 +137,339 @@ class SettingsScreen extends StatelessWidget {
                 _SettingsTile(
                   icon: Icons.delete_forever_rounded,
                   title: 'Delete Account',
-                  subtitle: 'Permanently remove cloud account & synced data',
+                  subtitle:
+                      'Permanently remove cloud account & synced data',
                   onTap: () async {
                     final confirm = await NimmyDialog.showConfirmation(
                       context,
                       title: 'Delete Account',
-                      message: 'This action is irreversible. All synced memories, reminders, and profile data will be permanently deleted.',
+                      message:
+                          'This action is irreversible. All synced memories, reminders, and profile data will be permanently deleted.',
                       confirmLabel: 'Delete Account',
                       isDestructive: true,
                     );
                     if (confirm == true && context.mounted) {
                       await authService.deleteAccount();
                       if (context.mounted) {
-                        NimmySnackbar.showSuccess(
-                          context,
-                          'Account deleted.',
-                        );
+                        NimmySnackbar.showSuccess(context, 'Account deleted.');
                       }
                     }
                   },
                 ),
               ],
             ),
-          ],
+
+          // 1. Appearance
           _Section(
-            title: 'Nimmy',
+            title: '1. Appearance',
+            children: [
+              _SettingsTile(
+                icon: Icons.palette_outlined,
+                title: 'Open Bubble Studio',
+                subtitle:
+                    '${cfg.theme.label} • ${cfg.hat.name} • ${cfg.bubbleSize.round()} px',
+                badge: 'STUDIO',
+                onTap: () => context.push('/bubble-studio'),
+              ),
+              _SettingsTile(
+                icon: Icons.face_retouching_natural_rounded,
+                title: 'Eye Style & Mood',
+                subtitle: '${cfg.eyeStyle.name} eyes • ${cfg.mood.name} mood',
+                onTap: () => context.push('/bubble-studio'),
+              ),
+            ],
+          ),
+
+          // 2. Animation
+          _Section(
+            title: '2. Animation',
+            children: [
+              SwitchListTile(
+                secondary: const Icon(Icons.visibility_outlined),
+                title: const Text('Realistic Blinking Eyes'),
+                subtitle: const Text('Natural periodic blinks on Hydro Slime'),
+                value: cfg.blinkEnabled,
+                onChanged: (v) => save(cfg.copyWith(blinkEnabled: v)),
+              ),
+              SwitchListTile(
+                secondary: const Icon(Icons.water_drop_outlined),
+                title: const Text('Idle Bounce & Ripple'),
+                subtitle: const Text('Soft liquid breathing and bobbing motion'),
+                value: cfg.bounceEnabled,
+                onChanged: (v) => save(cfg.copyWith(bounceEnabled: v)),
+              ),
+              SwitchListTile(
+                secondary: const Icon(Icons.bedtime_outlined),
+                title: const Text('Sleep Mode (Zzz)'),
+                subtitle: const Text('Cozy resting expression when idle'),
+                value: cfg.sleepModeEnabled,
+                onChanged: (v) => save(cfg.copyWith(sleepModeEnabled: v)),
+              ),
+            ],
+          ),
+
+          // 3. Behavior & Floating Bubble
+          _Section(
+            title: '3. Behavior',
+            children: [
+              SwitchListTile(
+                secondary: const Icon(Icons.touch_app_outlined),
+                title: const Text('Follow Finger Touch'),
+                subtitle: const Text('Eyes track touch and disperse particles'),
+                value: cfg.followTouch,
+                onChanged: (v) => save(cfg.copyWith(followTouch: v)),
+              ),
+              SwitchListTile(
+                secondary: const Icon(Icons.dock_rounded),
+                title: const Text('Auto Edge-Snap'),
+                subtitle: const Text('Snap floating bubble smoothly to screen edge'),
+                value: cfg.autoEdgeSnap,
+                onChanged: (v) => save(cfg.copyWith(autoEdgeSnap: v)),
+              ),
+              SwitchListTile(
+                secondary: const Icon(Icons.bubble_chart_outlined),
+                title: const Text('In-App Floating Bubble'),
+                subtitle: const Text('Show draggable Nimmy Bubble inside app'),
+                value: cfg.floatingBubbleEnabled,
+                onChanged: (v) => save(cfg.copyWith(floatingBubbleEnabled: v)),
+              ),
+              SwitchListTile(
+                secondary: const Icon(Icons.layers_outlined),
+                title: const Text('Android System Overlay (Over Other Apps)'),
+                subtitle: Text(
+                  companion?.overlayError ??
+                      (companion?.systemOverlayRunning == true
+                          ? 'Active over other apps • tap bubble to return'
+                          : companion?.overlayPermissionGranted == true
+                          ? 'Permission granted • ready to launch'
+                          : 'Requires Display over other apps permission'),
+                ),
+                value: cfg.systemOverlayEnabled,
+                onChanged: companion == null
+                    ? null
+                    : (v) async {
+                        await companion.toggleSystemOverlay(v);
+                      },
+              ),
+            ],
+          ),
+
+          // 4. Sound & Vibration
+          _Section(
+            title: '4. Sound & Haptics',
+            children: [
+              SwitchListTile(
+                secondary: const Icon(Icons.volume_up_outlined),
+                title: const Text('Spoken Voice Responses (TTS)'),
+                subtitle: const Text('Speak Nimmy replies aloud'),
+                value: cfg.voiceTtsEnabled,
+                onChanged: (v) => save(cfg.copyWith(voiceTtsEnabled: v)),
+              ),
+              SwitchListTile(
+                secondary: const Icon(Icons.vibration_rounded),
+                title: const Text('Touch & Drop Haptics'),
+                subtitle: const Text('Tactile vibration when dragging to bin'),
+                value: cfg.vibrationHaptics,
+                onChanged: (v) => save(cfg.copyWith(vibrationHaptics: v)),
+              ),
+              ListTile(
+                leading: const Icon(Icons.tune_rounded),
+                title: Text('Voice Volume (${(cfg.voiceVolume * 100).round()}%)'),
+                subtitle: Slider(
+                  value: cfg.voiceVolume,
+                  onChanged: (v) => save(cfg.copyWith(voiceVolume: v)),
+                ),
+              ),
+            ],
+          ),
+
+          // 5. AI & Voice Controls
+          _Section(
+            title: '5. AI & Controlled Tools',
             children: [
               _SettingsTile(
                 icon: Icons.record_voice_over_outlined,
-                title: 'Voice',
-                subtitle: 'System speech • English (India)',
+                title: 'Voice Transport & Wake Detection',
+                subtitle: 'Open Voice Center & audio controls',
                 badge: 'ACTIVE',
                 onTap: () => context.push('/voice'),
               ),
+              ListTile(
+                leading: const Icon(Icons.psychology_outlined),
+                title: const Text('AI Response Style'),
+                subtitle: Text(cfg.responseStyle.name),
+                trailing: DropdownButton<AiResponseStyle>(
+                  value: cfg.responseStyle,
+                  underline: const SizedBox.shrink(),
+                  onChanged: (val) {
+                    if (val != null) save(cfg.copyWith(responseStyle: val));
+                  },
+                  items: AiResponseStyle.values
+                      .map(
+                        (s) => DropdownMenuItem(value: s, child: Text(s.name)),
+                      )
+                      .toList(),
+                ),
+              ),
+              SwitchListTile(
+                secondary: const Icon(Icons.verified_user_outlined),
+                title: const Text('Confirm Before Tool Mutations'),
+                subtitle: const Text('Enforce confirmation sheet before saving'),
+                value: cfg.confirmBeforeActions,
+                onChanged: (v) => save(cfg.copyWith(confirmBeforeActions: v)),
+              ),
+            ],
+          ),
+
+          // 6. Language
+          _Section(
+            title: '6. Language',
+            children: [
+              ListTile(
+                leading: const Icon(Icons.translate_rounded),
+                title: const Text('Companion Language'),
+                subtitle: const Text('English, Hindi, or Hinglish responses'),
+                trailing: DropdownButton<NimmyLanguage>(
+                  value: cfg.language,
+                  underline: const SizedBox.shrink(),
+                  onChanged: (val) {
+                    if (val != null) save(cfg.copyWith(language: val));
+                  },
+                  items: const [
+                    DropdownMenuItem(
+                      value: NimmyLanguage.english,
+                      child: Text('English'),
+                    ),
+                    DropdownMenuItem(
+                      value: NimmyLanguage.hindi,
+                      child: Text('Hindi'),
+                    ),
+                    DropdownMenuItem(
+                      value: NimmyLanguage.hinglish,
+                      child: Text('Hinglish'),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+
+          // 7. Privacy & Permissions
+          _Section(
+            title: '7. Privacy & Data Control',
+            children: [
               _SettingsTile(
                 icon: Icons.shield_outlined,
                 title: 'Permissions',
-                subtitle: 'Microphone and notification controls',
+                subtitle: 'Microphone, notification & overlay checks',
                 onTap: () => context.push('/permissions'),
               ),
               _SettingsTile(
                 icon: Icons.auto_awesome_outlined,
-                title: 'Memory',
+                title: 'Saved Memory Vault',
                 subtitle: '${controller.memories.length} explicitly saved',
                 onTap: () => context.go('/memory'),
               ),
-            ],
-          ),
-          _Section(
-            title: 'Data & privacy',
-            children: [
-              _SettingsTile(
-                icon: Icons.cloud_off_outlined,
-                title: 'Cloud sync',
-                subtitle: controller.isLocalOnly
-                    ? 'Not configured • data stays on this device'
-                    : 'Authenticated sync link is configured',
-                badge: controller.isLocalOnly ? 'LOCAL ONLY' : 'CLOUD LINKED',
-              ),
               _SettingsTile(
                 icon: Icons.history_rounded,
-                title: 'Action history',
-                subtitle:
-                    '${controller.auditEvents.length} structured audit events',
+                title: 'Action Audit History',
+                subtitle: '${controller.auditEvents.length} audit events logged',
                 onTap: () => context.push('/audit'),
               ),
-              const _SettingsTile(
-                icon: Icons.fingerprint_rounded,
-                title: 'Biometric app lock',
-                subtitle: 'Not available in this build',
-                badge: 'COMING SOON',
-              ),
-              const _SettingsTile(
-                icon: Icons.graphic_eq_rounded,
-                title: 'Recording',
-                subtitle: 'No recording capability is enabled',
-                badge: 'NOT AVAILABLE',
+              _SettingsTile(
+                icon: Icons.cloud_off_outlined,
+                title: 'Cloud Sync State',
+                subtitle: controller.isLocalOnly
+                    ? 'Local device mode • zero silent cloud upload'
+                    : 'Authenticated Supabase RLS sync active',
+                badge: controller.isLocalOnly ? 'LOCAL' : 'SYNCED',
               ),
             ],
           ),
-          const _Section(
-            title: 'Appearance & app',
+
+          // 8. Battery
+          _Section(
+            title: '8. Battery',
             children: [
-              _SettingsTile(
-                icon: Icons.dark_mode_outlined,
-                title: 'Appearance',
-                subtitle: 'Dark theme • reduced motion follows system',
-                badge: 'DARK',
+              SwitchListTile(
+                secondary: const Icon(Icons.battery_saver_rounded),
+                title: const Text('Battery Saver Animation'),
+                subtitle: const Text(
+                  'Lower particle count & motion rate to save battery',
+                ),
+                value: cfg.batterySaverAnimation,
+                onChanged: (v) =>
+                    save(cfg.copyWith(batterySaverAnimation: v)),
+              ),
+            ],
+          ),
+
+          // 9. Notifications
+          _Section(
+            title: '9. Notifications',
+            children: [
+              SwitchListTile(
+                secondary: const Icon(Icons.notifications_active_outlined),
+                title: const Text('Reminder Alerts'),
+                subtitle: const Text('Deliver scheduled reminder notifications'),
+                value: cfg.reminderAlertsEnabled,
+                onChanged: (v) => save(cfg.copyWith(reminderAlertsEnabled: v)),
               ),
               _SettingsTile(
+                icon: Icons.alarm_rounded,
+                title: 'Manage Reminders',
+                subtitle: '${controller.pendingReminderCount} active reminders',
+                onTap: () => context.push('/reminders'),
+              ),
+            ],
+          ),
+
+          // 10. Accessibility
+          _Section(
+            title: '10. Accessibility',
+            children: [
+              _SettingsTile(
+                icon: Icons.accessibility_new_rounded,
+                title: 'Font Scaling & Motion',
+                subtitle:
+                    'Text scale ${MediaQuery.textScalerOf(context).scale(1.0).toStringAsFixed(1)}x • System reduced motion ${MediaQuery.disableAnimationsOf(context) ? "ON" : "OFF"}',
+              ),
+            ],
+          ),
+
+          // 11. Advanced & About
+          _Section(
+            title: '11. Advanced & About',
+            children: [
+              SwitchListTile(
+                secondary: const Icon(Icons.bug_report_outlined),
+                title: const Text('Developer Diagnostics'),
+                subtitle: Text(
+                  cfg.developerDiagnostics
+                      ? 'AI Brain: ${controller.aiBrainReachable ? "live" : "offline"} • Overlay: ${companion?.systemOverlayRunning == true ? "on" : "off"} • User: ${controller.isLocalOnly ? "local" : "cloud"}'
+                      : 'Show live runtime diagnostics & engine status',
+                ),
+                value: cfg.developerDiagnostics,
+                onChanged: (v) => save(cfg.copyWith(developerDiagnostics: v)),
+              ),
+              _SettingsTile(
+                icon: Icons.restore_rounded,
+                title: 'Reset Bubble Customization',
+                subtitle: 'Restore default Magic Blue droplet settings',
+                onTap: () async {
+                  await companion?.resetDefaults();
+                  if (context.mounted) {
+                    NimmySnackbar.showSuccess(
+                      context,
+                      'Nimmy companion defaults restored.',
+                    );
+                  }
+                },
+              ),
+              const _SettingsTile(
                 icon: Icons.info_outline_rounded,
-                title: 'About Nimmy',
-                subtitle: 'Version 1.0.0 • MVP foundation',
+                title: 'About Nimmy Jadugar',
+                subtitle: 'Version 1.0.0 • Voice-First Personal AI OS',
               ),
             ],
           ),

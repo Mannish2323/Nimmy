@@ -12,6 +12,13 @@ class MoreScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final items = <_MoreItem>[
       const _MoreItem(
+        'Bubble Studio',
+        'Customize themes, hats, eyes & speed',
+        Icons.palette_outlined,
+        '/bubble-studio',
+        true,
+      ),
+      const _MoreItem(
         'Reminders',
         'Scheduled by you',
         Icons.alarm_rounded,
