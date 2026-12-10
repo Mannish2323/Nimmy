@@ -8,17 +8,82 @@ import 'wake_word_platform.dart';
 
 class WakeWordService extends ChangeNotifier {
   WakeWordService({required WakeWordPlatform platform}) : _platform = platform;
-
   final WakeWordPlatform _platform;
   final _detections = StreamController<WakeWordEvent>.broadcast();
   StreamSubscription<WakeWordEvent>? _subscription;
-
-  WakeWordCapabilities _capabilities =
-      const WakeWordCapabilities.unavailable();
+  WakeWordCapabilities _capabilities = const WakeWordCapabilities.unavailable();
   WakeWordStatus _status = WakeWordStatus.unsupported;
   String? _errorCode;
   String? _message;
   String? _recovery;
+  bool _optedIn = false;
+  bool _disposed = false;
+  Object? _audioOwner;
+  Object? _audioLease;
+  Future<bool>? _audioAcquire;
+  bool _wakeMayOwnAudio = false;
+
+  bool get optedIn => _optedIn;
+  bool audioOwnedBy(Object owner) => identical(_audioOwner, owner);
+
+  /// Restore the choice without starting a background microphone.
+  void restoreOptIn(bool enabled) {
+    _optedIn = enabled;
+    notifyListeners();
+  }
+
+  Future<WakeWordOperationResult> setOptIn(bool enabled) async {
+    _optedIn = enabled;
+    if (!enabled) return disable();
+    final result = await enable();
+    if (!result.success) _optedIn = false;
+    notifyListeners();
+    return result;
+  }
+
+  Future<bool> acquireAudio(Object owner) {
+    if (_disposed || (_audioOwner != null && !audioOwnedBy(owner)))
+      return Future.value(false);
+    if (audioOwnedBy(owner)) return _audioAcquire ?? Future.value(true);
+    _audioOwner = owner;
+    final lease = Object();
+    _audioLease = lease;
+    final acquisition = _acquireReservedAudio(owner, lease);
+    _audioAcquire = acquisition;
+    return acquisition;
+  }
+
+  Future<bool> _acquireReservedAudio(Object owner, Object lease) async {
+    if (isEnabled) {
+      final result = await pause(reason: 'audio_owner');
+      if (!result.success || !result.audioReleased) {
+        if (identical(_audioLease, lease)) {
+          _audioOwner = null;
+          _audioLease = null;
+          _audioAcquire = null;
+        }
+        return false;
+      }
+    }
+    return !_disposed && identical(_audioLease, lease) && audioOwnedBy(owner);
+  }
+
+  Future<void> releaseAudio(Object owner, {bool resumeWake = true}) async {
+    if (!audioOwnedBy(owner)) return;
+    final lease = _audioLease;
+    final acquisition = _audioAcquire;
+    if (acquisition != null) await acquisition;
+    if (!identical(_audioLease, lease) || !audioOwnedBy(owner)) return;
+    _audioOwner = null;
+    _audioLease = null;
+    _audioAcquire = null;
+    if (!_disposed && resumeWake && _optedIn && isEnabled) await resume();
+  }
+
+  @override
+  void notifyListeners() {
+    if (!_disposed) super.notifyListeners();
+  }
 
   WakeWordCapabilities get capabilities => _capabilities;
   WakeWordStatus get status => _status;
@@ -26,8 +91,8 @@ class WakeWordService extends ChangeNotifier {
   String? get message => _message;
   String? get recovery => _recovery;
   Stream<WakeWordEvent> get detections => _detections.stream;
-
   bool get isEnabled =>
+      _wakeMayOwnAudio ||
       _capabilities.serviceRunning ||
       switch (_status) {
         WakeWordStatus.starting ||
@@ -36,7 +101,6 @@ class WakeWordService extends ChangeNotifier {
         WakeWordStatus.wakeDetected => true,
         _ => false,
       };
-
   bool get canEnable =>
       _capabilities.supported &&
       _capabilities.local &&
@@ -70,62 +134,129 @@ class WakeWordService extends ChangeNotifier {
   }
 
   Future<WakeWordOperationResult> enable({double threshold = 0.50}) async {
+    if (!_optedIn || _disposed)
+      return const WakeWordOperationResult(
+        success: false,
+        errorCode: 'WAKE_OPT_IN_REQUIRED',
+        message: 'Enable wake detection explicitly in Settings.',
+      );
+    if (_audioOwner != null)
+      return const WakeWordOperationResult(
+        success: false,
+        errorCode: 'AUDIO_BUSY',
+        message:
+            'Finish the current audio session before enabling wake detection.',
+      );
     _clearError();
+    _status = WakeWordStatus.starting;
+    _wakeMayOwnAudio = true;
+    notifyListeners();
     final result = await _platform.start(threshold: threshold);
-    _applyOperation(result);
-    if (result.success) {
-      _status = result.status ?? WakeWordStatus.starting;
+    if (_disposed || !_optedIn) {
+      await _platform.stop();
+      return const WakeWordOperationResult(
+        success: false,
+        errorCode: 'CANCELLED',
+      );
     }
-    await _refreshAfterOperation(failed: !result.success);
+    _applyOperation(result);
+    if (result.success) _status = result.status ?? WakeWordStatus.starting;
+    _capabilities = await _platform.capabilities();
+    notifyListeners();
     return result;
   }
 
   Future<WakeWordOperationResult> disable() async {
+    _optedIn = false;
     final result = await _platform.stop();
     _applyOperation(result);
-    if (result.success) _status = WakeWordStatus.stopped;
-    await _refreshAfterOperation(failed: !result.success);
+    if (result.success) {
+      _status = WakeWordStatus.stopped;
+      if (result.audioReleased) _wakeMayOwnAudio = false;
+    }
+    _capabilities = await _platform.capabilities();
+    notifyListeners();
     return result;
   }
 
   Future<WakeWordOperationResult> pause({required String reason}) async {
-    if (!isEnabled) {
+    if (_disposed)
       return const WakeWordOperationResult(
         success: false,
-        errorCode: 'SERVICE_NOT_RUNNING',
-        message: 'Wake detection is not active.',
-        recovery: 'Enable wake detection first.',
+        errorCode: 'DISPOSED',
       );
-    }
-    final result = await _platform.pause(reason: reason);
-    _applyOperation(result);
-    if (result.success) {
-      _status = WakeWordStatus.paused;
+    if (!isEnabled)
+      return const WakeWordOperationResult(
+        success: true,
+        status: WakeWordStatus.stopped,
+        audioReleased: true,
+      );
+    try {
+      final result = await _platform
+          .pause(reason: reason)
+          .timeout(const Duration(seconds: 3));
+      if (!result.success || !result.audioReleased) {
+        final failure = WakeWordOperationResult(
+          success: false,
+          errorCode: result.errorCode ?? 'AUDIO_RELEASE_UNCONFIRMED',
+          message:
+              result.message ??
+              'Wake microphone release was not acknowledged. Try again.',
+          recovery:
+              'Stop wake detection before starting another audio session.',
+        );
+        _applyOperation(failure);
+        return failure;
+      }
+      _wakeMayOwnAudio = false;
+      _status = result.status ?? WakeWordStatus.paused;
       notifyListeners();
-      // The native AudioRecord is released asynchronously after cancellation.
-      await Future<void>.delayed(const Duration(milliseconds: 180));
+      return result;
+    } on TimeoutException {
+      const failure = WakeWordOperationResult(
+        success: false,
+        errorCode: 'AUDIO_RELEASE_TIMEOUT',
+        message: 'Wake microphone release timed out.',
+      );
+      _applyOperation(failure);
+      return failure;
+    } catch (_) {
+      const failure = WakeWordOperationResult(
+        success: false,
+        errorCode: 'AUDIO_RELEASE_UNCONFIRMED',
+        message: 'Wake microphone release could not be confirmed.',
+      );
+      _applyOperation(failure);
+      return failure;
     }
-    return result;
   }
 
   Future<WakeWordOperationResult> resume() async {
-    if (!isEnabled) {
+    if (_disposed || !_optedIn || _audioOwner != null || !isEnabled) {
       return const WakeWordOperationResult(
         success: false,
-        errorCode: 'SERVICE_NOT_RUNNING',
-        message: 'Wake detection is not active.',
-        recovery: 'Enable wake detection first.',
+        errorCode: 'WAKE_RESUME_BLOCKED',
+        message: 'Wake detection is disabled or audio is in use.',
       );
     }
+    _wakeMayOwnAudio = true;
     final result = await _platform.resume();
     _applyOperation(result);
-    if (result.success) _status = WakeWordStatus.starting;
+    if (result.success) _status = result.status ?? WakeWordStatus.starting;
     notifyListeners();
     return result;
   }
 
   void _handleEvent(WakeWordEvent event) {
+    if (_disposed) return;
     _status = event.status;
+    if (event.status == WakeWordStatus.active ||
+        event.status == WakeWordStatus.starting ||
+        event.isDetection) {
+      _wakeMayOwnAudio = true;
+    } else if (event.status == WakeWordStatus.stopped) {
+      _wakeMayOwnAudio = false;
+    }
     if (event.isError) {
       _errorCode = event.errorCode;
       _message = event.message;
@@ -135,7 +266,7 @@ class WakeWordService extends ChangeNotifier {
         category: LogCategory.voice,
         context: {'errorCode': event.errorCode},
       );
-    } else if (event.isDetection) {
+    } else if (event.isDetection && _optedIn && _audioOwner == null) {
       _clearError();
       _detections.add(event);
       NimmyLogger.info(
@@ -159,17 +290,6 @@ class WakeWordService extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> _refreshAfterOperation({bool failed = false}) async {
-    await Future<void>.delayed(const Duration(milliseconds: 120));
-    _capabilities = await _platform.capabilities();
-    if (failed) {
-      _status = WakeWordStatus.error;
-    } else {
-      _status = _capabilities.status;
-    }
-    notifyListeners();
-  }
-
   void _clearError() {
     _errorCode = null;
     _message = null;
@@ -178,6 +298,10 @@ class WakeWordService extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
+    _audioOwner = null;
+    _audioLease = null;
+    _audioAcquire = null;
     _subscription?.cancel();
     _detections.close();
     super.dispose();

@@ -10,6 +10,7 @@ class AiToolProposalPayload {
     required this.arguments,
     required this.requiresConfirmation,
     required this.summary,
+    this.expiresAt,
   });
 
   final String requestId;
@@ -18,6 +19,7 @@ class AiToolProposalPayload {
   final Map<String, dynamic> arguments;
   final bool requiresConfirmation;
   final String summary;
+  final DateTime? expiresAt;
 
   factory AiToolProposalPayload.fromJson(Map<String, dynamic> json) {
     return AiToolProposalPayload(
@@ -29,6 +31,9 @@ class AiToolProposalPayload {
       ),
       requiresConfirmation: json['requires_confirmation'] as bool? ?? true,
       summary: json['summary'] as String? ?? '',
+      expiresAt: json['expires_at'] == null
+          ? null
+          : DateTime.parse(json['expires_at'] as String).toUtc(),
     );
   }
 }
@@ -58,7 +63,9 @@ class AiChatResponse {
     final rawProposals = (json['tool_proposals'] as List?) ?? const [];
     final proposals = rawProposals
         .whereType<Map>()
-        .map((e) => AiToolProposalPayload.fromJson(Map<String, dynamic>.from(e)))
+        .map(
+          (e) => AiToolProposalPayload.fromJson(Map<String, dynamic>.from(e)),
+        )
         .toList();
     final meta = json['metadata'] as Map?;
     return AiChatResponse(
@@ -79,21 +86,20 @@ class AiChatResponse {
 /// Never fabricates tool calls, memories, or server results when offline;
 /// callers fall back cleanly to the local intent parser and repository.
 class NimmyApiClient {
-  NimmyApiClient({
-    required String baseUrl,
-    Dio? dio,
-  }) : _dio = dio ??
-            Dio(
-              BaseOptions(
-                baseUrl: baseUrl,
-                connectTimeout: const Duration(seconds: 5),
-                receiveTimeout: const Duration(seconds: 15),
-                headers: const {
-                  'Content-Type': 'application/json',
-                  'X-Client-ID': 'nimmy-flutter-mobile',
-                },
-              ),
-            );
+  NimmyApiClient({required String baseUrl, Dio? dio})
+    : _dio =
+          dio ??
+          Dio(
+            BaseOptions(
+              baseUrl: baseUrl,
+              connectTimeout: const Duration(seconds: 5),
+              receiveTimeout: const Duration(seconds: 15),
+              headers: const {
+                'Content-Type': 'application/json',
+                'X-Client-ID': 'nimmy-flutter-mobile',
+              },
+            ),
+          );
 
   final Dio _dio;
 
@@ -108,11 +114,18 @@ class NimmyApiClient {
     return headers;
   }
 
-  Future<dynamic> automationRequest(String path, {Map<String, dynamic>? body,
-      String? accessToken, String? deviceId}) async {
-    final options = Options(headers: _authHeaders(accessToken: accessToken, deviceId: deviceId));
+  Future<dynamic> automationRequest(
+    String path, {
+    Map<String, dynamic>? body,
+    String? accessToken,
+    String? deviceId,
+  }) async {
+    final options = Options(
+      headers: _authHeaders(accessToken: accessToken, deviceId: deviceId),
+    );
     final url = '/api/v1/automations$path';
-    final response = body == null ? await _dio.get<dynamic>(url, options: options)
+    final response = body == null
+        ? await _dio.get<dynamic>(url, options: options)
         : await _dio.post<dynamic>(url, data: body, options: options);
     return response.data;
   }
@@ -169,9 +182,7 @@ class NimmyApiClient {
           ],
           'session_id': sessionId,
         }),
-        options: Options(
-          headers: _authHeaders(accessToken: accessToken),
-        ),
+        options: Options(headers: _authHeaders(accessToken: accessToken)),
       );
       final data = response.data;
       if (response.statusCode == 200 && data != null) return data;
@@ -186,31 +197,37 @@ class NimmyApiClient {
     }
   }
 
-  Future<void> syncToolExecution({
+  /// Client-reported local outcome only: never sends arguments or executes a tool.
+  Future<bool> recordLocalToolReceipt({
     required String requestId,
     required String toolName,
-    required Map<String, dynamic> arguments,
-    required bool confirmed,
+    String? localRecordId,
+    bool wasDuplicate = false,
+    String? warning,
     String source = 'text',
     String? accessToken,
     String? deviceId,
   }) async {
     try {
-      await _dio.post<Map<String, dynamic>>(
-        '/api/v1/tools/execute',
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/api/v1/tools/receipts',
         data: jsonEncode({
           'request_id': requestId,
           'tool_name': toolName,
-          'arguments': arguments,
-          'confirmed': confirmed,
           'source': source,
+          'outcome': 'local_success',
+          'was_duplicate': wasDuplicate,
+          if (localRecordId != null) 'local_record_id': localRecordId,
+          if (warning != null) 'warning': warning,
         }),
         options: Options(
           headers: _authHeaders(accessToken: accessToken, deviceId: deviceId),
+          receiveTimeout: const Duration(seconds: 3),
         ),
       );
+      return response.statusCode == 200 && response.data?['recorded'] == true;
     } catch (_) {
-      // Best-effort server audit/sync; local Hive/OfflineFirst remains authoritative
+      return false;
     }
   }
 
@@ -318,7 +335,8 @@ class NimmyApiClient {
       return {
         'greeting': 'Welcome back! Nimmy is running in local offline mode.',
         'task_summary': '${pendingTasks.length} pending tasks saved locally.',
-        'reminder_alert': '${upcomingReminders.length} reminders scheduled on device.',
+        'reminder_alert':
+            '${upcomingReminders.length} reminders scheduled on device.',
         'motivational_note': 'Small steps every day lead to big results.',
       };
     }

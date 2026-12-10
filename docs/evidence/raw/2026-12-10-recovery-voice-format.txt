@@ -1,0 +1,44 @@
+Command: /workspace/scratch/b6f25eda1b28/.verification-primary/flutter/bin/cache/dart-sdk/bin/dart format apps/mobile/lib/core/state/nimmy_controller.dart apps/mobile/lib/core/network/api_client.dart apps/mobile/lib/core/native/nimmy_bridge.dart apps/mobile/lib/models/wake_word.dart apps/mobile/lib/features/voice/voice_screen.dart apps/mobile/lib/features/voice/voice_approval_control.dart apps/mobile/lib/services/voice/livekit_voice_service.dart apps/mobile/lib/services/voice/voice_service.dart apps/mobile/lib/services/voice/wake_word_service.dart apps/mobile/lib/services/voice/wake_phrase_parser.dart apps/mobile/lib/services/voice/speech_level_normalizer.dart apps/mobile/lib/services/voice/voice_approval_session.dart apps/mobile/lib/widgets/confirmation_sheet.dart apps/mobile/lib/widgets/reminder_review.dart apps/mobile/test/services/controller_action_safety_test.dart apps/mobile/test/services/local_receipt_api_test.dart apps/mobile/test/services/livekit_cancellation_test.dart apps/mobile/test/services/voice_approval_session_test.dart apps/mobile/test/services/wake_word_service_test.dart apps/mobile/test/services/ai_controller_integration_test.dart apps/mobile/test/features/voice_approval_control_test.dart
+
+Formatted apps/mobile/lib/core/state/nimmy_controller.dart
+Formatted apps/mobile/lib/core/network/api_client.dart
+Formatted apps/mobile/lib/core/native/nimmy_bridge.dart
+Formatted apps/mobile/lib/models/wake_word.dart
+Formatted apps/mobile/lib/features/voice/voice_screen.dart
+Formatted apps/mobile/lib/features/voice/voice_approval_control.dart
+Formatted apps/mobile/lib/services/voice/livekit_voice_service.dart
+Formatted apps/mobile/lib/services/voice/voice_service.dart
+Formatted apps/mobile/lib/services/voice/wake_word_service.dart
+Formatted apps/mobile/lib/services/voice/wake_phrase_parser.dart
+Formatted apps/mobile/lib/services/voice/speech_level_normalizer.dart
+Formatted apps/mobile/lib/services/voice/voice_approval_session.dart
+Formatted apps/mobile/lib/widgets/confirmation_sheet.dart
+Formatted apps/mobile/lib/widgets/reminder_review.dart
+Formatted apps/mobile/test/services/controller_action_safety_test.dart
+Formatted apps/mobile/test/services/local_receipt_api_test.dart
+Formatted apps/mobile/test/services/livekit_cancellation_test.dart
+Formatted apps/mobile/test/services/voice_approval_session_test.dart
+Formatted apps/mobile/test/services/wake_word_service_test.dart
+Formatted apps/mobile/test/services/ai_controller_integration_test.dart
+Formatted apps/mobile/test/features/voice_approval_control_test.dart
+Formatted 21 files (21 changed) in 0.23 seconds.
+Warning: Package resolution error when reading "analysis_options.yaml" file for "apps/mobile/lib/core/state/nimmy_controller.dart":
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/analysis_options.yaml".
+Warning: Package resolution error when reading "analysis_options.yaml" file for "apps/mobile/lib/core/network/api_client.dart":
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/analysis_options.yaml".
+Warning: Package resolution error when reading "analysis_options.yaml" file for "apps/mobile/lib/core/native/nimmy_bridge.dart":
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/analysis_options.yaml".
+Warning: Package resolution error when reading "analysis_options.yaml" file for "apps/mobile/lib/models/wake_word.dart":
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/analysis_options.yaml".
+Warning: Package resolution error when reading "analysis_options.yaml" file for "apps/mobile/lib/features/voice/voice_screen.dart":
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/analysis_options.yaml".
+Warning: Package resolution error when reading "analysis_options.yaml" file for "apps/mobile/lib/services/voice/livekit_voice_service.dart":
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/analysis_options.yaml".
+Warning: Package resolution error when reading "analysis_options.yaml" file for "apps/mobile/lib/widgets/confirmation_sheet.dart":
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/analysis_options.yaml".
+Warning: Package resolution error when reading "analysis_options.yaml" file for "apps/mobile/test/services/controller_action_safety_test.dart":
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/analysis_options.yaml".
+Warning: Package resolution error when reading "analysis_options.yaml" file for "apps/mobile/test/features/voice_approval_control_test.dart":
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/analysis_options.yaml".
+
+Exit code: 0

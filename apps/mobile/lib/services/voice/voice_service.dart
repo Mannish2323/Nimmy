@@ -66,6 +66,13 @@ class VoiceService implements VoiceGateway {
 
   final SpeechToText _speech;
   bool _initialized = false;
+  String _localeId = 'en_IN';
+  double _volume = 0.85;
+  void configureSpeech({required String localeId, required double volume}) {
+    _localeId = localeId;
+    _volume = volume.clamp(0.0, 1.0);
+  }
+
   VoiceCaptureErrorCallback? _onError;
   VoiceCaptureStatusCallback? _onStatus;
 
@@ -122,7 +129,7 @@ class VoiceService implements VoiceGateway {
           cancelOnError: true,
           onDevice: onDevice,
           listenMode: ListenMode.dictation,
-          localeId: 'en_IN',
+          localeId: _localeId,
           listenFor: listenFor,
           pauseFor: pauseFor,
         ),
@@ -159,7 +166,11 @@ class VoiceService implements VoiceGateway {
   Future<void> cancelListening() => _speech.cancel();
 
   @override
-  Future<bool> speak(String text) => NimmyNativeBridge.speak(text);
+  Future<bool> speak(String text) => NimmyNativeBridge.speak(
+    text,
+    localeId: _localeId.replaceAll('_', '-'),
+    volume: _volume,
+  );
 
   @override
   Future<bool> stopSpeaking() => NimmyNativeBridge.stopSpeaking();
@@ -195,4 +206,18 @@ class VoiceService implements VoiceGateway {
       ),
     );
   }
+}
+
+/// Device preferences do not pretend to reconfigure a server-managed cloud voice.
+bool configureDeviceSpeech(
+  VoiceGateway voice, {
+  required String language,
+  required double volume,
+}) {
+  if (voice is! VoiceService) return false;
+  voice.configureSpeech(
+    localeId: language == 'english' ? 'en_IN' : 'hi_IN',
+    volume: volume,
+  );
+  return true;
 }
