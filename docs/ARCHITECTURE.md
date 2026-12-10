@@ -2,8 +2,10 @@
 
 Reviewed: **2026-12-10**. Status: **IN_PROGRESS**. This document describes the
 primary implementation and its current limits. Use the
-[feature checklist](FEATURE_CHECKLIST.md) and [evidence index](evidence/2026-12-10-foundation.md)
-for acceptance and verification.
+[feature checklist](FEATURE_CHECKLIST.md) and
+[current master-build evidence](evidence/2026-12-10-master-build.md) for acceptance
+and verification of the reconstructed source. The
+[foundation report](evidence/2026-12-10-foundation.md) is dated historical evidence.
 
 ## 1. Primary runtime
 
@@ -29,59 +31,82 @@ flowchart TD
     T --> L["Local Hive records"]
     T --> A["Kotlin actions"]
     T --> R["Local audit"]
-    T --> E["Best-effort server tool execution"]
-    E --> S
-    B --> S["User-scoped SQLite"]
+    T --> E["Report local success"]
+    E --> S["Server receipt and audit only"]
 ```
 
 The current source contains tools beyond the original reminder/memory MVP,
 including productivity/calendar operations and notes. Their existence is not a
 claim that every tool is complete, authorized for arbitrary automation or tested
-on a physical device. Current approval provenance and action/audit atomicity are
-still incomplete (F12–F13).
+on a physical device. The diagram is the mobile-local execution path. A separate
+web/backend path uses the server proposal ledger and transactional executor; a
+local success report does not trigger that executor. See [AI_TOOLS.md](AI_TOOLS.md)
+and [API.md](API.md) for exact catalogs and contracts. F12–F13 still include
+remaining direct-write coverage and cross-store guarantees.
 
 ## 2. Current data boundaries
 
 | Component | Current role | Limit |
 | --- | --- | --- |
-| `HiveNimmyRepository` | Primary local persistence | Device-scoped, existing boxes are not fully protected by an owner-specific encrypted migration |
+| `HiveNimmyRepository` | Bootstrap selects encrypted, owner-scoped business-data boxes and secure-storage keys | Missing keys/corrupt or conflicting migration block opening; general backup/restore and device recovery remain gates |
+| `OwnerLockService` / `OwnerAccess` | Device-credential/available strong-biometric gate and lifecycle relocking | Device-owner verification is not a cloud identity or hardware acceptance result |
 | `OfflineFirstNimmyRepository` | Explicit safety gate for former cloud adapter | Synchronization and mutations reject before merge/upload; local recovery reads remain |
 | `SupabaseNimmyRepository` | Retained remote adapter source | Not selected by bootstrap; goals/habits explicitly unsupported |
-| `AuthService` | Account sign-in/token access | Account identity is not local database ownership; deletion unavailable |
-| `NimmyApiClient` | Optional AI requests and best-effort backend tool execution | Can send context and cause server mutations even while repository sync is paused |
-| Backend `NimmyStore` | Persistent SQLite records scoped by resolved identity | Local development namespaces are not authenticated owner credentials |
+| `AuthService` / owner bootstrap | Account sign-in/token access plus per-owner controller/repository selection | Cloud erasure is unsupported; live account switching and RLS still need evidence |
+| `NimmyApiClient` | Optional AI context requests and nonexecuting local-success reports | Context may leave the device; a receipt does not replicate business records or attest Android effects |
+| Backend `NimmyStore` / action ledger | Owner-scoped SQLite data, immutable proposals, transactional executor outcomes | Local development namespaces are not owner credentials; direct write routes are not all proposal-gated |
 | Supabase migrations | Schema/RLS definitions | Live migration/RLS and full sync behavior remain unverified |
 
-Startup and authentication changes keep the app on its local repository. A
-sign-in does not start Supabase record reconciliation or mark data synchronized.
-Cloud-only records are not automatically fetched; local changes are not uploaded
-by the disabled adapter. There is no durable upload queue to claim will run later.
+Startup and authentication changes keep the app on a local repository for the
+selected owner. Sign-in does not fetch cloud-only records, upload local changes or
+mark data synchronized. The disabled adapter has no durable upload queue.
 
-This gate does not disable `NimmyApiClient.syncToolExecution`. After a successful
-local tool, the controller sends its arguments to `/api/v1/tools/execute`, which
-executes the backend tool and may persist another server record. The client
-catches transport errors and ignores unsuccessful response bodies. Local success
-therefore does not prove acknowledged server reconciliation. F13/F26 must define
-execution authority, shared entity identities and recoverable acknowledgments.
+After a successful local tool, `recordLocalToolReceipt` may report a bounded
+outcome to `/api/v1/tools/receipts`. The endpoint accepts no business arguments and
+never invokes the backend executor. It deduplicates a client assertion and records
+receipt/audit state. Receipt delivery failure is reported separately from the
+actual local result; there is no durable retry outbox. Backend web/API execution
+can still create independent server records, so F26 must define reconciliation
+before cloud record sync is enabled.
 
-Existing local records, conversation history and pending proposals can persist
-across account switches while the API token callback changes. Preventing prior
-owner context from being transmitted under a new account is a release blocker.
-The current build is intended for development of a single-owner product, not
-verified multi-owner isolation.
+Owner changes invalidate the old controller/session, close its vault and voice
+resources, and build a new owner context. The token provider is bound to that
+bootstrap owner rather than following another account with old history. Legacy
+unscoped records migrate only to the local profile, not an arbitrary signed-in
+account. Migration copies and verifies values before removing plaintext boxes,
+rechecks journal markers, and fails closed on conflicts or missing keys. This
+source boundary replaces the former device-wide business-data/context path; it
+does not prove physical key protection, complete backup/restore or live multi-owner
+isolation. Some cosmetic companion settings remain device-scoped.
 
 ## 3. Action and audit integrity
 
 The model proposes actions; application tools own mutation and Android calls.
-The current UI confirmation flow is useful but the server still needs immutable,
-owner-bound, expiring, one-use proposal records. A boolean confirmation from a
-client is not sufficient approval provenance.
+Server runtime policy derives owner, time and the actual capability catalog from
+trusted code. Bounded client records remain unverified reference data; client
+context cannot redefine authority or inject approval credentials.
 
-Local/remote state writes and audit/receipt writes are not proven atomic across
-all tools. The roadmap therefore requires transactional records for one store
-and durable outbox/acknowledgment behavior across service boundaries. A saved
-reminder, an OS scheduling acceptance and an observed notification are separate
-outcomes; the UI must not collapse them into one unqualified success.
+The backend ledger stores a server proposal ID, owner, immutable canonical
+arguments/hash, expiry and target version. Reviewing the hash issues an approval
+token. Execution validates the token and stored binding, then rechecks the target;
+`confirmed=true` alone is rejected. New proposals supersede prior unexecuted
+reviews for the same owner. Cancellation revokes pending review, not committed
+business changes. Exact committed retries return the durable result.
+
+Within the backend SQLite executor, mutation, final audit and outcome commit
+atomically; dispatch failure rolls back partial business writes. This is not a
+global transaction across Android, Hive, remote providers or every direct CRUD
+route. Those other write paths remain explicit F12–F13 work. The web helper now
+follows hash/approve/token/execute; its existing device-namespace transport still
+needs production authenticated login.
+
+All 15 device-local tools retain review. Mobile review expiry, exact-proposal
+checks and owner-session fencing bound spoken/button confirmation. Android
+scheduling acceptance, persisted local records and local audit remain separate
+outcomes: audit failure preserves actual business success with a warning, and
+failed native cancellation must not silently delete the local record. A saved
+reminder, accepted scheduling request and observed notification are distinct.
+Durable cross-service outbox/acknowledgment and physical effects remain gates.
 
 ## 4. Android and voice responsibilities
 
@@ -110,8 +135,10 @@ inferred from widget tests.
 Protected routes require verified Bearer authentication by default.
 `NIMMY_ALLOW_LOCAL_BRAIN=true` explicitly enables development namespaces; a copied
 device ID is not a credential. Legacy `local-*` data is not automatically assigned
-to a signed-in account. A personal deployment still needs an owner allowlist and
-credential lifecycle policy.
+to a signed-in account. `NIMMY_OWNER_SUBJECTS` supplies an optional exact verified-
+subject allowlist; unverified local namespaces cannot satisfy it. Deployment must
+configure the intended subjects and credential lifecycle. This addition does not
+redesign token issuer/audience checks or revocation.
 
 The developer listener defaults to loopback. MCP private destinations require
 server and request opt-in, while sensitive destination classes remain blocked.
@@ -134,8 +161,9 @@ extraction alone do not implement those complete workflows.
 
 ## 7. Required next architecture work
 
-Follow F10–F42: owner/data isolation; bound action approvals and atomic receipts;
-durable sync with revisions and tombstones; supported Android voice/recording and
-alarm lifecycle; grounded search/ingestion; evaluated model/memory behavior; actual
-automation execution; and a signed release with physical-device observations.
-No architecture diagram or source file substitutes for those gates.
+Follow F10–F42 to verify owner/vault lifecycle on devices, extend protected write
+coverage, and finish recovery/outbox behavior beyond the SQLite executor. Durable
+sync needs revisions and tombstones; Android voice/recording and alarm lifecycle
+need physical evidence. Grounded search/ingestion, evaluated model/memory behavior,
+a durable automation worker and a signed release remain open. No architecture
+diagram or source file substitutes for those gates.

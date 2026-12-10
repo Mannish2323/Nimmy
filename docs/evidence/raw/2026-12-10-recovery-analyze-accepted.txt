@@ -1,0 +1,8 @@
+CWD: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile
+COMMAND: /workspace/scratch/b6f25eda1b28/.verification-primary/flutter/bin/flutter --suppress-analytics analyze --no-pub
+CI=true BOT=true
+
+Analyzing mobile...                                             
+No issues found! (ran in 2.2s)
+
+EXIT_CODE: 0

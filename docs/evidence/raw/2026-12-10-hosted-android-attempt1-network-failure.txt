@@ -1,0 +1,138 @@
+Source commit: 6b1d788fc61dfadbe6552ec74fdee4aa8afbe8f0
+Workflow: 48503124693 attempt 1
+Job: 149002153363
+Actual GitHub job log excerpt (packaging through cleanup):
+
+2026-12-10T08:18:47.2778136Z ##[group]Run flutter --suppress-analytics build apk --debug --no-pub \
+2026-12-10T08:18:47.2778548Z [36;1mflutter --suppress-analytics build apk --debug --no-pub \[0m
+2026-12-10T08:18:47.2778830Z [36;1m  2>&1 | tee "$NIMMY_LOG_DIR/build-debug.log"[0m
+2026-12-10T08:18:47.2779098Z [36;1mtest -s build/app/outputs/flutter-apk/app-debug.apk[0m
+2026-12-10T08:18:47.2806145Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-10T08:18:47.2806391Z env:
+2026-12-10T08:18:47.2806866Z   CI: true
+2026-12-10T08:18:47.2807019Z   NIMMY_FLUTTER_VERSION: 3.47.2
+2026-12-10T08:18:47.2807251Z   NIMMY_FLUTTER_COMMIT: d3b14c876900e553bc736ca19295fc09e3853e8e
+2026-12-10T08:18:47.2807550Z   NIMMY_LOG_DIR: /home/runner/work/_temp/nimmy-primary-logs
+2026-12-10T08:18:47.2807821Z   GRADLE_USER_HOME: /home/runner/work/_temp/nimmy-gradle
+2026-12-10T08:18:47.2808114Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-10T08:18:47.2808519Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-10T08:18:47.2808794Z   MAVEN_ARGS: -ntp
+2026-12-10T08:18:47.2808947Z ##[endgroup]
+2026-12-10T08:18:47.3673732Z [1/1] Android SDK
+2026-12-10T08:18:47.5420583Z   ├─ [1/6] android-arm-profile/linux-x64                           173ms
+2026-12-10T08:18:47.7263900Z   ├─ [2/6] android-arm-release/linux-x64                           126ms
+2026-12-10T08:18:47.8962897Z   ├─ [3/6] android-arm64-profile/linux-x64                         120ms
+2026-12-10T08:18:48.0653524Z   ├─ [4/6] android-arm64-release/linux-x64                         111ms
+2026-12-10T08:18:48.2360868Z   ├─ [5/6] android-x64-profile/linux-x64                           118ms
+2026-12-10T08:18:48.4085166Z   └─ [6/6] android-x64-release/linux-x64                           114ms
+2026-12-10T08:19:16.8546341Z Running Gradle task 'assembleDebug'...                          
+2026-12-10T08:19:16.8548540Z 
+2026-12-10T08:19:16.8555572Z FAILURE: Build failed with an exception.
+2026-12-10T08:19:16.8555838Z 
+2026-12-10T08:19:16.8555916Z * Where:
+2026-12-10T08:19:16.8556293Z Settings file '/home/runner/work/Nimmy/Nimmy/apps/mobile/android/settings.gradle.kts' line: 20
+2026-12-10T08:19:16.8556762Z 
+2026-12-10T08:19:16.8556827Z * What went wrong:
+2026-12-10T08:19:16.8557090Z Error resolving plugin [id: 'dev.flutter.flutter-plugin-loader', version: '1.0.0']
+2026-12-10T08:19:16.8557410Z > A problem occurred configuring project ':gradle'.
+2026-12-10T08:19:16.8557703Z    > Could not resolve all artifacts for configuration 'classpath'.
+2026-12-10T08:19:16.8558004Z       > Could not resolve org.jetbrains.kotlin:kotlin-stdlib:2.2.21.
+2026-12-10T08:19:16.8558241Z         Required by:
+2026-12-10T08:19:16.8558409Z             buildscript of project ':gradle'
+2026-12-10T08:19:16.8558711Z          > Repository Gradle Central Plugin Repository is disabled due to earlier error below:
+2026-12-10T08:19:16.8559094Z             > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugins-bom:2.2.20.
+2026-12-10T08:19:16.8559665Z                > Could not get resource 'https://plugins.gradle.org/m2/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.2.20/kotlin-gradle-plugins-bom-2.2.20.pom'.
+2026-12-10T08:19:16.8560766Z                   > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.2.20/kotlin-gradle-plugins-bom-2.2.20.pom'. Received status code 429 from server: Too Many Requests
+2026-12-10T08:19:16.8561364Z > There are 6 more failures with identical causes.
+2026-12-10T08:19:16.8561509Z 
+2026-12-10T08:19:16.8561571Z * Try:
+2026-12-10T08:19:16.8561752Z > Run with --stacktrace option to get the stack trace.
+2026-12-10T08:19:16.8562012Z > Run with --info or --debug option to get more log output.
+2026-12-10T08:19:16.8562324Z > Run with --scan to get full insights from a Build Scan (powered by Develocity).
+2026-12-10T08:19:16.8562616Z > Get more help at https://help.gradle.org.
+2026-12-10T08:19:16.8562759Z 
+2026-12-10T08:19:16.8562819Z BUILD FAILED in 28s
+2026-12-10T08:19:17.0295492Z Running Gradle task 'assembleDebug'...                             28.5s
+2026-12-10T08:19:17.0300199Z [!] Gradle threw an error while downloading artifacts from the network.
+2026-12-10T08:19:17.0300926Z Retrying Gradle Build: #1, wait time: 100ms
+2026-12-10T08:19:26.8947914Z Running Gradle task 'assembleDebug'...                          
+2026-12-10T08:19:26.8968068Z 
+2026-12-10T08:19:26.8968793Z FAILURE: Build failed with an exception.
+2026-12-10T08:19:26.8969159Z 
+2026-12-10T08:19:26.8969344Z * Where:
+2026-12-10T08:19:26.8969858Z Settings file '/home/runner/work/Nimmy/Nimmy/apps/mobile/android/settings.gradle.kts' line: 20
+2026-12-10T08:19:26.8970345Z 
+2026-12-10T08:19:26.8970520Z * What went wrong:
+2026-12-10T08:19:26.8971003Z Error resolving plugin [id: 'dev.flutter.flutter-plugin-loader', version: '1.0.0']
+2026-12-10T08:19:26.8971602Z > A problem occurred configuring project ':gradle'.
+2026-12-10T08:19:26.8972105Z    > Could not resolve all artifacts for configuration 'classpath'.
+2026-12-10T08:19:26.8972747Z       > Could not resolve org.jetbrains.kotlin:kotlin-stdlib:2.2.21.
+2026-12-10T08:19:26.8973208Z         Required by:
+2026-12-10T08:19:26.8973542Z             buildscript of project ':gradle'
+2026-12-10T08:19:26.8974096Z          > Repository Gradle Central Plugin Repository is disabled due to earlier error below:
+2026-12-10T08:19:26.8974781Z             > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugins-bom:2.2.20.
+2026-12-10T08:19:26.8975753Z                > Could not get resource 'https://plugins.gradle.org/m2/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.2.20/kotlin-gradle-plugins-bom-2.2.20.pom'.
+2026-12-10T08:19:26.8977292Z                   > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.2.20/kotlin-gradle-plugins-bom-2.2.20.pom'. Received status code 429 from server: Too Many Requests
+2026-12-10T08:19:26.8979897Z > There are 6 more failures with identical causes.
+2026-12-10T08:19:26.8980134Z 
+2026-12-10T08:19:26.8980276Z * Try:
+2026-12-10T08:19:26.8980529Z > Run with --stacktrace option to get the stack trace.
+2026-12-10T08:19:26.8980858Z > Run with --info or --debug option to get more log output.
+2026-12-10T08:19:26.8981226Z > Run with --scan to get full insights from a Build Scan (powered by Develocity).
+2026-12-10T08:19:26.8981589Z > Get more help at https://help.gradle.org.
+2026-12-10T08:19:26.8981781Z 
+2026-12-10T08:19:26.8981907Z BUILD FAILED in 9s
+2026-12-10T08:19:27.1410191Z Running Gradle task 'assembleDebug'...                             10.0s
+2026-12-10T08:19:27.1412117Z [!] Gradle threw an error while downloading artifacts from the network.
+2026-12-10T08:19:27.1761111Z Gradle task assembleDebug failed with exit code 1
+2026-12-10T08:19:27.1813891Z ##[error]Process completed with exit code 1.
+2026-12-10T08:19:27.1896184Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T08:19:27.1897062Z with:
+2026-12-10T08:19:27.1897238Z   name: nimmy-primary-checks-48503124693-1
+2026-12-10T08:19:27.1897479Z   path: /home/runner/work/_temp/nimmy-primary-logs/
+2026-12-10T08:19:27.1897825Z   if-no-files-found: warn
+2026-12-10T08:19:27.1897999Z   retention-days: 7
+2026-12-10T08:19:27.1898158Z   compression-level: 6
+2026-12-10T08:19:27.1898318Z   overwrite: false
+2026-12-10T08:19:27.1898479Z   include-hidden-files: false
+2026-12-10T08:19:27.1898654Z   archive: true
+2026-12-10T08:19:27.1898799Z env:
+2026-12-10T08:19:27.1898932Z   CI: true
+2026-12-10T08:19:27.1899080Z   NIMMY_FLUTTER_VERSION: 3.47.2
+2026-12-10T08:19:27.1899307Z   NIMMY_FLUTTER_COMMIT: d3b14c876900e553bc736ca19295fc09e3853e8e
+2026-12-10T08:19:27.1899597Z   NIMMY_LOG_DIR: /home/runner/work/_temp/nimmy-primary-logs
+2026-12-10T08:19:27.1899868Z   GRADLE_USER_HOME: /home/runner/work/_temp/nimmy-gradle
+2026-12-10T08:19:27.1900212Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-10T08:19:27.1900569Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-10T08:19:27.1900843Z   MAVEN_ARGS: -ntp
+2026-12-10T08:19:27.1900992Z ##[endgroup]
+2026-12-10T08:19:27.3067175Z With the provided path, there will be 6 files uploaded
+2026-12-10T08:19:27.3067642Z Artifact name is valid!
+2026-12-10T08:19:27.3067829Z Root directory input is valid!
+2026-12-10T08:19:27.7530186Z Uploading artifact: nimmy-primary-checks-48503124693-1.zip
+2026-12-10T08:19:27.7557542Z Beginning upload of artifact content to blob storage
+2026-12-10T08:19:27.8896095Z Uploaded bytes 14607
+2026-12-10T08:19:27.9145139Z Finished uploading artifact content to blob storage!
+2026-12-10T08:19:27.9146019Z SHA256 digest of uploaded artifact is 5d6155aa0e793812f6390c3f47b52603f04092f3193d2ff58d7bf1341502831c
+2026-12-10T08:19:27.9146765Z Finalizing artifact upload
+2026-12-10T08:19:28.2415518Z Artifact nimmy-primary-checks-48503124693-1 successfully finalized. Artifact ID 16381800749
+2026-12-10T08:19:28.2416146Z Artifact nimmy-primary-checks-48503124693-1 has been successfully uploaded! Final size is 14607 bytes. Artifact ID is 16381800749
+2026-12-10T08:19:28.2419433Z Artifact download URL: https://github.com/Mannish2323/Nimmy/actions/runs/48503124693/artifacts/16381800749
+2026-12-10T08:19:28.2582630Z Post job cleanup.
+2026-12-10T08:19:28.3243755Z Post job cleanup.
+2026-12-10T08:19:28.3938135Z [command]/usr/bin/git version
+2026-12-10T08:19:28.3971344Z git version 2.56.1
+2026-12-10T08:19:28.3995232Z Temporarily overriding HOME='/home/runner/work/_temp/71d2629d-cbe9-44c2-addb-e436138bffc4' before making global git config changes
+2026-12-10T08:19:28.3996195Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-10T08:19:28.3999219Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Nimmy/Nimmy
+2026-12-10T08:19:28.4024986Z Removing SSH command configuration
+2026-12-10T08:19:28.4030094Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T08:19:28.4054528Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-10T08:19:28.4229353Z Removing HTTP extra header
+2026-12-10T08:19:28.4234249Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T08:19:28.4264825Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-10T08:19:28.4457467Z Removing includeIf entries pointing to credentials config files
+2026-12-10T08:19:28.4457850Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T08:19:28.4479406Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-10T08:19:28.4837949Z Cleaning up orphan processes
+

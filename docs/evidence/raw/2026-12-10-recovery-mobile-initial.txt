@@ -1,0 +1,664 @@
+CWD: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile
+COMMAND: /workspace/scratch/b6f25eda1b28/.verification-primary/flutter/bin/flutter --suppress-analytics test --no-pub --reporter expanded
+CI=true BOT=true
+
+00:00 +0: loading /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/models/calendar_event_test.dart
+00:00 +0: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/models/calendar_event_test.dart: NimmyCalendarEvent Model Tests serializes to and from JSON correctly
+00:00 +1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/models/calendar_event_test.dart: NimmyCalendarEvent Model Tests handles snake_case and default values in fromJson
+00:00 +2: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/models/calendar_event_test.dart: NimmyCalendarEvent Model Tests copyWith updates specified fields only
+00:00 +3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/models/task_model_test.dart: NimmyTask Model Tests creates and serializes NimmyTask correctly
+00:00 +4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/models/task_model_test.dart: NimmyTask Model Tests copyWith updates fields correctly
+00:00 +5: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/models/task_model_test.dart: NimmyProject Model Tests serializes and deserializes NimmyProject
+00:00 +6: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/models/task_model_test.dart: NimmyGoal & NimmyHabit Model Tests NimmyGoal computes completion and serializes
+00:00 +7: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/models/task_model_test.dart: NimmyGoal & NimmyHabit Model Tests NimmyHabit tracks streak and today completion
+00:00 +8: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widgets/design_system_test.dart: NimmyDialog renders dialog title, message and buttons
+00:00 +8: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/core/nimmy_logger_test.dart: NimmyLogger records structured log entry with category and timestamp
+[2026-12-10T08:12:25.758396Z] [INFO] [system] App initialized
+00:00 +9: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widgets/design_system_test.dart: NimmyDialog renders dialog title, message and buttons
+00:00 +9: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/core/nimmy_logger_test.dart: NimmyLogger filters logs below minLevel
+[2026-12-10T08:12:25.770644Z] [WARN] [system] Warning alert
+[2026-12-10T08:12:25.771422Z] [ERROR] [system] Critical failure
+00:00 +10: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widgets/design_system_test.dart: NimmyDialog renders dialog title, message and buttons
+00:00 +10: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/core/nimmy_logger_test.dart: NimmyLogger redacts Bearer tokens in message
+[2026-12-10T08:12:25.774265Z] [INFO] [system] Request header: Bearer [REDACTED]
+00:00 +11: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widgets/design_system_test.dart: NimmyDialog renders dialog title, message and buttons
+00:00 +12: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widgets/design_system_test.dart: NimmyDialog renders dialog title, message and buttons
+00:00 +12: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/core/nimmy_logger_test.dart: NimmyLogger redacts sensitive fields in context map
+[2026-12-10T08:12:25.781815Z] [INFO] [system] User action | context: {"username":"alice","password":"[REDACTED]","auth_token":"[REDACTED]","sub":{"apiKey":"[REDACTED]"}}
+00:00 +13: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widgets/design_system_test.dart: NimmyDialog renders dialog title, message and buttons
+00:00 +14: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widgets/design_system_test.dart: NimmyDialog renders dialog title, message and buttons
+00:00 +14: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/core/nimmy_logger_test.dart: NimmyLogger redacts Basic authorization headers in message
+[2026-12-10T08:12:25.792339Z] [INFO] [system] Authorization: Basic [REDACTED]
+00:00 +15: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widgets/design_system_test.dart: NimmyDialog renders dialog title, message and buttons
+00:00 +15: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/core/nimmy_logger_test.dart: NimmyLogger recursively sanitizes nested Iterables and Maps
+[2026-12-10T08:12:25.794387Z] [INFO] [system] Payload info | context: {"items":[{"authKey":"[REDACTED]"},"Bearer [REDACTED]"]}
+00:00 +16: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widgets/design_system_test.dart: NimmyDialog renders dialog title, message and buttons
+00:00 +17: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widgets/design_system_test.dart: NimmyDialog renders dialog title, message and buttons
+00:00 +17: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/core/nimmy_logger_test.dart: NimmyLogger maintains maximum buffer limit without leaking memory
+[2026-12-10T08:12:25.799019Z] [DEBUG] [system] Log message #0
+[2026-12-10T08:12:25.799240Z] [DEBUG] [system] Log message #1
+[2026-12-10T08:12:25.799371Z] [DEBUG] [system] Log message #2
+[2026-12-10T08:12:25.799466Z] [DEBUG] [system] Log message #3
+[2026-12-10T08:12:25.799554Z] [DEBUG] [system] Log message #4
+[2026-12-10T08:12:25.799636Z] [DEBUG] [system] Log message #5
+[2026-12-10T08:12:25.799720Z] [DEBUG] [system] Log message #6
+[2026-12-10T08:12:25.799810Z] [DEBUG] [system] Log message #7
+[2026-12-10T08:12:25.799961Z] [DEBUG] [system] Log message #8
+[2026-12-10T08:12:25.800050Z] [DEBUG] [system] Log message #9
+[2026-12-10T08:12:25.800151Z] [DEBUG] [system] Log message #10
+[2026-12-10T08:12:25.800229Z] [DEBUG] [system] Log message #11
+[2026-12-10T08:12:25.800296Z] [DEBUG] [system] Log message #12
+[2026-12-10T08:12:25.800391Z] [DEBUG] [system] Log message #13
+[2026-12-10T08:12:25.800465Z] [DEBUG] [system] Log message #14
+[2026-12-10T08:12:25.800531Z] [DEBUG] [system] Log message #15
+[2026-12-10T08:12:25.800597Z] [DEBUG] [system] Log message #16
+[2026-12-10T08:12:25.800662Z] [DEBUG] [system] Log message #17
+[2026-12-10T08:12:25.800731Z] [DEBUG] [system] Log message #18
+[2026-12-10T08:12:25.800794Z] [DEBUG] [system] Log message #19
+[2026-12-10T08:12:25.800853Z] [DEBUG] [system] Log message #20
+[2026-12-10T08:12:25.800911Z] [DEBUG] [system] Log message #21
+[2026-12-10T08:12:25.800967Z] [DEBUG] [system] Log message #22
+[2026-12-10T08:12:25.801024Z] [DEBUG] [system] Log message #23
+[2026-12-10T08:12:25.801083Z] [DEBUG] [system] Log message #24
+[2026-12-10T08:12:25.801172Z] [DEBUG] [system] Log message #25
+[2026-12-10T08:12:25.801233Z] [DEBUG] [system] Log message #26
+[2026-12-10T08:12:25.801292Z] [DEBUG] [system] Log message #27
+[2026-12-10T08:12:25.801349Z] [DEBUG] [system] Log message #28
+[2026-12-10T08:12:25.801407Z] [DEBUG] [system] Log message #29
+[2026-12-10T08:12:25.801490Z] [DEBUG] [system] Log message #30
+[2026-12-10T08:12:25.801554Z] [DEBUG] [system] Log message #31
+[2026-12-10T08:12:25.801613Z] [DEBUG] [system] Log message #32
+[2026-12-10T08:12:25.801670Z] [DEBUG] [system] Log message #33
+[2026-12-10T08:12:25.801727Z] [DEBUG] [system] Log message #34
+[2026-12-10T08:12:25.801784Z] [DEBUG] [system] Log message #35
+[2026-12-10T08:12:25.801844Z] [DEBUG] [system] Log message #36
+[2026-12-10T08:12:25.801900Z] [DEBUG] [system] Log message #37
+[2026-12-10T08:12:25.801956Z] [DEBUG] [system] Log message #38
+[2026-12-10T08:12:25.802012Z] [DEBUG] [system] Log message #39
+[2026-12-10T08:12:25.802070Z] [DEBUG] [system] Log message #40
+[2026-12-10T08:12:25.802158Z] [DEBUG] [system] Log message #41
+[2026-12-10T08:12:25.802223Z] [DEBUG] [system] Log message #42
+[2026-12-10T08:12:25.802392Z] [DEBUG] [system] Log message #43
+[2026-12-10T08:12:25.802592Z] [DEBUG] [system] Log message #44
+[2026-12-10T08:12:25.802688Z] [DEBUG] [system] Log message #45
+[2026-12-10T08:12:25.802768Z] [DEBUG] [system] Log message #46
+[2026-12-10T08:12:25.802846Z] [DEBUG] [system] Log message #47
+[2026-12-10T08:12:25.802924Z] [DEBUG] [system] Log message #48
+[2026-12-10T08:12:25.803002Z] [DEBUG] [system] Log message #49
+[2026-12-10T08:12:25.803080Z] [DEBUG] [system] Log message #50
+[2026-12-10T08:12:25.803194Z] [DEBUG] [system] Log message #51
+[2026-12-10T08:12:25.803266Z] [DEBUG] [system] Log message #52
+[2026-12-10T08:12:25.803329Z] [DEBUG] [system] Log message #53
+[2026-12-10T08:12:25.803386Z] [DEBUG] [system] Log message #54
+[2026-12-10T08:12:25.803440Z] [DEBUG] [system] Log message #55
+[2026-12-10T08:12:25.803496Z] [DEBUG] [system] Log message #56
+[2026-12-10T08:12:25.803552Z] [DEBUG] [system] Log message #57
+[2026-12-10T08:12:25.803607Z] [DEBUG] [system] Log message #58
+[2026-12-10T08:12:25.803668Z] [DEBUG] [system] Log message #59
+[2026-12-10T08:12:25.803750Z] [DEBUG] [system] Log message #60
+[2026-12-10T08:12:25.803829Z] [DEBUG] [system] Log message #61
+[2026-12-10T08:12:25.803945Z] [DEBUG] [system] Log message #62
+[2026-12-10T08:12:25.804025Z] [DEBUG] [system] Log message #63
+[2026-12-10T08:12:25.804084Z] [DEBUG] [system] Log message #64
+[2026-12-10T08:12:25.804170Z] [DEBUG] [system] Log message #65
+[2026-12-10T08:12:25.804227Z] [DEBUG] [system] Log message #66
+[2026-12-10T08:12:25.804279Z] [DEBUG] [system] Log message #67
+[2026-12-10T08:12:25.804335Z] [DEBUG] [system] Log message #68
+[2026-12-10T08:12:25.804388Z] [DEBUG] [system] Log message #69
+[2026-12-10T08:12:25.804494Z] [DEBUG] [system] Log message #70
+[2026-12-10T08:12:25.804553Z] [DEBUG] [system] Log message #71
+[2026-12-10T08:12:25.804604Z] [DEBUG] [system] Log message #72
+[2026-12-10T08:12:25.804656Z] [DEBUG] [system] Log message #73
+[2026-12-10T08:12:25.804709Z] [DEBUG] [system] Log message #74
+[2026-12-10T08:12:25.804775Z] [DEBUG] [system] Log message #75
+[2026-12-10T08:12:25.804864Z] [DEBUG] [system] Log message #76
+[2026-12-10T08:12:25.804928Z] [DEBUG] [system] Log message #77
+[2026-12-10T08:12:25.804988Z] [DEBUG] [system] Log message #78
+[2026-12-10T08:12:25.805047Z] [DEBUG] [system] Log message #79
+[2026-12-10T08:12:25.805130Z] [DEBUG] [system] Log message #80
+[2026-12-10T08:12:25.805202Z] [DEBUG] [system] Log message #81
+[2026-12-10T08:12:25.805264Z] [DEBUG] [system] Log message #82
+[2026-12-10T08:12:25.805321Z] [DEBUG] [system] Log message #83
+[2026-12-10T08:12:25.805374Z] [DEBUG] [system] Log message #84
+[2026-12-10T08:12:25.806132Z] [DEBUG] [system] Log message #85
+[2026-12-10T08:12:25.806803Z] [DEBUG] [system] Log message #86
+[2026-12-10T08:12:25.806875Z] [DEBUG] [system] Log message #87
+[2026-12-10T08:12:25.806934Z] [DEBUG] [system] Log message #88
+[2026-12-10T08:12:25.806991Z] [DEBUG] [system] Log message #89
+[2026-12-10T08:12:25.807077Z] [DEBUG] [system] Log message #90
+[2026-12-10T08:12:25.807170Z] [DEBUG] [system] Log message #91
+[2026-12-10T08:12:25.807305Z] [DEBUG] [system] Log message #92
+[2026-12-10T08:12:25.807384Z] [DEBUG] [system] Log message #93
+[2026-12-10T08:12:25.807440Z] [DEBUG] [system] Log message #94
+[2026-12-10T08:12:25.807492Z] [DEBUG] [system] Log message #95
+[2026-12-10T08:12:25.807585Z] [DEBUG] [system] Log message #96
+[2026-12-10T08:12:25.807652Z] [DEBUG] [system] Log message #97
+[2026-12-10T08:12:25.807705Z] [DEBUG] [system] Log message #98
+[2026-12-10T08:12:25.807757Z] [DEBUG] [system] Log message #99
+[2026-12-10T08:12:25.807813Z] [DEBUG] [system] Log message #100
+[2026-12-10T08:12:25.807865Z] [DEBUG] [system] Log message #101
+[2026-12-10T08:12:25.807957Z] [DEBUG] [system] Log message #102
+[2026-12-10T08:12:25.808015Z] [DEBUG] [system] Log message #103
+[2026-12-10T08:12:25.808068Z] [DEBUG] [system] Log message #104
+[2026-12-10T08:12:25.808171Z] [DEBUG] [system] Log message #105
+[2026-12-10T08:12:25.808239Z] [DEBUG] [system] Log message #106
+[2026-12-10T08:12:25.808391Z] [DEBUG] [system] Log message #107
+[2026-12-10T08:12:25.808445Z] [DEBUG] [system] Log message #108
+[2026-12-10T08:12:25.808506Z] [DEBUG] [system] Log message #109
+[2026-12-10T08:12:25.808565Z] [DEBUG] [system] Log message #110
+[2026-12-10T08:12:25.808621Z] [DEBUG] [system] Log message #111
+[2026-12-10T08:12:25.808676Z] [DEBUG] [system] Log message #112
+[2026-12-10T08:12:25.808733Z] [DEBUG] [system] Log message #113
+[2026-12-10T08:12:25.808788Z] [DEBUG] [system] Log message #114
+[2026-12-10T08:12:25.808842Z] [DEBUG] [system] Log message #115
+[2026-12-10T08:12:25.808898Z] [DEBUG] [system] Log message #116
+[2026-12-10T08:12:25.808949Z] [DEBUG] [system] Log message #117
+[2026-12-10T08:12:25.808997Z] [DEBUG] [system] Log message #118
+[2026-12-10T08:12:25.809045Z] [DEBUG] [system] Log message #119
+[2026-12-10T08:12:25.809092Z] [DEBUG] [system] Log message #120
+[2026-12-10T08:12:25.809176Z] [DEBUG] [system] Log message #121
+[2026-12-10T08:12:25.809256Z] [DEBUG] [system] Log message #122
+[2026-12-10T08:12:25.809334Z] [DEBUG] [system] Log message #123
+[2026-12-10T08:12:25.809415Z] [DEBUG] [system] Log message #124
+[2026-12-10T08:12:25.809475Z] [DEBUG] [system] Log message #125
+[2026-12-10T08:12:25.809523Z] [DEBUG] [system] Log message #126
+[2026-12-10T08:12:25.809572Z] [DEBUG] [system] Log message #127
+[2026-12-10T08:12:25.809621Z] [DEBUG] [system] Log message #128
+[2026-12-10T08:12:25.809670Z] [DEBUG] [system] Log message #129
+[2026-12-10T08:12:25.809718Z] [DEBUG] [system] Log message #130
+[2026-12-10T08:12:25.809765Z] [DEBUG] [system] Log message #131
+[2026-12-10T08:12:25.809811Z] [DEBUG] [system] Log message #132
+[2026-12-10T08:12:25.809857Z] [DEBUG] [system] Log message #133
+[2026-12-10T08:12:25.809904Z] [DEBUG] [system] Log message #134
+[2026-12-10T08:12:25.809989Z] [DEBUG] [system] Log message #135
+[2026-12-10T08:12:25.810177Z] [DEBUG] [system] Log message #136
+[2026-12-10T08:12:25.810262Z] [DEBUG] [system] Log message #137
+[2026-12-10T08:12:25.810316Z] [DEBUG] [system] Log message #138
+[2026-12-10T08:12:25.810368Z] [DEBUG] [system] Log message #139
+[2026-12-10T08:12:25.810416Z] [DEBUG] [system] Log message #140
+[2026-12-10T08:12:25.810463Z] [DEBUG] [system] Log message #141
+[2026-12-10T08:12:25.810509Z] [DEBUG] [system] Log message #142
+[2026-12-10T08:12:25.810558Z] [DEBUG] [system] Log message #143
+[2026-12-10T08:12:25.810611Z] [DEBUG] [system] Log message #144
+[2026-12-10T08:12:25.810657Z] [DEBUG] [system] Log message #145
+[2026-12-10T08:12:25.810702Z] [DEBUG] [system] Log message #146
+[2026-12-10T08:12:25.810750Z] [DEBUG] [system] Log message #147
+[2026-12-10T08:12:25.810796Z] [DEBUG] [system] Log message #148
+[2026-12-10T08:12:25.810842Z] [DEBUG] [system] Log message #149
+[2026-12-10T08:12:25.810899Z] [DEBUG] [system] Log message #150
+[2026-12-10T08:12:25.811429Z] [DEBUG] [system] Log message #151
+[2026-12-10T08:12:25.811515Z] [DEBUG] [system] Log message #152
+[2026-12-10T08:12:25.811575Z] [DEBUG] [system] Log message #153
+[2026-12-10T08:12:25.811740Z] [DEBUG] [system] Log message #154
+[2026-12-10T08:12:25.811820Z] [DEBUG] [system] Log message #155
+[2026-12-10T08:12:25.811911Z] [DEBUG] [system] Log message #156
+[2026-12-10T08:12:25.811985Z] [DEBUG] [system] Log message #157
+[2026-12-10T08:12:25.812039Z] [DEBUG] [system] Log message #158
+[2026-12-10T08:12:25.812086Z] [DEBUG] [system] Log message #159
+[2026-12-10T08:12:25.812161Z] [DEBUG] [system] Log message #160
+[2026-12-10T08:12:25.812213Z] [DEBUG] [system] Log message #161
+[2026-12-10T08:12:25.812258Z] [DEBUG] [system] Log message #162
+[2026-12-10T08:12:25.812302Z] [DEBUG] [system] Log message #163
+[2026-12-10T08:12:25.812346Z] [DEBUG] [system] Log message #164
+[2026-12-10T08:12:25.812392Z] [DEBUG] [system] Log message #165
+[2026-12-10T08:12:25.812462Z] [DEBUG] [system] Log message #166
+[2026-12-10T08:12:25.812510Z] [DEBUG] [system] Log message #167
+[2026-12-10T08:12:25.812557Z] [DEBUG] [system] Log message #168
+[2026-12-10T08:12:25.812601Z] [DEBUG] [system] Log message #169
+[2026-12-10T08:12:25.812646Z] [DEBUG] [system] Log message #170
+[2026-12-10T08:12:25.812691Z] [DEBUG] [system] Log message #171
+[2026-12-10T08:12:25.812736Z] [DEBUG] [system] Log message #172
+[2026-12-10T08:12:25.812782Z] [DEBUG] [system] Log message #173
+[2026-12-10T08:12:25.812829Z] [DEBUG] [system] Log message #174
+[2026-12-10T08:12:25.812874Z] [DEBUG] [system] Log message #175
+[2026-12-10T08:12:25.812918Z] [DEBUG] [system] Log message #176
+[2026-12-10T08:12:25.812963Z] [DEBUG] [system] Log message #177
+[2026-12-10T08:12:25.813005Z] [DEBUG] [system] Log message #178
+[2026-12-10T08:12:25.813047Z] [DEBUG] [system] Log message #179
+[2026-12-10T08:12:25.813089Z] [DEBUG] [system] Log message #180
+[2026-12-10T08:12:25.813161Z] [DEBUG] [system] Log message #181
+[2026-12-10T08:12:25.813207Z] [DEBUG] [system] Log message #182
+[2026-12-10T08:12:25.813292Z] [DEBUG] [system] Log message #183
+[2026-12-10T08:12:25.813360Z] [DEBUG] [system] Log message #184
+[2026-12-10T08:12:25.813415Z] [DEBUG] [system] Log message #185
+[2026-12-10T08:12:25.813457Z] [DEBUG] [system] Log message #186
+00:00 +18: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widgets/design_system_test.dart: NimmyDialog renders dialog title, message and buttons
+00:00 +19: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widgets/design_system_test.dart: NimmyDialog cancel button returns false
+00:00 +20: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widgets/design_system_test.dart: NimmySnackbar displays success message and action callback
+00:01 +21: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widgets/design_system_test.dart: NimmySnackbar displays error snackbar with distinct styling
+00:01 +22: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widgets/design_system_test.dart: LoadingShimmer renders animated shimmer when animations enabled
+00:01 +23: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widgets/design_system_test.dart: LoadingShimmer renders static container when reduced motion is requested
+00:01 +24: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widgets/design_system_test.dart: ErrorView renders full error view with retry callback
+00:01 +25: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widgets/design_system_test.dart: ErrorView renders compact error view inline
+00:06 +26: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:07 +26: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/voice_approval_control_test.dart: approval microphone is explicit and accepts one bound final yes
+[2026-12-10T08:12:32.897822Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":36}
+00:07 +27: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_quick_sheet_voice_test.dart: actual capture levels reach the orb; cancel rejects a late final transcript
+00:07 +28: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_quick_sheet_voice_test.dart: actual capture levels reach the orb; cancel rejects a late final transcript
+00:07 +28: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/voice_approval_control_test.dart: new proposal during pending cleanup revokes old yes
+[2026-12-10T08:12:33.344750Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":36}
+[2026-12-10T08:12:33.406421Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":26}
+00:07 +29: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_quick_sheet_voice_test.dart: actual capture levels reach the orb; cancel rejects a late final transcript
+00:07 +29: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/voice_approval_control_test.dart: owner change while cleanup waits revokes approval
+[2026-12-10T08:12:33.432759Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":36}
+00:08 +30: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/tasks_screen_test.dart: TasksScreen Widget Tests renders productivity header and 4 tabs with empty state
+00:08 +31: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/tasks_screen_test.dart: TasksScreen Widget Tests renders productivity header and 4 tabs with empty state
+00:08 +31: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/voice_approval_control_test.dart: startup timeout retains lease until late start is actually cancelled
+[2026-12-10T08:12:33.497882Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":36}
+00:08 +32: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/tasks_screen_test.dart: TasksScreen Widget Tests renders productivity header and 4 tabs with empty state
+00:08 +32: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/voice_approval_control_test.dart: permission failure leaves review buttons available
+[2026-12-10T08:12:33.581869Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":36}
+00:08 +32: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_quick_sheet_voice_test.dart: stale confirmation cannot approve a replacement proposal
+[2026-12-10T08:12:33.612052Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":34}
+00:08 +33: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/tasks_screen_test.dart: TasksScreen Widget Tests renders productivity header and 4 tabs with empty state
+00:08 +34: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_quick_sheet_voice_test.dart: stale confirmation cannot approve a replacement proposal
+[2026-12-10T08:12:33.723023Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":40}
+00:08 +35: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/voice_approval_control_test.dart: full voice uses shared measured orb and ignores cancelled transcript
+00:08 +36: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/voice_approval_control_test.dart: full voice uses shared measured orb and ignores cancelled transcript
+00:08 +36: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_quick_sheet_voice_test.dart: failed speech preserves the saved result and never offers mutation retry
+[2026-12-10T08:12:33.898960Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":34}
+00:08 +37: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_quick_sheet_voice_test.dart: failed speech preserves the saved result and never offers mutation retry
+00:08 +37: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/voice_approval_control_test.dart: revoked proposal cannot start capture after permission resolves
+[2026-12-10T08:12:33.965153Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":36}
+00:08 +38: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_quick_sheet_voice_test.dart: failed speech preserves the saved result and never offers mutation retry
+00:08 +39: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_quick_sheet_voice_test.dart: failed speech preserves the saved result and never offers mutation retry
+00:08 +40: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/calendar_screen_test.dart: CalendarScreen Widget Tests renders headline, date strip, and empty state when no items
+00:08 +41: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/calendar_screen_test.dart: CalendarScreen Widget Tests renders headline, date strip, and empty state when no items
+00:08 +42: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/calendar_screen_test.dart: CalendarScreen Widget Tests renders headline, date strip, and empty state when no items
+00:08 +42: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/voice_approval_control_test.dart: unconfirmed capture stop retains lease and retry releases it
+[2026-12-10T08:12:34.168441Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":36}
+00:08 +43: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/calendar_screen_test.dart: CalendarScreen Widget Tests renders headline, date strip, and empty state when no items
+00:08 +44: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/calendar_screen_test.dart: CalendarScreen Widget Tests renders headline, date strip, and empty state when no items
+00:08 +44: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_quick_sheet_voice_test.dart: stopping a voice reply preserves the committed action
+[2026-12-10T08:12:34.249879Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":34}
+00:08 +45: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/calendar_screen_test.dart: CalendarScreen Widget Tests renders headline, date strip, and empty state when no items
+00:08 +45: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/voice_approval_control_test.dart: failed speech stop keeps original lease across second typed action and retry
+[2026-12-10T08:12:34.433185Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":26}
+00:09 +46: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/calendar_screen_test.dart: CalendarScreen Widget Tests renders headline, date strip, and empty state when no items
+00:09 +46: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_quick_sheet_voice_test.dart: editing revokes approval and restores the original command
+[2026-12-10T08:12:34.580993Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":34}
+00:09 +47: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/voice_approval_control_test.dart: failed speech stop keeps original lease across second typed action and retry
+00:09 +48: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/voice_approval_control_test.dart: failed speech stop keeps original lease across second typed action and retry
+00:09 +49: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/voice_approval_control_test.dart: failed speech stop keeps original lease across second typed action and retry
+00:09 +50: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/voice_approval_control_test.dart: failed speech stop keeps original lease across second typed action and retry
+[2026-12-10T08:12:34.718826Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":29}
+00:09 +51: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/voice_approval_control_test.dart: failed speech stop keeps original lease across second typed action and retry
+00:09 +51: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_quick_sheet_voice_test.dart: typed work cannot release a lease retained after audio cleanup failure
+[2026-12-10T08:12:34.854145Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":34}
+00:09 +52: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/voice_approval_control_test.dart: failed speech stop keeps original lease across second typed action and retry
+00:09 +53: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and hat and persists selections
+00:09 +53: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/voice_approval_control_test.dart: opening date picker synchronously revokes bound voice approval
+[2026-12-10T08:12:34.939630Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":36}
+00:09 +54: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and hat and persists selections
+00:09 +54: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_quick_sheet_voice_test.dart: cancel retains the lease through delayed startup while text stays usable
+[2026-12-10T08:12:35.162062Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":34}
+00:09 +55: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and hat and persists selections
+00:09 +56: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and hat and persists selections
+00:09 +56: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/voice_approval_control_test.dart: same-owner lock during audio handoff prevents stale private speech
+[2026-12-10T08:12:35.339473Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":26}
+00:09 +57: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and hat and persists selections
+00:10 +58: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and hat and persists selections
+
+Warning: A call to tap() with finder "Found 1 widget with text "Purple Magic": [
+  Text("Purple Magic", dependencies: [DefaultSelectionStyle, DefaultTextStyle, MediaQuery]),
+]" derived an Offset (Offset(346.6, 600.0)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+Indeed, Offset(346.6, 600.0) is outside the bounds of the root of the render tree, Size(800.0, 600.0).
+The finder corresponds to this RenderBox: RenderParagraph#7f3bc relayoutBoundary=up18
+The hit test result at that offset is: HitTestResult(HitTestEntry<HitTestTarget>#87370(_ReusableRenderView#5b011), HitTestEntry<HitTestTarget>#f7b18(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2165:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1947:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1080:7)
+#3      main.<anonymous closure>.<anonymous closure> (file:///workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart:146:22)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: SlimeTheme:<SlimeTheme.purpleMagic>
+  Actual: SlimeTheme:<SlimeTheme.magicBlue>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure>.<anonymous closure> (file:///workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart:148:9)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart line 148
+The test description was:
+  Bubble Studio switches theme and hat and persists selections
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:10 +58 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and hat and persists selections [E]
+  Test failed. See exception logs above.
+  The test description was: Bubble Studio switches theme and hat and persists selections
+  
+00:10 +58 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen SettingsScreen displays appearance, animation and behavior
+[2026-12-10T08:12:35.866491Z] [INFO] [security] Initializing AuthService...
+[2026-12-10T08:12:35.867559Z] [INFO] [security] Supabase not configured; running in local auth mode.
+00:10 +59 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen SettingsScreen displays appearance, animation and behavior
+00:10 +60 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen SettingsScreen displays appearance, animation and behavior
+00:10 +61 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_droplet_orb_test.dart: rendered sphere contains individual droplets and transparent interior gaps
+00:10 +62 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:10 +63 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:10 +64 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:11 +65 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:11 +66 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:11 +67 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+[2026-12-10T08:12:36.994210Z] [DEBUG] [ui] Navigating to destination: /tasks
+00:11 +68 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:11 +69 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:11 +70 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:11 +71 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:11 +72 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:11 +73 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:11 +74 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+[2026-12-10T08:12:37.178999Z] [DEBUG] [ui] Navigating to destination: /calendar
+00:11 +75 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+[2026-12-10T08:12:37.279459Z] [DEBUG] [ui] Navigating to destination: /memory
+00:11 +76 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+[2026-12-10T08:12:37.452379Z] [DEBUG] [ui] Navigating to destination: /more
+[2026-12-10T08:12:37.527836Z] [DEBUG] [ui] Navigating to destination: /home
+00:12 +77 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:12 +78 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:12 +79 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:12 +80 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:12 +81 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:12 +82 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:12 +83 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+[2026-12-10T08:12:37.833005Z] [DEBUG] [ui] Navigating to destination: /tasks
+[2026-12-10T08:12:37.892285Z] [DEBUG] [ui] Navigating to destination: /calendar
+[2026-12-10T08:12:37.971086Z] [DEBUG] [ui] Navigating to destination: /memory
+00:12 +83 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: NimmyHydroBubbleOverlay Widget opens quick assistant sheet, confirms a real proposal, and supports bin dismiss/restore
+[2026-12-10T08:12:37.992295Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":34}
+00:12 +83 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+[2026-12-10T08:12:38.017784Z] [DEBUG] [ui] Navigating to destination: /home
+[2026-12-10T08:12:38.065473Z] [DEBUG] [ui] Navigating to destination: /tasks
+[2026-12-10T08:12:38.107994Z] [DEBUG] [ui] Navigating to destination: /calendar
+[2026-12-10T08:12:38.178601Z] [DEBUG] [ui] Navigating to destination: /memory
+[2026-12-10T08:12:38.229341Z] [DEBUG] [ui] Navigating to destination: /home
+00:12 +84 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:12 +85 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:12 +86 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:12 +87 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:12 +88 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:12 +89 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: NimmyHydroBubbleOverlay Widget opens quick assistant sheet, confirms a real proposal, and supports bin dismiss/restore
+00:13 +90 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: Orb animation lifecycle system reduced motion stops scheduled work and can resume animation
+00:13 +91 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: Orb animation lifecycle battery-saver changes pause and resume orb scheduling
+00:13 +92 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/intent_parser_test.dart: parses canonical tomorrow reminder
+00:13 +93 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/intent_parser_test.dart: parses relative reminder
+00:13 +94 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/intent_parser_test.dart: asks for clarification when AM or PM is missing
+00:13 +95 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/intent_parser_test.dart: parses explicit memory and classifies preference
+00:13 +96 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/intent_parser_test.dart: does not expose unsupported intents as functional
+00:13 +97 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/voice_stop_contract_test.dart: device stop returns the native success result through VoiceGateway
+00:13 +98 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/voice_stop_contract_test.dart: device stop reports platform failure instead of success
+00:13 +99 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/voice_stop_contract_test.dart: idle cloud stop is boolean, idempotent and does not connect
+00:13 +100 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/voice_stop_contract_test.dart: cloud stop after shutdown does not reopen the transport
+00:13 +101 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/calendar_repository_test.dart: Repository Calendar Event Tests saves, lists, and retrieves calendar events
+00:13 +102 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/calendar_repository_test.dart: Repository Calendar Event Tests deletes calendar events cleanly
+00:13 +103 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/calendar_repository_test.dart: Repository Calendar Event Tests filters events by date range correctly
+00:13 +104 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/voice_token_client_test.dart: VoiceTokenClient sends auth + device headers and parses credentials
+00:13 +105 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/voice_token_client_test.dart: VoiceTokenClient surfaces structured server errors
+00:13 +106 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/voice_token_client_test.dart: VoiceTokenClient rejects incomplete success payloads
+00:14 +107 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/calendar_intent_parser_test.dart: Calendar Intent Parsing Tests parses schedule meeting with tomorrow at 3pm
+00:14 +108 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/calendar_intent_parser_test.dart: Calendar Intent Parsing Tests parses schedule dentist appointment today at 4pm
+00:14 +109 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/calendar_intent_parser_test.dart: Calendar Intent Parsing Tests parses calendar: prefix and deadline keyword
+00:14 +110 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/calendar_intent_parser_test.dart: Calendar Intent Parsing Tests parses add event command with simple time
+00:14 +111 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/calendar_intent_parser_test.dart: Calendar Intent Parsing Tests handles wake word with schedule command
+00:14 +112 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/calendar_intent_parser_test.dart: Calendar Intent Parsing Tests returns clarification on empty schedule command
+00:14 +113 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/voice_protocol_test.dart: VoiceProtocol encode stamps the version and decode round-trips
+00:14 +114 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/voice_protocol_test.dart: VoiceProtocol rejects unsupported versions and types
+00:14 +115 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/voice_protocol_test.dart: VoiceProtocol rejects malformed, non-object, and oversized packets
+00:14 +116 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/voice_protocol_test.dart: VoiceProtocol exposes typed field helpers
+00:14 +117 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/permission_service_test.dart: reading denied microphone status does not request access
+00:14 +118 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/permission_service_test.dart: reading notification status does not request access
+00:14 +119 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/permission_service_test.dart: status preserves PermissionStatus.granted without prompting
+00:14 +120 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/permission_service_test.dart: status preserves PermissionStatus.limited without prompting
+00:14 +121 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/permission_service_test.dart: status preserves PermissionStatus.provisional without prompting
+00:14 +122 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/permission_service_test.dart: status preserves PermissionStatus.restricted without prompting
+00:14 +123 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/permission_service_test.dart: status preserves PermissionStatus.permanentlyDenied without prompting
+00:14 +124 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/permission_service_test.dart: only an explicit request asks for permission
+00:14 +125 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/task_repository_test.dart: Repository Task, Project, Goal, Habit Tests saves, lists, and deletes tasks
+00:14 +126 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/task_repository_test.dart: Repository Task, Project, Goal, Habit Tests manages projects correctly
+00:14 +127 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/task_repository_test.dart: Repository Task, Project, Goal, Habit Tests manages goals and habits correctly
+00:14 +128 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate stale cloud cannot overwrite newer offline records
+00:14 +129 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate older local records cannot overwrite newer cloud records
+00:14 +130 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate local-only records are not uploaded without a safe sync contract
+00:15 +131 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate repeated sync attempts do not access either store
+00:15 +132 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate initialization preserves local data and never initializes remote
+00:15 +133 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate a local initialization failure is surfaced unchanged
+00:15 +134 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate local fallback remains editable after the explicit sync failure
+00:15 +135 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate local recovery reads keep filters and never contact remote
+00:15 +136 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate saveCalendarEvent rejects before partial local or remote writes
+00:15 +137 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate deleteCalendarEvent rejects before partial local or remote writes
+00:15 +138 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate saveReminder rejects before partial local or remote writes
+00:15 +139 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate deleteReminder rejects before partial local or remote writes
+00:15 +140 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate saveMemory rejects before partial local or remote writes
+00:15 +141 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate deleteMemory rejects before partial local or remote writes
+00:15 +142 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate saveTask rejects before partial local or remote writes
+00:15 +143 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate deleteTask rejects before partial local or remote writes
+00:15 +144 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate saveProject rejects before partial local or remote writes
+00:15 +145 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate deleteProject rejects before partial local or remote writes
+00:15 +146 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate saveGoal rejects before partial local or remote writes
+00:15 +147 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate deleteGoal rejects before partial local or remote writes
+00:15 +148 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate saveHabit rejects before partial local or remote writes
+00:15 +149 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate deleteHabit rejects before partial local or remote writes
+00:15 +150 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate appendAuditEvent rejects before partial local or remote writes
+00:15 +151 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Real Hive storage close/reopen offline edits persist after close/reopen despite stale cloud
+00:15 +152 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Real Hive storage close/reopen offline deletions are not resurrected after close/reopen
+00:15 +153 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Real Hive storage close/reopen offline deletions are not resurrected after close/reopen
+00:15 +154 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Real Hive storage close/reopen offline deletions are not resurrected after close/reopen
+00:15 +155 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Real Hive storage close/reopen offline deletions are not resurrected after close/reopen
+00:15 +156 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Real Hive storage close/reopen offline deletions are not resurrected after close/reopen
+00:15 +157 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Real Hive storage close/reopen offline deletions are not resurrected after close/reopen
+00:15 +158 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Real Hive storage close/reopen offline deletions are not resurrected after close/reopen
+00:15 +159 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/notification_outcomes_test.dart: recurring creation warns that only one alarm is registered
+00:15 +160 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/notification_outcomes_test.dart: recurring reschedule warns that only one alarm is registered
+00:15 +161 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/notification_outcomes_test.dart: create audit failure preserves the save and retry avoids another alarm
+00:15 +162 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/notification_outcomes_test.dart: reschedule audit failure preserves the actual new time and alarm
+00:15 +163 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/notification_outcomes_test.dart: delete audit failure preserves actual deletion after cancellation
+00:15 +164 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/notification_outcomes_test.dart: delete cancellation failure preserves the original record
+00:15 +165 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/notification_outcomes_test.dart: reschedule cancellation failure preserves the original record
+00:15 +166 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/notification_outcomes_test.dart: false reschedule saves the time with a warning and false status
+00:15 +167 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/controller_action_safety_test.dart: create_reminder maps all supplied fields and still requires confirmation
+[2026-12-10T08:12:40.955362Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:15 +168 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/controller_action_safety_test.dart: reschedule_reminder maps all supplied fields and still requires confirmation
+[2026-12-10T08:12:40.973916Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:15 +169 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/controller_action_safety_test.dart: delete_reminder maps all supplied fields and still requires confirmation
+[2026-12-10T08:12:40.977541Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:15 +170 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/controller_action_safety_test.dart: save_memory maps all supplied fields and still requires confirmation
+[2026-12-10T08:12:40.980661Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:15 +171 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/controller_action_safety_test.dart: create_task maps all supplied fields and still requires confirmation
+[2026-12-10T08:12:40.985624Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:15 +172 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/controller_action_safety_test.dart: edit_task maps all supplied fields and still requires confirmation
+[2026-12-10T08:12:40.990374Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:15 +173 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/controller_action_safety_test.dart: complete_task maps all supplied fields and still requires confirmation
+[2026-12-10T08:12:40.994707Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:15 +174 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/controller_action_safety_test.dart: delete_task maps all supplied fields and still requires confirmation
+[2026-12-10T08:12:40.997237Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:15 +175 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/controller_action_safety_test.dart: reschedule_task maps all supplied fields and still requires confirmation
+[2026-12-10T08:12:40.999774Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:15 +176 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/controller_action_safety_test.dart: create_calendar_event maps all supplied fields and still requires confirmation
+[2026-12-10T08:12:41.003779Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:15 +177 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/controller_action_safety_test.dart: edit_calendar_event maps all supplied fields and still requires confirmation
+[2026-12-10T08:12:41.006808Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:15 +178 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/controller_action_safety_test.dart: delete_calendar_event maps all supplied fields and still requires confirmation
+[2026-12-10T08:12:41.010423Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:15 +179 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/controller_action_safety_test.dart: reschedule_calendar_event maps all supplied fields and still requires confirmation
+[2026-12-10T08:12:41.012821Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:15 +180 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/controller_action_safety_test.dart: create_note maps all supplied fields and still requires confirmation
+[2026-12-10T08:12:41.018011Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:15 +181 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/controller_action_safety_test.dart: launch_app maps all supplied fields and still requires confirmation
+[2026-12-10T08:12:41.024038Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:15 +182 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/controller_action_safety_test.dart: confirmation executes one local record and one audit-only receipt
+[2026-12-10T08:12:41.026890Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:15 +183 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/controller_action_safety_test.dart: receipt failure preserves completed local action with warning
+[2026-12-10T08:12:41.033493Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:15 +184 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/controller_action_safety_test.dart: unsafe task selector is rejected: {}
+[2026-12-10T08:12:41.038449Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":11}
+00:15 +185 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/controller_action_safety_test.dart: unsafe task selector is rejected: {title_query: }
+[2026-12-10T08:12:41.045814Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":11}
+00:15 +186 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/controller_action_safety_test.dart: unsafe task selector is rejected: {task_id: foreign-owner-task}
+[2026-12-10T08:12:41.047933Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":11}
+00:15 +187 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/controller_action_safety_test.dart: duplicate exact and partial titles are ambiguous
+[2026-12-10T08:12:41.050978Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":11}
+[2026-12-10T08:12:41.051697Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":11}
+00:15 +188 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/controller_action_safety_test.dart: a unique nonempty title selector resolves the exact local task
+[2026-12-10T08:12:41.053912Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":21}
+00:15 +189 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/controller_action_safety_test.dart: unknown model fields never silently become executable
+[2026-12-10T08:12:41.056355Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":11}
+00:15 +190 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/controller_action_safety_test.dart: late response after owner switch cannot repopulate private state
+[2026-12-10T08:12:41.058597Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":19}
+00:15 +191 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/controller_action_safety_test.dart: cancelled request cannot overwrite a newer proposal
+[2026-12-10T08:12:41.061992Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":11}
+[2026-12-10T08:12:41.062493Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":11}
+00:15 +192 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/controller_action_safety_test.dart: stale cancellation token cannot revoke a newer interaction
+[2026-12-10T08:12:41.065430Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":5}
+[2026-12-10T08:12:41.065872Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":6}
+00:15 +193 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/controller_action_safety_test.dart: owner switch during confirmation audit prevents mutation
+[2026-12-10T08:12:41.074435Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:15 +194 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/controller_action_safety_test.dart: entered local commit may finish but cannot send a new-owner receipt
+[2026-12-10T08:12:41.083755Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:15 +195 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/controller_action_safety_test.dart: old controller direct callbacks cannot mutate after invalidation
+00:15 +196 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/controller_action_safety_test.dart: expired proposal cannot execute from an old review
+[2026-12-10T08:12:41.096521Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:15 +197 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/controller_action_safety_test.dart: direct reminder reschedule uses scheduler and preserves failed scheduling warning
+00:15 +198 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/controller_action_safety_test.dart: direct reminder delete preserves record when alarm cancellation fails
+00:15 +199 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/owner_vault_regression_test.dart: owners with identical record IDs stay isolated across close and reopen
+00:15 +200 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/owner_vault_regression_test.dart: encrypted vault persists but does not store the known private marker in plaintext
+00:15 +201 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/owner_vault_regression_test.dart: encrypted vault persists but does not store the known private marker in plaintext
+00:15 +202 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/voice_approval_session_test.dart: explicit approval accepts haan exactly once
+00:15 +203 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/owner_vault_regression_test.dart: missing key fails without overwriting or regenerating existing vault data
+00:15 +204 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/owner_vault_regression_test.dart: missing key fails without overwriting or regenerating existing vault data
+00:16 +205 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/owner_vault_regression_test.dart: missing key fails without overwriting or regenerating existing vault data
+00:16 +206 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/owner_vault_regression_test.dart: missing key fails without overwriting or regenerating existing vault data
+00:16 +207 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/owner_vault_regression_test.dart: missing key fails without overwriting or regenerating existing vault data
+00:16 +208 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/owner_vault_regression_test.dart: missing key fails without overwriting or regenerating existing vault data
+00:16 +209 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/owner_vault_regression_test.dart: missing key fails without overwriting or regenerating existing vault data
+00:16 +210 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/owner_vault_regression_test.dart: missing key fails without overwriting or regenerating existing vault data
+00:16 +211 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/owner_vault_regression_test.dart: missing key fails without overwriting or regenerating existing vault data
+00:16 +212 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/owner_vault_regression_test.dart: missing key fails without overwriting or regenerating existing vault data
+00:16 +213 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/owner_vault_regression_test.dart: missing key fails without overwriting or regenerating existing vault data
+00:16 +214 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/owner_vault_regression_test.dart: missing key fails without overwriting or regenerating existing vault data
+00:16 +215 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/owner_vault_regression_test.dart: invalid-length key fails without overwriting or regenerating existing vault data
+00:16 +216 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/owner_vault_regression_test.dart: a wrong 32-byte key must not silently truncate or replace a vault
+00:16 +216 -2: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/owner_vault_regression_test.dart: a wrong 32-byte key must not silently truncate or replace a vault [E]
+  HiveError: Wrong checksum in hive file. Box may be corrupted.
+  package:hive/src/backend/vm/storage_backend_vm.dart 98:9         StorageBackendVm.initialize
+  ===== asynchronous gap ===========================
+  dart:async                                                       _Completer.completeError
+  package:hive/src/hive_impl.dart 118:19                           HiveImpl._openBox
+  ===== asynchronous gap ===========================
+  dart:async                                                       _CustomZone.registerBinaryCallback
+  package:hive/src/hive_impl.dart 101:21                           HiveImpl._openBox
+  package:hive/src/hive_impl.dart 142:18                           HiveImpl.openBox
+  package:nimmy/services/storage/hive_nimmy_repository.dart 80:32  HiveNimmyRepository.initialize
+  ===== asynchronous gap ===========================
+  dart:async                                                       _CustomZone.registerUnaryCallback
+  package:nimmy/services/storage/hive_nimmy_repository.dart 64:5   HiveNimmyRepository.initialize
+  test/services/owner_vault_regression_test.dart 249:22            main.<fn>
+  ===== asynchronous gap ===========================
+  dart:async                                                       _CustomZone.registerUnaryCallback
+  test/services/owner_vault_regression_test.dart 233:7             main.<fn>
+  
+00:16 +216 -2: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/owner_vault_regression_test.dart: unpersisted new key fails before an encrypted data file is created
+00:16 +217 -2: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/owner_vault_regression_test.dart: secure-key adapter rejects corrupt encoding and unsupported key lengths
+00:16 +218 -2: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/owner_vault_regression_test.dart: legacy data migrates only to the local owner and survives a fresh reopen
+00:16 +218 -2: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/wake_word_service_test.dart: forwards local detections only after explicit opt-in
+[2026-12-10T08:12:41.714622Z] [INFO] [voice] Local wake phrase detected | context: {"score":0.91,"local":true}
+00:16 +219 -2: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/owner_vault_regression_test.dart: legacy data migrates only to the local owner and survives a fresh reopen
+00:16 +220 -2: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/owner_vault_regression_test.dart: legacy data migrates only to the local owner and survives a fresh reopen
+00:16 +221 -2: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/owner_vault_regression_test.dart: legacy data migrates only to the local owner and survives a fresh reopen
+00:16 +222 -2: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/owner_vault_regression_test.dart: legacy data migrates only to the local owner and survives a fresh reopen
+00:16 +223 -2: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/owner_vault_regression_test.dart: legacy data migrates only to the local owner and survives a fresh reopen
+00:16 +224 -2: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/owner_vault_regression_test.dart: legacy data migrates only to the local owner and survives a fresh reopen
+00:16 +225 -2: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/owner_vault_regression_test.dart: a conflicting migration destination preserves both original and destination values
+00:16 +226 -2: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/ai_controller_integration_test.dart: NimmyController stages AI Brain tool proposal and requires confirmation
+[2026-12-10T08:12:41.894229Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":29}
+00:16 +227 -2: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/owner_vault_regression_test.dart: wrong-key encrypted journal rejects migration without truncating the journal or deleting legacy data
+00:16 +227 -2: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/ai_controller_integration_test.dart: NimmyController falls back to Hinglish local parser when AI Brain throws
+[2026-12-10T08:12:41.916304Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":39}
+[2026-12-10T08:12:41.918516Z] [WARN] [ai] AI Brain unreachable; falling back to local cognitive parser | error: NimmyApiException: Offline
+00:16 +227 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/ai_controller_integration_test.dart: NimmyController falls back to Hinglish local parser when AI Brain throws
+00:16 +228 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/ai_controller_integration_test.dart: ToolRegistry executes CreateNoteInput after confirmation
+00:16 +229 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/owner_vault_regression_test.dart: wrong-key encrypted journal rejects migration without truncating the journal or deleting legacy data [E]
+  HiveError: Wrong checksum in hive file. Box may be corrupted.
+  package:hive/src/backend/vm/storage_backend_vm.dart 98:9          StorageBackendVm.initialize
+  ===== asynchronous gap ===========================
+  dart:async                                                        _Completer.completeError
+  package:hive/src/hive_impl.dart 118:19                            HiveImpl._openBox
+  ===== asynchronous gap ===========================
+  dart:async                                                        _CustomZone.registerBinaryCallback
+  package:hive/src/hive_impl.dart 101:21                            HiveImpl._openBox
+  package:hive/src/hive_impl.dart 142:18                            HiveImpl.openBox
+  package:nimmy/services/storage/hive_nimmy_repository.dart 109:32  HiveNimmyRepository._migrateLegacy
+  package:nimmy/services/storage/hive_nimmy_repository.dart 91:15   HiveNimmyRepository.initialize
+  ===== asynchronous gap ===========================
+  dart:async                                                        _CustomZone.registerUnaryCallback
+  package:nimmy/services/storage/hive_nimmy_repository.dart 64:5    HiveNimmyRepository.initialize
+  test/services/owner_vault_regression_test.dart 444:21             main.<fn>
+  ===== asynchronous gap ===========================
+  dart:async                                                        _CustomZone.registerUnaryCallback
+  test/services/owner_vault_regression_test.dart 415:7              main.<fn>
+  
+00:16 +229 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/owner_vault_regression_test.dart: verified journal with missing restored destination cannot delete the legacy original
+00:16 +230 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/owner_vault_regression_test.dart: verified journal with changed restored destination cannot delete the legacy original
+00:16 +231 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/livekit_cancellation_test.dart: cancel during token setup prevents late microphone connection
+00:16 +232 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/livekit_cancellation_test.dart: stop during token setup prevents late private speech
+[2026-12-10T08:12:42.158471Z] [WARN] [voice] LiveKit speech connection failed | error: Bad state: Voice session closed
+00:16 +233 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/livekit_cancellation_test.dart: shutdown revokes both pending operations and cannot reopen
+[2026-12-10T08:12:42.164374Z] [WARN] [voice] LiveKit speech connection failed | error: Bad state: Voice session closed
+00:17 +234 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/task_tool_registry_test.dart: create_task requires confirmation
+00:17 +235 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/task_tool_registry_test.dart: create_task handles idempotency for duplicate requestId
+00:17 +236 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/task_tool_registry_test.dart: complete_task marks task done and audits
+00:17 +237 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/task_tool_registry_test.dart: delete_task removes task and audits
+00:17 +238 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/task_tool_registry_test.dart: reschedule_task updates dueDate with reason audit
+00:17 +239 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/calendar_tool_registry_test.dart: Calendar & Reminder Tool Registry Tests create_calendar_event requires confirmation
+00:17 +240 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/calendar_tool_registry_test.dart: Calendar & Reminder Tool Registry Tests edit_calendar_event updates event and writes audit
+00:17 +241 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/calendar_tool_registry_test.dart: Calendar & Reminder Tool Registry Tests reschedule_calendar_event updates time and writes audit with reason
+00:17 +242 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/calendar_tool_registry_test.dart: Calendar & Reminder Tool Registry Tests delete_calendar_event removes event and writes audit
+00:17 +243 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/calendar_tool_registry_test.dart: Calendar & Reminder Tool Registry Tests reschedule_reminder updates scheduledAt and schedules notification
+00:17 +244 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/calendar_tool_registry_test.dart: Calendar & Reminder Tool Registry Tests delete_reminder removes reminder and cancels notification
+00:17 +245 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/tool_registry_test.dart: refuses mutation without confirmation
+00:17 +246 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/tool_registry_test.dart: creates reminder exactly once and writes executed audit
+00:17 +247 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/tool_registry_test.dart: saves explicit memory after confirmation
+00:17 +248 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/local_receipt_api_test.dart: local result sends a receipt without executable arguments
+00:17 +249 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/local_receipt_api_test.dart: receipt rejection is not retried as a tool execution
+00:17 +250 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/auth_service_test.dart: AuthService initializes with unauthenticated local profile when client is null
+[2026-12-10T08:12:43.192384Z] [INFO] [security] Initializing AuthService...
+[2026-12-10T08:12:43.196262Z] [INFO] [security] Supabase not configured; running in local auth mode.
+00:17 +251 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/auth_service_test.dart: AuthService refuses sign-in with explicit error when cloud is unconfigured
+[2026-12-10T08:12:43.203213Z] [INFO] [security] Initializing AuthService...
+[2026-12-10T08:12:43.203397Z] [INFO] [security] Supabase not configured; running in local auth mode.
+00:17 +252 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/auth_service_test.dart: AuthService refuses sign-up with explicit error when cloud is unconfigured
+[2026-12-10T08:12:43.208670Z] [INFO] [security] Initializing AuthService...
+[2026-12-10T08:12:43.208843Z] [INFO] [security] Supabase not configured; running in local auth mode.
+00:17 +253 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/auth_service_test.dart: AuthService refuses password reset with explicit error when cloud is unconfigured
+[2026-12-10T08:12:43.212736Z] [INFO] [security] Initializing AuthService...
+[2026-12-10T08:12:43.212907Z] [INFO] [security] Supabase not configured; running in local auth mode.
+00:17 +254 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/auth_service_test.dart: AuthService signs out cleanly, clears tokens, and reverts to local state
+[2026-12-10T08:12:43.216823Z] [INFO] [security] Signing out user...
+00:17 +255 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/auth_service_test.dart: AuthService refuses account deletion when not authenticated
+[2026-12-10T08:12:43.219242Z] [INFO] [security] Initializing AuthService...
+[2026-12-10T08:12:43.219502Z] [INFO] [security] Supabase not configured; running in local auth mode.
+00:17 +256 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/auth_service_test.dart: AuthService authenticated deletion is unsupported without signing out or clearing tokens
+[2026-12-10T08:12:43.222488Z] [INFO] [security] Initializing AuthService...
+00:17 +257 -3: Some tests failed.
+
+Failing tests:
+  /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and hat and persists selections
+  /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/owner_vault_regression_test.dart: a wrong 32-byte key must not silently truncate or replace a vault
+  /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/owner_vault_regression_test.dart: wrong-key encrypted journal rejects migration without truncating the journal or deleting legacy data
+
+EXIT_CODE: 1

@@ -1,0 +1,15 @@
+{
+  "kind": "Actual Flutter widget rasterization; not an image-generation mockup",
+  "state": "Idle / tap-to-talk ready",
+  "records": "Empty local test repository; no synthetic user conversation",
+  "audio": "Disabled fakes; no microphone, wake inference or TTS",
+  "network": "No API client or provider configured",
+  "fonts": "Flutter SDK bundled Roboto and MaterialIcons; Roboto also replaces test fallback Ahem",
+  "motion": "Reduced motion enabled for a deterministic still",
+  "device_verification": false,
+  "regression_count": "Visual capture only; exclude this temporary harness from regression totals",
+  "files": [
+    "nimmy-voice-idle-actual.png",
+    "nimmy-droplet-idle-actual.png"
+  ]
+}

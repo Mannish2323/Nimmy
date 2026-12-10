@@ -1,7 +1,9 @@
 # Nimmy — feature and development checklist
 
 Reviewed: **2026-12-10**. Scope: existing Android Flutter/Kotlin application and
-FastAPI backend at baseline `b9f408229a46911f74b3b00ac0b9828dc0a28fa8`.
+FastAPI backend, with the master-prompt slice reconstructed from
+`93388452ceaa732f7ea7c925dc0b203982d68a14`. Pre-reset verification does not
+certify recovered source; current results belong to the master-build evidence.
 
 This is a build backlog with acceptance gates. `FIX` repairs existing behavior;
 `FINISH` connects a partial implementation; `ADD` introduces missing capability;
@@ -18,39 +20,55 @@ targets are proposed acceptance targets, not results already achieved.
 | F03 | FIX / P0 | Permission status without prompts | Reading status never requests microphone/notification access; only explicit request may prompt | IN_PROGRESS |
 | F04 | FIX / P0 | Authenticated backend defaults | Fresh config rejects anonymous/copied-device-ID calls; valid Bearer path preserved; local mode explicit | IN_PROGRESS |
 | F05 | FIX / P0 | Server-controlled MCP networking | Request cannot enable private networks without server permission; loopback/metadata/link-local/DNS failures denied | IN_PROGRESS |
-| F06 | FIX / P0 | Safe provider failure logs | No keys, auth headers, private prompts or raw provider errors logged; safe diagnostics retained | IN_PROGRESS |
+| F06 | FIX / P0 | Safe provider failure logs | Chat and tutor paths use header-based Gemini keys and bounded diagnostics; retain redaction regressions and verify deployed logging | IN_PROGRESS |
 | F07 | FIX / P0 | Stop destructive repository sync | No automatic remote merge/upload on startup/sign-in; local edits/deletes survive; blocked adapter fails before mutation | IN_PROGRESS |
 | F08 | FIX / P0 | Explicit unsupported cloud goals/habits | Reads/writes/deletes fail explicitly instead of fake empty/success results | IN_PROGRESS |
-| F09 | FIX / P0 | Truthful account/sync UI | Sign-in does not imply active sync; unsupported deletion cannot report erasure | IN_PROGRESS |
+| F09 | FIX / P0 | Truthful account/sync UI | Sign-in selects an owner-local vault without implying sync; unsupported account deletion stays disabled and cannot report erasure | IN_PROGRESS |
 
-The [evidence index](evidence/2026-12-10-foundation.md) records the narrower checks
-actually run. Feature status stays `IN_PROGRESS` while applicable runtime,
-deployment, or device gates remain open.
+The [current evidence index](evidence/2026-12-10-master-build.md) records recovered
+source checks and remaining gates. The [action-runtime report](evidence/2026-12-10-action-runtime.md)
+covers fresh backend/web tests, including tutor redaction and proposal/receipt
+contracts; the [foundation report](evidence/2026-12-10-foundation.md) is historical.
+F10–F13, F16–F18, F28 and F40–F41 remain `IN_PROGRESS` despite the source work
+noted below. Applicable device, deployment and live-service gates are still open;
+no item is checked off from source presence or a historical test count.
 
 ## Before trusting personal data or external actions
 
-- [ ] **F10 — ADD / P0: Owner app lock.** Owner setup, biometric/device-credential
-  unlock, timeout/relock, private lock-screen content. Test failed unlock, process
-  restart and notification previews. A personal backend also needs a configured
-  owner-subject allowlist and credential lifecycle. A wake word never authorizes
-  an action.
-- [ ] **F11 — ADD / P0: Encrypted, account-scoped local data.** Protect keys with
-  Android Keystore, use per-owner storage, migrate existing records with a
-  recoverable backup, and test account switch/key loss. Decide any Hive-to-Drift
-  migration from actual transaction requirements, not package preference.
-  Current blocker: the controller retains history and local context while its
-  token provider follows account changes. Test that owner A's data/proposals are
-  never sent or executed under owner B before enabling multiple account use.
-- [ ] **F12 — FINISH / P0: Bound action approvals.** Server-issued proposal ID,
-  owner, canonical arguments, expiry and one-use receipt. Reject argument changes,
-  another owner's proposal, expired approvals and replay. A client-provided
-  `confirmed=true` boolean is not approval provenance.
-- [ ] **F13 — FIX / P0: Atomic action and audit.** Commit mutation, idempotency
-  receipt and audit together; use an outbox across service boundaries. Crash/retry
-  must not duplicate actions or lose their audit history.
-  Resolve the current best-effort backend re-execution after a local tool:
-  define the authoritative executor/shared entity IDs and handle transport or
-  unsuccessful response bodies instead of treating local success as server sync.
+- [ ] **F10 — FINISH / P0: Owner app lock.** `OwnerLockService`, `OwnerLockGate`
+  and Android `OwnerAccess` now provide device-credential/available strong-biometric
+  review, lifecycle relocking and stale-unlock rejection. The backend supports an
+  optional verified-subject allowlist (`NIMMY_OWNER_SUBJECTS`), which deployment
+  must configure when required. Still test failed unlock, process restart,
+  interrupted credential UI, lock-screen previews and credential lifecycle on
+  hardware. A wake word never authorizes an action; device unlock is not a cloud
+  account token.
+- [ ] **F11 — FINISH / P0: Encrypted, account-scoped local data.** Bootstrap now
+  chooses an encrypted Hive business-data namespace and secure-storage-backed
+  key for the current owner. Legacy unscoped records migrate only to `local-user`;
+  missing keys, corruption and migration conflict block startup instead of
+  resetting data. Account changes invalidate the previous controller/session and
+  build the next owner's context; the former shared-context/token-switch path is
+  removed. Verify these recovery and stale-callback boundaries on actual hardware,
+  including owner A/B, in-flight AI/voice calls and key loss. Backup/restore remains
+  F28/F39, and live cloud isolation remains F14; source does not certify all of them.
+- [ ] **F12 — FINISH / P0: Bound action approvals.** The server ledger now binds
+  proposal ID, owner, canonical arguments/hash, target version and expiry. Approval
+  issues a one-use token; execution rejects changed arguments, foreign ownership,
+  expired/consumed approval and stale targets. Exact committed retries recover
+  their result. All 15 device-local tools retain review; local review has an expiry
+  and spoken confirmation is tied to the exact proposal and owner session.
+  `confirmed=true` alone cannot execute a backend action. Direct CRUD/other write
+  routes are not universally ledger-gated, and device/live review remains a gate.
+- [ ] **F13 — FINISH / P0: Atomic action and audit.** Backend tool execution now
+  commits SQLite mutation, final audit and durable result together, with rollback
+  and retry regressions. Mobile performs the local action once and may report it
+  to the nonexecuting `/api/v1/tools/receipts`; it no longer replays the business
+  mutation on the backend. The report is client-asserted, not synchronization or
+  OS proof. Local storage, native effects and local audit do not share one atomic
+  transaction; audit failure preserves the actual business result with a warning.
+  Durable cross-service outbox, receipt retry and F26 record reconciliation remain
+  open. A saved reminder, native acceptance and observed delivery stay distinct.
 - [ ] **F14 — VERIFY / P0: Live RLS and data isolation.** Disposable Supabase
   project; owner A/B access, expired JWT, anonymous calls, deletion and every
   exposed table. Retain sanitized migration and negative-test results.
@@ -64,17 +82,27 @@ deployment, or device gates remain open.
   90/100 held-out intended activations and at most one false activation in eight
   hours of representative negative audio, then a larger evaluation. These are
   initial targets, not current results or statistically universal guarantees.
-- [ ] **F16 — FINISH / P1: Microphone state/lifecycle.** One audio owner across
-  wake, STT, interruption and recorder. Test cancel, phone interruption, revoked
-  permission, background and screen-off. Use visible services within Android's
-  start restrictions; do not promise unlimited background activation.
-- [ ] **F17 — FINISH / P1: Hindi/Hinglish/English controls.** Wire language, voice,
-  speed and volume to STT/TTS. Show unsupported/offline-recognizer states. Test
-  mixed-language commands, names, dates and corrections on actual hardware.
-- [ ] **F18 — FINISH / P1: Responsive conversation.** Partial transcripts,
-  streaming replies where supported, barge-in, cancel, timeout/retry and tap
-  fallback. Measure p50/p95 wake-to-listen and reply latency. Distinguish on-device
-  speech from recognition that requires the network.
+- [ ] **F16 — FINISH / P1: Microphone state/lifecycle.** Recovered voice surfaces
+  use shared wake/STT/TTS audio ownership, pending-start/cancel guards, capture
+  deadlines and owner-session invalidation. Cleanup failures must not release
+  ownership as if the native session stopped. Extend verification to recorder
+  interaction, phone interruption, revoked permission, background and screen-off.
+  Visible services remain subject to Android start restrictions; unlimited
+  background activation is not supported. Current host/device evidence is in the
+  master-build report, not inferred from the state-machine source.
+- [ ] **F17 — FINISH / P1: Hindi/Hinglish/English controls.** Device speech now
+  receives the selected language (`en_IN` or `hi_IN`) and configured volume;
+  those preferences do not reconfigure server-managed LiveKit voices. Wake opt-in
+  is owner-scoped and restored without silently starting capture. Full voice/rate
+  selection, installed/offline language support and mixed-language names, dates,
+  corrections and approvals still need supported-engine/device verification.
+- [ ] **F18 — FINISH / P1: Responsive conversation.** Partial transcript display,
+  tap entry, explicit cancellation and bounded review/start handling exist in the
+  recovered source. Spoken approval is explicit and bound to the reviewed action;
+  arbitrary speech or the wake phrase does not confirm it. Streaming generation,
+  robust barge-in and measured p50/p95 wake-to-listen/reply latency remain open.
+  A delivered remote stop request is not remote playback acknowledgment. Device
+  speech may still use a network recognizer; do not promise offline recognition.
 - [ ] **F19 — FINISH / P1: Reminder recovery.** Persist schedule intent and
   reconcile after kill, reboot, update, timezone/clock change. Cancel/reschedule
   must update both local records and Android scheduling.
@@ -111,9 +139,13 @@ deployment, or device gates remain open.
 - [ ] **F27 — FINISH / P1: Cloud goals/habits.** Schema, RLS, CRUD, completion
   history and migration tests, then inclusion in F26. Never return a fake empty
   list to represent an unsupported successful sync.
-- [ ] **F28 — ADD / P1: Recoverable migrations.** Versioning, integrity checks,
-  backup/restore rehearsal and rollback strategy. Demonstrate survival of
-  pre-upgrade records, including those created offline.
+- [ ] **F28 — FINISH / P1: Recoverable migrations.** The owner-vault migration
+  now uses an encrypted journal, copy/flush/value verification and re-verification
+  of existing markers before deleting plaintext source boxes. Conflicts or missing
+  keys block opening rather than overwrite/reset records. This narrow migration
+  is not a general backup/restore system. Version evolution, interrupted upgrade,
+  restored-file/key mismatch, corruption and offline-record survival still need
+  current evidence, physical rehearsal and an explicit recovery/rollback strategy.
 - [ ] **F29 — ADD / P2: Live research with citations.** Real search/grounding
   executor, normalized source URLs/time/claim spans and explicit failure states.
   The current knowledge router choosing “external search” does not run search.
@@ -156,27 +188,33 @@ deployment, or device gates remain open.
 - [ ] **F39 — ADD / P1: Export/restore/delete.** Owner-authenticated export,
   previewed restore, complete local/server file and record deletion, token
   revocation and retention controls. Exercise a seeded disposable account.
-- [ ] **F40 — VERIFY / P1: Hydro bubble quality.** Preserve the liquid identity
-  with tiny water-drop particles forming the orb, touch deformation and a calm
-  spring-back response. Tie listening/thinking/speaking states to real operations.
-  Measure frame time, battery, memory and thermal impact. Check reduced motion,
-  TalkBack, contrast, font scaling and touch targets before increasing particle
-  density. The current lifecycle fix still needs physical performance evidence.
-- [ ] **F41 — FINISH / P1: Effective settings.** Every exposed control must have
-  an observable effect and persist correctly. Remove or explicitly disable
-  controls without runtime behavior.
+- [ ] **F40 — VERIFY / P1: Hydro bubble quality.** `HydroDropletOrb` now supplies
+  the particle-based liquid orb, touch deformation and spring response through the
+  shared orb facade; the companion style remains an explicit option. Motion obeys
+  reduced-motion/TickerMode/battery settings, and absent audio input is not shown
+  as a fabricated amplitude meter. Current recovered widget/interaction evidence
+  belongs in the master-build report. Physical frame time, battery, memory,
+  thermal, TalkBack, contrast, font scaling and touch-target gates remain open.
+- [ ] **F41 — FINISH / P1: Effective settings.** Recovered settings wire device
+  speech language/volume and TTS enablement, owner wake opt-in, orb motion/style
+  and reminder-alert behavior to their actual consumers. Native rejection and
+  persistence failure must remain visible; a visible toggle is not proof of an
+  Android effect. Some companion preferences remain device-scoped, and cloud
+  voice configuration is separate. Verify each exposed control after restart and
+  owner change; remove or explicitly disable unsupported controls.
 - [ ] **F42 — VERIFY / P1: Personal release candidate.** Signed APK, dependency
   inventory, reproducible build record, secret scan and Android matrix, followed
   by seven days of owner use with crash/action/reminder/battery records.
 
-## What needs to be created
+## Existing foundations and remaining work
 
-These are proposed responsibilities, not files claimed to exist already.
+This maps both reconstructed foundations and unfinished responsibilities. It does
+not label existing modules as missing or imply their acceptance gates have passed.
 
 | Create or extend | Reuse | Dependency |
 | --- | --- | --- |
-| Owner gate and key/data migration | Auth, native bridge, local repository | F10–F11 before private release |
-| Immutable proposal store and receipts | Tool engine, storage store, audit | F12–F13 before external automation |
+| Verify owner gate/key migration; finish recovery | OwnerAccess, owner session bootstrap, encrypted local repository | F10–F11/F28 before private release |
+| Extend write-path coverage and durable reporting | Implemented proposal ledger, atomic SQLite executor, nonexecuting receipt endpoint | F12–F13 before external automation |
 | Local outbox, revision API, conflict UI | Repository interfaces and migrations | F11–F14 before F26 rollout |
 | Wake model manifest/evaluation bundle | ONNX runtime and wake bridge | F15 before wake device tests |
 | Voice session state machine and locales | Device/LiveKit gateways and settings | F02–F03, F16–F18 |
