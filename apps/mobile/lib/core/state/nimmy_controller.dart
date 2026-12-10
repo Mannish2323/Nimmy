@@ -47,6 +47,7 @@ class NimmyController extends ChangeNotifier {
     String? deviceId,
     String timezone = 'Asia/Kolkata',
     bool cloudConfigured = false,
+    bool chatOnlyGateway = false,
     Clock? clock,
     Uuid? uuid,
   }) : _repository = repository,
@@ -57,6 +58,7 @@ class NimmyController extends ChangeNotifier {
        _deviceId = deviceId,
        _timezone = timezone,
        _cloudConfigured = cloudConfigured,
+       _chatOnlyGateway = chatOnlyGateway,
        _clock = clock ?? DateTime.now,
        _uuid = uuid ?? const Uuid(),
        _sessionId = 'mobile-${(uuid ?? const Uuid()).v4()}';
@@ -72,6 +74,7 @@ class NimmyController extends ChangeNotifier {
   final Uuid _uuid;
   String _sessionId;
   bool _cloudConfigured;
+  final bool _chatOnlyGateway;
 
   bool get cloudConfigured => _cloudConfigured;
 
@@ -312,7 +315,21 @@ class NimmyController extends ChangeNotifier {
       _assistantMessage = 'Thinking…';
       _appendTurn(role: 'user', text: trimmed);
       notifyListeners();
-      if (_apiClient != null) {
+      // A chat-only gateway cannot mutate device data. Route recognized
+      // actions through the local, confirmed tool registry first.
+      if (_chatOnlyGateway) {
+        final localAction = _intentParser.parse(trimmed, source: source);
+        if (localAction.hasProposal) {
+          return await _stageProposal(
+            localAction.proposal!,
+            source: source,
+            auditMetadata: auditMetadata,
+            customResult: localAction,
+            request: request,
+          );
+        }
+      }
+      if (_apiClient != null && (!_chatOnlyGateway || (_accessTokenProvider?.call()?.trim().isNotEmpty ?? false))) {
         final aiOutcome = await _trySubmitViaAiBrain(
           trimmed,
           source: source,
@@ -350,10 +367,13 @@ class NimmyController extends ChangeNotifier {
         return const IntentParseResult.error('');
       }
       _orbState = NimmyOrbState.error;
-      _assistantMessage =
-          local.clarification ??
-          local.error ??
-          'I could not understand that request.';
+      _assistantMessage = _chatOnlyGateway
+          ? (_apiClient == null
+                ? 'Cloud AI is not configured in this APK. Local reminders, notes, tasks and memories are available.'
+                : (_accessTokenProvider?.call()?.trim().isNotEmpty ?? false)
+                    ? (_warning ?? 'Cloud AI could not answer. Try again or use a local command.')
+                    : 'Sign in to Supabase for cloud AI. Local commands still work.')
+          : (local.clarification ?? local.error ?? 'I could not understand that request.');
       _appendTurn(
         role: 'assistant',
         text: _assistantMessage,
@@ -493,6 +513,7 @@ class NimmyController extends ChangeNotifier {
         return const IntentParseResult.error('Request cancelled.');
       }
       _aiBrainReachable = false;
+      _warning = error.message;
       NimmyLogger.warn(
         'AI Brain unreachable; falling back to local cognitive parser',
         category: LogCategory.ai,
@@ -1088,7 +1109,7 @@ class NimmyController extends ChangeNotifier {
       _executing = false;
       if (!_current(request)) return null;
       var warning = result.warning;
-      if (_apiClient != null && result.success) {
+      if (_apiClient != null && !_chatOnlyGateway && result.success) {
         final recorded = await _apiClient.recordLocalToolReceipt(
           requestId: proposal.requestId,
           toolName: proposal.toolName,
