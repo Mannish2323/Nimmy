@@ -111,6 +111,7 @@ class AppBootstrap {
         deviceId: deviceId,
         timezone: timezone,
         cloudConfigured: false,
+        chatOnlyGateway: config.usesChatOnlyGateway,
       );
       await controller.initialize();
       final wake = WakeWordService(platform: NimmyNativeWakeWordPlatform());
