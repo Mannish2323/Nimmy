@@ -74,7 +74,7 @@ async def chat(payload: ChatRequest, authorization: str | None = Header(default=
         raise problem(422, "last_turn_user", "Last chat turn must be from the user.")
     await check_owner(authorization)
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip()
+    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip()
     if not api_key or not MODEL_ID.fullmatch(model):
         raise problem(503, "model_unconfigured", "Cloud AI provider is not configured.")
     content = [{"role": "model" if m.role == "assistant" else "user",
