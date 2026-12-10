@@ -1,0 +1,63 @@
+GitHub Android run: https://github.com/Mannish2323/Nimmy/actions/runs/48600024818
+Job: 149343313222
+Code head: 410f58bbcffc1fc4ff00f6b8ea9bf91f3f25eabf
+Exact log excerpts (timestamps retained):
+
+2026-12-10T17:02:02.8444036Z [36;1m    'checkout_commit': read('HEAD'),[0m
+2026-12-10T17:02:02.8444671Z [36;1m    'mobile_tree': read('HEAD:apps/mobile'),[0m
+2026-12-10T17:02:02.8445012Z [36;1m    'workflow_sha': os.environ['GITHUB_SHA'],[0m
+2026-12-10T17:02:02.8854922Z   "checkout_commit": "712eaa4a1139990dc605c11a28cbbb2d6f9b2aa2",
+2026-12-10T17:02:02.8855710Z   "mobile_tree": "eb1258f9eb6bd6bd0de14b38aa7b3c4197e0ecac",
+2026-12-10T17:02:02.8856430Z   "workflow_sha": "712eaa4a1139990dc605c11a28cbbb2d6f9b2aa2",
+2026-12-10T17:02:38.9218055Z ##[group]Run flutter --suppress-analytics analyze --no-pub \
+2026-12-10T17:02:38.9218901Z [36;1mflutter --suppress-analytics analyze --no-pub \[0m
+2026-12-10T17:02:53.0127297Z No issues found! (ran in 13.6s)
+2026-12-10T17:02:56.7404970Z PASS 47 native host checks including real ONNX streaming parity.
+2026-12-10T17:02:56.7748719Z ##[group]Run flutter --suppress-analytics test --no-pub --reporter expanded \
+2026-12-10T17:02:56.7749319Z [36;1mflutter --suppress-analytics test --no-pub --reporter expanded \[0m
+2026-12-10T17:03:47.9543463Z 00:32 +308: All tests passed!
+2026-12-10T17:03:48.3962451Z Ran 10 tests in 0.214s
+2026-12-10T17:03:48.3962772Z OK
+2026-12-10T17:03:48.4091964Z Android debug build attempt 1/3
+2026-12-10T17:08:51.0569291Z ✓ Built build/app/outputs/flutter-apk/app-debug.apk
+2026-12-10T17:08:53.9882189Z Artifact nimmy-primary-debug-48600024818-1 successfully finalized. Artifact ID 16431298273
+2026-12-10T17:08:53.9883951Z Artifact nimmy-primary-debug-48600024818-1 has been successfully uploaded! Final size is 267684081 bytes. Artifact ID is 16431298273
+2026-12-10T17:08:54.8623253Z Artifact nimmy-primary-checks-48600024818-1 successfully finalized. Artifact ID 16431323207
+2026-12-10T17:08:54.8624430Z Artifact nimmy-primary-checks-48600024818-1 has been successfully uploaded! Final size is 18789 bytes. Artifact ID is 16431323207
+
+Gateway workflow excerpts:
+GitHub run: https://github.com/Mannish2323/Nimmy/actions/runs/48600024802
+Job: 149343310733
+Head commit: 410f58bbcffc1fc4ff00f6b8ea9bf91f3f25eabf
+Exact log excerpts (timestamps retained):
+
+2026-12-10T17:01:42.0737599Z ##[group]Run python -m pytest tests -q
+2026-12-10T17:01:44.0792475Z   /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+2026-12-10T17:01:44.0794150Z 97 passed, 1 warning in 0.77s
+2026-12-10T17:01:44.1378240Z ##[group]Run python scripts/test_build_cloud_apk.py -v
+2026-12-10T17:01:44.2801823Z test_cloud_build_is_chat_only_and_excludes_server_secrets (__main__.CloudBuildConfigTests.test_cloud_build_is_chat_only_and_excludes_server_secrets) ... ok
+2026-12-10T17:01:44.2804346Z test_https_origin_only (__main__.CloudBuildConfigTests.test_https_origin_only) ... ok
+2026-12-10T17:01:44.2809697Z test_legacy_anon (__main__.CloudBuildConfigTests.test_legacy_anon) ... ok
+2026-12-10T17:01:44.2830851Z test_malformed_key_payloads_fail_without_echoing_input (__main__.CloudBuildConfigTests.test_malformed_key_payloads_fail_without_echoing_input) ... ok
+2026-12-10T17:01:44.2875369Z test_no_cleartext_credentials_or_path (__main__.CloudBuildConfigTests.test_no_cleartext_credentials_or_path) ... ok
+2026-12-10T17:01:44.2878761Z test_publishable_key (__main__.CloudBuildConfigTests.test_publishable_key) ... ok
+2026-12-10T17:01:44.2894350Z test_service_role_and_secret_key_rejected (__main__.CloudBuildConfigTests.test_service_role_and_secret_key_rejected) ... ok
+2026-12-10T17:01:44.2896584Z Ran 7 tests in 0.010s
+2026-12-10T17:01:44.2896949Z OK
+2026-12-10T17:01:44.3615652Z test_incomplete_response_is_a_sanitized_failure (__main__.GatewayProbeTests.test_incomplete_response_is_a_sanitized_failure) ... ok
+2026-12-10T17:01:44.3616984Z test_invalid_provider_payloads_do_not_pass (__main__.GatewayProbeTests.test_invalid_provider_payloads_do_not_pass) ... ok
+2026-12-10T17:01:44.3618004Z test_live_pass_requires_owner_answer_and_records_boundaries (__main__.GatewayProbeTests.test_live_pass_requires_owner_answer_and_records_boundaries) ... ok
+2026-12-10T17:01:44.3621613Z test_malformed_http_status_does_not_expose_remote_data (__main__.GatewayProbeTests.test_malformed_http_status_does_not_expose_remote_data) ... ok
+2026-12-10T17:01:44.3622738Z test_missing_owner_fails_full_verification (__main__.GatewayProbeTests.test_missing_owner_fails_full_verification) ... ok
+2026-12-10T17:01:44.3623746Z test_network_failure_is_machine_readable_and_cannot_pass (__main__.GatewayProbeTests.test_network_failure_is_machine_readable_and_cannot_pass) ... ok
+2026-12-10T17:01:44.3625769Z test_public_mode_never_calls_provider_or_claims_live_success (__main__.GatewayProbeTests.test_public_mode_never_calls_provider_or_claims_live_success) ... ok
+2026-12-10T17:01:44.3627070Z test_redirects_do_not_forward_bearer_token (__main__.GatewayProbeTests.test_redirects_do_not_forward_bearer_token) ... ok
+2026-12-10T17:01:44.3628062Z test_unready_deployment_never_receives_owner_token (__main__.GatewayProbeTests.test_unready_deployment_never_receives_owner_token) ... ok
+2026-12-10T17:01:44.3629523Z Ran 9 tests in 0.002s
+2026-12-10T17:01:44.3629831Z OK
+
+Repository regression excerpts:
+Job 149343315503 (run 48600025121)
+2026-12-10T17:03:08.4720591Z ======================= 157 passed, 4 warnings in 6.44s ========================
+Job 149343313656 (run 48600025121)
+2026-12-10T17:01:56.3291427Z ============================== 16 passed in 0.10s ==============================
