@@ -87,44 +87,52 @@ void main() {
       expect(updated.location, 'Conference Room B');
     });
 
-    test('reschedule_calendar_event updates time and writes audit with reason', () async {
-      final start = fixedClock.add(const Duration(hours: 2));
-      final end = fixedClock.add(const Duration(hours: 3));
-      final event = NimmyCalendarEvent(
-        id: 'ev-resched',
-        userId: 'local-user',
-        title: 'Team Sync',
-        startTime: start,
-        endTime: end,
-        createdAt: fixedClock,
-        updatedAt: fixedClock,
-      );
-      await repository.saveCalendarEvent(event);
-
-      final newStart = fixedClock.add(const Duration(days: 1, hours: 2));
-      final proposal = ToolProposal(
-        requestId: 'req-resched',
-        intent: NimmyIntent.rescheduleCalendarEvent,
-        toolName: 'reschedule_calendar_event',
-        input: RescheduleCalendarEventInput(
+    test(
+      'reschedule_calendar_event updates time and writes audit with reason',
+      () async {
+        final start = fixedClock.add(const Duration(hours: 2));
+        final end = fixedClock.add(const Duration(hours: 3));
+        final event = NimmyCalendarEvent(
           id: 'ev-resched',
-          startTime: newStart,
-          reason: 'Client requested postponement',
-        ),
-        source: InteractionSource.voice,
-        originalText: 'reschedule team sync to tomorrow same time',
-      );
+          userId: 'local-user',
+          title: 'Team Sync',
+          startTime: start,
+          endTime: end,
+          createdAt: fixedClock,
+          updatedAt: fixedClock,
+        );
+        await repository.saveCalendarEvent(event);
 
-      final result = await registry.execute(proposal, confirmed: true);
-      expect(result.success, true);
-      final updated = await repository.findCalendarEventById('ev-resched');
-      expect(updated!.startTime, newStart);
-      // Duration preserved (1 hour)
-      expect(updated.endTime, newStart.add(const Duration(hours: 1)));
+        final newStart = fixedClock.add(const Duration(days: 1, hours: 2));
+        final proposal = ToolProposal(
+          requestId: 'req-resched',
+          intent: NimmyIntent.rescheduleCalendarEvent,
+          toolName: 'reschedule_calendar_event',
+          input: RescheduleCalendarEventInput(
+            id: 'ev-resched',
+            startTime: newStart,
+            reason: 'Client requested postponement',
+          ),
+          source: InteractionSource.voice,
+          originalText: 'reschedule team sync to tomorrow same time',
+        );
 
-      final audits = await repository.listAuditEvents();
-      expect(audits.any((a) => a.metadata['reason'] == 'Client requested postponement'), true);
-    });
+        final result = await registry.execute(proposal, confirmed: true);
+        expect(result.success, true);
+        final updated = await repository.findCalendarEventById('ev-resched');
+        expect(updated!.startTime, newStart);
+        // Duration preserved (1 hour)
+        expect(updated.endTime, newStart.add(const Duration(hours: 1)));
+
+        final audits = await repository.listAuditEvents();
+        expect(
+          audits.any(
+            (a) => a.metadata['reason'] == 'Client requested postponement',
+          ),
+          true,
+        );
+      },
+    );
 
     test('delete_calendar_event removes event and writes audit', () async {
       final event = NimmyCalendarEvent(
@@ -152,43 +160,49 @@ void main() {
       expect(await repository.findCalendarEventById('ev-del'), isNull);
     });
 
-    test('reschedule_reminder updates scheduledAt and schedules notification', () async {
-      final reminder = NimmyReminder(
-        id: 'rem-resched',
-        userId: 'local-user',
-        requestId: 'orig-req',
-        title: 'Take Medication',
-        scheduledAt: fixedClock.add(const Duration(hours: 1)),
-        timezone: 'UTC',
-        source: InteractionSource.text,
-        status: ReminderStatus.pending,
-        createdAt: fixedClock,
-        updatedAt: fixedClock,
-      );
-      await repository.saveReminder(reminder);
-
-      final newTime = fixedClock.add(const Duration(hours: 4));
-      final proposal = ToolProposal(
-        requestId: 'req-rem-resched',
-        intent: NimmyIntent.rescheduleReminder,
-        toolName: 'reschedule_reminder',
-        input: RescheduleReminderInput(
+    test(
+      'reschedule_reminder updates scheduledAt and schedules notification',
+      () async {
+        final reminder = NimmyReminder(
           id: 'rem-resched',
-          scheduledAt: newTime,
-          reason: 'Meeting ran long',
-        ),
-        source: InteractionSource.voice,
-        originalText: 'reschedule reminder to 4 hours from now',
-      );
+          userId: 'local-user',
+          requestId: 'orig-req',
+          title: 'Take Medication',
+          scheduledAt: fixedClock.add(const Duration(hours: 1)),
+          timezone: 'UTC',
+          source: InteractionSource.text,
+          status: ReminderStatus.pending,
+          createdAt: fixedClock,
+          updatedAt: fixedClock,
+        );
+        await repository.saveReminder(reminder);
 
-      final result = await registry.execute(proposal, confirmed: true);
-      expect(result.success, true);
-      expect(result.message, 'Reminder rescheduled.');
+        final newTime = fixedClock.add(const Duration(hours: 4));
+        final proposal = ToolProposal(
+          requestId: 'req-rem-resched',
+          intent: NimmyIntent.rescheduleReminder,
+          toolName: 'reschedule_reminder',
+          input: RescheduleReminderInput(
+            id: 'rem-resched',
+            scheduledAt: newTime,
+            reason: 'Meeting ran long',
+          ),
+          source: InteractionSource.voice,
+          originalText: 'reschedule reminder to 4 hours from now',
+        );
 
-      final reminders = await repository.listReminders();
-      expect(reminders.first.scheduledAt, newTime);
-      expect(reminders.first.notificationScheduled, true);
-    });
+        final result = await registry.execute(proposal, confirmed: true);
+        expect(result.success, true);
+        expect(
+          result.message,
+          'Reminder updated. Android accepted the new schedule.',
+        );
+
+        final reminders = await repository.listReminders();
+        expect(reminders.first.scheduledAt, newTime);
+        expect(reminders.first.notificationScheduled, true);
+      },
+    );
 
     test('delete_reminder removes reminder and cancels notification', () async {
       final reminder = NimmyReminder(

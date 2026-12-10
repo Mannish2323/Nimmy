@@ -1,45 +1,77 @@
-# NIMMY — Master TODO
+# Nimmy — master TODO
 
-> Categories: BLOCKING, HIGH, MEDIUM, LOW, FUTURE
-> Rule: Never hide unfinished work. `[ ]` → `[x]` only after verification with evidence.
-
----
+Reviewed: **2026-12-10**. Use [FEATURE_CHECKLIST.md](FEATURE_CHECKLIST.md) for
+F01–F42 and explicit acceptance criteria, [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md)
+for order, and [current evidence](evidence/2026-12-10-foundation.md) for results.
+A checked software subtask does not complete its whole feature or phase.
 
 ## BLOCKING
-- [ ] **Cloud keys empty in `.env`** — `GEMINI_API_KEY`, `SUPABASE_URL`, and `SUPABASE_ANON_KEY` are currently empty (local cognitive mode & SQLite store work without them).
-- [ ] **Flutter SDK absent on Termux host** — Mobile Dart changes (`voice_screen.dart`, `nimmy_controller.dart`, `api_client.dart`, `confirmation_sheet.dart`, `jadugar_theme.dart`, `app_shell.dart`, `ai_controller_integration_test.dart`) require `flutter analyze` and `flutter test` on a Flutter-equipped host.
-- [x] **State management consolidation** — pubspec lists only `provider`.
+
+- [ ] F01: review current-revision primary analyzer/test/debug-APK results and CI run.
+- [ ] F10–F11: implement owner lock, protected account-scoped local data and a
+  recoverable migration; current local storage is device-scoped.
+- [ ] F11 account-boundary regression: controller history/pending proposals/local
+  context persist while the token callback changes with login. Prevent prior-owner
+  context from being sent under another account; test login/logout/second login.
+- [ ] F12–F13: bind approvals to stored owner/action records and make mutation,
+  idempotency receipt and audit atomic/recoverable.
+- [ ] F14: exercise live Supabase RLS with disposable owner A/B accounts.
+- [ ] F15: supply and evaluate the actual Nimmy wake classifier and model manifest.
+- [ ] F26: keep cloud sync paused until durable queue, revision, tombstone,
+  retry, conflict and account-switch acceptance cases pass.
+- [ ] F31: migrate the deprecated default Gemini model through a validated API
+  adapter before live use. Later streaming work does not postpone this gate.
+- [ ] F42: complete applicable physical Android matrix and review a signed build.
 
 ## HIGH
 
-- [x] Create `docs/phases/PHASE_5.md` and update `docs/IMPLEMENTATION_STATUS.md`
-- [ ] Create `docs/phases/PHASE_7.md` .. `PHASE_18.md` as each phase completes verification
-- [x] Upgrade `services/ai-brain` cognitive core (`llm_engine.py`, `tool_engine.py`, `storage_store.py`, `auth_guard.py`, `memory_vault.py`, `nlp_datetime.py`) with Gemini function calling, Hinglish NLU, self-correction, real timeline, and 7-day retention deletion
-- [x] Verify `services/ai-brain` (26/26 pytest passing including negative security & Gemini mock tests) and `services/voice-agent` (16/16 pytest passing)
-- [x] Wire FastAPI AI brain with mobile `NimmyController` & `NimmyApiClient` (awaiting Flutter test rerun)
-- [x] Upgrade `apps/web` (`/chat`, `/dashboard`, `/library`, `/tools`, `api.ts`) to real persistent backend + confirmation gates (`tsc`, `node --test`, `next build` verified)
-- [ ] Implement Supabase `goals` and `habits` migrations + real CRUD in `SupabaseNimmyRepository` (currently no-op stubs at lines 348–366)
-- [ ] Implement native `AudioRecordingDaemon.kt` for Phase 8 foreground audio capture
-- [ ] Android physical device verification for notifications, voice, recording, and offline-reconnect sync
-- [ ] Provide and evaluate `apps/mobile/android/app/src/main/assets/wakeword/nimmy.onnx`
+- [ ] F02–F03/F09: device verification of voice cancellation, permission reads and
+  truthful account/sync status, following the software regressions in this slice.
+- [ ] F16–F18: single microphone state machine, interruption, language controls,
+  partial transcript and measured voice responsiveness.
+- [ ] F19–F20: reboot/time-change reminder recovery and honest exact/inexact policy.
+- [ ] F21: app visibility/launcher and locked-device verification.
+- [ ] F22–F25: visible background recorder, actual transcription, reviewed outputs
+  and file retention/deletion checks.
+- [ ] F27–F28: goals/habits cloud schema/CRUD and recoverable migrations.
+- [ ] F39: export, restore, deletion and retention controls with data-level evidence.
+- [ ] F40–F41: measured hydro bubble quality/accessibility and working settings.
+- [ ] F05 follow-up: connection-time MCP destination enforcement; DNS precheck
+  alone is not comprehensive SSRF protection.
+- [ ] Auth migration: do not silently assign legacy `local-*` backend data or
+  shared device-local records to a newly authenticated account.
 
 ## MEDIUM
 
-- [ ] Remove Go gateway from `docker-compose.yml` or wire production auth parity (currently optional/unused by mobile & web)
-- [ ] Create Dockerfile for `services/ai-brain` service
-- [ ] Add CI/CD pipeline (`.github/workflows/`)
-- [x] Add structured logging throughout mobile app (`nimmy_logger.dart`)
-- [x] Implement `flutter_secure_storage` for auth tokens (`auth_service.dart`)
+- [ ] F29–F33: real grounded search/citations, files/images/PDF ingestion,
+  streaming/cost controls, model evaluation and memory provenance.
+- [ ] F34–F38: durable scheduler worker, authorized MCP invocation, supported
+  external integrations, mobile timeline/search and daily briefing.
+- [ ] Verify full backend dependency installation and deployment separately from
+  the isolated core test environment.
+- [ ] Review the optional Go gateway/docker boundary for auth parity before use.
+- [ ] Replace SQL nonempty-file checks with real migration/RLS validation.
+- [ ] Maintain phase documents as each phase receives actual work/evidence.
 
 ## LOW
 
-- [ ] Add custom adaptive app icon and production splash assets
-- [ ] Configure ProGuard/R8 rules for Android release build
-- [ ] Add code coverage reporting
+- [ ] Release icon/splash assets after core acceptance.
+- [ ] Measured R8/packaging optimization and startup/memory profiling.
+- [ ] Coverage reporting tied to meaningful behavior, not a vanity target.
 
 ## FUTURE
 
-- [ ] Rust/C++/Go modules (only if benchmarks justify — `AGENTS.md` §8)
-- [ ] Multi-device sync conflict resolution UI
-- [ ] Supabase `pgvector` server-side embedding search parity
-- [ ] Desktop and wearable platforms
+- [ ] Multi-device conflict review after the durable sync protocol is verified.
+- [ ] Supabase vector retrieval parity if evaluation demonstrates value.
+- [ ] Any Go/Rust/C++ expansion requires a benchmark-backed need.
+- [ ] Desktop and wearable support are outside the current Android-only goal.
+
+## Current development records
+
+- [Backend hardening](evidence/2026-12-10-backend-hardening.md).
+- [Mobile baseline](evidence/2026-12-10-mobile-baseline.md).
+- [Local sync safeguard](evidence/2026-12-10-sync-safeguards.md).
+
+The earlier TODO's completed source-presence items and historical test claims
+remain available in Git history and IMPLEMENTATION_STATUS.md. They are not
+carried forward as current release certification.

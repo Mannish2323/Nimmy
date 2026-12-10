@@ -1,0 +1,398 @@
+WORKING_DIRECTORY=/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile
+$ /workspace/scratch/b6f25eda1b28/.verification-primary/flutter/bin/flutter --suppress-analytics test --no-pub --reporter expanded
+00:00 +0: loading /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widgets/design_system_test.dart
+00:00 +0: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widgets/design_system_test.dart: NimmyDialog renders dialog title, message and buttons
+00:01 +1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widgets/design_system_test.dart: NimmyDialog cancel button returns false
+00:01 +2: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widgets/design_system_test.dart: NimmySnackbar displays success message and action callback
+00:02 +3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widgets/design_system_test.dart: NimmySnackbar displays error snackbar with distinct styling
+00:02 +4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widgets/design_system_test.dart: LoadingShimmer renders animated shimmer when animations enabled
+00:02 +5: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widgets/design_system_test.dart: LoadingShimmer renders static container when reduced motion is requested
+00:02 +6: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widgets/design_system_test.dart: ErrorView renders full error view with retry callback
+00:02 +7: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widgets/design_system_test.dart: ErrorView renders compact error view inline
+00:05 +8: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:06 +9: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:06 +10: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+[2026-12-10T04:47:53.372780Z] [DEBUG] [ui] Navigating to destination: /tasks
+[2026-12-10T04:47:53.731439Z] [DEBUG] [ui] Navigating to destination: /calendar
+00:07 +11: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+[2026-12-10T04:47:54.001062Z] [DEBUG] [ui] Navigating to destination: /memory
+[2026-12-10T04:47:54.350770Z] [DEBUG] [ui] Navigating to destination: /more
+[2026-12-10T04:47:54.552765Z] [DEBUG] [ui] Navigating to destination: /home
+00:07 +12: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:08 +13: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:08 +14: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:08 +15: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+[2026-12-10T04:47:55.063457Z] [DEBUG] [ui] Navigating to destination: /tasks
+00:08 +16: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:08 +16: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen SettingsScreen displays appearance, animation and behavior
+[2026-12-10T04:47:55.113842Z] [INFO] [security] Initializing AuthService...
+[2026-12-10T04:47:55.116507Z] [INFO] [security] Supabase not configured; running in local auth mode.
+00:08 +16: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+[2026-12-10T04:47:55.161549Z] [DEBUG] [ui] Navigating to destination: /calendar
+00:08 +17: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+[2026-12-10T04:47:55.306743Z] [DEBUG] [ui] Navigating to destination: /memory
+[2026-12-10T04:47:55.410709Z] [DEBUG] [ui] Navigating to destination: /home
+00:08 +18: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+[2026-12-10T04:47:55.511632Z] [DEBUG] [ui] Navigating to destination: /tasks
+[2026-12-10T04:47:55.601139Z] [DEBUG] [ui] Navigating to destination: /calendar
+00:09 +19: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+[2026-12-10T04:47:55.798553Z] [DEBUG] [ui] Navigating to destination: /memory
+[2026-12-10T04:47:55.884768Z] [DEBUG] [ui] Navigating to destination: /home
+00:09 +20: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:09 +21: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:09 +22: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:09 +23: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:09 +24: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: NimmyHydroBubbleOverlay Widget opens quick assistant sheet, confirms a real proposal, and supports bin dismiss/restore
+00:10 +25: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: NimmyHydroBubbleOverlay Widget opens quick assistant sheet, confirms a real proposal, and supports bin dismiss/restore
+00:10 +26: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: NimmyHydroBubbleOverlay Widget opens quick assistant sheet, confirms a real proposal, and supports bin dismiss/restore
+00:10 +27: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: NimmyHydroBubbleOverlay Widget opens quick assistant sheet, confirms a real proposal, and supports bin dismiss/restore
+00:10 +28: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: NimmyHydroBubbleOverlay Widget opens quick assistant sheet, confirms a real proposal, and supports bin dismiss/restore
+00:10 +29: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: NimmyHydroBubbleOverlay Widget opens quick assistant sheet, confirms a real proposal, and supports bin dismiss/restore
+00:10 +30: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: NimmyHydroBubbleOverlay Widget opens quick assistant sheet, confirms a real proposal, and supports bin dismiss/restore
+00:10 +31: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: NimmyHydroBubbleOverlay Widget opens quick assistant sheet, confirms a real proposal, and supports bin dismiss/restore
+00:10 +32: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: NimmyHydroBubbleOverlay Widget opens quick assistant sheet, confirms a real proposal, and supports bin dismiss/restore
+00:10 +33: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: NimmyHydroBubbleOverlay Widget opens quick assistant sheet, confirms a real proposal, and supports bin dismiss/restore
+00:11 +34: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: NimmyHydroBubbleOverlay Widget opens quick assistant sheet, confirms a real proposal, and supports bin dismiss/restore
+00:11 +35: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: NimmyHydroBubbleOverlay Widget opens quick assistant sheet, confirms a real proposal, and supports bin dismiss/restore
+00:11 +36: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: NimmyHydroBubbleOverlay Widget opens quick assistant sheet, confirms a real proposal, and supports bin dismiss/restore
+00:11 +37: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: NimmyHydroBubbleOverlay Widget opens quick assistant sheet, confirms a real proposal, and supports bin dismiss/restore
+00:11 +38: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: NimmyHydroBubbleOverlay Widget opens quick assistant sheet, confirms a real proposal, and supports bin dismiss/restore
+00:11 +39: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: NimmyHydroBubbleOverlay Widget opens quick assistant sheet, confirms a real proposal, and supports bin dismiss/restore
+00:11 +40: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: NimmyHydroBubbleOverlay Widget opens quick assistant sheet, confirms a real proposal, and supports bin dismiss/restore
+[2026-12-10T04:47:57.914696Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":34}
+[2026-12-10T04:47:58.262173Z] [INFO] [tool] Executing confirmed proposal: save_memory
+[2026-12-10T04:47:58.281666Z] [INFO] [tool] Tool execution finished: success=true | context: {"tool":"save_memory","success":true,"message":"Done. I saved that to your memory."}
+00:12 +41: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: NimmyHydroBubbleOverlay Widget opens quick assistant sheet, confirms a real proposal, and supports bin dismiss/restore
+00:12 +42: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: NimmyHydroBubbleOverlay Widget opens quick assistant sheet, confirms a real proposal, and supports bin dismiss/restore
+00:12 +43: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: NimmyHydroBubbleOverlay Widget opens quick assistant sheet, confirms a real proposal, and supports bin dismiss/restore
+00:12 +44: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: NimmyHydroBubbleOverlay Widget opens quick assistant sheet, confirms a real proposal, and supports bin dismiss/restore
+00:12 +45: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:12 +46: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:12 +47: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:12 +48: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:12 +49: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:12 +50: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:12 +51: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:12 +52: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:12 +53: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:13 +54: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:13 +55: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:13 +56: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:13 +57: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:13 +58: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:13 +59: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:13 +60: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:13 +61: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:13 +62: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:13 +63: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:13 +64: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:14 +64: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/auth_service_test.dart: AuthService initializes with unauthenticated local profile when client is null
+[2026-12-10T04:48:00.631269Z] [INFO] [security] Initializing AuthService...
+[2026-12-10T04:48:00.636598Z] [INFO] [security] Supabase not configured; running in local auth mode.
+00:14 +65: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:14 +65: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/auth_service_test.dart: AuthService refuses sign-in with explicit error when cloud is unconfigured
+[2026-12-10T04:48:00.649333Z] [INFO] [security] Initializing AuthService...
+[2026-12-10T04:48:00.649657Z] [INFO] [security] Supabase not configured; running in local auth mode.
+00:14 +66: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:14 +66: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/auth_service_test.dart: AuthService refuses sign-up with explicit error when cloud is unconfigured
+[2026-12-10T04:48:00.660450Z] [INFO] [security] Initializing AuthService...
+[2026-12-10T04:48:00.661062Z] [INFO] [security] Supabase not configured; running in local auth mode.
+00:14 +67: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:14 +67: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/auth_service_test.dart: AuthService refuses password reset with explicit error when cloud is unconfigured
+[2026-12-10T04:48:00.671113Z] [INFO] [security] Initializing AuthService...
+[2026-12-10T04:48:00.671395Z] [INFO] [security] Supabase not configured; running in local auth mode.
+00:14 +68: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:14 +68: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/auth_service_test.dart: AuthService signs out cleanly, clears tokens, and reverts to local state
+[2026-12-10T04:48:00.678961Z] [INFO] [security] Signing out user...
+00:14 +69: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:14 +69: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/auth_service_test.dart: AuthService refuses account deletion when not authenticated
+[2026-12-10T04:48:00.684239Z] [INFO] [security] Initializing AuthService...
+[2026-12-10T04:48:00.684917Z] [INFO] [security] Supabase not configured; running in local auth mode.
+00:14 +70: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:14 +70: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/ai_controller_integration_test.dart: NimmyController stages AI Brain tool proposal and requires confirmation
+[2026-12-10T04:48:00.688281Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":29}
+00:14 +70: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/auth_service_test.dart: AuthService authenticated deletion is unsupported without signing out or clearing tokens
+[2026-12-10T04:48:00.694520Z] [INFO] [security] Initializing AuthService...
+00:14 +71: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:14 +71: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/ai_controller_integration_test.dart: NimmyController stages AI Brain tool proposal and requires confirmation
+[2026-12-10T04:48:00.712253Z] [INFO] [tool] Executing confirmed proposal: create_reminder
+[2026-12-10T04:48:00.763587Z] [INFO] [tool] Tool execution finished: success=true | context: {"tool":"create_reminder","success":true,"message":"Done. Your reminder is scheduled."}
+00:14 +72: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:14 +72: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/ai_controller_integration_test.dart: NimmyController falls back to Hinglish local parser when AI Brain throws
+[2026-12-10T04:48:00.772581Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":39}
+[2026-12-10T04:48:00.773967Z] [WARN] [ai] AI Brain unreachable; falling back to local cognitive parser | error: NimmyApiException: Offline
+[2026-12-10T04:48:00.777625Z] [INFO] [tool] Executing confirmed proposal: save_memory
+[2026-12-10T04:48:00.795477Z] [INFO] [tool] Tool execution finished: success=true | context: {"tool":"save_memory","success":true,"message":"Done. I saved that to your memory."}
+00:14 +73: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:14 +74: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:14 +74: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/wake_word_service_test.dart: forwards local detections and updates active status
+[2026-12-10T04:48:01.369500Z] [INFO] [voice] Local wake phrase detected | context: {"score":0.91,"local":true}
+00:14 +75: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:14 +76: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:14 +77: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:14 +78: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:14 +79: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:14 +80: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:14 +81: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:15 +82: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/permission_service_test.dart: reading denied microphone status does not request access
+00:15 +83: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/permission_service_test.dart: reading notification status does not request access
+00:15 +84: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/permission_service_test.dart: status preserves PermissionStatus.granted without prompting
+00:15 +85: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/permission_service_test.dart: status preserves PermissionStatus.limited without prompting
+00:15 +86: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/permission_service_test.dart: status preserves PermissionStatus.provisional without prompting
+00:15 +87: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/permission_service_test.dart: status preserves PermissionStatus.restricted without prompting
+00:15 +88: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/permission_service_test.dart: status preserves PermissionStatus.permanentlyDenied without prompting
+00:15 +89: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/permission_service_test.dart: only an explicit request asks for permission
+00:15 +90: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate stale cloud cannot overwrite newer offline records
+00:15 +91: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate older local records cannot overwrite newer cloud records
+00:15 +92: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate local-only records are not uploaded without a safe sync contract
+00:15 +93: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate repeated sync attempts do not access either store
+00:15 +94: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate initialization preserves local data and never initializes remote
+00:15 +95: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate a local initialization failure is surfaced unchanged
+00:15 +96: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate local fallback remains editable after the explicit sync failure
+00:15 +97: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate local recovery reads keep filters and never contact remote
+00:15 +98: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate saveCalendarEvent rejects before partial local or remote writes
+00:15 +99: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate deleteCalendarEvent rejects before partial local or remote writes
+00:15 +100: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate saveReminder rejects before partial local or remote writes
+00:15 +101: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate deleteReminder rejects before partial local or remote writes
+00:15 +102: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate saveMemory rejects before partial local or remote writes
+00:15 +103: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate deleteMemory rejects before partial local or remote writes
+00:15 +104: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate saveTask rejects before partial local or remote writes
+00:15 +105: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate deleteTask rejects before partial local or remote writes
+00:15 +106: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate saveProject rejects before partial local or remote writes
+00:15 +107: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate deleteProject rejects before partial local or remote writes
+00:15 +108: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate saveGoal rejects before partial local or remote writes
+00:15 +109: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate deleteGoal rejects before partial local or remote writes
+00:15 +110: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate saveHabit rejects before partial local or remote writes
+00:15 +111: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate deleteHabit rejects before partial local or remote writes
+00:15 +112: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate appendAuditEvent rejects before partial local or remote writes
+00:15 +113: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Real Hive storage close/reopen offline edits persist after close/reopen despite stale cloud
+00:16 +114: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Real Hive storage close/reopen offline edits persist after close/reopen despite stale cloud
+00:16 +115: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Real Hive storage close/reopen offline edits persist after close/reopen despite stale cloud
+00:16 +116: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Real Hive storage close/reopen offline edits persist after close/reopen despite stale cloud
+00:16 +117: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Real Hive storage close/reopen offline edits persist after close/reopen despite stale cloud
+00:16 +118: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/voice_stop_contract_test.dart: device stop reports platform failure instead of success
+00:16 +119: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/voice_stop_contract_test.dart: device stop reports platform failure instead of success
+00:16 +120: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Real Hive storage close/reopen offline deletions are not resurrected after close/reopen
+00:16 +121: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Real Hive storage close/reopen offline deletions are not resurrected after close/reopen
+00:16 +122: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Real Hive storage close/reopen offline deletions are not resurrected after close/reopen
+00:16 +123: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Real Hive storage close/reopen offline deletions are not resurrected after close/reopen
+00:16 +124: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/voice_protocol_test.dart: VoiceProtocol encode stamps the version and decode round-trips
+00:16 +125: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/voice_protocol_test.dart: VoiceProtocol rejects unsupported versions and types
+00:16 +126: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/voice_protocol_test.dart: VoiceProtocol rejects malformed, non-object, and oversized packets
+00:16 +127: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/voice_protocol_test.dart: VoiceProtocol exposes typed field helpers
+00:16 +128: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/task_tool_registry_test.dart: create_task requires confirmation
+00:16 +129: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/task_tool_registry_test.dart: create_task handles idempotency for duplicate requestId
+00:16 +130: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/task_tool_registry_test.dart: complete_task marks task done and audits
+00:16 +131: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/task_tool_registry_test.dart: delete_task removes task and audits
+00:16 +132: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/task_tool_registry_test.dart: reschedule_task updates dueDate with reason audit
+00:16 +133: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/tool_registry_test.dart: refuses mutation without confirmation
+00:17 +134: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/core/nimmy_logger_test.dart: NimmyLogger records structured log entry with category and timestamp
+[2026-12-10T04:48:03.580392Z] [INFO] [system] App initialized
+00:17 +135: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/tool_registry_test.dart: creates reminder exactly once and writes executed audit
+00:17 +135: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/core/nimmy_logger_test.dart: NimmyLogger filters logs below minLevel
+[2026-12-10T04:48:03.594744Z] [WARN] [system] Warning alert
+[2026-12-10T04:48:03.595758Z] [ERROR] [system] Critical failure
+00:17 +136: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/tool_registry_test.dart: creates reminder exactly once and writes executed audit
+00:17 +136: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/core/nimmy_logger_test.dart: NimmyLogger redacts Bearer tokens in message
+[2026-12-10T04:48:03.600331Z] [INFO] [system] Request header: Bearer [REDACTED]
+00:17 +137: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/core/nimmy_logger_test.dart: NimmyLogger redacts Bearer tokens in message
+00:17 +138: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/tool_registry_test.dart: saves explicit memory after confirmation
+00:17 +139: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/tool_registry_test.dart: saves explicit memory after confirmation
+00:17 +140: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/core/nimmy_logger_test.dart: NimmyLogger redacts sensitive fields in context map
+[2026-12-10T04:48:03.611517Z] [INFO] [system] User action | context: {"username":"alice","password":"[REDACTED]","auth_token":"[REDACTED]","sub":{"apiKey":"[REDACTED]"}}
+00:17 +141: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/core/nimmy_logger_test.dart: NimmyLogger invokes onLog callback when set
+00:17 +142: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/core/nimmy_logger_test.dart: NimmyLogger redacts Basic authorization headers in message
+[2026-12-10T04:48:03.621323Z] [INFO] [system] Authorization: Basic [REDACTED]
+00:17 +143: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/core/nimmy_logger_test.dart: NimmyLogger recursively sanitizes nested Iterables and Maps
+[2026-12-10T04:48:03.625713Z] [INFO] [system] Payload info | context: {"items":[{"authKey":"[REDACTED]"},"Bearer [REDACTED]"]}
+00:17 +144: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/core/nimmy_logger_test.dart: NimmyLogger safe context serialization does not throw on non-encodable objects
+00:17 +145: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/core/nimmy_logger_test.dart: NimmyLogger maintains maximum buffer limit without leaking memory
+[2026-12-10T04:48:03.632299Z] [DEBUG] [system] Log message #0
+[2026-12-10T04:48:03.632631Z] [DEBUG] [system] Log message #1
+[2026-12-10T04:48:03.632837Z] [DEBUG] [system] Log message #2
+[2026-12-10T04:48:03.633094Z] [DEBUG] [system] Log message #3
+[2026-12-10T04:48:03.633315Z] [DEBUG] [system] Log message #4
+[2026-12-10T04:48:03.633514Z] [DEBUG] [system] Log message #5
+[2026-12-10T04:48:03.633666Z] [DEBUG] [system] Log message #6
+[2026-12-10T04:48:03.633852Z] [DEBUG] [system] Log message #7
+[2026-12-10T04:48:03.634037Z] [DEBUG] [system] Log message #8
+[2026-12-10T04:48:03.634227Z] [DEBUG] [system] Log message #9
+[2026-12-10T04:48:03.634395Z] [DEBUG] [system] Log message #10
+[2026-12-10T04:48:03.634596Z] [DEBUG] [system] Log message #11
+[2026-12-10T04:48:03.634762Z] [DEBUG] [system] Log message #12
+[2026-12-10T04:48:03.634933Z] [DEBUG] [system] Log message #13
+[2026-12-10T04:48:03.635103Z] [DEBUG] [system] Log message #14
+[2026-12-10T04:48:03.635261Z] [DEBUG] [system] Log message #15
+[2026-12-10T04:48:03.635474Z] [DEBUG] [system] Log message #16
+[2026-12-10T04:48:03.635663Z] [DEBUG] [system] Log message #17
+[2026-12-10T04:48:03.635824Z] [DEBUG] [system] Log message #18
+[2026-12-10T04:48:03.635956Z] [DEBUG] [system] Log message #19
+[2026-12-10T04:48:03.636086Z] [DEBUG] [system] Log message #20
+[2026-12-10T04:48:03.636218Z] [DEBUG] [system] Log message #21
+[2026-12-10T04:48:03.636340Z] [DEBUG] [system] Log message #22
+[2026-12-10T04:48:03.636578Z] [DEBUG] [system] Log message #23
+[2026-12-10T04:48:03.637066Z] [DEBUG] [system] Log message #24
+[2026-12-10T04:48:03.637423Z] [DEBUG] [system] Log message #25
+[2026-12-10T04:48:03.637717Z] [DEBUG] [system] Log message #26
+[2026-12-10T04:48:03.637956Z] [DEBUG] [system] Log message #27
+[2026-12-10T04:48:03.638126Z] [DEBUG] [system] Log message #28
+[2026-12-10T04:48:03.638274Z] [DEBUG] [system] Log message #29
+[2026-12-10T04:48:03.638456Z] [DEBUG] [system] Log message #30
+[2026-12-10T04:48:03.638642Z] [DEBUG] [system] Log message #31
+[2026-12-10T04:48:03.640178Z] [DEBUG] [system] Log message #32
+[2026-12-10T04:48:03.640563Z] [DEBUG] [system] Log message #33
+[2026-12-10T04:48:03.640886Z] [DEBUG] [system] Log message #34
+[2026-12-10T04:48:03.641101Z] [DEBUG] [system] Log message #35
+[2026-12-10T04:48:03.641358Z] [DEBUG] [system] Log message #36
+[2026-12-10T04:48:03.641610Z] [DEBUG] [system] Log message #37
+[2026-12-10T04:48:03.641808Z] [DEBUG] [system] Log message #38
+[2026-12-10T04:48:03.642013Z] [DEBUG] [system] Log message #39
+[2026-12-10T04:48:03.642206Z] [DEBUG] [system] Log message #40
+[2026-12-10T04:48:03.642380Z] [DEBUG] [system] Log message #41
+[2026-12-10T04:48:03.642620Z] [DEBUG] [system] Log message #42
+[2026-12-10T04:48:03.642791Z] [DEBUG] [system] Log message #43
+[2026-12-10T04:48:03.643021Z] [DEBUG] [system] Log message #44
+[2026-12-10T04:48:03.643269Z] [DEBUG] [system] Log message #45
+[2026-12-10T04:48:03.643588Z] [DEBUG] [system] Log message #46
+[2026-12-10T04:48:03.643776Z] [DEBUG] [system] Log message #47
+[2026-12-10T04:48:03.643946Z] [DEBUG] [system] Log message #48
+[2026-12-10T04:48:03.644202Z] [DEBUG] [system] Log message #49
+[2026-12-10T04:48:03.644392Z] [DEBUG] [system] Log message #50
+[2026-12-10T04:48:03.644601Z] [DEBUG] [system] Log message #51
+[2026-12-10T04:48:03.644765Z] [DEBUG] [system] Log message #52
+[2026-12-10T04:48:03.644949Z] [DEBUG] [system] Log message #53
+[2026-12-10T04:48:03.645103Z] [DEBUG] [system] Log message #54
+[2026-12-10T04:48:03.645233Z] [DEBUG] [system] Log message #55
+[2026-12-10T04:48:03.645433Z] [DEBUG] [system] Log message #56
+[2026-12-10T04:48:03.646804Z] [DEBUG] [system] Log message #57
+[2026-12-10T04:48:03.647114Z] [DEBUG] [system] Log message #58
+[2026-12-10T04:48:03.647292Z] [DEBUG] [system] Log message #59
+[2026-12-10T04:48:03.647520Z] [DEBUG] [system] Log message #60
+[2026-12-10T04:48:03.647755Z] [DEBUG] [system] Log message #61
+[2026-12-10T04:48:03.648070Z] [DEBUG] [system] Log message #62
+[2026-12-10T04:48:03.648265Z] [DEBUG] [system] Log message #63
+[2026-12-10T04:48:03.648952Z] [DEBUG] [system] Log message #64
+[2026-12-10T04:48:03.649193Z] [DEBUG] [system] Log message #65
+[2026-12-10T04:48:03.649376Z] [DEBUG] [system] Log message #66
+[2026-12-10T04:48:03.649572Z] [DEBUG] [system] Log message #67
+[2026-12-10T04:48:03.649817Z] [DEBUG] [system] Log message #68
+[2026-12-10T04:48:03.650058Z] [DEBUG] [system] Log message #69
+[2026-12-10T04:48:03.650275Z] [DEBUG] [system] Log message #70
+[2026-12-10T04:48:03.650526Z] [DEBUG] [system] Log message #71
+[2026-12-10T04:48:03.650705Z] [DEBUG] [system] Log message #72
+[2026-12-10T04:48:03.651158Z] [DEBUG] [system] Log message #73
+[2026-12-10T04:48:03.651437Z] [DEBUG] [system] Log message #74
+[2026-12-10T04:48:03.651639Z] [DEBUG] [system] Log message #75
+[2026-12-10T04:48:03.651813Z] [DEBUG] [system] Log message #76
+[2026-12-10T04:48:03.652008Z] [DEBUG] [system] Log message #77
+[2026-12-10T04:48:03.652317Z] [DEBUG] [system] Log message #78
+[2026-12-10T04:48:03.652488Z] [DEBUG] [system] Log message #79
+[2026-12-10T04:48:03.652689Z] [DEBUG] [system] Log message #80
+[2026-12-10T04:48:03.652851Z] [DEBUG] [system] Log message #81
+[2026-12-10T04:48:03.653104Z] [DEBUG] [system] Log message #82
+[2026-12-10T04:48:03.653446Z] [DEBUG] [system] Log message #83
+[2026-12-10T04:48:03.653771Z] [DEBUG] [system] Log message #84
+[2026-12-10T04:48:03.654006Z] [DEBUG] [system] Log message #85
+[2026-12-10T04:48:03.654206Z] [DEBUG] [system] Log message #86
+[2026-12-10T04:48:03.654650Z] [DEBUG] [system] Log message #87
+[2026-12-10T04:48:03.654859Z] [DEBUG] [system] Log message #88
+[2026-12-10T04:48:03.655052Z] [DEBUG] [system] Log message #89
+[2026-12-10T04:48:03.655253Z] [DEBUG] [system] Log message #90
+[2026-12-10T04:48:03.655510Z] [DEBUG] [system] Log message #91
+[2026-12-10T04:48:03.655769Z] [DEBUG] [system] Log message #92
+[2026-12-10T04:48:03.655945Z] [DEBUG] [system] Log message #93
+[2026-12-10T04:48:03.656124Z] [DEBUG] [system] Log message #94
+[2026-12-10T04:48:03.656339Z] [DEBUG] [system] Log message #95
+[2026-12-10T04:48:03.656642Z] [DEBUG] [system] Log message #96
+[2026-12-10T04:48:03.656811Z] [DEBUG] [system] Log message #97
+[2026-12-10T04:48:03.656989Z] [DEBUG] [system] Log message #98
+[2026-12-10T04:48:03.657150Z] [DEBUG] [system] Log message #99
+[2026-12-10T04:48:03.657268Z] [DEBUG] [system] Log message #100
+[2026-12-10T04:48:03.657472Z] [DEBUG] [system] Log message #101
+[2026-12-10T04:48:03.657863Z] [DEBUG] [system] Log message #102
+[2026-12-10T04:48:03.658063Z] [DEBUG] [system] Log message #103
+[2026-12-10T04:48:03.658195Z] [DEBUG] [system] Log message #104
+[2026-12-10T04:48:03.658296Z] [DEBUG] [system] Log message #105
+[2026-12-10T04:48:03.658643Z] [DEBUG] [system] Log message #106
+[2026-12-10T04:48:03.658850Z] [DEBUG] [system] Log message #107
+[2026-12-10T04:48:03.658989Z] [DEBUG] [system] Log message #108
+[2026-12-10T04:48:03.659129Z] [DEBUG] [system] Log message #109
+[2026-12-10T04:48:03.659292Z] [DEBUG] [system] Log message #110
+[2026-12-10T04:48:03.659477Z] [DEBUG] [system] Log message #111
+[2026-12-10T04:48:03.659778Z] [DEBUG] [system] Log message #112
+[2026-12-10T04:48:03.659946Z] [DEBUG] [system] Log message #113
+[2026-12-10T04:48:03.660079Z] [DEBUG] [system] Log message #114
+[2026-12-10T04:48:03.660211Z] [DEBUG] [system] Log message #115
+[2026-12-10T04:48:03.660370Z] [DEBUG] [system] Log message #116
+[2026-12-10T04:48:03.660598Z] [DEBUG] [system] Log message #117
+[2026-12-10T04:48:03.660818Z] [DEBUG] [system] Log message #118
+[2026-12-10T04:48:03.660984Z] [DEBUG] [system] Log message #119
+[2026-12-10T04:48:03.661130Z] [DEBUG] [system] Log message #120
+[2026-12-10T04:48:03.661273Z] [DEBUG] [system] Log message #121
+[2026-12-10T04:48:03.661454Z] [DEBUG] [system] Log message #122
+[2026-12-10T04:48:03.661719Z] [DEBUG] [system] Log message #123
+[2026-12-10T04:48:03.661916Z] [DEBUG] [system] Log message #124
+[2026-12-10T04:48:03.662076Z] [DEBUG] [system] Log message #125
+[2026-12-10T04:48:03.662235Z] [DEBUG] [system] Log message #126
+[2026-12-10T04:48:03.662359Z] [DEBUG] [system] Log message #127
+[2026-12-10T04:48:03.662519Z] [DEBUG] [system] Log message #128
+[2026-12-10T04:48:03.662618Z] [DEBUG] [system] Log message #129
+[2026-12-10T04:48:03.662697Z] [DEBUG] [system] Log message #130
+[2026-12-10T04:48:03.662768Z] [DEBUG] [system] Log message #131
+[2026-12-10T04:48:03.662886Z] [DEBUG] [system] Log message #132
+[2026-12-10T04:48:03.663035Z] [DEBUG] [system] Log message #133
+[2026-12-10T04:48:03.663131Z] [DEBUG] [system] Log message #134
+[2026-12-10T04:48:03.663206Z] [DEBUG] [system] Log message #135
+[2026-12-10T04:48:03.663278Z] [DEBUG] [system] Log message #136
+[2026-12-10T04:48:03.663351Z] [DEBUG] [system] Log message #137
+[2026-12-10T04:48:03.663467Z] [DEBUG] [system] Log message #138
+[2026-12-10T04:48:03.663687Z] [DEBUG] [system] Log message #139
+[2026-12-10T04:48:03.664005Z] [DEBUG] [system] Log message #140
+[2026-12-10T04:48:03.664125Z] [DEBUG] [system] Log message #141
+[2026-12-10T04:48:03.664207Z] [DEBUG] [system] Log message #142
+[2026-12-10T04:48:03.664314Z] [DEBUG] [system] Log message #143
+[2026-12-10T04:48:03.664459Z] [DEBUG] [system] Log message #144
+[2026-12-10T04:48:03.664548Z] [DEBUG] [system] Log message #145
+[2026-12-10T04:48:03.664608Z] [DEBUG] [system] Log message #146
+[2026-12-10T04:48:03.664664Z] [DEBUG] [system] Log message #147
+[2026-12-10T04:48:03.665571Z] [DEBUG] [system] Log message #148
+[2026-12-10T04:48:03.665752Z] [DEBUG] [system] Log message #149
+[2026-12-10T04:48:03.666164Z] [DEBUG] [system] Log message #150
+[2026-12-10T04:48:03.666291Z] [DEBUG] [system] Log message #151
+[2026-12-10T04:48:03.666377Z] [DEBUG] [system] Log message #152
+[2026-12-10T04:48:03.666509Z] [DEBUG] [system] Log message #153
+[2026-12-10T04:48:03.666608Z] [DEBUG] [system] Log message #154
+[2026-12-10T04:48:03.666689Z] [DEBUG] [system] Log message #155
+[2026-12-10T04:48:03.666768Z] [DEBUG] [system] Log message #156
+[2026-12-10T04:48:03.666841Z] [DEBUG] [system] Log message #157
+[2026-12-10T04:48:03.666909Z] [DEBUG] [system] Log message #158
+[2026-12-10T04:48:03.666976Z] [DEBUG] [system] Log message #159
+[2026-12-10T04:48:03.667431Z] [DEBUG] [system] Log message #160
+[2026-12-10T04:48:03.667700Z] [DEBUG] [system] Log message #161
+[2026-12-10T04:48:03.667948Z] [DEBUG] [system] Log message #162
+[2026-12-10T04:48:03.668079Z] [DEBUG] [system] Log message #163
+[2026-12-10T04:48:03.668241Z] [DEBUG] [system] Log message #164
+[2026-12-10T04:48:03.668355Z] [DEBUG] [system] Log message #165
+[2026-12-10T04:48:03.668499Z] [DEBUG] [system] Log message #166
+[2026-12-10T04:48:03.668680Z] [DEBUG] [system] Log message #167
+[2026-12-10T04:48:03.668789Z] [DEBUG] [system] Log message #168
+[2026-12-10T04:48:03.668880Z] [DEBUG] [system] Log message #169
+[2026-12-10T04:48:03.668970Z] [DEBUG] [system] Log message #170
+[2026-12-10T04:48:03.669303Z] [DEBUG] [system] Log message #171
+[2026-12-10T04:48:03.669517Z] [DEBUG] [system] Log message #172
+[2026-12-10T04:48:03.669645Z] [DEBUG] [system] Log message #173
+[2026-12-10T04:48:03.669803Z] [DEBUG] [system] Log message #174
+[2026-12-10T04:48:03.669918Z] [DEBUG] [system] Log message #175
+[2026-12-10T04:48:03.670005Z] [DEBUG] [system] Log message #176
+[2026-12-10T04:48:03.670089Z] [DEBUG] [system] Log message #177
+[2026-12-10T04:48:03.670172Z] [DEBUG] [system] Log message #178
+[2026-12-10T04:48:03.670254Z] [DEBUG] [system] Log message #179
+[2026-12-10T04:48:03.670335Z] [DEBUG] [system] Log message #180
+[2026-12-10T04:48:03.670462Z] [DEBUG] [system] Log message #181
+[2026-12-10T04:48:03.670587Z] [DEBUG] [system] Log message #182
+[2026-12-10T04:48:03.670685Z] [DEBUG] [system] Log message #183
+[2026-12-10T04:48:03.670794Z] [DEBUG] [system] Log message #184
+[2026-12-10T04:48:03.670890Z] [DEBUG] [system] Log message #185
+[2026-12-10T04:48:03.670980Z] [DEBUG] [system] Log message #186
+00:17 +146: All tests passed!
+EXIT_CODE=0

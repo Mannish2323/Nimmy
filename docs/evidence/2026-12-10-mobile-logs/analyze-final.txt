@@ -1,0 +1,5 @@
+WORKING_DIRECTORY=/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile
+$ /workspace/scratch/b6f25eda1b28/.verification-primary/flutter/bin/flutter --suppress-analytics analyze --no-pub
+Analyzing mobile...
+No issues found! (ran in 4.4s)
+EXIT_CODE=0

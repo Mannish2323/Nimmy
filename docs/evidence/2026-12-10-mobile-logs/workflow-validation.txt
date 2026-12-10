@@ -1,0 +1,8 @@
+Command: python (PyYAML safe_load; assertion checks; bash -n for every run step)
+Primary workflow YAML: PASS
+Bash run-step syntax: PASS
+Manual / scoped PR / scoped main+develop triggers: PASS
+Full SHA action pins and contents:read permissions: PASS
+Primary apps/mobile directory and APK path: PASS
+Observed Android platforms34,35,36,37.0; Build Tools36.0.0; NDK28.2.13676358; CMake3.22.1: PRESENT
+GitHub execution: NOT RUN

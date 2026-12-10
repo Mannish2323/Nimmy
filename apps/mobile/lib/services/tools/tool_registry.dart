@@ -88,7 +88,10 @@ class ToolRegistry {
         CreateCalendarEventInput input => _createCalendarEvent(proposal, input),
         EditCalendarEventInput input => _editCalendarEvent(proposal, input),
         DeleteCalendarEventInput input => _deleteCalendarEvent(proposal, input),
-        RescheduleCalendarEventInput input => _rescheduleCalendarEvent(proposal, input),
+        RescheduleCalendarEventInput input => _rescheduleCalendarEvent(
+          proposal,
+          input,
+        ),
         RescheduleReminderInput input => _rescheduleReminder(proposal, input),
         DeleteReminderInput input => _deleteReminder(proposal, input),
         CreateNoteInput input => _createNote(proposal, input),
@@ -106,7 +109,8 @@ class ToolRegistry {
       }
       return const ToolExecutionResult(
         success: false,
-        message: 'I understood the request, but nothing was changed.',
+        message:
+            'The action could not finish. Review saved records and activity before retrying; an earlier step may have completed.',
       );
     }
   }
@@ -121,19 +125,20 @@ class ToolRegistry {
         'Reminder title and future time are required.',
       );
     }
-
     final duplicate = await _repository.findReminderByRequestId(
       proposal.requestId,
     );
     if (duplicate != null) {
       return ToolExecutionResult(
         success: true,
-        message: 'That reminder is already scheduled.',
+        message: 'That reminder is already saved.',
         recordId: duplicate.id,
         wasDuplicate: true,
+        warning: duplicate.notificationScheduled
+            ? null
+            : 'Android notification registration is not recorded for this reminder.',
       );
     }
-
     final now = _clock().toUtc();
     var reminder = NimmyReminder(
       id: _uuid.v4(),
@@ -149,43 +154,55 @@ class ToolRegistry {
       createdAt: now,
       updatedAt: now,
     );
-
     await _repository.saveReminder(reminder);
-    String? warning;
+    var scheduled = false;
     try {
-      final scheduled = await _reminderScheduler.schedule(reminder);
-      reminder = reminder.copyWith(
-        notificationScheduled: scheduled,
-        updatedAt: _clock().toUtc(),
-      );
-      await _repository.saveReminder(reminder);
-      if (!scheduled) {
-        warning = 'The reminder was saved, but its notification is not active.';
-      }
+      scheduled = await _reminderScheduler.schedule(reminder);
     } catch (_) {
-      warning =
-          'The reminder was saved, but its notification could not be scheduled.';
+      scheduled = false;
     }
-
+    reminder = reminder.copyWith(
+      notificationScheduled: scheduled,
+      updatedAt: _clock().toUtc(),
+    );
+    String? warning = scheduled
+        ? null
+        : 'The reminder was saved, but Android notification scheduling was not confirmed.';
+    try {
+      await _repository.saveReminder(reminder);
+    } catch (_) {
+      warning = [
+        if (warning != null) warning,
+        'The local notification-status update failed. Check this reminder before retrying.',
+      ].join(' ');
+    }
     try {
       await audit(
         proposal,
         AuditStatus.executed,
         metadata: {
           'record_id': reminder.id,
-          'notification_scheduled': reminder.notificationScheduled,
+          'notification_scheduled': scheduled,
         },
       );
     } catch (_) {
-      await _repository.deleteReminder(reminder.id);
-      await _reminderScheduler.cancel(reminder.id);
-      rethrow;
+      warning = [
+        if (warning != null) warning,
+        'The action audit could not be saved.',
+      ].join(' ');
     }
-
+    if (input.recurrence?.trim().isNotEmpty == true) {
+      warning = [
+        if (warning != null) warning,
+        'Repeating delivery is not implemented; this request registers at most one alarm.',
+      ].join(' ');
+    }
     return ToolExecutionResult(
       success: true,
       recordId: reminder.id,
-      message: 'Done. Your reminder is scheduled.',
+      message: scheduled
+          ? 'Reminder saved. Android accepted notification scheduling.'
+          : 'Reminder saved.',
       warning: warning,
     );
   }
@@ -313,7 +330,9 @@ class ToolRegistry {
 
     final now = _clock().toUtc();
     final updated = existing.copyWith(
-      title: input.title?.trim().isNotEmpty == true ? input.title!.trim() : null,
+      title: input.title?.trim().isNotEmpty == true
+          ? input.title!.trim()
+          : null,
       priority: input.priority,
       dueDate: input.dueDate?.toUtc(),
       description: input.description?.trim(),
@@ -634,40 +653,49 @@ class ToolRegistry {
     RescheduleReminderInput input,
   ) async {
     if (!input.scheduledAt.isAfter(_clock().toUtc())) {
-      throw const FormatException('Reminder must be scheduled for a future time.');
+      throw const FormatException(
+        'Reminder must be scheduled for a future time.',
+      );
     }
-
-    final reminders = await _repository.listReminders();
     NimmyReminder? existing;
-    for (final r in reminders) {
+    for (final r in await _repository.listReminders()) {
       if (r.id == input.id) {
         existing = r;
         break;
       }
     }
-
     if (existing == null) {
       return const ToolExecutionResult(
         success: false,
         message: 'Reminder not found.',
       );
     }
-
-    final now = _clock().toUtc();
     await _reminderScheduler.cancel(existing.id);
     var updated = existing.copyWith(
       scheduledAt: input.scheduledAt.toUtc(),
-      updatedAt: now,
+      updatedAt: _clock().toUtc(),
     );
-    bool scheduled = false;
+    var scheduled = false;
     try {
       scheduled = await _reminderScheduler.schedule(updated);
     } catch (_) {
       scheduled = false;
     }
     updated = updated.copyWith(notificationScheduled: scheduled);
-
-    await _repository.saveReminder(updated);
+    try {
+      await _repository.saveReminder(updated);
+    } catch (_) {
+      return ToolExecutionResult(
+        success: false,
+        recordId: existing.id,
+        message: scheduled
+            ? 'Android accepted the new alarm time, but the local reminder update failed. Review this reminder before retrying.'
+            : 'The previous alarm was canceled, but the new local reminder time could not be saved.',
+      );
+    }
+    String? warning = scheduled
+        ? null
+        : 'The new time was saved, but Android notification scheduling was not confirmed.';
     try {
       await audit(
         proposal,
@@ -675,18 +703,29 @@ class ToolRegistry {
         metadata: {
           'record_id': updated.id,
           'scheduled_at': input.scheduledAt.toUtc().toIso8601String(),
+          'notification_scheduled': scheduled,
           if (input.reason != null) 'reason': input.reason,
         },
       );
     } catch (_) {
-      await _repository.saveReminder(existing);
-      rethrow;
+      warning = [
+        if (warning != null) warning,
+        'The action audit could not be saved.',
+      ].join(' ');
     }
-
+    if (updated.recurrence?.trim().isNotEmpty == true) {
+      warning = [
+        if (warning != null) warning,
+        'Repeating delivery is not implemented; at most one alarm is registered.',
+      ].join(' ');
+    }
     return ToolExecutionResult(
       success: true,
       recordId: updated.id,
-      message: 'Reminder rescheduled.',
+      message: scheduled
+          ? 'Reminder updated. Android accepted the new schedule.'
+          : 'Reminder time updated.',
+      warning: warning,
     );
   }
 
@@ -694,24 +733,22 @@ class ToolRegistry {
     ToolProposal proposal,
     DeleteReminderInput input,
   ) async {
-    final reminders = await _repository.listReminders();
     NimmyReminder? existing;
-    for (final r in reminders) {
+    for (final r in await _repository.listReminders()) {
       if (r.id == input.id) {
         existing = r;
         break;
       }
     }
-
     if (existing == null) {
       return const ToolExecutionResult(
         success: false,
         message: 'Reminder not found.',
       );
     }
-
     await _reminderScheduler.cancel(input.id);
     await _repository.deleteReminder(input.id);
+    String? warning;
     try {
       await audit(
         proposal,
@@ -719,14 +756,14 @@ class ToolRegistry {
         metadata: {'record_id': input.id},
       );
     } catch (_) {
-      await _repository.saveReminder(existing);
-      rethrow;
+      warning =
+          'The reminder was deleted, but the action audit could not be saved.';
     }
-
     return ToolExecutionResult(
       success: true,
       recordId: input.id,
       message: 'Reminder deleted.',
+      warning: warning,
     );
   }
 
@@ -739,7 +776,9 @@ class ToolRegistry {
       throw const FormatException('Note content is required.');
     }
 
-    final duplicate = await _repository.findMemoryByRequestId(proposal.requestId);
+    final duplicate = await _repository.findMemoryByRequestId(
+      proposal.requestId,
+    );
     if (duplicate != null) {
       return ToolExecutionResult(
         success: true,
@@ -792,7 +831,8 @@ class ToolRegistry {
     if (!launched) {
       return ToolExecutionResult(
         success: false,
-        message: 'Could not open ${input.appName}. Please ensure it is installed.',
+        message:
+            'Could not open ${input.appName}. Please ensure it is installed.',
       );
     }
 
@@ -800,7 +840,10 @@ class ToolRegistry {
       await audit(
         proposal,
         AuditStatus.executed,
-        metadata: {'app_name': input.appName, 'package_name': input.packageName},
+        metadata: {
+          'app_name': input.appName,
+          'package_name': input.packageName,
+        },
       );
     } catch (_) {
       // Best effort audit

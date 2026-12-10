@@ -1,0 +1,13 @@
+OFFICIAL RELEASE API: https://api.github.com/repos/rhysd/actionlint/releases/latest
+RELEASE: https://github.com/rhysd/actionlint/releases/tag/v1.7.12
+ARCHIVE: https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
+CHECKSUMS: https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_checksums.txt
+ARCHIVE_SHA256=8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+API_DIGEST=sha256:8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+Verified archive equals API digest and published checksum entry: PASS
+COMMAND: /workspace/scratch/b6f25eda1b28/.verification-primary/actionlint-1.7.12/actionlint -version
+1.7.12
+installed by downloading from release page
+built with go1.26.1 compiler for linux/amd64
+EXIT_CODE=0
+ShellCheck is not installed; actionlint was invoked with default options, and all run blocks were separately checked using bash -n.

@@ -4,9 +4,23 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val releaseStore = providers.environmentVariable("NIMMY_KEYSTORE_PATH").orNull
+val releasePassword = providers.environmentVariable("NIMMY_KEYSTORE_PASSWORD").orNull
+val releaseAlias = providers.environmentVariable("NIMMY_KEY_ALIAS").orNull
+val releaseKeyPassword = providers.environmentVariable("NIMMY_KEY_PASSWORD").orNull
+val releaseConfigured = listOf(releaseStore, releasePassword, releaseAlias, releaseKeyPassword).all { !it.isNullOrBlank() }
+if (gradle.startParameter.taskNames.any { it.contains("release", ignoreCase = true) }) {
+    check(releaseConfigured) { "Release signing requires NIMMY_KEYSTORE_PATH, NIMMY_KEYSTORE_PASSWORD, NIMMY_KEY_ALIAS and NIMMY_KEY_PASSWORD." }
+}
+
 android {
     namespace = "ai.nimmy.nimmy"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            // The SDK Manager publishes this platform as android-37.0.
+            minorApiLevel = 0
+        }
+    }
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -31,11 +45,15 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (releaseConfigured) {
+            create("ownerRelease") { storeFile = file(releaseStore!!); storePassword = releasePassword; keyAlias = releaseAlias; keyPassword = releaseKeyPassword }
+        }
+    }
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // A release never falls back to the development/debug signing key.
+            signingConfig = if (releaseConfigured) signingConfigs.getByName("ownerRelease") else null
         }
     }
 }

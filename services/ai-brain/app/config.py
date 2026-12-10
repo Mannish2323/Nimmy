@@ -21,7 +21,9 @@ if _ENV_FILE.exists():
 class Settings(BaseModel):
     SERVICE_NAME: str = "nimmy-ai-brain"
     VERSION: str = "2.0.0"
-    HOST: str = os.getenv("HOST", "0.0.0.0")
+    # Launchers must also use an explicit loopback bind; Uvicorn CLI flags take
+    # precedence over application settings such as this one.
+    HOST: str = os.getenv("HOST", "127.0.0.1")
     PORT: int = int(os.getenv("PORT", "8000"))
     DEBUG: bool = os.getenv("DEBUG", "false").lower() == "true"
 
@@ -62,13 +64,23 @@ class Settings(BaseModel):
     )
 
     # Security & Local Mode
-    # When NIMMY_ALLOW_LOCAL_BRAIN is true, unauthenticated requests without an
-    # Authorization header are scoped to `local-<device_id>`. Any supplied
-    # Bearer token is ALWAYS verified and never falls back on failure.
+    # Development opt-in only: device IDs namespace unauthenticated data but
+    # can be copied by callers, so they are NOT an authentication mechanism.
+    # Any supplied Bearer token is always verified, including in local mode.
     NIMMY_ALLOW_LOCAL_BRAIN: bool = (
-        os.getenv("NIMMY_ALLOW_LOCAL_BRAIN", "true").lower() == "true"
+        os.getenv("NIMMY_ALLOW_LOCAL_BRAIN", "false").lower() == "true"
+    )
+    # Server policy, never overridden by MCP request JSON. This permits only
+    # private LAN/ULA addresses; metadata, loopback and link-local stay blocked.
+    NIMMY_MCP_ALLOW_PRIVATE_NETWORKS: bool = (
+        os.getenv("NIMMY_MCP_ALLOW_PRIVATE_NETWORKS", "false").lower() == "true"
     )
     JWT_SECRET: str = os.getenv("JWT_SECRET", "")
+    # Optional exact verified subject allowlist; dev namespaces cannot bypass it.
+    NIMMY_OWNER_SUBJECTS: tuple[str, ...] = tuple(
+        item.strip() for item in os.getenv("NIMMY_OWNER_SUBJECTS", "").split(",") if item.strip()
+    )
+    NIMMY_PROPOSAL_TTL_SECONDS: int = int(os.getenv("NIMMY_PROPOSAL_TTL_SECONDS", "900"))
     NIMMY_API_RATE_LIMIT_PER_MIN: int = int(
         os.getenv("NIMMY_API_RATE_LIMIT_PER_MIN", "120")
     )

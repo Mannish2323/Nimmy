@@ -1,5 +1,14 @@
 # NIMMY — Phase 0: Foundation + Architecture
 
+> Current review (2026-12-10): **IN_PROGRESS**. The historical checkmarks and raw
+> results below apply to their original revisions, not this development branch.
+> Current changes, tests and limitations are in
+> [the foundation evidence](../evidence/2026-12-10-foundation.md) and
+> [the feature checklist](../FEATURE_CHECKLIST.md).
+> Cloud repository synchronization is paused. API auth is required by default;
+> device IDs are not owner authentication. Applicable real-device gates remain open.
+
+
 ## GOAL
 
 Establish the complete monorepo foundation, development environment, tooling, documentation structure, and shared configuration so that every subsequent phase can build on a verified, clean base.

@@ -1,0 +1,32 @@
+{
+  "version": "37.0.0",
+  "url": "https://dl.google.com/android/repository/build-tools_r37_linux.zip",
+  "size": 66135704,
+  "checksum": "70954e99f4c3d9d46ee70fa32624672fe7cd6ebe",
+  "checksum_type": "sha1",
+  "repository_source": "https://dl.google.com/android/repository/repository2-1.xml",
+  "verified_publisher_checksum": "70954e99f4c3d9d46ee70fa32624672fe7cd6ebe",
+  "archive_sha256": "01af179347cbcd9c208b7f8171f7b21f6dd1d2f85bcd15e88caa51d5d7b86060",
+  "extracted": {
+    "aapt2": {
+      "path": "/workspace/scratch/b6f25eda1b28/.verification-primary/apk-inspection/tools/aapt2",
+      "size": 6274200,
+      "sha256": "0f1c0e560f99db510a76ebc99ad5c3e68438f62e8e8617018a716ca4a589a699"
+    },
+    "apksigner.jar": {
+      "path": "/workspace/scratch/b6f25eda1b28/.verification-primary/apk-inspection/tools/apksigner.jar",
+      "size": 1181416,
+      "sha256": "2defad215d7ff52968a409cde528cdaef7918b115e276b8e3378ca7a178e4180"
+    },
+    "NOTICE.txt": {
+      "path": "/workspace/scratch/b6f25eda1b28/.verification-primary/apk-inspection/tools/NOTICE.txt",
+      "size": 1530033,
+      "sha256": "3c0bf9c080a216680abba7689cead02e26e07a28569a60086bbe7a54a1b7153c"
+    },
+    "source.properties": {
+      "path": "/workspace/scratch/b6f25eda1b28/.verification-primary/apk-inspection/tools/source.properties",
+      "size": 38,
+      "sha256": "fbd87c8567afbc6dc78e140097fcde234f4a61fa7065e85081d43e442ccd3d24"
+    }
+  }
+}

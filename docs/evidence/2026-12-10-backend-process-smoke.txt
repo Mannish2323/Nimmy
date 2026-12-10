@@ -1,0 +1,9 @@
+Date: 2026-12-10; real loopback process smoke (no remote accounts/providers)
+CWD: services/ai-brain
+Command: python -m uvicorn app.main:app --host 127.0.0.1 --port <ephemeral> --log-level warning
+GET /health -> 200
+GET /telemetry (anonymous) -> 401; code=authentication_required
+GET /telemetry (device ID only) -> 401; code=authentication_required
+GET /api/v1/memory (anonymous) -> 401
+PASS: actual HTTP process accepts health and rejects unauthenticated protected requests.
+Server terminated; temporary database removed by context cleanup.

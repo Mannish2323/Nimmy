@@ -14,6 +14,7 @@ Orchestrates:
 from __future__ import annotations
 
 import json
+import logging
 import re
 import time
 from datetime import datetime, timedelta, timezone
@@ -33,6 +34,25 @@ from .security import injection_scanner, redact_sensitive_text
 from .storage_store import NimmyStore, nimmy_store
 from .tool_engine import ToolEngine, requires_confirmation, tool_engine
 from .traces import rank_providers_for_complexity, score_complexity
+
+from .action_contracts import MOBILE_ACTION_MODELS, MODEL_READ_TOOLS
+from .auth_guard import AuthContext
+from .runtime_policy import (build_runtime_instruction, client_reference_data,
+                             trusted_runtime_context, normalize_timezone)
+
+logger = logging.getLogger(__name__)
+
+
+def _log_provider_failure(provider: str, exc: Exception) -> None:
+    """Keep diagnostics without exception text, URLs, headers or prompt bodies."""
+    safe_provider = provider if provider in {"gemini", "ollama", "openai_compat"} else "other"
+    status = exc.response.status_code if isinstance(exc, httpx.HTTPStatusError) else None
+    logger.warning(
+        "LLM provider call failed: provider=%s error_type=%s status=%s",
+        safe_provider,
+        type(exc).__name__,
+        status,
+    )
 
 _GEMINI_TOOL_DECLARATIONS: List[Dict[str, Any]] = [
     {
@@ -185,6 +205,32 @@ _GEMINI_TOOL_DECLARATIONS: List[Dict[str, Any]] = [
     },
 ]
 
+def _model_parameter_schema(schema: Dict[str, Any]) -> Dict[str, Any]:
+    definitions = schema.get("$defs", {})
+    def project(value):
+        if "$ref" in value:
+            return project(definitions[value["$ref"].split("/")[-1]])
+        if "anyOf" in value:
+            value = next((v for v in value["anyOf"] if v.get("type") != "null"), {"type": "string"})
+        out = {}
+        for key in ("description", "enum", "required"):
+            if key in value:
+                out[key] = value[key]
+        if "type" in value:
+            out["type"] = value["type"].upper()
+        if "properties" in value:
+            out["properties"] = {k: project(v) for k, v in value["properties"].items()}
+        if "items" in value:
+            out["items"] = project(value["items"])
+        return out
+    return project(schema)
+
+_GEMINI_TOOL_DECLARATIONS = [d for d in _GEMINI_TOOL_DECLARATIONS if d["name"] in MODEL_READ_TOOLS] + [
+    {"name": name, "description": "Propose " + name.replace("_", " ") + "; explicit host review is required.",
+     "parameters": _model_parameter_schema(model.model_json_schema())}
+    for name, model in MOBILE_ACTION_MODELS.items()
+]
+
 _INTENT_MAP = {
     "create_reminder": "reminder_creation",
     "reschedule_reminder": "reminder_reschedule",
@@ -242,6 +288,7 @@ class LLMEngine:
         query: str,
         tz_name: str,
         client_context: Optional[Dict[str, Any]],
+        auth: Optional[AuthContext] = None,
     ) -> Dict[str, Any]:
         route_info = knowledge_router.route_query(query)
         memories = memory_vault.search(query, limit=5, user_id=user_id)
@@ -252,7 +299,7 @@ class LLMEngine:
         db_reminders = self._store.list_reminders(user_id, limit=25)
         db_events = self._store.list_events(user_id, limit=25)
 
-        client_ctx = client_context or {}
+        client_ctx = client_reference_data(client_context)
         extra_memories = client_ctx.get("retrieved_memories") or client_ctx.get("memories") or []
         extra_tasks = client_ctx.get("tasks") or []
         extra_reminders = client_ctx.get("reminders") or []
@@ -264,10 +311,13 @@ class LLMEngine:
         ]
         recent_turns = self._store.list_turns(user_id, session_id, limit=8)
 
+        tz_name = normalize_timezone(tz_name)
         zone = get_zone(tz_name)
         now_local = datetime.now(zone)
 
         return {
+            "server_runtime_context": trusted_runtime_context(auth or AuthContext(user_id, False, "local"), tz_name),
+            "server_action_records": self._tools.ledger.runtime_action_records(user_id),
             "route": route_info,
             "timezone": tz_name,
             "local_now": now_local.isoformat(),
@@ -288,7 +338,11 @@ class LLMEngine:
         user_id: str = "local-default",
         tz_name: str = "Asia/Kolkata",
         source: str = "text",
+        auth: Optional[AuthContext] = None,
     ) -> ChatResponse:
+        if auth is not None:
+            user_id = auth.user_id
+        tz_name = normalize_timezone(tz_name)
         last_query = messages[-1].content.strip() if messages else "Hello"
         sanitized_query = redact_sensitive_text(last_query)
         inj_scan = injection_scanner.scan(last_query)
@@ -312,6 +366,7 @@ class LLMEngine:
             query=sanitized_query,
             tz_name=tz_name,
             client_context=context,
+            auth=auth,
         )
 
         # Record user turn first (never store raw secrets)
@@ -347,7 +402,7 @@ class LLMEngine:
                     )
                     break
                 except Exception as exc:
-                    print(f"[Nimmy LLM] {engine.engine_id} call failed: {exc}")
+                    _log_provider_failure(engine.engine_id, exc)
 
         keys = self.api_keys
         if response is None and provider_mode in ("auto", "gemini") and keys:
@@ -367,7 +422,7 @@ class LLMEngine:
                     )
                     break
                 except Exception as exc:
-                    print(f"[Nimmy LLM] Gemini call failed: {exc}")
+                    _log_provider_failure("gemini", exc)
                     self._rotate_key()
 
         if response is None:
@@ -455,7 +510,7 @@ class LLMEngine:
             call_id = str(fc.get("id") or f"call_{idx}")
             detected_intent = _INTENT_MAP.get(fn_name, detected_intent)
 
-            if not requires_confirmation(fn_name):
+            if fn_name in MODEL_READ_TOOLS:
                 try:
                     obs = self._tools.execute_read_only(
                         user_id=user_id,
@@ -463,9 +518,13 @@ class LLMEngine:
                         arguments=fn_args,
                     )
                 except Exception as exc:
-                    obs = {"error": str(exc)}
+                    obs = {"error": "Read unavailable", "error_type": type(exc).__name__}
                 read_only_obs.append((call_id, fn_name, obs))
             else:
+                if fn_name not in MOBILE_ACTION_MODELS:
+                    raise ValueError("The model proposed an unavailable tool")
+                if proposals:
+                    break
                 if fn_name == "create_reminder" and "timezone" not in fn_args:
                     fn_args["timezone"] = tz_name
                 summary = self._summarize_proposal(fn_name, fn_args)
@@ -478,7 +537,8 @@ class LLMEngine:
                     source=source,
                 )
                 proposals.append(prop)
-                tool_calls.append(ToolCall(name=fn_name, arguments=fn_args))
+                tool_calls.append(ToolCall(name=fn_name, arguments=prop.arguments))
+                break  # Further mutations need a separate reviewed turn.
         return detected_intent, read_only_obs
 
     async def _call_inference_engine(
@@ -541,9 +601,7 @@ class LLMEngine:
             )
 
             if proposals:
-                reply = result.content.strip() or (
-                    f"I prepared a proposal: {proposals[0].summary}. Please confirm to apply it."
-                )
+                reply = f"I prepared one proposal: {proposals[0].summary}. Please review and confirm. Any additional changes need separate review."
                 return ChatResponse(
                     reply=reply,
                     role="assistant",
@@ -583,38 +641,7 @@ class LLMEngine:
         raise RuntimeError(f"{engine.engine_id} produced no usable response")
 
     def _build_system_instruction(self, assembled: Dict[str, Any]) -> str:
-        mem_lines = "\n".join(
-            f"- [{m.get('category', 'note')}] {m.get('content', '')} (confidence={m.get('confidence', 0.9)})"
-            for m in assembled["memories"][:8]
-        ) or "None stored yet."
-        task_lines = "\n".join(
-            f"- [{t.get('priority', 'medium')}/{t.get('status', 'todo')}] {t.get('title', '')} (id={t.get('id', '')}, due={t.get('due_date', 'none')})"
-            for t in assembled["tasks"][:10]
-        ) or "No tasks."
-        rem_lines = "\n".join(
-            f"- [{r.get('status', 'pending')}] {r.get('title', '')} at {r.get('scheduled_at', '')}"
-            for r in assembled["reminders"][:8]
-        ) or "No reminders."
-        rule_lines = "\n".join(
-            f"- Prefer '{r['preferred']}' over '{r['original']}'"
-            for r in assembled["confirmed_rules"][:6]
-        ) or "None."
-
-        return (
-            "You are Nimmy, a voice-first Personal AI OS fluent in English, Hindi, Hinglish, Japanese, and French.\n"
-            f"Current local time: {assembled['local_now']} (timezone: {assembled['timezone']}).\n"
-            f"Knowledge route for this query: {assembled['route']['route']}.\n\n"
-            "STRICT RULES:\n"
-            "1. Precedence hierarchy: Current User Instruction > User Confirmed > Recent Info > Saved Memory > Connected Data > AI Inference.\n"
-            "2. NEVER claim a reminder, task, calendar event, note, memory, or app launch was already saved/executed—state-changing tools ONLY create a proposal awaiting user confirmation.\n"
-            "3. Never fabricate user tasks, events, or memories that are not in the user context below or returned by a read-only tool.\n"
-            "4. If a reminder time lacks AM/PM or is ambiguous, ask a short clarifying question instead of guessing.\n"
-            "5. Respond concisely in the language the user used (English, Hindi, or Hinglish).\n\n"
-            f"USER MEMORIES:\n{mem_lines}\n\n"
-            f"USER TASKS:\n{task_lines}\n\n"
-            f"USER REMINDERS:\n{rem_lines}\n\n"
-            f"CONFIRMED PREFERENCE RULES:\n{rule_lines}\n"
-        )
+        return build_runtime_instruction(assembled)
 
     async def _call_gemini_api(
         self,
@@ -627,7 +654,7 @@ class LLMEngine:
         assembled: Dict[str, Any],
         key: str,
     ) -> ChatResponse:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent?key={key}"
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent"
 
         contents: List[Dict[str, Any]] = []
         for m in messages[-12:]:
@@ -652,7 +679,7 @@ class LLMEngine:
                         "maxOutputTokens": 900,
                     },
                 }
-                resp = await client.post(url, json=payload)
+                resp = await client.post(url, headers={"x-goog-api-key": key}, json=payload)
                 resp.raise_for_status()
                 data = resp.json()
                 candidates = data.get("candidates", [])
@@ -694,9 +721,7 @@ class LLMEngine:
                 ]
 
                 if proposals:
-                    reply = "\n".join(text_parts).strip() or (
-                        f"I prepared a proposal: {proposals[0].summary}. Please confirm to apply it."
-                    )
+                    reply = f"I prepared one proposal: {proposals[0].summary}. Please review and confirm. Any additional changes need separate review."
                     return ChatResponse(
                         reply=reply,
                         role="assistant",
@@ -1000,11 +1025,14 @@ class LLMEngine:
         ) or re.match(r"^(.+?)\s+(?:ho\s+gaya|kar\s+liya|complete\s+karo)$", cleaned, re.I)
         if complete_match and any(k in lower for k in ("mark ", "complete ", "finish ", "ho gaya", "kar liya")):
             query_title = complete_match.group(1).strip(" .!?")
-            task = self._store.find_task_by_title(user_id, query_title)
-            args = {
-                "task_id": task["id"] if task else "",
-                "title_query": query_title,
-            }
+            eligible = [t for t in self._store.list_tasks(user_id, limit=2000) if t["status"] != "done"]
+            exact = [t for t in eligible if query_title and t["title"].strip().casefold() == query_title.casefold()]
+            matches = exact or [t for t in eligible if query_title and query_title.casefold() in t["title"].casefold()]
+            if len(matches) != 1:
+                question = "Which existing task do you mean? Please select the exact task."
+                return ChatResponse(reply=question, intent="task_completion", clarification=question, **base_kwargs)
+            task = matches[0]
+            args = {"task_id": task["id"]}
             prop = self._tools.build_proposal(
                 user_id=user_id,
                 tool_name="complete_task",
@@ -1054,6 +1082,8 @@ class LLMEngine:
                 priority = "low"
 
             sched = parse_schedule_expression(title_body, tz_name=tz_name)
+            if sched.clarification:
+                return ChatResponse(reply=sched.clarification, intent="task_creation", clarification=sched.clarification, **base_kwargs)
             title = re.sub(
                 r"\b(?:with\s+)?(?:urgent|critical|high\s+priority|low\s+priority|important)\b",
                 "",
@@ -1117,11 +1147,8 @@ class LLMEngine:
                 )
             start_iso = sched.scheduled_at_utc
             if not start_iso:
-                zone = get_zone(tz_name)
-                tomorrow_9am = (datetime.now(zone) + timedelta(days=1)).replace(
-                    hour=9, minute=0, second=0, microsecond=0
-                )
-                start_iso = tomorrow_9am.astimezone(timezone.utc).isoformat()
+                question = "What date and time should I use for that event?"
+                return ChatResponse(reply=question, intent="calendar_scheduling", clarification=question, **base_kwargs)
             start_dt = datetime.fromisoformat(start_iso)
             end_iso = (start_dt + timedelta(hours=1)).isoformat()
             ev_title = (sched.cleaned_title or ev_body).strip(" .!?") or "Scheduled Event"
@@ -1274,6 +1301,15 @@ class LLMEngine:
         ).strip()
 
         if prev_proposal and prev_proposal.get("tool_name") in ("create_reminder", "create_calendar_event"):
+            stored = self._tools.ledger.get(user_id, str(prev_proposal.get("request_id", "")))
+            if stored is None or stored["state"] not in {"pending", "approved"}:
+                question = "That proposal is no longer pending. Select the saved record to review a change."
+                return ChatResponse(reply=question, intent="correction", clarification=question, **base_kwargs)
+            try:
+                self._tools.ledger.require_live(stored)
+            except ValueError:
+                question = "That review expired. Request the action again before changing it."
+                return ChatResponse(reply=question, intent="correction", clarification=question, **base_kwargs)
             parsed = parse_schedule_expression(stripped, tz_name=tz_name)
             if parsed.clarification:
                 return ChatResponse(
@@ -1294,20 +1330,21 @@ class LLMEngine:
                     new_dt = datetime.fromisoformat(parsed.scheduled_at_utc)
                     new_args["end_time"] = (new_dt + timedelta(hours=1)).isoformat()
 
-                corr_res = correction_engine.process_correction(
-                    original_data=str(old_time),
-                    corrected_data=parsed.scheduled_at_utc,
-                    context=tool_name,
-                    user_id=user_id,
-                )
-                prop = self._tools.build_proposal(
-                    user_id=user_id,
-                    tool_name=tool_name,
-                    intent="correction",
-                    arguments=new_args,
-                    summary=self._summarize_proposal(tool_name, new_args),
-                    source=source,
-                )
+                with self._store.transaction():
+                    corr_res = correction_engine.process_correction(
+                        original_data=str(old_time),
+                        corrected_data=parsed.scheduled_at_utc,
+                        context=tool_name,
+                        user_id=user_id,
+                    )
+                    prop = self._tools.build_proposal(
+                        user_id=user_id,
+                        tool_name=tool_name,
+                        intent="correction",
+                        arguments=new_args,
+                        summary=self._summarize_proposal(tool_name, new_args),
+                        source=source,
+                    )
                 return ChatResponse(
                     reply=f"{corr_res['response']} Please confirm the updated proposal.",
                     intent="correction",

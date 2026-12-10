@@ -1,0 +1,23 @@
+Lockfile delta compared with baseline b9f408229a46911f74b3b00ac0b9828dc0a28fa8:
+asn1lib: (absent) -> 1.6.9 [transitive]
+connectivity_plus: 6.1.5 -> 7.3.2 [direct main]
+dart_webrtc: (absent) -> 1.9.0 [transitive]
+dbus: 0.7.15 -> 0.8.1 [transitive]
+device_info_plus: (absent) -> 12.4.0 [direct main]
+device_info_plus_platform_interface: (absent) -> 7.0.3 [transitive]
+file: (absent) -> 7.0.1 [transitive]
+flutter_webrtc: (absent) -> 1.7.0 [transitive]
+livekit_client: (absent) -> 2.15.0 [direct main]
+livekit_ffi: (absent) -> 0.16.0 [transitive]
+logger: (absent) -> 2.8.0 [transitive]
+mime_type: (absent) -> 1.0.1 [transitive]
+nm: 0.5.0 -> 0.6.0 [transitive]
+protobuf: (absent) -> 6.1.0 [transitive]
+sdp_transform: (absent) -> 0.4.0 [transitive]
+synchronized: (absent) -> 3.6.1+2 [transitive]
+webrtc_interface: (absent) -> 1.6.0 [transitive]
+win32_registry: (absent) -> 2.1.0 [transitive]
+All other previously locked package versions are unchanged.
+SHA256 before --enforce-lockfile: 3a2e65187a0be6feb1db0721f4581e28bded74bf6b086bddbc496733e760e61a
+SHA256 after --enforce-lockfile: 3a2e65187a0be6feb1db0721f4581e28bded74bf6b086bddbc496733e760e61a
+Lock unchanged: True

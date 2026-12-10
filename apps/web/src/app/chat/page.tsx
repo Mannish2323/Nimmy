@@ -153,6 +153,7 @@ export default function AIChat() {
         request_id: proposal.request_id,
         tool_name: proposal.tool_name,
         arguments: proposal.arguments,
+        arguments_hash: proposal.arguments_hash,
         confirmed: true,
         source: "text",
       });

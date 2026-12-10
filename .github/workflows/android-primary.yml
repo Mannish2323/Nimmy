@@ -1,0 +1,134 @@
+name: Primary Android checks
+
+"on":
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'apps/mobile/**'
+      - '.github/workflows/android-primary.yml'
+      - 'scripts/ci/build_android_debug.sh'
+      - 'scripts/ci/test_build_android_debug.py'
+  push:
+    branches: [main, develop]
+    paths:
+      - 'apps/mobile/**'
+      - '.github/workflows/android-primary.yml'
+      - 'scripts/ci/build_android_debug.sh'
+      - 'scripts/ci/test_build_android_debug.py'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mobile:
+    name: Analyze, test and build the primary Flutter app
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+        working-directory: apps/mobile
+    env:
+      CI: 'true'
+      NIMMY_FLUTTER_VERSION: '3.47.2'
+      NIMMY_FLUTTER_COMMIT: 'd3b14c876900e553bc736ca19295fc09e3853e8e'
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Initialize runner directories
+        run: |
+          echo "NIMMY_LOG_DIR=$RUNNER_TEMP/nimmy-primary-logs" >> "$GITHUB_ENV"
+          echo "GRADLE_USER_HOME=$RUNNER_TEMP/nimmy-gradle" >> "$GITHUB_ENV"
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up the pinned official Flutter SDK
+        timeout-minutes: 10
+        run: |
+          mkdir -p "$NIMMY_LOG_DIR" "$GRADLE_USER_HOME"
+          nimmy_flutter_root="$RUNNER_TEMP/nimmy-flutter"
+          git clone --depth 1 --single-branch --branch "$NIMMY_FLUTTER_VERSION" \
+            https://github.com/flutter/flutter.git "$nimmy_flutter_root"
+          test "$(git -C "$nimmy_flutter_root" rev-parse HEAD)" = "$NIMMY_FLUTTER_COMMIT"
+          echo "$nimmy_flutter_root/bin" >> "$GITHUB_PATH"
+          "$nimmy_flutter_root/bin/flutter" --suppress-analytics --version --machine \
+            2>&1 | tee "$NIMMY_LOG_DIR/flutter-version.log"
+          # Bound memory on both public and private GitHub-hosted runners.
+          cat > "$GRADLE_USER_HOME/gradle.properties" <<'EOF'
+          org.gradle.jvmargs=-Xmx3G -XX:MaxMetaspaceSize=1G -Dfile.encoding=UTF-8
+          org.gradle.workers.max=2
+          org.gradle.daemon=false
+          EOF
+
+      - name: Prepare the Android SDK
+        timeout-minutes: 10
+        run: |
+          nimmy_sdk_root="${ANDROID_HOME:?Android SDK missing from runner}"
+          nimmy_sdkmanager="$nimmy_sdk_root/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$nimmy_sdkmanager"
+          # yes can exit with SIGPIPE after sdkmanager has finished normally.
+          set +o pipefail
+          yes | "$nimmy_sdkmanager" --sdk_root="$nimmy_sdk_root" --licenses > /dev/null
+          set -o pipefail
+          "$nimmy_sdkmanager" --sdk_root="$nimmy_sdk_root" \
+            "platforms;android-37.0" "platforms;android-36" \
+            "platforms;android-35" "platforms;android-34" \
+            "build-tools;36.0.0" "ndk;28.2.13676358" "cmake;3.22.1" \
+            2>&1 | tee "$NIMMY_LOG_DIR/android-sdk.log"
+
+      - name: Resolve the committed dependency lock
+        timeout-minutes: 10
+        run: |
+          flutter --suppress-analytics pub get --enforce-lockfile \
+            2>&1 | tee "$NIMMY_LOG_DIR/pub-get.log"
+          git diff --exit-code -- pubspec.lock
+
+      - name: Analyze primary mobile source
+        timeout-minutes: 5
+        run: |
+          flutter --suppress-analytics analyze --no-pub \
+            2>&1 | tee "$NIMMY_LOG_DIR/analyze.log"
+
+      - name: Run primary mobile regression tests
+        timeout-minutes: 10
+        run: |
+          flutter --suppress-analytics test --no-pub --reporter expanded \
+            2>&1 | tee "$NIMMY_LOG_DIR/tests.log"
+
+      - name: Build the primary Android debug APK
+        timeout-minutes: 20
+        run: |
+          python3 ../../scripts/ci/test_build_android_debug.py \
+            2>&1 | tee "$NIMMY_LOG_DIR/build-retry-tests.log"
+          bash ../../scripts/ci/build_android_debug.sh
+          test -s build/app/outputs/flutter-apk/app-debug.apk
+
+      - name: Upload primary debug APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nimmy-primary-debug-${{ github.run_id }}-${{ github.run_attempt }}
+          path: apps/mobile/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+      - name: Preserve verification logs
+        if: ${{ always() && !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nimmy-primary-checks-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/nimmy-primary-logs/
+          if-no-files-found: warn
+          retention-days: 7

@@ -1,15 +1,17 @@
 """
 🟣 NIMMY AI Brain — Authentication & User Isolation Guard
 =========================================================
-Resolves the caller identity from verified Bearer credentials or, when local
-mode is explicitly enabled, an isolated device identifier.
+Resolves the caller identity from verified Bearer credentials or, when the
+development local mode is explicitly enabled, a client-selected namespace.
 
 Security invariants:
 - Never trust a client-supplied `user_id` inside JSON request bodies.
 - Any supplied `Authorization` header MUST be a valid Bearer token; invalid or
   expired tokens always fail closed with HTTP 401.
-- Local mode (`NIMMY_ALLOW_LOCAL_BRAIN=true`) scopes unauthenticated callers
-  by `X-Nimmy-Device-Id`, preventing cross-device data access.
+- Authentication is required by default. A device ID never substitutes for
+  verified credentials while authentication is required.
+- Development local mode (`NIMMY_ALLOW_LOCAL_BRAIN=true`) namespaces data by
+  `X-Nimmy-Device-Id`. Anyone can copy this header; it provides no access control.
 """
 
 from __future__ import annotations
@@ -37,6 +39,16 @@ class AuthContext:
 
 def _detail(code: str, message: str) -> dict[str, str]:
     return {"code": code, "message": message}
+
+
+def enforce_owner_policy(context: AuthContext) -> AuthContext:
+    """Optional server-only subject allowlist; dev namespaces cannot bypass it."""
+    owners = settings.NIMMY_OWNER_SUBJECTS
+    if owners and (not context.is_authenticated or context.user_id not in owners):
+        raise HTTPException(status_code=403, detail=_detail(
+            "owner_not_allowed", "This identity is not enabled for this private Nimmy instance."
+        ))
+    return context
 
 
 async def _verify_supabase_token(access_token: str) -> str:
@@ -102,11 +114,12 @@ def _verify_local_jwt(access_token: str) -> str:
 
 
 async def resolve_auth_context(request: Request) -> AuthContext:
-    """FastAPI dependency returning an isolated, verified caller identity."""
-    header = request.headers.get("authorization", "").strip()
+    """Resolve verified identity, or an explicitly opted-in dev namespace."""
+    raw_header = request.headers.get("authorization")
+    header = (raw_header or "").strip()
     raw_device = request.headers.get("x-nimmy-device-id", "").strip()
 
-    if header:
+    if raw_header is not None:
         if not header.lower().startswith("bearer "):
             raise HTTPException(
                 status_code=401,
@@ -121,20 +134,20 @@ async def resolve_auth_context(request: Request) -> AuthContext:
 
         if settings.SUPABASE_URL and settings.SUPABASE_ANON_KEY:
             user_id = await _verify_supabase_token(token)
-            return AuthContext(
+            return enforce_owner_policy(AuthContext(
                 user_id=user_id,
                 is_authenticated=True,
                 auth_mode="supabase",
                 device_id=raw_device or None,
-            )
+            ))
 
         user_id = _verify_local_jwt(token)
-        return AuthContext(
+        return enforce_owner_policy(AuthContext(
             user_id=user_id,
             is_authenticated=True,
             auth_mode="jwt",
             device_id=raw_device or None,
-        )
+        ))
 
     if not settings.NIMMY_ALLOW_LOCAL_BRAIN:
         raise HTTPException(
@@ -154,16 +167,16 @@ async def resolve_auth_context(request: Request) -> AuthContext:
                     "X-Nimmy-Device-Id must be 4-64 alphanumeric, '-' or '_' characters.",
                 ),
             )
-        return AuthContext(
+        return enforce_owner_policy(AuthContext(
             user_id=f"local-{raw_device}",
             is_authenticated=False,
             auth_mode="local",
             device_id=raw_device,
-        )
+        ))
 
-    return AuthContext(
+    return enforce_owner_policy(AuthContext(
         user_id="local-default",
         is_authenticated=False,
         auth_mode="local",
         device_id=None,
-    )
+    ))

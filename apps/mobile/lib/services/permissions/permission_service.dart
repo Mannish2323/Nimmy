@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:device_info_plus/device_info_plus.dart';
-import 'package:flutter/foundation.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 /// All permissions Nimmy may request.
@@ -10,12 +9,16 @@ import 'package:permission_handler/permission_handler.dart';
 enum NimmyPermission {
   microphone,
   notifications,
+
   /// Photos / gallery — Android 13+ uses READ_MEDIA_IMAGES
   photos,
+
   /// Videos — Android 13+ uses READ_MEDIA_VIDEO
   videos,
+
   /// Audio files — Android 13+ uses READ_MEDIA_AUDIO
   audio,
+
   /// Legacy external storage read (Android ≤12)
   storage,
 }
@@ -37,8 +40,10 @@ class PermissionService {
   Future<NimmyPermissionStatus> status(NimmyPermission permission) async {
     final perms = await _resolve(permission);
     if (perms.isEmpty) return NimmyPermissionStatus.allowed;
-    final statuses = await perms.request(); // status() with no prompt
-    return _mapAll(statuses.values);
+    // Reading the permission center must never trigger an Android prompt.
+    // Only request() below is allowed to ask the user for access.
+    final statuses = await Future.wait(perms.map((p) => p.status));
+    return _mapAll(statuses);
   }
 
   /// Request the permission from the user.
@@ -67,15 +72,15 @@ class PermissionService {
         if (Platform.isAndroid) {
           final sdk = await _sdkVersion();
           return sdk >= 33
-              ? [Permission.photos]          // READ_MEDIA_IMAGES
-              : [Permission.storage];        // READ_EXTERNAL_STORAGE ≤API32
+              ? [Permission.photos] // READ_MEDIA_IMAGES
+              : [Permission.storage]; // READ_EXTERNAL_STORAGE ≤API32
         }
         return [Permission.photos];
       case NimmyPermission.videos:
         if (Platform.isAndroid) {
           final sdk = await _sdkVersion();
           return sdk >= 33
-              ? [Permission.videos]          // READ_MEDIA_VIDEO
+              ? [Permission.videos] // READ_MEDIA_VIDEO
               : [Permission.storage];
         }
         return [Permission.videos];
@@ -83,7 +88,7 @@ class PermissionService {
         if (Platform.isAndroid) {
           final sdk = await _sdkVersion();
           return sdk >= 33
-              ? [Permission.audio]           // READ_MEDIA_AUDIO
+              ? [Permission.audio] // READ_MEDIA_AUDIO
               : [Permission.storage];
         }
         return [Permission.audio];
@@ -107,7 +112,9 @@ class PermissionService {
       if (mapped == NimmyPermissionStatus.permanentlyDenied) return mapped;
       if (mapped == NimmyPermissionStatus.restricted) worst = mapped;
       if (mapped == NimmyPermissionStatus.denied &&
-          worst != NimmyPermissionStatus.restricted) worst = mapped;
+          worst != NimmyPermissionStatus.restricted) {
+        worst = mapped;
+      }
     }
     return worst;
   }

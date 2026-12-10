@@ -1,0 +1,30 @@
+{
+  "source_commit": "6b1d788fc61dfadbe6552ec74fdee4aa8afbe8f0",
+  "code_trees": [
+    {
+      "path": "apps/mobile",
+      "git_tree": "a6de1f63e29cb8c96dfd12c6402f97453ad13632"
+    },
+    {
+      "path": "services/ai-brain",
+      "git_tree": "ade5da470f97e237acb3b47519b3a0ebc1a537cd"
+    },
+    {
+      "path": "apps/web",
+      "git_tree": "bf88275a0c4b335b24b4ad0f313045c038d289f0"
+    }
+  ],
+  "pubspec_lock_sha256": "3a2e65187a0be6feb1db0721f4581e28bded74bf6b086bddbc496733e760e61a",
+  "preview_images": [
+    {
+      "path": "docs/evidence/2026-12-10-preview/nimmy-droplet-idle-actual.png",
+      "bytes": 98035,
+      "sha256": "b6e07871b535baea0f8a243a169af6ed1d08448b71e322f8fe71c853413e6242"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-preview/nimmy-voice-idle-actual.png",
+      "bytes": 121564,
+      "sha256": "197541c33a5a387b16359277d124593c460d28eddc05596d26833c2b79c36889"
+    }
+  ]
+}

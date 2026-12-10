@@ -10,8 +10,8 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from enum import Enum
-from typing import Any, Dict, List, Optional
-from pydantic import BaseModel, Field
+from typing import Any, Dict, List, Literal, Optional
+from pydantic import BaseModel, ConfigDict, Field
 
 
 def _utc_now_iso() -> str:
@@ -46,15 +46,55 @@ class ToolProposal(BaseModel):
     requires_confirmation: bool = True
     summary: str = ""
     clarification_needed: Optional[str] = None
+    arguments_hash: Optional[str] = None
+    expires_at: Optional[str] = None
+    execution_supported: bool = True
 
 
 class ToolExecuteRequest(BaseModel):
-    request_id: str
-    tool_name: str
+    model_config = ConfigDict(extra="forbid")
+    request_id: str = Field(min_length=1, max_length=128)
+    tool_name: str = Field(min_length=1, max_length=80)
     arguments: Dict[str, Any] = Field(default_factory=dict)
     confirmed: bool = False
     source: str = "text"
     original_text: Optional[str] = None
+    approval_token: Optional[str] = Field(default=None, max_length=256)
+
+
+class ToolProposalRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    tool_name: str = Field(min_length=1, max_length=80)
+    arguments: Dict[str, Any] = Field(default_factory=dict)
+    source: str = Field(default="manual", min_length=1, max_length=32)
+
+
+class ToolApprovalRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    arguments_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
+class ToolApprovalResponse(BaseModel):
+    request_id: str
+    approval_token: str
+    expires_at: str
+
+
+class LocalToolReceiptRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    request_id: str = Field(min_length=1, max_length=128)
+    tool_name: str = Field(min_length=1, max_length=80)
+    source: str = Field(default="text", min_length=1, max_length=32)
+    outcome: Literal["local_success"]
+    local_record_id: Optional[str] = Field(default=None, max_length=128)
+    was_duplicate: bool = False
+    warning: Optional[str] = Field(default=None, max_length=2000)
+
+
+class LocalToolReceiptResponse(BaseModel):
+    recorded: bool
+    receipt_id: str
+    was_duplicate: bool
 
 
 class ToolExecuteResponse(BaseModel):
@@ -257,6 +297,7 @@ class CalendarEventItem(BaseModel):
     end_time: Optional[str] = None
     is_all_day: bool = False
     location: Optional[str] = None
+    color_hex: Optional[str] = None
     created_at: str = Field(default_factory=_utc_now_iso)
     updated_at: str = Field(default_factory=_utc_now_iso)
 

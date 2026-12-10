@@ -1,117 +1,169 @@
-# NIMMY — System Architecture
+# Nimmy — system architecture
 
-Status: implementation baseline for the MVP vertical slice
+Reviewed: **2026-12-10**. Status: **IN_PROGRESS**. This document describes the
+primary implementation and its current limits. Use the
+[feature checklist](FEATURE_CHECKLIST.md) and
+[current master-build evidence](evidence/2026-12-10-master-build.md) for acceptance
+and verification of the reconstructed source. The
+[foundation report](evidence/2026-12-10-foundation.md) is dated historical evidence.
 
-This document describes the architecture that is actually allowed to ship in
-the first Nimmy build. It separates working behavior from future services so
-that a UI state is never mistaken for a completed capability.
+## 1. Primary runtime
 
-## 1. Runtime topology
+`apps/mobile` is the Flutter application with Kotlin Android services. It uses
+Provider, `NimmyController`, typed tool models, local Hive repositories and an
+Android bridge. `services/ai-brain` is an existing optional FastAPI service with
+model adapters, controlled server tools and persistent SQLite data. The app has
+a deterministic local parser for its supported commands when the API is absent
+or fails. That parser is not a foundation model or general offline knowledge.
 
-```text
-Flutter UI (Dart)
-  ├─ Router / shell / screens
-  ├─ NimmyController (state + workflow)
-  ├─ IntentParser (MVP deterministic parser)
-  ├─ ToolRegistry (validation + confirmation gate + audit)
-  ├─ NimmyRepository (local or offline-first)
-  ├─ VoiceService (speech_to_text + native Android TTS bridge)
-  └─ ReminderScheduler (Kotlin AlarmManager bridge)
-          │
-          ├─ Hive local storage
-          ├─ optional SupabaseNimmyRepository
-          │     └─ Supabase Auth/Postgres/RLS
-          └─ Kotlin MethodChannel (allow-listed Android actions)
+The diagram shows the proposed-action flow; ordinary answers do not require a
+mutation gate.
+
+```mermaid
+flowchart TD
+    I["Voice or text"] --> C["Nimmy controller"]
+    C --> P["Local parser"]
+    C --> B["Authenticated AI API"]
+    P --> Q["Typed proposal"]
+    B --> Q
+    Q --> G["Validation and confirmation"]
+    G --> T["Dart tool registry"]
+    T --> L["Local Hive records"]
+    T --> A["Kotlin actions"]
+    T --> R["Local audit"]
+    T --> E["Report local success"]
+    E --> S["Server receipt and audit only"]
 ```
 
-The Python FastAPI AI service is an optional future boundary. The MVP parser
-must continue to work without a network or an LLM. A configured AI endpoint is
-never allowed to bypass the Dart tool registry.
+The current source contains tools beyond the original reminder/memory MVP,
+including productivity/calendar operations and notes. Their existence is not a
+claim that every tool is complete, authorized for arbitrary automation or tested
+on a physical device. The diagram is the mobile-local execution path. A separate
+web/backend path uses the server proposal ledger and transactional executor; a
+local success report does not trigger that executor. See [AI_TOOLS.md](AI_TOOLS.md)
+and [API.md](API.md) for exact catalogs and contracts. F12–F13 still include
+remaining direct-write coverage and cross-store guarantees.
 
-## 2. Canonical action pipeline
+## 2. Current data boundaries
 
-```text
-voice or text
-  → transcript
-  → intent + entities
-  → ToolProposal(request_id)
-  → proposed audit event
-  → confirmation UI
-  → confirmed audit event
-  → ToolRegistry validation
-  → repository record persistence (initial commit boundary)
-  → native Android notification scheduling (for reminders)
-      • if accepted: update notification_scheduled = true in repository
-      • if unavailable or denied: attach warning to result, keep reminder saved
-  → executed audit event (atomic commit boundary; audit failure rolls back record and cancels notification)
-  → controller refresh
-  → text response + optional TTS
-```
-
-`create_reminder` and `save_memory` are the only executable AI tools in MVP.
-The application, not the model, owns authorization, validation, persistence,
-notification scheduling, and audit writes.
-
-## 3. Ownership and trust boundaries
-
-| Boundary | Owner | Rule |
+| Component | Current role | Limit |
 | --- | --- | --- |
-| UI state | `NimmyController` | UI renders state; it does not write storage directly. |
-| Intent | `NimmyIntentParser` / future AI service | Produces a typed proposal only. |
-| Confirmation | `ConfirmationPolicy` + controller | Durable memory and reminders require confirmation. |
-| Execution | `ToolRegistry` | Allow-listed tools, validation, idempotency, audit. |
-| Data | `NimmyRepository` | User-scoped records only. |
-| Android platform | Kotlin bridge | Only allow-listed low-risk calls; no hidden capture. |
-| Cloud | Supabase client + RLS | Required cloud persistence and synchronization for authenticated users. |
+| `HiveNimmyRepository` | Bootstrap selects encrypted, owner-scoped business-data boxes and secure-storage keys | Missing keys/corrupt or conflicting migration block opening; general backup/restore and device recovery remain gates |
+| `OwnerLockService` / `OwnerAccess` | Device-credential/available strong-biometric gate and lifecycle relocking | Device-owner verification is not a cloud identity or hardware acceptance result |
+| `OfflineFirstNimmyRepository` | Explicit safety gate for former cloud adapter | Synchronization and mutations reject before merge/upload; local recovery reads remain |
+| `SupabaseNimmyRepository` | Retained remote adapter source | Not selected by bootstrap; goals/habits explicitly unsupported |
+| `AuthService` / owner bootstrap | Account sign-in/token access plus per-owner controller/repository selection | Cloud erasure is unsupported; live account switching and RLS still need evidence |
+| `NimmyApiClient` | Optional AI context requests and nonexecuting local-success reports | Context may leave the device; a receipt does not replicate business records or attest Android effects |
+| Backend `NimmyStore` / action ledger | Owner-scoped SQLite data, immutable proposals, transactional executor outcomes | Local development namespaces are not owner credentials; direct write routes are not all proposal-gated |
+| Supabase migrations | Schema/RLS definitions | Live migration/RLS and full sync behavior remain unverified |
 
-The AI boundary receives no database credentials, service-role key, shell
-access, filesystem access, or unrestricted Android API access.
+Startup and authentication changes keep the app on a local repository for the
+selected owner. Sign-in does not fetch cloud-only records, upload local changes or
+mark data synchronized. The disabled adapter has no durable upload queue.
 
-## 4. Persistence and offline-first architecture
+After a successful local tool, `recordLocalToolReceipt` may report a bounded
+outcome to `/api/v1/tools/receipts`. The endpoint accepts no business arguments and
+never invokes the backend executor. It deduplicates a client assertion and records
+receipt/audit state. Receipt delivery failure is reported separately from the
+actual local result; there is no durable retry outbox. Backend web/API execution
+can still create independent server records, so F26 must define reconciliation
+before cloud record sync is enabled.
 
-Supabase PostgreSQL with user-scoped Row Level Security (RLS) is the canonical
-production persistence layer for NIMMY, verified against SQL migrations
-001–015 and authenticated user profiles. Local Hive storage serves as the
-immediate UI backing store and offline-first cache via `OfflineFirstNimmyRepository`.
+Owner changes invalidate the old controller/session, close its vault and voice
+resources, and build a new owner context. The token provider is bound to that
+bootstrap owner rather than following another account with old history. Legacy
+unscoped records migrate only to the local profile, not an arbitrary signed-in
+account. Migration copies and verifies values before removing plaintext boxes,
+rechecks journal markers, and fails closed on conflicts or missing keys. This
+source boundary replaces the former device-wide business-data/context path; it
+does not prove physical key protection, complete backup/restore or live multi-owner
+isolation. Some cosmetic companion settings remain device-scoped.
 
-When connected and authenticated, writes and audit events synchronize to Supabase
-under RLS isolation. In offline or unauthenticated mode, records are persisted
-locally in Hive and flagged with a clear sync warning until cloud synchronization
-can be established. Offline mutation reconciliation and multi-device conflict
-resolution are formally verified against Supabase RLS policies.
+## 3. Action and audit integrity
 
-## 5. Android responsibilities
+The model proposes actions; application tools own mutation and Android calls.
+Server runtime policy derives owner, time and the actual capability catalog from
+trusted code. Bounded client records remain unverified reference data; client
+context cannot redefine authority or inject approval credentials.
 
-Kotlin owns only Android-specific capabilities that Flutter cannot safely own:
+The backend ledger stores a server proposal ID, owner, immutable canonical
+arguments/hash, expiry and target version. Reviewing the hash issues an approval
+token. Execution validates the token and stored binding, then rechecks the target;
+`confirmed=true` alone is rejected. New proposals supersede prior unexecuted
+reviews for the same owner. Cancellation revokes pending review, not committed
+business changes. Exact committed retries return the durable result.
 
-- app/deep-link launch checks;
-- device information needed by the UI;
-- user-confirmed inexact reminder alarms and notification delivery;
-- spoken responses through Android `TextToSpeech`;
-- future platform integrations behind an explicit allow-list.
+Within the backend SQLite executor, mutation, final audit and outcome commit
+atomically; dispatch failure rolls back partial business writes. This is not a
+global transaction across Android, Hive, remote providers or every direct CRUD
+route. Those other write paths remain explicit F12–F13 work. The web helper now
+follows hash/approve/token/execute; its existing device-namespace transport still
+needs production authenticated login.
 
-Microphone use is initiated by the visible voice screen and uses the speech
-plugin. The MVP does not register a recording foreground service and does not
-capture audio in the background. Full recording requires a separate Android
-foreground-service design, notification, retention policy, and device tests.
+All 15 device-local tools retain review. Mobile review expiry, exact-proposal
+checks and owner-session fencing bound spoken/button confirmation. Android
+scheduling acceptance, persisted local records and local audit remain separate
+outcomes: audit failure preserves actual business success with a warning, and
+failed native cancellation must not silently delete the local record. A saved
+reminder, accepted scheduling request and observed notification are distinct.
+Durable cross-service outbox/acknowledgment and physical effects remain gates.
 
-## 6. Configuration
+## 4. Android and voice responsibilities
 
-Runtime values are injected through `--dart-define` or a secure build system:
+The existing native bridge/services cover app launching, reminder scheduling,
+TTS, overlay state, foreground audio recording and wake-word runtime scaffolding.
+Device STT uses `speech_to_text`; optional LiveKit code supplies a separate voice
+transport. Both implement the same `VoiceGateway` cancellation result contract.
+A remote stop result indicates request delivery, not remote playback acknowledgment.
 
-```text
-SUPABASE_URL
-SUPABASE_ANON_KEY
-NIMMY_AI_BASE_URL
-NIMMY_TIMEZONE
-```
+Permission status is a read-only operation; explicit user requests are the prompt
+boundary. Reading a permission screen must not ask for new microphone access.
 
-No service-role key or provider secret belongs in Flutter, Kotlin, or the web
-bundle. Missing configuration is a supported local-only mode.
+The custom `wakeword/nimmy.onnx` classifier is absent. The current onboarding
+therefore points to tap-to-talk and reports wake activation unavailable. Foreground
+recording code exists, but the background daemon, actual transcription and full
+recording lifecycle are incomplete. Reminder reboot reconciliation and exact-alarm
+policy also remain open. All applicable real-device behavior needs evidence.
 
-## 7. Deferred services
+The hydro bubble represents actual interaction states. Reduced-motion/battery
+settings must stop unnecessary animation work, and blink timers must be canceled
+on disposal. Physical battery, frame-time and accessibility results are not
+inferred from widget tests.
 
-Next.js, FastAPI, Go, Rust, C++, pgvector, RAG, messaging integrations,
-recording transcription, knowledge graph, and autonomous agents are future
-boundaries. They may be added only behind the same typed tools, permissions,
-confirmation policy, and audit contract.
+## 5. Backend trust boundary
+
+Protected routes require verified Bearer authentication by default.
+`NIMMY_ALLOW_LOCAL_BRAIN=true` explicitly enables development namespaces; a copied
+device ID is not a credential. Legacy `local-*` data is not automatically assigned
+to a signed-in account. `NIMMY_OWNER_SUBJECTS` supplies an optional exact verified-
+subject allowlist; unverified local namespaces cannot satisfy it. Deployment must
+configure the intended subjects and credential lifecycle. This addition does not
+redesign token issuer/audience checks or revocation.
+
+The developer listener defaults to loopback. MCP private destinations require
+server and request opt-in, while sensitive destination classes remain blocked.
+The URL/DNS validation still precedes a separate HTTP connection lookup, so full
+connection-time egress enforcement is pending. Provider failures log bounded
+metadata and Gemini keys use a request header.
+
+## 6. Configuration and retained modules
+
+Mobile build configuration includes `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
+`NIMMY_AI_BASE_URL`, `NIMMY_TIMEZONE` and `NIMMY_VOICE_TRANSPORT`. Provider/service-role
+secrets belong on the backend. Missing optional cloud configuration leaves local
+app paths available; it does not provide general offline AI capability.
+
+The existing Next.js control center and LiveKit voice agent are retained. Go,
+Rust and C++ experiments are not needed for this Android development slice.
+Live search, multimodal ingestion, a durable automation worker and MCP invocation
+are tracked as missing/partial capabilities; routing, discovery and transcript
+extraction alone do not implement those complete workflows.
+
+## 7. Required next architecture work
+
+Follow F10–F42 to verify owner/vault lifecycle on devices, extend protected write
+coverage, and finish recovery/outbox behavior beyond the SQLite executor. Durable
+sync needs revisions and tombstones; Android voice/recording and alarm lifecycle
+need physical evidence. Grounded search/ingestion, evaluated model/memory behavior,
+a durable automation worker and a signed release remain open. No architecture
+diagram or source file substitutes for those gates.

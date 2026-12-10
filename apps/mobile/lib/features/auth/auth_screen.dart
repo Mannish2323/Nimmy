@@ -72,7 +72,7 @@ class _AuthScreenState extends State<AuthScreen> {
         if (mounted) {
           NimmySnackbar.showSuccess(
             context,
-            'Signed in successfully. Cloud sync is active.',
+            'Signed in. Cloud sync is paused; local storage is available.',
           );
           context.pop();
         }
@@ -187,8 +187,8 @@ class _AuthScreenState extends State<AuthScreen> {
               Center(
                 child: Text(
                   _isSignUp
-                      ? 'Create your account to enable end-to-end cloud sync'
-                      : 'Sign in to access your synchronized memories & tasks',
+                      ? 'Create an account for connected services. Data sync is paused.'
+                      : 'Sign in to connected services. Cloud sync is currently paused.',
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: NimmyColors.textSecondary,

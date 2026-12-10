@@ -162,7 +162,22 @@ class _RemindersScreenState extends State<RemindersScreen> {
       ),
     );
     if (confirmed != true || !mounted) return;
-    await context.read<NimmyController>().deleteReminder(reminder);
+    final result = await context.read<NimmyController>().deleteReminder(
+      reminder,
+    );
+    if (!mounted || result == null) return;
+    NimmySnackbar.show(
+      context,
+      message: [
+        result.message,
+        if (result.warning != null) result.warning!,
+      ].join(' '),
+      type: !result.success
+          ? SnackbarType.error
+          : result.warning != null
+          ? SnackbarType.warning
+          : SnackbarType.success,
+    );
   }
 
   Future<void> _reschedule(NimmyReminder reminder) async {
@@ -201,13 +216,23 @@ class _RemindersScreenState extends State<RemindersScreen> {
       return;
     }
 
-    await context.read<NimmyController>().rescheduleReminder(reminder, newDateTime);
-    if (mounted) {
-      NimmySnackbar.showSuccess(
-        context,
-        'Reminder rescheduled to ${DateFormat('MMM d, h:mm a').format(newDateTime)}',
-      );
-    }
+    final result = await context.read<NimmyController>().rescheduleReminder(
+      reminder,
+      newDateTime,
+    );
+    if (!mounted || result == null) return;
+    NimmySnackbar.show(
+      context,
+      message: [
+        result.message,
+        if (result.warning != null) result.warning!,
+      ].join(' '),
+      type: !result.success
+          ? SnackbarType.error
+          : result.warning != null
+          ? SnackbarType.warning
+          : SnackbarType.success,
+    );
   }
 }
 
@@ -317,7 +342,11 @@ class _ReminderCard extends StatelessWidget {
                 value: 'delete',
                 child: Row(
                   children: [
-                    Icon(Icons.delete_outline_rounded, size: 18, color: NimmyColors.red),
+                    Icon(
+                      Icons.delete_outline_rounded,
+                      size: 18,
+                      color: NimmyColors.red,
+                    ),
                     SizedBox(width: 8),
                     Text('Delete', style: TextStyle(color: NimmyColors.red)),
                   ],

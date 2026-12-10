@@ -29,4 +29,5 @@ async def handle_chat(
         user_id=auth.user_id,
         tz_name=request.timezone or "Asia/Kolkata",
         source=request.source or "text",
+        auth=auth,
     )

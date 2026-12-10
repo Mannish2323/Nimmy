@@ -1,112 +1,201 @@
-# Nimmy Voice
+# Nimmy voice and Hydro Bubble
 
-Status: `IN_PROGRESS` (Phase 6). Two transports exist; neither is certified on a
-physical device.
+Status: `IN_PROGRESS` (Phase 6). This describes the primary Flutter app. The
+separate `apps/android-native` experiment does not supply capabilities to this
+runtime. Current checks and remaining gates belong in the [integration evidence](evidence/2026-12-10-master-build.md)
+and [orb/quick-sheet evidence](evidence/2026-12-10-microdroplet-orb.md).
+Implementation and host tests do not certify physical microphone behavior,
+provider quality, wake accuracy, latency or battery use.
 
-## 1. Transport selection
+## Default setup and transport selection
 
-| Build flag | Transport | STT | TTS |
-|-----------|-----------|-----|-----|
-| `NIMMY_VOICE_TRANSPORT=device` (default) | On-device | `speech_to_text` (OS/on-device) | Android `TextToSpeech` via `NimmyNativeBridge` |
-| `NIMMY_VOICE_TRANSPORT=livekit` | LiveKit Cloud room | LiveKit Inference STT | LiveKit Inference TTS |
+A normal build uses device speech and has **no AI backend URL by default**.
+`AppConfig.fromEnvironment()` defaults `NIMMY_VOICE_TRANSPORT` to `device` and
+`NIMMY_AI_BASE_URL` to the empty string. Bootstrap creates no AI API client when
+the URL is empty; supported local commands use the parser and controlled tools.
+A general cloud answer requires an explicitly configured service.
 
-Both transports implement the same `VoiceGateway` interface, so `VoiceScreen`,
-the intent parser, confirmation sheet, and `ToolRegistry` are unchanged.
+| Selection | Recognition | Speech output | Requirements |
+| --- | --- | --- | --- |
+| `device` (default) | `speech_to_text`, using the installed Android recognizer | Android `TextToSpeech` through `NimmyNativeBridge` | Mic permission and installed speech/language support |
+| `livekit`, or an explicitly opened cloud voice route | LiveKit room and configured STT provider | LiveKit agent/provider TTS | AI brain URL, authorized token issuance, LiveKit credentials and running worker |
 
-## 2. LiveKit architecture
+“Device” identifies the gateway, not a guarantee of offline recognition.
+`VoiceService.startCommandCapture` defaults `onDevice` to false; engine behavior
+and offline language availability require checks on the intended phone. Device
+English selects `en_IN`; Hindi/Hinglish select `hi_IN`. Device voice volume and
+response-speech enablement are applied before speech. Cloud language and voice
+are server-managed, not changed by the device locale controls.
 
-```text
-Flutter VoiceScreen
-  ├─ PermissionService (microphone)
-  ├─ LiveKitVoiceService (VoiceGateway)
-  │    ├─ POST /api/v1/voice/token  (AI brain → short-lived, room-scoped token)
-  │    ├─ Room.connect(wss URL, token)
-  │    ├─ LocalParticipant.setMicrophoneEnabled(true)
-  │    └─ JSON on data topic `nimmy.voice`
-  │
-  └─ unchanged app pipeline:
-       transcript → NimmyIntentParser → ToolProposal → confirmation
-       → ToolRegistry → repository + audit → response text → TTS request
+Sources: [AppConfig](../apps/mobile/lib/core/config/app_config.dart),
+[bootstrap](../apps/mobile/lib/core/bootstrap/app_bootstrap.dart),
+[gateway factory](../apps/mobile/lib/services/voice/voice_gateway_factory.dart),
+[device gateway](../apps/mobile/lib/services/voice/voice_service.dart).
 
-LiveKit Cloud room
-  └─ voice-agent worker (`services/voice-agent`, dispatched as `nimmy-voice`)
-       ├─ Inference STT  → `transcript` packets
-       ├─ Inference TTS  ← `speak` packets (exact app-authored text)
-       └─ no LLM, no database, no tools, no audit writes
-```
+## Capture, review and cancellation
 
-### Why the agent has no LLM
+1. Unlock Nimmy and explicitly start the microphone in Voice or the floating
+   bubble's quick sheet. Typing uses the same controller/tool path.
+2. The surface requests mic permission and reserves the shared audio lease.
+   If wake detection may own audio, its native pause must acknowledge
+   `audioReleased=true` before capture begins. Another surface cannot acquire
+   that lease at the same time.
+3. Partial recognition updates editable text. A final transcript enters the
+   controller, which selects a response or a single pending `ToolProposal`.
+4. Review the exact action/arguments. Confirm, edit or cancel. Proposal identity
+   and session/interaction generations reject stale approvals and old async
+   results. Edited reminder data must be reviewed again.
+5. The controlled tool records the actual outcome. Spoken replies are optional.
+   Failed/stopped playback does not undo a saved action or justify rerunning an
+   already committed mutation.
 
-Nimmy already has one brain. A second conversational LLM inside the agent would
-create a parallel path that could answer or act without the confirmation gate.
-The agent is therefore a speech transport only. LiveKit Inference is used for
-the models named in `services/voice-agent/app/config.py`, but the agent never
-decides what to do.
+Local parser examples include `Remember that I prefer jasmine tea`, `Remind me
+in 10 minutes to stretch`, and `Schedule a meeting tomorrow at 5 PM`. These are
+reviewable examples, not unrestricted natural-language coverage. Check title,
+interpreted date/time, timezone, recipient or app. Missing/ambiguous details,
+unsupported recurrence and unavailable integrations must remain visible rather
+than being guessed as success.
 
-This also means the agent cannot mutate state: it has no Supabase key, no
-repository, and no `ToolRegistry`. `AGENTS.md` §9 is preserved.
+The visible review has an **explicit voice-approval microphone**. It listens
+only after that control is tapped. Its one-use session binds to the current
+proposal and owner. It accepts exact short decisions including `yes`, `confirm`,
+`haan`, `हाँ`, `no`, `nahi`, `नहीं` and `cancel`. `Yes but change the time` is not
+unconditional approval. Buttons remain available; editing/leaving review
+revokes the old voice approval. This is not an always-on yes/no channel or a
+universal voice-only dialog manager.
 
-## 3. Token issuance
+`stopListening()` finalizes recognition; `cancelListening()` discards capture.
+Explicit Cancel invalidates late transcripts. Capture startup is tracked so
+cancellation can wait for startup completion and then clean up before releasing
+the lease. Quick-sheet text remains usable while that cleanup waits. A cleanup
+failure retains the lease and reports a warning rather than opening a second
+microphone session. Stopping a committed action's spoken reply preserves its
+written result. With a remote transport, a successful stop call can mean the
+request was sent, not that remote playback acknowledged silence.
 
-`POST /api/v1/voice/token` in `services/ai-brain/app/routers/voice.py`.
+Sources: [controller](../apps/mobile/lib/core/state/nimmy_controller.dart),
+[Voice screen](../apps/mobile/lib/features/voice/voice_screen.dart),
+[quick sheet](../apps/mobile/lib/features/nimmy_orb/nimmy_hydro_bubble_overlay.dart),
+[approval control](../apps/mobile/lib/features/voice/voice_approval_control.dart),
+[approval policy](../apps/mobile/lib/services/voice/voice_approval_session.dart),
+[phrase parser](../apps/mobile/lib/services/voice/wake_phrase_parser.dart), and
+[shared coordinator](../apps/mobile/lib/services/voice/wake_word_service.dart).
 
-- LiveKit API secret stays server-side; the app receives only a signed token.
-- Each token grants exactly one room, one identity, and a TTL of 600 s by
-  default (`NIMMY_VOICE_TOKEN_TTL_SECONDS`, 60–3600).
-- The token embeds an explicit dispatch for the `nimmy-voice` agent.
-- Identities are opaque: `user-<supabase uuid>` or `local-<device id>`.
-- Authenticated requests are verified against Supabase Auth
-  (`${SUPABASE_URL}/auth/v1/user`); a client-supplied user id is never trusted.
-- Local-only installs require `NIMMY_VOICE_ALLOW_LOCAL=true` and a valid
-  `X-Nimmy-Device-Id` (8–40 chars, stored in Android Keystore-backed storage).
-  This flag must stay `false` in production.
-- Token minting is rate-limited in-process per identity
-  (`NIMMY_VOICE_TOKEN_RATE_LIMIT`, default 30/hour). Multi-instance deployments
-  must also enforce a shared edge limit.
+## Hydro Bubble and state feedback
 
-## 4. Data protocol (`nimmy.voice`)
+`NimmyOrbWidget` defaults to `NimmyOrbStyle.droplets`: a sphere of separate,
+translucent aqua droplets with transparent gaps and depth ordering. There is no
+filled membrane, compulsory face, hat or ornamental ring. Touch produces a
+bounded spring deformation and return. This is a visual particle renderer,
+not a scientific fluid solver.
 
-Authoritative implementations:
+| Existing state | Visible meaning |
+| --- | --- |
+| `idle` | Ready |
+| `wakeDetected` | Wake detected |
+| `listening` | Listening |
+| `transcribing` | Finishing transcript |
+| `understanding`, `thinking` | Thinking |
+| `confirming` | Review action |
+| `executing` | Completing action |
+| `success` | Action completed |
+| `speaking` | Speaking |
+| `error` | Needs attention |
+| `cancelled` | Cancelled |
+| `recording` | Recording |
+| `offline` | Offline |
 
-- `services/voice-agent/app/protocol.py`
-- `apps/mobile/lib/services/voice/voice_protocol.dart`
+These are caller-supplied rendering inputs, not evidence that every workflow
+implements a complete formal state machine. Studio uses local preview state;
+previewing listening or success does not alter the controller or start a mic.
 
-Client → agent:
+`audioLevel` is nullable. Voice and the quick sheet forward available recognizer
+callbacks through `SpeechLevelNormalizer`, which maps the observed range for
+that capture. These are relative samples, not calibrated decibels. No sample
+means activity animation; playback amplitude is not fabricated. The outer
+floating bubble has no shared meter and passes null. Continuous orb work pauses
+for reduced motion, battery-saver animation, disabled `TickerMode`, app
+backgrounding and disposal. No frame-rate, battery-saving or physical-phone
+smoothness claim follows from this implementation.
 
-| Type | Fields | Meaning |
-|------|--------|---------|
-| `capture.start` | `request_id` | Begin forwarding final/partial transcripts |
-| `capture.stop` | `request_id` | Stop forwarding |
-| `capture.cancel` | `request_id` | Drop the capture and any partial text |
-| `speak` | `request_id`, `text` (≤1200 chars) | Speak exactly this text |
-| `speak.stop` | `request_id` | Interrupt current speech |
-| `ping` | — | Liveness/round-trip check |
+The overlay owns gestures: tap opens the quick sheet, double tap opens Voice,
+long press opens Studio, and drag to the bin dismisses with a restore control.
+The renderer receives drag deformation without competing for the gesture.
+Size, tint, speed, breathing, touch following, haptics and optional edge snapping
+remain configurable. `companion` is a separate opt-in style preserving saved
+eyes, hats and expressions; character-only controls are hidden for droplets.
 
-Agent → client:
+Sources: [shared facade](../apps/mobile/lib/features/nimmy_orb/nimmy_orb_widget.dart),
+[renderer](../apps/mobile/lib/features/nimmy_orb/hydro_droplet_orb.dart),
+[motion](../apps/mobile/lib/features/nimmy_orb/hydro_droplet_motion.dart),
+[appearance configuration](../apps/mobile/lib/models/companion_config.dart),
+[Studio](../apps/mobile/lib/features/bubble_studio/bubble_studio_screen.dart), and
+[level normalizer](../apps/mobile/lib/services/voice/speech_level_normalizer.dart).
 
-| Type | Fields | Meaning |
-|------|--------|---------|
-| `transcript` | `request_id`, `text`, `final`, `language?` | STT output |
-| `speech.started` | `request_id` | TTS began |
-| `speech.done` | `request_id`, `status` | `completed`, `interrupted`, or `error` |
-| `state` | `value` | `listening`, `idle` |
-| `error` | `code`, `message`, `request_id?` | Protocol/provider/transport error |
+## Wake detection: explicit opt-in, missing model
 
-Guarantees enforced by the protocol layer and tests:
+`VoicePreferenceStore` stores consent per owner. Restoring a preference restores
+consent only; it does not automatically start recording at launch. Settings
+starts/stops detection through an explicit action. Failed startup or failed
+preference persistence leaves detection off. Enabled detection uses a visible
+microphone foreground-service notification; command capture and recording use
+the shared lease rather than competing with it.
 
-- version must be `1`;
-- request ids are 1–64 chars of `[A-Za-z0-9_-]`;
-- packets over 16 KiB, malformed UTF-8/JSON, empty text, and text over 1200
-  chars are rejected;
-- transcripts are truncated to 8000 chars;
-- unknown message types are rejected rather than guessed.
+The required classifier remains absent:
+`apps/mobile/android/app/src/main/assets/wakeword/nimmy.onnx`.
+The bridge reports `WAKE_ENGINE_UNAVAILABLE`; manual mic and text are available.
+Do not rename another phrase's model and call it Nimmy. A production classifier
+must be openWakeWord-compatible and evaluated for `Hey Nimmy` and `Nimmy`.
+Record provenance, license, SHA-256, training configuration, held-out recall and
+false activations, threshold and physical-device results before claiming
+hands-free detection works.
 
-The protocol carries no tool names, SQL, user identity assertions, or
-authorization claims.
+Sources: [model contract](../apps/mobile/android/app/src/main/assets/wakeword/README.md),
+[wake service](../apps/mobile/lib/services/voice/wake_word_service.dart),
+[consent store](../apps/mobile/lib/services/voice/voice_preference_store.dart).
 
-## 5. Configuration
+## Owner access, local vault and sync boundary
 
-Server (`services/voice-agent`, AI brain):
+Private UI starts locked and locks after backgrounding. Android 11+ uses
+biometric or device-credential verification; older supported versions use device
+credentials. A PIN, pattern or password is required. A cancelled or failed unlock
+keeps private content hidden. Owner changes invalidate outstanding work and close
+the old session. This is a UI/native-operation gate; the data key is not claimed
+to be cryptographically bound to a biometric prompt.
+
+Production bootstrap opens an encrypted, owner-scoped Hive repository, with key
+material in secure storage. Local and signed-in profiles use different
+namespaces. Legacy device-wide data belongs to the local profile; signing in
+does not upload or assign it to whichever cloud account appears. Key loss or
+migration conflicts surface rather than silently replacing the vault with an
+empty database.
+
+Repository cloud sync remains deliberately blocked until durable pending writes,
+conflict/version checks and deletion replay are implemented. Authentication does
+not enable that sync. This is not an all-network-off switch: explicitly
+configured AI calls, execution receipts, authentication and cloud voice have
+separate network paths.
+
+Sources: [owner lock](../apps/mobile/lib/services/auth/owner_lock_service.dart),
+[native verification](../apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/OwnerAccess.kt),
+[encrypted repository](../apps/mobile/lib/services/storage/hive_nimmy_repository.dart),
+[sync gate](../apps/mobile/lib/services/storage/cloud_sync_unavailable_exception.dart).
+
+## Optional LiveKit deployment
+
+Keep LiveKit keys server-side. The app requests a short-lived room-scoped token
+from `POST /api/v1/voice/token`, connects the room, and exchanges JSON on
+`nimmy.voice`. The worker in `services/voice-agent` performs STT/TTS only; it has
+no LLM, application database or tool authority. Transcripts enter the existing
+controlled action/review path.
+
+Tokens verify Supabase users when configured. Explicit local development mode
+requires `NIMMY_VOICE_ALLOW_LOCAL=true` and a device identifier; it is not a
+production authentication substitute. Default token TTL is 600 seconds (range
+60–3600), and the default in-process rate limit is 30 tokens/hour per identity.
+Multi-instance deployments need a shared edge limit.
+
+Server configuration:
 
 ```text
 LIVEKIT_URL
@@ -124,106 +213,48 @@ SUPABASE_URL
 SUPABASE_ANON_KEY
 ```
 
-Mobile (`--dart-define`):
+Mobile opt-in example:
 
-```text
-NIMMY_AI_BASE_URL=https://<ai-brain-host>
-NIMMY_VOICE_TRANSPORT=livekit
+```sh
+flutter run \
+  --dart-define=NIMMY_AI_BASE_URL=https://your-ai-brain.example \
+  --dart-define=NIMMY_VOICE_TRANSPORT=livekit
 ```
 
-No LiveKit secret is compiled into the app.
+These are setup examples, not evidence of a live provider session. Validate model
+availability, language quality and voice settings against the deployment's
+account. See the [voice-agent setup](../services/voice-agent/README.md).
 
-## 6. Local wake word (unchanged)
+### Protocol reference
 
-- The local Android wake-word service uses a visible microphone
-  foreground-service notification.
-- Wake events cross an EventChannel as metadata only.
-- A wake event pauses the detector, starts command capture, routes the
-  transcript through the existing intent → confirmation → controlled-tool path,
-  then resumes detection.
-- Text and manual microphone capture remain fallbacks.
-- The bridge reports `WAKE_ENGINE_UNAVAILABLE` when the app-specific classifier
-  is absent.
+Authoritative implementations: [Dart protocol](../apps/mobile/lib/services/voice/voice_protocol.dart)
+and [worker protocol](../services/voice-agent/app/protocol.py).
 
-`apps/mobile/android/app/src/main/assets/wakeword/nimmy.onnx` is still absent.
-It must be an openWakeWord-compatible classifier trained and evaluated for both
-`Hey Nimmy` and `Nimmy`.
+| Direction | Type | Main fields / meaning |
+| --- | --- | --- |
+| Client → agent | `capture.start` | `request_id`; start forwarding transcripts |
+| Client → agent | `capture.stop`, `capture.cancel` | `request_id`; finish or discard capture |
+| Client → agent | `speak` | `request_id`, exact app-authored text (≤1200 characters) |
+| Client → agent | `speak.stop`, `ping` | Stop speech / liveness check |
+| Agent → client | `transcript` | `request_id`, `text`, `final`, optional language |
+| Agent → client | `speech.started`, `speech.done` | Start, then completed/interrupted/error |
+| Agent → client | `state`, `error` | State or code/message/request identifier |
 
-## 7. Verification evidence
+Version is 1; request IDs use 1–64 characters from `[A-Za-z0-9_-]`. Malformed and
+oversized packets and unknown message types are rejected. The protocol carries
+no SQL, tool names or client-supplied authorization claims. Cancellation
+generations guard delayed connection results; real provider interruption and
+reconnection remain deployment/device acceptance gates.
 
-### Verified in this environment
+## Verification boundaries
 
-```text
-$ python -m compileall -q services/voice-agent/app services/ai-brain/app
-COMPILEALL_OK
+The workspace reset required source reconstruction; pre-reset test results are
+historical and cannot certify reconstructed files. Use the current integration
+and scoped evidence linked above for newly recorded commands/results. A host
+renderer PNG is not a physical-phone screenshot, and protocol/token unit tests
+are not live service tests.
 
-$ cd services/voice-agent && python -m pytest tests/ -v
-16 passed in 0.14s
-
-$ cd services/ai-brain && python -m pytest tests/test_voice_tokens.py -v
-5 passed (with livekit-api 2.0.1 installed)
-```
-
-The token test decodes the JWT and asserts room scope, `roomJoin`, subject
-identity, and presence of the `nimmy-voice` dispatch marker.
-
-Static API verification against the published `livekit-agents 1.8.13` wheel:
-
-- `AgentServer`, `AgentSession`, `Agent`, `inference.STT/TTS/TurnDetector`,
-  `TurnHandlingOptions`, `UserInputTranscribedEvent`, `ErrorEvent` all exported.
-- `AgentSession.start(agent, *, room=..., room_options=...)` signature matches.
-- `AgentSession.say(text, *, allow_interruptions=...)` and
-  `SpeechHandle.wait_for_playout()/interrupted` match.
-- `AgentSession` explicitly skips response generation when no LLM is set
-  (`agent_activity.py`: `elif self.llm is None: return`).
-- `LocalParticipant.publish_data(payload, *, reliable=..., topic=...)` and
-  `DataPacket.data/topic` match (`livekit 1.3.0`).
-- `JobContext.add_shutdown_callback` accepts a zero-arg coroutine.
-
-### Not verified
-
-- The agent worker has **not** been run. Installing `livekit-agents` in this
-  environment fails because PyAV requires system ffmpeg development libraries
-  that are not installed, and no LiveKit credentials are available.
-- The Flutter app was **not** analyzed, built, or run here: no Flutter/Dart SDK
-  in this environment.
-- No LiveKit Cloud room, token, session, transcript, or TTS playback has been
-  observed.
-- No physical Android device test.
-- Hindi/Hinglish quality with the default Inference STT/TTS models is
-  unmeasured. This matters because Nimmy must support English, Hindi, and
-  Hinglish; model choice may need to change after measurement.
-- Latency, battery, background/screen-off behavior, interruption handling, and
-  reconnect behavior are unmeasured.
-- No end-to-end test of `voice → intent → tool → confirmation → database →
-  audit → TTS` over LiveKit exists yet.
-
-## 8. Privacy and security boundary
-
-- Audio is published to the LiveKit room only while the user is capturing.
-- `SECURITY`/`ANDROID` permissions still gate microphone access in the app.
-- Transcripts are private user data. The agent logs only packet types, request
-  ids, and error classes — never transcript text.
-- The agent has no database, tool, repository, or audit authority.
-- A short TTL and per-identity rate limit bound token abuse. Token issuance
-  requires a verified Supabase user unless local mode is explicitly enabled.
-- LiveKit records participant identity and room name in its logs; Nimmy uses
-  opaque ids only and never emails or display names.
-
-## 9. Files
-
-- `apps/mobile/lib/services/voice/voice_protocol.dart`
-- `apps/mobile/lib/services/voice/voice_token_client.dart`
-- `apps/mobile/lib/services/voice/livekit_voice_service.dart`
-- `apps/mobile/lib/services/voice/voice_gateway_factory.dart`
-- `apps/mobile/lib/services/voice/voice_service.dart`
-- `apps/mobile/lib/core/config/app_config.dart`
-- `apps/mobile/lib/core/bootstrap/app_bootstrap.dart`
-- `apps/mobile/lib/features/voice/voice_screen.dart`
-- `apps/mobile/lib/main.dart`
-- `services/voice-agent/app/{agent,config,protocol}.py`
-- `services/voice-agent/tests/test_protocol.py`
-- `services/ai-brain/app/routers/voice.py`
-- `services/ai-brain/app/services/livekit_tokens.py`
-- `services/ai-brain/tests/test_voice_tokens.py`
-- `docker-compose.yml`, `.env.example`, `.github/workflows/ci.yml`
+Physical/live acceptance remains necessary for owner prompts, real account
+login/logout, microphone release, English/Hindi/Hinglish STT/TTS, wake accuracy,
+notification delivery, screen-off/killed-app behavior, LiveKit audio, and
+latency/CPU/GPU/battery. No such new hardware or account tests are claimed here.

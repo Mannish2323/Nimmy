@@ -1,29 +1,134 @@
 # Nimmy mobile
 
-Flutter Android-first client for the Nimmy MVP vertical slice.
+Primary Android-first Flutter client for the personal Nimmy assistant. This is
+the app under development; `apps/android-native` is a separate experiment and
+does not supply capabilities to this runtime.
 
-## Working MVP flow
+The current source has a local command/review/tool path, device voice transport,
+optional cloud voice, an encrypted owner-scoped local repository, and a default
+Hydro Bubble made from individual aqua droplets. The project is `IN_PROGRESS`;
+host tests or a built APK do not certify physical-device readiness. Exact current
+checks belong in the [integration evidence](../../docs/evidence/2026-12-10-master-build.md)
+and [orb/quick-sheet evidence](../../docs/evidence/2026-12-10-microdroplet-orb.md).
 
-- Open the Command Center and tap the Nimmy orb.
-- Speak or type a reminder or explicit `remember this` command.
-- Review the generated proposal.
-- Confirm or cancel it.
-- Inspect the persisted result in Reminders/Memory and Activity.
+## Run locally
 
-The app uses Hive locally by default. If `SUPABASE_URL` and
-`SUPABASE_ANON_KEY` are configured and a user is authenticated, the bootstrap
-adds an optional Supabase mirror. No cloud success is shown without a real
-authenticated session.
+Use the Flutter version pinned by the [primary Android workflow](../../.github/workflows/android-primary.yml),
+a Java 17 Android toolchain, and the platform/build tools selected by the
+checked-in Gradle configuration. The verification toolchain is Flutter 3.47.2 /
+Dart 3.13.2, and the current compile platform is Android 37.0. Inspect your own
+installation with `flutter doctor -v`.
 
-## Commands
+From `apps/mobile`, with Flutter on `PATH`:
 
-From this directory:
-
-```powershell
-..\..\flutter\bin\flutter.bat pub get
-..\..\flutter\bin\flutter.bat analyze
-..\..\flutter\bin\flutter.bat test
+```sh
+flutter --suppress-analytics pub get --enforce-lockfile
+flutter --suppress-analytics analyze --no-pub
+flutter --suppress-analytics test --no-pub
+flutter --suppress-analytics build apk --debug --no-pub
+flutter run
 ```
 
-The mobile app intentionally exposes `COMING SOON` states for features whose
-backend, permissions, and Android behavior are not implemented yet.
+For an SDK at the repository's `flutter/` directory, the existing PowerShell form
+is also valid:
+
+```powershell
+..\..\flutter\bin\flutter.bat pub get --enforce-lockfile
+..\..\flutter\bin\flutter.bat analyze --no-pub
+..\..\flutter\bin\flutter.bat test --no-pub
+```
+
+Use a device/emulator with a PIN, pattern or password configured. There is no
+developer unlock bypass. Do not clear data to bypass vault/key errors; those
+errors protect existing records.
+
+Release signing requires owner-controlled `NIMMY_KEYSTORE_PATH`,
+`NIMMY_KEYSTORE_PASSWORD`, `NIMMY_KEY_ALIAS` and `NIMMY_KEY_PASSWORD` environment
+values. A release deliberately fails when signing configuration is absent; it
+does not silently use the debug key. Keep signing material outside the repo.
+
+## First-use flow
+
+1. Unlock Nimmy using Android device credentials or a supported biometric.
+2. Open Voice, or tap the floating Hydro Bubble for its quick sheet.
+3. Type or explicitly start the mic. Parser examples include `Remember that I
+   prefer jasmine tea`, `Remind me in 10 minutes to stretch`, and `Schedule a
+   meeting tomorrow at 5 PM`.
+4. Review the proposed action and interpreted arguments. Confirm, edit or cancel.
+   The visible review also offers an explicit microphone for short `yes` / `no`
+   / `haan` / `nahi` decisions. It listens only after being tapped; replaced or
+   edited proposals do not inherit earlier approval.
+5. Inspect the persisted outcome and activity record. Saving a reminder and
+   scheduling its notification are different outcomes; inspect any scheduling
+   warning. Failed spoken replies do not undo saved records.
+
+Cancel discards capture and rejects late recognition. Pending startup/cleanup
+keeps the audio lease reserved. Text remains a fallback; a failed cleanup is
+reported rather than opening another microphone session. See the [voice guide](../../docs/VOICE.md).
+
+## Voice and network configuration
+
+Default `NIMMY_VOICE_TRANSPORT=device` uses the installed Android recognizer
+through `speech_to_text` and native TextToSpeech. **No AI backend URL is
+configured by default.** Supported local commands need no AI server. Device
+recognition does not guarantee offline speech: engine, locale support and
+network behavior require a phone test.
+
+| Compile-time define | Default / meaning |
+| --- | --- |
+| `NIMMY_TIMEZONE` | `Asia/Kolkata` |
+| `NIMMY_AI_BASE_URL` | Empty; configure explicitly for the AI API |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | Empty; optional account authentication |
+| `NIMMY_VOICE_TRANSPORT` | `device`; `livekit` needs deployed cloud services |
+
+Pass optional values using `--dart-define=NAME=value`. A repository `.env` is not
+automatically loaded into `AppConfig`. Never compile LiveKit secrets,
+service-role keys, provider secrets or signing passwords into the app. Server
+setup is retained in the [voice guide](../../docs/VOICE.md) and
+[voice-agent README](../../services/voice-agent/README.md). Setup flags do not
+prove live provider, login or language-quality results.
+
+## Hydro Bubble and Studio
+
+Default `droplets` style is a translucent sphere of separate water droplets with
+transparent gaps, depth and touch spring-back. Voice and the quick sheet use
+available sound-level callbacks normalized relative to that capture. Without a
+sample, animation indicates activity only. Playback amplitude is not invented;
+the outer bubble has no shared meter feed.
+
+Tap for the quick sheet, double tap for Voice, long press for Studio, or drag to
+the bin and use Restore. Studio previews are visual only and do not alter live
+command state or open a microphone. Size, tint, speed, breathing, touch following,
+haptics and optional edge snapping remain configurable. `companion` explicitly
+opts into saved eyes/hats/expressions; these controls are hidden for droplets.
+Reduced motion, battery-saver animation, disabled tickers and app backgrounding
+pause continuous orb work. No phone smoothness, frame-rate or power measurement
+is implied.
+
+## Private data and wake consent
+
+Private content is hidden at process start and after backgrounding. Android 11+
+uses biometric/device-credential verification; earlier supported versions use
+device credentials. This gate does not claim the database key is biometric-bound.
+
+Encrypted Hive boxes use separate owner namespaces with secure-storage keys.
+Legacy device data stays with the local profile; signing in does not assign or
+upload it to a cloud account. Session changes invalidate old work and reopen the
+correct vault. Key loss or migration conflicts surface rather than creating an
+empty replacement vault.
+
+**Cloud repository sync is deliberately blocked** until durable pending writes,
+conflict/version checks and deletion replay exist. Authentication does not turn
+it on. Configured AI calls, execution receipts, authentication and cloud voice
+can still use the network; this gate is not an all-traffic offline switch.
+
+Wake detection requires explicit Settings opt-in, persisted per owner. Restoring
+consent does not auto-start capture. The required
+`android/app/src/main/assets/wakeword/nimmy.onnx` classifier remains missing, so
+hands-free Nimmy detection is unavailable; manual mic/text remain usable. See
+the [model contract](android/app/src/main/assets/wakeword/README.md).
+
+After workspace recovery the reconstructed source needs fresh checks; earlier
+results are not carried forward. No physical wake, live login, microphone,
+notification-delivery, battery or production-release verification is claimed by
+this README. Consult current evidence before distributing a build.

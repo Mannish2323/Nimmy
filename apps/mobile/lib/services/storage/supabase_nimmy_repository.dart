@@ -179,10 +179,7 @@ class SupabaseNimmyRepository implements NimmyRepository {
   // Memories
   @override
   Future<List<NimmyMemory>> listMemories({String query = ''}) async {
-    var builder = _client
-        .from('memories')
-        .select()
-        .eq('user_id', profileId);
+    var builder = _client.from('memories').select().eq('user_id', profileId);
     if (query.trim().isNotEmpty) {
       builder = builder.ilike('content', '%${query.trim()}%');
     }
@@ -228,11 +225,11 @@ class SupabaseNimmyRepository implements NimmyRepository {
 
   // Tasks
   @override
-  Future<List<NimmyTask>> listTasks({String? projectId, TaskStatus? status}) async {
-    var builder = _client
-        .from('tasks')
-        .select()
-        .eq('user_id', profileId);
+  Future<List<NimmyTask>> listTasks({
+    String? projectId,
+    TaskStatus? status,
+  }) async {
+    var builder = _client.from('tasks').select().eq('user_id', profileId);
     if (projectId != null) {
       builder = builder.eq('project_id', projectId);
     }
@@ -291,11 +288,7 @@ class SupabaseNimmyRepository implements NimmyRepository {
 
   @override
   Future<void> deleteTask(String id) async {
-    await _client
-        .from('tasks')
-        .delete()
-        .eq('id', id)
-        .eq('user_id', profileId);
+    await _client.from('tasks').delete().eq('id', id).eq('user_id', profileId);
   }
 
   // Projects
@@ -345,25 +338,34 @@ class SupabaseNimmyRepository implements NimmyRepository {
         .eq('user_id', profileId);
   }
 
-  // Goals (synced via user-scoped storage)
+  // No cloud goal/habit schema or CRUD contract has been implemented. Returning
+  // empty results or successful writes here would falsely report synchronization.
   @override
-  Future<List<NimmyGoal>> listGoals() async => const [];
+  Future<List<NimmyGoal>> listGoals() async => _unsupportedCollection('goals');
 
   @override
-  Future<void> saveGoal(NimmyGoal goal) async {}
+  Future<void> saveGoal(NimmyGoal goal) async =>
+      _unsupportedCollection('goals');
 
   @override
-  Future<void> deleteGoal(String id) async {}
-
-  // Habits (synced via user-scoped storage)
-  @override
-  Future<List<NimmyHabit>> listHabits() async => const [];
+  Future<void> deleteGoal(String id) async => _unsupportedCollection('goals');
 
   @override
-  Future<void> saveHabit(NimmyHabit habit) async {}
+  Future<List<NimmyHabit>> listHabits() async =>
+      _unsupportedCollection('habits');
 
   @override
-  Future<void> deleteHabit(String id) async {}
+  Future<void> saveHabit(NimmyHabit habit) async =>
+      _unsupportedCollection('habits');
+
+  @override
+  Future<void> deleteHabit(String id) async => _unsupportedCollection('habits');
+
+  Never _unsupportedCollection(String collection) {
+    throw UnsupportedError(
+      'Cloud $collection storage is not implemented. Use local storage.',
+    );
+  }
 
   // Audit
   @override
@@ -554,9 +556,13 @@ class SupabaseNimmyRepository implements NimmyRepository {
       taskId: row['task_id'] as String?,
       title: row['title'] as String,
       description: row['description'] as String?,
-      eventType: _eventTypeFromDatabase(row['event_type'] as String? ?? 'personal'),
+      eventType: _eventTypeFromDatabase(
+        row['event_type'] as String? ?? 'personal',
+      ),
       startTime: DateTime.parse(row['start_time'] as String),
-      endTime: row['end_time'] != null ? DateTime.parse(row['end_time'] as String) : null,
+      endTime: row['end_time'] != null
+          ? DateTime.parse(row['end_time'] as String)
+          : null,
       isAllDay: row['all_day'] as bool? ?? false,
       location: row['location'] as String?,
       colorHex: row['color'] as String?,

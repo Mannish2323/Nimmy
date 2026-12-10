@@ -224,9 +224,9 @@ class AuthService extends ChangeNotifier {
       throw StateError('Must be authenticated to delete an account.');
     }
 
-    NimmyLogger.warn('User initiated account deletion', category: LogCategory.security);
-    // Real account deletion will clean up user-scoped data through Supabase cascade
-    await signOut();
+    // Signing out does not delete an account or its cloud data. Keep this
+    // boundary explicit until a verified server-side deletion flow exists.
+    throw UnsupportedError('Account deletion is not available in this version.');
   }
 
   void _setAuthenticatedUser(User user) {

@@ -18,6 +18,8 @@ from ..services.livekit_tokens import (
     build_voice_token,
 )
 
+from ..services.auth_guard import AuthContext, enforce_owner_policy
+
 router = APIRouter()
 
 _rate_limiter = TokenRateLimiter(limit=settings.NIMMY_VOICE_TOKEN_RATE_LIMIT)
@@ -134,6 +136,10 @@ async def create_voice_token(request: Request) -> VoiceTokenResponse:
         )
 
     user_id = await _resolve_supabase_user(request)
+    enforce_owner_policy(AuthContext(
+        user_id=user_id or "local-voice", is_authenticated=user_id is not None,
+        auth_mode="supabase" if user_id else "local",
+    ))
 
     if user_id is None and not settings.NIMMY_VOICE_ALLOW_LOCAL:
         raise HTTPException(

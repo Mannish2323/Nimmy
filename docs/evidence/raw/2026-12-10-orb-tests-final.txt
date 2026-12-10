@@ -1,0 +1,19 @@
+00:00 +0: loading /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart
+00:00 +0: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: Hydro Bubble Physics clampHydroBubblePosition keeps bubble inside viewport bounds
+00:00 +1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: Hydro Bubble Physics snapHydroBubbleToEdge snaps horizontally to closer screen edge
+00:00 +2: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: Hydro Bubble Physics computeHydroBinProximity detects capture zone and scales bin
+00:00 +3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: Hydro Bubble Physics shatter particles burst and fade cleanly over steps
+00:00 +4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: NimmyHydroBubbleOverlay Widget opens quick assistant sheet, confirms a real proposal, and supports bin dismiss/restore
+00:00 +5: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: NimmyHydroBubbleOverlay Widget opens quick assistant sheet, confirms a real proposal, and supports bin dismiss/restore
+00:00 +6: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: NimmyHydroBubbleOverlay Widget opens quick assistant sheet, confirms a real proposal, and supports bin dismiss/restore
+00:01 +7: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: NimmyHydroBubbleOverlay Widget opens quick assistant sheet, confirms a real proposal, and supports bin dismiss/restore
+00:01 +7: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen SettingsScreen displays appearance, animation and behavior
+[2026-12-10T04:44:05.512985Z] [INFO] [security] Initializing AuthService...
+[2026-12-10T04:44:05.514894Z] [INFO] [security] Supabase not configured; running in local auth mode.
+00:01 +8: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: NimmyHydroBubbleOverlay Widget opens quick assistant sheet, confirms a real proposal, and supports bin dismiss/restore
+[2026-12-10T04:44:06.759669Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":34}
+[2026-12-10T04:44:07.377716Z] [INFO] [tool] Executing confirmed proposal: save_memory
+[2026-12-10T04:44:07.392076Z] [INFO] [tool] Tool execution finished: success=true | context: {"tool":"save_memory","success":true,"message":"Done. I saved that to your memory."}
+00:04 +9: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: Orb animation lifecycle system reduced motion stops scheduled work and can resume animation
+00:04 +10: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: Orb animation lifecycle battery-saver changes pause and resume orb scheduling
+00:04 +11: All tests passed!

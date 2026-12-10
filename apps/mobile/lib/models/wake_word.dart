@@ -87,8 +87,7 @@ class WakeWordCapabilities {
       phrases: (map['phrases'] as List? ?? const ['Hey Nimmy', 'Nimmy'])
           .map((item) => item.toString())
           .toList(growable: false),
-      requiresVisibleNotification:
-          map['requiresVisibleNotification'] != false,
+      requiresVisibleNotification: map['requiresVisibleNotification'] != false,
       canAutoStartAfterBoot: map['canAutoStartAfterBoot'] == true,
     );
   }
@@ -150,6 +149,7 @@ class WakeWordOperationResult {
     this.errorCode,
     this.message,
     this.recovery,
+    this.audioReleased = false,
   });
 
   final bool success;
@@ -157,6 +157,7 @@ class WakeWordOperationResult {
   final String? errorCode;
   final String? message;
   final String? recovery;
+  final bool audioReleased;
 
   factory WakeWordOperationResult.fromMap(Map<Object?, Object?> map) {
     return WakeWordOperationResult(
@@ -167,6 +168,7 @@ class WakeWordOperationResult {
       errorCode: map['errorCode']?.toString(),
       message: map['message']?.toString(),
       recovery: map['recovery']?.toString(),
+      audioReleased: map['audioReleased'] == true,
     );
   }
 }

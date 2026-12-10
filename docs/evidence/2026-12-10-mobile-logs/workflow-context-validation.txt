@@ -1,0 +1,42 @@
+COMMAND: python - <<'PY'
+from pathlib import Path
+import copy, os, subprocess, tempfile, yaml
+repo = Path('/workspace/scratch/b6f25eda1b28/nimmy-development')
+before = yaml.safe_load((repo.parent / '.verification-primary/android-primary-before-context-fix.yml').read_text())
+after = yaml.safe_load((repo / '.github/workflows/android-primary.yml').read_text())
+expected = copy.deepcopy(before)
+del expected['jobs']['mobile']['env']['NIMMY_LOG_DIR']
+del expected['jobs']['mobile']['env']['GRADLE_USER_HOME']
+initializer = after['jobs']['mobile']['steps'][1]
+assert initializer['name'] == 'Initialize runner directories'
+expected['jobs']['mobile']['steps'].insert(1, initializer)
+assert expected == after
+print('YAML parse: PASS')
+print('Semantic diff: only two job-env removals and runtime initializer added')
+count = 0
+for step in after['jobs']['mobile']['steps']:
+    if 'run' in step:
+        result = subprocess.run(['bash', '-n'], input=step['run'], text=True, capture_output=True)
+        assert result.returncode == 0, (step['name'], result.stderr)
+        count += 1
+print(f'Bash syntax: PASS ({count} run blocks)')
+with tempfile.TemporaryDirectory(prefix='nimmy workflow check ') as tmp:
+    runner_temp = Path(tmp) / 'runner temp'
+    env_file = Path(tmp) / 'github env'
+    env = dict(os.environ, RUNNER_TEMP=str(runner_temp), GITHUB_ENV=str(env_file))
+    result = subprocess.run(['bash', '--noprofile', '--norc', '-e', '-o', 'pipefail', '-c', initializer['run']], env=env, text=True, capture_output=True)
+    assert result.returncode == 0, result.stderr
+    values = dict(line.split('=', 1) for line in env_file.read_text().splitlines())
+    assert values == {'NIMMY_LOG_DIR': str(runner_temp / 'nimmy-primary-logs'), 'GRADLE_USER_HOME': str(runner_temp / 'nimmy-gradle')}
+print('Runtime initializer: PASS (both GITHUB_ENV values, including paths containing spaces)')
+print('No Flutter, Gradle, network, or device commands executed by this check')
+PY
+CWD: /workspace/scratch/b6f25eda1b28/nimmy-development
+
+OUTPUT:
+YAML parse: PASS
+Semantic diff: only two job-env removals and runtime initializer added
+Bash syntax: PASS (7 run blocks)
+Runtime initializer: PASS (both GITHUB_ENV values, including paths containing spaces)
+No Flutter, Gradle, network, or device commands executed by this check
+EXIT_CODE=0

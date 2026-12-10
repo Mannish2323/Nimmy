@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nimmy/core/state/companion_settings_controller.dart';
 import 'package:nimmy/core/state/nimmy_controller.dart';
@@ -6,6 +7,7 @@ import 'package:nimmy/core/theme/jadugar_theme.dart';
 import 'package:nimmy/features/bubble_studio/bubble_studio_screen.dart';
 import 'package:nimmy/features/settings/settings_screen.dart';
 import 'package:nimmy/models/companion_config.dart';
+import 'package:nimmy/models/nimmy_state.dart';
 import 'package:nimmy/services/ai/intent_parser.dart';
 import 'package:nimmy/services/auth/auth_service.dart';
 import 'package:nimmy/services/notifications/notification_service.dart';
@@ -29,11 +31,33 @@ Future<NimmyController> _makeController() async {
   return controller;
 }
 
+Widget _reduceMotion(BuildContext context, Widget? child) => MediaQuery(
+  data: MediaQuery.of(context).copyWith(disableAnimations: true),
+  child: child!,
+);
+
 void main() {
+  final binding = TestWidgetsFlutterBinding.ensureInitialized();
+  const bridge = MethodChannel('ai.nimmy.nimmy/bridge');
+  setUp(() {
+    binding.defaultBinaryMessenger.setMockMethodCallHandler(bridge, (
+      call,
+    ) async {
+      if (call.method == 'canDrawOverlays' ||
+          call.method == 'isFloatingBubbleRunning') {
+        return false; // Explicit unavailable-native fixture for this widget test.
+      }
+      throw MissingPluginException('Unexpected bridge method: ${call.method}');
+    });
+  });
+  tearDown(() {
+    binding.defaultBinaryMessenger.setMockMethodCallHandler(bridge, null);
+  });
   group('NimmyCompanionConfig & Controller', () {
     test('clamps bounds and preserves fields through JSON round-trip', () {
       const base = NimmyCompanionConfig();
       final modified = base.copyWith(
+        orbStyle: NimmyOrbStyle.companion,
         theme: SlimeTheme.purpleMagic,
         hat: SlimeHat.crown,
         eyeStyle: SlimeEyeStyle.chibi,
@@ -47,12 +71,27 @@ void main() {
       expect(modified.animationSpeed, 1.8);
 
       final restored = NimmyCompanionConfig.fromJson(modified.toJson());
+      expect(restored.orbStyle, NimmyOrbStyle.companion);
       expect(restored.theme, SlimeTheme.purpleMagic);
       expect(restored.hat, SlimeHat.crown);
       expect(restored.eyeStyle, SlimeEyeStyle.chibi);
       expect(restored.language, NimmyLanguage.hinglish);
       expect(restored.sleepModeEnabled, isTrue);
     });
+
+    test(
+      'missing or unknown style selects droplets without deleting accessories',
+      () {
+        expect(const NimmyCompanionConfig().orbStyle, NimmyOrbStyle.droplets);
+        final old = NimmyCompanionConfig.fromJson({'hat': 'crown'});
+        expect(old.orbStyle, NimmyOrbStyle.droplets);
+        expect(old.hat, SlimeHat.crown);
+        expect(
+          NimmyCompanionConfig.fromJson({'orbStyle': 'future'}).orbStyle,
+          NimmyOrbStyle.droplets,
+        );
+      },
+    );
 
     test('persists and reloads state via store', () async {
       final store = InMemoryCompanionConfigStore();
@@ -73,39 +112,66 @@ void main() {
   });
 
   group('BubbleStudioScreen & SettingsScreen', () {
-    testWidgets('Bubble Studio switches theme and wizard hat cleanly', (tester) async {
-      final nimmy = await _makeController();
-      final companion = CompanionSettingsController(
-        store: InMemoryCompanionConfigStore(),
-      );
-      await companion.initialize();
+    testWidgets(
+      'Bubble Studio switches theme and hat and persists selections',
+      (tester) async {
+        final nimmy = await _makeController();
+        final store = InMemoryCompanionConfigStore();
+        final companion = CompanionSettingsController(store: store);
+        await companion.initialize();
+        addTearDown(nimmy.dispose);
+        addTearDown(companion.dispose);
 
-      await tester.pumpWidget(
-        MultiProvider(
-          providers: [
-            ChangeNotifierProvider<NimmyController>.value(value: nimmy),
-            ChangeNotifierProvider<CompanionSettingsController>.value(
-              value: companion,
+        await tester.pumpWidget(
+          MultiProvider(
+            providers: [
+              ChangeNotifierProvider<NimmyController>.value(value: nimmy),
+              ChangeNotifierProvider<CompanionSettingsController>.value(
+                value: companion,
+              ),
+            ],
+            child: MaterialApp(
+              theme: JadugarTheme.magicalTheme,
+              builder: _reduceMotion,
+              home: const BubbleStudioScreen(),
             ),
-          ],
-          child: MaterialApp(
-            theme: JadugarTheme.magicalTheme,
-            home: const BubbleStudioScreen(),
           ),
-        ),
-      );
-      await tester.pump();
+        );
+        await tester.pump();
 
-      await tester.tap(find.text('Purple Magic'));
-      await tester.pump();
-      expect(companion.config.theme, SlimeTheme.purpleMagic);
+        await tester.tap(find.text('Listening'));
+        await tester.pump();
+        expect(nimmy.orbState, NimmyOrbState.idle);
+        expect(find.text('Microphone off'), findsOneWidget);
+        await tester.ensureVisible(find.text('Purple Magic'));
+        await tester.pump();
+        await tester.tap(find.text('Purple Magic'));
+        await tester.pump();
+        expect(companion.config.theme, SlimeTheme.purpleMagic);
 
-      await tester.tap(find.text('Royal Crown'));
-      await tester.pump();
-      expect(companion.config.hat, SlimeHat.crown);
-    });
+        await tester.ensureVisible(find.text('Character'));
+        await tester.pump();
+        await tester.tap(find.text('Character'));
+        await tester.pump();
+        expect(companion.config.orbStyle, NimmyOrbStyle.companion);
+        await tester.ensureVisible(find.text('Royal Crown'));
+        await tester.pump();
+        await tester.tap(find.text('Royal Crown'));
+        await tester.pump();
+        expect(companion.config.hat, SlimeHat.crown);
+        await tester.pumpWidget(const SizedBox.shrink());
+        final reloaded = CompanionSettingsController(store: store);
+        await reloaded.initialize();
+        expect(reloaded.config.orbStyle, NimmyOrbStyle.companion);
+        expect(reloaded.config.theme, SlimeTheme.purpleMagic);
+        expect(reloaded.config.hat, SlimeHat.crown);
+        reloaded.dispose();
+      },
+    );
 
-    testWidgets('SettingsScreen displays all 10 categories cleanly', (tester) async {
+    testWidgets('SettingsScreen displays appearance, animation and behavior', (
+      tester,
+    ) async {
       final nimmy = await _makeController();
       final auth = AuthService(client: null);
       await auth.initialize();
@@ -125,15 +191,21 @@ void main() {
           ],
           child: MaterialApp(
             theme: JadugarTheme.magicalTheme,
+            builder: _reduceMotion,
             home: const SettingsScreen(),
           ),
         ),
       );
       await tester.pump();
 
-      expect(find.text('1. APPEARANCE'), findsOneWidget);
-      expect(find.text('2. ANIMATION'), findsOneWidget);
-      expect(find.text('3. BEHAVIOR'), findsOneWidget);
+      for (final title in ['1. APPEARANCE', '2. ANIMATION', '3. BEHAVIOR']) {
+        await tester.scrollUntilVisible(find.text(title), 300);
+        expect(find.text(title), findsOneWidget);
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+      nimmy.dispose();
+      auth.dispose();
+      companion.dispose();
     });
   });
 }

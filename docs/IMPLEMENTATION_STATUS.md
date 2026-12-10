@@ -1,9 +1,61 @@
 # NIMMY — Implementation Status
 
-> Last updated: 2026-12-04 (OpenJarvis Capabilities Integrated into `services/ai-brain`)
+> Last updated: 2026-12-10 (master-prompt build, recovered implementation and current verification gates)
 > Rule: Use exact states only — `NOT_STARTED`, `IN_PROGRESS`, `BLOCKED`, `VERIFIED`, `COMPLETE`
 
-## Evidence log
+## Current development review
+
+This slice builds on `93388452ceaa732f7ea7c925dc0b203982d68a14` on
+`codex/nimmy-foundation-roadmap`. An environment reset required source recovery;
+pre-reset results do not certify the reconstructed files. The
+[current master-build evidence](evidence/2026-12-10-master-build.md) is the
+current verification index, including exact software results and gates still
+open. See also the [feature checklist](FEATURE_CHECKLIST.md),
+[development roadmap](DEVELOPMENT_ROADMAP.md), [API contracts](API.md),
+[controlled tools](AI_TOOLS.md) and
+[fresh backend/web recovery evidence](evidence/2026-12-10-action-runtime.md).
+The [foundation report](evidence/2026-12-10-foundation.md) remains dated history.
+
+- API authentication fails closed by default. Local development namespaces
+  require an explicit opt-in and are not owner identity. An optional server
+  allowlist restricts verified owner subjects; client context cannot supply
+  authorization, available tools or approval tokens to the runtime policy.
+- Mobile bootstrap selects an encrypted Hive namespace for the current owner,
+  using a key held through secure storage. Legacy device data stays with the
+  local profile. Missing keys or failed migration block startup instead of
+  creating an empty replacement vault. The Android device-credential gate and
+  owner-session invalidation are reconstructed source contracts; device unlock,
+  interruption, key-loss, migration and account-switch guarantees must be
+  assessed against the current evidence and physical-device matrix.
+- AI mutations use an owner-bound proposal with canonical argument hash,
+  expiry and one-use approval token. Backend execution validates the stored
+  action and target version. SQLite business mutation, final audit and durable
+  result share a transaction; exact retries return the recorded outcome. This
+  guarantee is limited to that executor and database, and does not encompass
+  direct CRUD routes or external Android effects.
+- Mobile mutations execute in the owner-local registry after review. The client
+  may then report a success receipt to the authenticated backend. That endpoint
+  records a client report only: it never repeats the business action or
+  synchronizes the underlying task, memory or reminder. Receipt delivery failure
+  is separate from the local result, and there is no durable receipt outbox.
+- Cloud repository sync remains disabled. Cloud-only records are not fetched;
+  local changes and deletions are not synchronized. Configured AI calls can
+  still transmit selected context, while web/backend-approved actions can create
+  separate server records. Cloud goals/habits remain explicitly unsupported.
+- Voice and orb recovery includes owner-session cancellation, bounded proposal
+  review, explicit spoken approval handling, lifecycle cleanup and microdroplet
+  UI work. Their source and current host checks are tracked in the master-build
+  report. This does not establish live microphone/TTS behavior, wake detection,
+  sustained background execution or measured animation/battery performance.
+- Notification results distinguish a saved record from native scheduling
+  acceptance. Cancellation failures preserve the local record; audit failures
+  retain the actual business result with a warning. Recurrence currently has
+  a one-shot scheduling limitation. Fresh recovered test status is recorded in
+  the [notification evidence](evidence/2026-12-10-notification-outcomes.md).
+- No phase is `COMPLETE`. Historical counts below do not establish the current
+  build, Android behavior, live provider integration or data security.
+
+## Historical evidence log
 
 | Date | Event |
 |------|-------|
@@ -24,32 +76,52 @@
 
 | Phase | Name | Status | Blocker / Notes |
 |-------|------|--------|-----------------|
-| 0 | Foundation + Architecture | IN_PROGRESS | Software foundation built; Flutter SDK absent on Termux host; physical Android verification pending |
-| 1 | Design System + App Shell | IN_PROGRESS | Fixed `jadugar_theme.dart` & `app_shell.dart` regressions; Flutter test rerun & physical device verification pending |
-| 2 | Authentication + User + Security | IN_PROGRESS | Mobile `AuthService` + `ai-brain` `auth_guard.py` (Bearer JWT/Supabase + isolated `X-Nimmy-Device-Id`, negative security tests passing); live remote Supabase RLS pending `.env` credentials |
-| 3 | Tasks + Projects + Goals + Habits | IN_PROGRESS | Mobile & `ai-brain` `/api/v1/tasks` + controlled tools implemented; `SupabaseNimmyRepository` still lacks cloud `goals`/`habits` tables & sync |
-| 4 | Calendar + Reminders + Scheduling | IN_PROGRESS | `ToolRegistry` + `ai-brain` scheduler/calendar tools implemented; physical Android alarm delivery pending device test |
-| 5 | AI Brain + Tool System | IN_PROGRESS | Local-first `OllamaEngine`/`OpenAICompatEngine` + Gemini function calling, multilingual NLU, controlled `ToolProposal`/`ToolEngine`, complexity router, `43/43` pytest passing; live Gemini/Ollama & Flutter test rerun pending |
-| 6 | Voice + STT + TTS + Nimmy Orb | IN_PROGRESS | Fixed `voice_screen.dart` compile errors; LiveKit protocol (`16/16`) & token (`5/5`) tests passing; `wakeword/nimmy.onnx` absent; physical Android mic/TTS verification pending |
-| 7 | Memory + Learning + Corrections | IN_PROGRESS | SQLite FTS5 + RRF hybrid `memory_vault.py`, document chunking, versioned evolution, `correction_engine.py`, and trace telemetry passing backend tests; live Supabase pgvector pending |
-| 7B | Correction Engine | IN_PROGRESS | Multi-turn correction & candidate promotion (`>= 2`) persisted per user and tested in `test_cognitive_os.py` |
-| 8 | Recording + Transcription + AI Summary | IN_PROGRESS | `recording_processor.py` + `POST /api/v1/intelligence/recording/extract-candidates` + 7-day true DB expiry purge tested; Android `AudioRecordingDaemon.kt` remains a stub |
-| 8B | 7-Day Retention | IN_PROGRESS | Backend true deletion `purge_expired_recordings` verified in pytest; Android audio file retention pending native daemon |
-| 9 | "What Happened?" + Timeline | IN_PROGRESS | Real persisted `WhatHappenedEngine` (zero fake events) wired into `/chat`, `/dashboard`, and `ai-brain`; mobile dedicated timeline screen pending |
-| 9B | Universal Search | IN_PROGRESS | SQLite FTS5 + RRF hybrid memory, trace FTS5 & task search verified in `ai-brain`; cross-entity mobile UI pending |
-| 10 | Automation Engine | IN_PROGRESS | Backend `AutomationEngine` (`interval`/`once`/`daily_time`), TOML skill loader, SSRF-guarded HTTP MCP discovery, and Web HUD `AutomationsHudPanel` wired behind `ToolEngine` confirmation gates; mobile automation builder UI pending |
-| 11 | Messaging + App Launcher + Integrations | IN_PROGRESS | `launch_app` tool + confirmation gate implemented on mobile/backend; messaging integrations not yet started |
-| 12 | Offline-first + Sync + Conflict Resolution | IN_PROGRESS | `OfflineFirstNimmyRepository` & `ConflictResolver` implemented; multi-device reconnect test pending |
-| 13 | Analytics + Daily Briefing + Focus | IN_PROGRESS | `plan_day`, `daily_briefing`, and `/api/v1/intelligence/traces/stats` grounded in real DB state and rendered in Web HUD Telemetry tab; mobile charts pending |
-| 14 | Web Control Center | IN_PROGRESS | JARVIS HUD `/dashboard` (`NimmyOrb3D` HUD mode, 3-layer `AudioVisualizerHUD`, 6-color HSL theme, 15fps Power Save, mobile toolbar, FTS5 search, Phase 10 Automations/Skills/MCP) + `/chat`, `/library`, `/tools` verified (`tsc`, `9/9` node tests, `eslint`, `next build` 10/10) |
-| 15 | Security + Privacy + Data Controls | IN_PROGRESS | Auth guard, Secret/PII/Injection scanners, SSRF guard, `/api/v1/*` token-bucket rate limiter, and user isolation tests passing; live Supabase RLS tests pending |
-| 16 | Performance + Native Optimization | NOT_STARTED | Pending Phase 17 benchmarks |
-| 17 | Testing + Real Device QA | NOT_STARTED | Pending Flutter SDK & physical Android device matrix |
-| 18 | Production Hardening + Release | NOT_STARTED | Pending Phase 17 |
+| 0 | Foundation + Architecture | IN_PROGRESS | Recovered source and current local/CI gates are tracked in the master-build evidence. Pre-reset build/test results are historical; physical and release gates remain separate. |
+| 1 | Design System + App Shell | IN_PROGRESS | Existing shell retained; microdroplet orb and interaction recovery are part of this slice. Current software evidence, physical accessibility and measured performance remain separate gates. |
+| 2 | Authentication + User + Security | IN_PROGRESS | API auth is required by default, with optional verified-owner allowlist. Device-credential gate, per-owner encrypted vault and fail-closed migration source exist. Physical owner lifecycle, secure-key recovery and live Supabase RLS still require verification. |
+| 3 | Tasks + Projects + Goals + Habits | IN_PROGRESS | Owner-local productivity source and typed action mapping exist. Cloud goals/habits are explicitly unsupported; safe cloud schema/sync and device workflows remain open. |
+| 4 | Calendar + Reminders + Scheduling | IN_PROGRESS | Registry outcomes distinguish local persistence, native acceptance and audit warnings. Recurrence schedules one occurrence; reboot reconciliation, exact/inexact policy and physical delivery/cancellation remain open. |
+| 5 | AI Brain + Tool System | IN_PROGRESS | Trusted runtime context, bound proposal lifecycle, target-version checks and atomic SQLite execution/result/audit are reconstructed and covered by fresh backend tests. Direct CRUD is not wholly approval-gated; live provider validation and deprecated-default migration remain open. |
+| 6 | Voice + STT + TTS + Nimmy Orb | IN_PROGRESS | Recovered voice/session/review controls and microdroplet interaction source exist; current host results are in master-build evidence. Custom `nimmy.onnx` is absent; real wake, microphone, interruption, TTS and background device matrix remain open. |
+| 7 | Memory + Learning + Corrections | IN_PROGRESS | FTS5/RRF retrieval and corrections exist. Explicit tool saves no longer silently merge similar memories; retrieval evaluation, comprehensive provenance/conflict review and cloud vector parity remain open. |
+| 7B | Correction Engine | IN_PROGRESS | Pending action correction produces a new bound review. Committed/expired actions require clarification or a new targeted proposal. Existing feedback/candidate persistence has backend tests; end-to-end owner/device correction behavior remains open. |
+| 8 | Recording + Transcription + AI Summary | IN_PROGRESS | Foreground Android recorder source exists. Actual audio-to-text processing, reviewed outputs and supported screen-off/interruption lifecycle remain incomplete or unverified. |
+| 8B | 7-Day Retention | IN_PROGRESS | Backend database retention has dated test evidence; actual audio-file deletion, restart cleanup and device retention behavior need verification. |
+| 9 | "What Happened?" + Timeline | IN_PROGRESS | Persisted `WhatHappenedEngine` is wired into web/backend paths. A dedicated mobile timeline and current end-to-end data coverage remain open. |
+| 9B | Universal Search | IN_PROGRESS | Backend SQLite FTS5/RRF memory, trace and task search have software coverage. Cross-entity mobile UI and retrieval-quality evaluation remain open; local retrieval is not current-web search. |
+| 10 | Automation Engine | IN_PROGRESS | Manual `run_due`, TOML previews and MCP discovery exist. Mutation-producing rules yield bounded review and defer while another review is live. No durable autonomous worker or MCP `tools/call` execution is implemented. |
+| 11 | Messaging + App Launcher + Integrations | IN_PROGRESS | Device app-launch path exists; the backend explicitly rejects device-only launch execution. Package visibility, physical behavior and supported messaging integrations remain open. |
+| 12 | Offline-first + Sync + Conflict Resolution | IN_PROGRESS | Per-owner local vault retained; unsafe cloud sync remains disabled. Local-success receipts do not synchronize business records. Durable outbox, revisions, tombstones, conflict handling and actual reconnect demonstration remain incomplete. |
+| 13 | Analytics + Daily Briefing + Focus | IN_PROGRESS | Database-based planning, briefing and trace statistics exist in the backend/web HUD. Mobile charts and current end-to-end behavior remain open. |
+| 14 | Web Control Center | IN_PROGRESS | Existing HUD/chat/library/tools retained. Updated callers send canonical hashes and follow approve/token/execute, with retry binding and fresh helper tests. Current TypeScript/lint/production build results must come from master-build/CI evidence; the device-header client is not production web login. |
+| 15 | Security + Privacy + Data Controls | IN_PROGRESS | Default auth, owner allowlist, encrypted owner vault, bound actions, MCP policy and sanitized provider logs exist. Direct-write coverage, DNS connection race, physical owner lifecycle, live RLS, export/deletion and secure recovery remain release gates. |
+| 16 | Performance + Native Optimization | NOT_STARTED | No target-device startup, latency, animation, thermal or battery benchmark has established performance. |
+| 17 | Testing + Real Device QA | IN_PROGRESS | Current recovered-source software/CI results are recorded separately from historical runs. The physical Android matrix and live-service evidence remain open. |
+| 18 | Production Hardening + Release | NOT_STARTED | Requires current software/CI gates, physical/live-service verification and an explicit signing/release/distribution plan. A debug artifact is not a signed release. |
 
-## Immediate blocking gaps (must fix before advancing)
+## Immediate blocking gaps
 
-1. Flutter SDK unavailable on Termux host — run `flutter analyze` and `flutter test` on a Flutter-equipped environment to verify Dart edits (`voice_screen.dart`, `nimmy_controller.dart`, `api_client.dart`, `confirmation_sheet.dart`, `jadugar_theme.dart`, `app_shell.dart`).
-2. Physical Android device run verification (notifications, microphone, wake-word, TTS, offline sync).
-3. `wakeword/nimmy.onnx` absent — local wake detector cannot start until the classifier asset is supplied.
-4. `.env` lacks `GEMINI_API_KEY`, `SUPABASE_URL`, and `SUPABASE_ANON_KEY` for live cloud AI & Supabase RLS verification.
+1. Finish and inspect current recovered-source analyzer, tests, Android build and
+   CI gates in the [master-build evidence](evidence/2026-12-10-master-build.md).
+   A workflow file or a pre-reset result is not evidence for the current source.
+2. Record the physical Android matrix: device unlock/background lock, account
+   switch, encrypted-vault migration/key loss, wake, STT/TTS, interruption,
+   notification delivery/cancellation, recorder lifecycle and accessibility.
+   Measure frame timing and battery behavior before claiming performance.
+3. Supply and evaluate the custom `wakeword/nimmy.onnx` classifier with held-out
+   examples. Opt-in/foreground-service code does not prove wake detection.
+4. Keep cloud sync disabled until durable outbox, revision/deletion/conflict
+   handling, owner-isolation and actual offline-edit/reconnect evidence exist.
+   A client success receipt neither synchronizes a record nor proves an OS effect.
+5. Close the remaining authorization/lifecycle scope: direct CRUD and other
+   writes are not universally protected by the proposal ledger; mobile storage,
+   Android effects and local audit cannot share the backend SQLite transaction.
+   Account deletion/export and recovery need explicit supported workflows.
+6. Validate live authenticated providers and Supabase RLS with an isolated test
+   deployment. The configured Gemini default is deprecated; no untested model
+   migration or fallback should be represented as a working live provider.
+7. Add a durable automation worker only with restart/retry/approval evidence;
+   manual `run_due` and MCP discovery do not provide autonomous tool execution.
+8. Complete release signing, packaging and distribution decisions after the
+   software, device, privacy and live-service gates. Do not treat a debug build
+   as a production-ready personal assistant.

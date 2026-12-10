@@ -1,0 +1,13 @@
+CWD: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile
+COMMAND: /workspace/scratch/b6f25eda1b28/.verification-primary/flutter/bin/flutter --suppress-analytics test --no-pub --reporter expanded /workspace/scratch/b6f25eda1b28/.verification-primary/render_reconstructed_voice_test.dart
+CI=true BOT=true
+
+00:00 +0: loading /workspace/scratch/b6f25eda1b28/.verification-primary/render_reconstructed_voice_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: temporary capture of production idle voice and droplet widgets
+ACTUAL_FLUTTER_PREVIEW /workspace/scratch/b6f25eda1b28/.verification-primary/actual-flutter-previews/nimmy-voice-idle-actual.png 860x1864
+ACTUAL_FLUTTER_PREVIEW /workspace/scratch/b6f25eda1b28/.verification-primary/actual-flutter-previews/nimmy-droplet-idle-actual.png 1200x1200
+00:01 +1: (tearDownAll)
+00:01 +1: All tests passed!
+
+EXIT_CODE: 0

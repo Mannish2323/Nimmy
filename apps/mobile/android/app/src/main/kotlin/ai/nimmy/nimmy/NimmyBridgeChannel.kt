@@ -10,6 +10,8 @@ import android.net.Uri
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Handler
+import android.os.Bundle
+import android.os.ResultReceiver
 import android.os.Looper
 import android.provider.Settings
 import android.speech.tts.TextToSpeech
@@ -36,6 +38,7 @@ class NimmyBridgeChannel(private val context: Context) :
     private var textToSpeech: TextToSpeech? = null
     private var pendingSpeechResult: MethodChannel.Result? = null
     private var pendingSpeechId: String? = null
+    private var speechGeneration: Long = 0
     private val wakeEventListener: (Map<String, Any?>) -> Unit = { event ->
         mainHandler.post { eventSink?.success(event) }
     }
@@ -44,10 +47,11 @@ class NimmyBridgeChannel(private val context: Context) :
         const val CHANNEL_NAME = "ai.nimmy.nimmy/bridge"
         const val EVENT_CHANNEL_NAME = "ai.nimmy.nimmy/wake_events"
 
-        fun register(messenger: BinaryMessenger, context: Context) {
+        fun register(messenger: BinaryMessenger, context: Context): NimmyBridgeChannel {
             val handler = NimmyBridgeChannel(context.applicationContext)
             MethodChannel(messenger, CHANNEL_NAME).setMethodCallHandler(handler)
             EventChannel(messenger, EVENT_CHANNEL_NAME).setStreamHandler(handler)
+            return handler
         }
     }
 
@@ -62,6 +66,9 @@ class NimmyBridgeChannel(private val context: Context) :
     }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
+        if (call.method in setOf("launchApp", "speak", "scheduleAlarm", "cancelAlarm", "startWakeWordDetection") && !OwnerAccessRuntime.unlocked) {
+            result.error("OWNER_LOCKED", "Unlock Nimmy before this action.", null); return
+        }
         when (call.method) {
             "getDeviceInfo" -> getDeviceInfo(result)
             "launchApp" -> launchApp(call, result)
@@ -70,6 +77,11 @@ class NimmyBridgeChannel(private val context: Context) :
             "stopSpeaking" -> stopSpeaking(result)
             "scheduleAlarm" -> scheduleAlarm(call, result)
             "cancelAlarm" -> cancelAlarm(call, result)
+            "setReminderAlertsEnabled" -> {
+                val enabled = call.argument<Boolean>("enabled")
+                if (enabled == null) result.error("INVALID_ARGUMENT", "enabled is required", null)
+                else result.success(context.getSharedPreferences("nimmy_notification_preferences", Context.MODE_PRIVATE).edit().putBoolean("alerts_enabled", enabled).commit())
+            }
             "getWakeWordCapabilities", "getWakeWordStatus" ->
                 result.success(wakeWordCapabilities())
             "startWakeWordDetection" -> startWakeWordDetection(call, result)
@@ -152,9 +164,11 @@ class NimmyBridgeChannel(private val context: Context) :
 
         val threshold = (call.argument<Number>("threshold")?.toFloat() ?: 0.50f)
             .coerceIn(0.05f, 0.95f)
+        val generation = WakeWordRuntime.requestStart()
         val serviceIntent = Intent(context, NimmyForegroundService::class.java).apply {
             action = NimmyForegroundService.ACTION_START
             putExtra(NimmyForegroundService.EXTRA_THRESHOLD, threshold)
+            putExtra(NimmyForegroundService.EXTRA_GENERATION, generation)
         }
         try {
             ContextCompat.startForegroundService(context, serviceIntent)
@@ -166,6 +180,7 @@ class NimmyBridgeChannel(private val context: Context) :
                 )
             )
         } catch (error: Throwable) {
+            WakeWordRuntime.startDispatchFailed(generation)
             WakeWordRuntime.publishError(
                 "BACKGROUND_RESTRICTION",
                 "Android prevented the microphone service from starting.",
@@ -182,29 +197,68 @@ class NimmyBridgeChannel(private val context: Context) :
     }
 
     private fun stopWakeWordDetection(result: MethodChannel.Result) {
-        val stopped = context.stopService(Intent(context, NimmyForegroundService::class.java))
-        WakeWordRuntime.updateStatus(
-            WakeWordRuntime.STATUS_STOPPED,
-            running = false,
-            reason = "user_stopped"
-        )
-        result.success(mapOf("success" to true, "wasRunning" to stopped, "status" to "stopped"))
+        requestWakePause("user_stopped", result, stopping = true) {
+            val stopped = context.stopService(Intent(context, NimmyForegroundService::class.java))
+            WakeWordRuntime.updateStatus(WakeWordRuntime.STATUS_STOPPED, running = false, reason = "user_stopped")
+            mapOf("success" to true, "wasRunning" to stopped, "status" to "stopped", "audioReleased" to true)
+        }
     }
 
     private fun pauseWakeWordDetection(call: MethodCall, result: MethodChannel.Result) {
-        if (!WakeWordRuntime.serviceRunning) {
-            result.success(operationFailure("SERVICE_NOT_RUNNING", "Wake detection is not active.", "Enable wake detection first."))
+        requestWakePause(call.argument<String>("reason") ?: "voice_pipeline", result)
+    }
+
+    private fun requestWakePause(
+        reason: String,
+        result: MethodChannel.Result,
+        stopping: Boolean = false,
+        afterRelease: (() -> Map<String, Any?>)? = null
+    ) {
+        // Revoke queued starts/resumes before observing runtime state. A service
+        // dispatch is pending even before Android calls onStartCommand().
+        val generation = WakeWordRuntime.requestPause(stopping)
+        var completed = false
+        fun finish(value: Map<String, Any?>) {
+            if (!completed) { completed = true; result.success(value) }
+        }
+        fun released() {
+            if (completed) return
+            val current = WakeWordRuntime.runCurrent(generation) {
+                if (!WakeWordRuntime.audioReleased) {
+                    finish(operationFailure("AUDIO_NOT_RELEASED", "Audio release has not completed.", "Retry after wake detection stops."))
+                } else {
+                    finish(afterRelease?.invoke() ?: mapOf("success" to true, "status" to "paused", "audioReleased" to true))
+                }
+            }
+            if (!current) finish(operationFailure("WAKE_OPERATION_SUPERSEDED", "A newer wake operation replaced this pause.", "Retry the audio handoff."))
+        }
+        if (!WakeWordRuntime.serviceRunning && !WakeWordRuntime.startPending) {
+            released()
             return
         }
-        val intent = Intent(context, NimmyForegroundService::class.java).apply {
-            action = NimmyForegroundService.ACTION_PAUSE
-            putExtra(
-                NimmyForegroundService.EXTRA_REASON,
-                call.argument<String>("reason") ?: "voice_pipeline"
-            )
+        val timeout = Runnable {
+            finish(operationFailure("AUDIO_RELEASE_TIMEOUT", "Wake audio release was not acknowledged.", "Retry or turn off wake detection."))
         }
-        context.startService(intent)
-        result.success(mapOf("success" to true, "status" to "pausing"))
+        val receiver = object : ResultReceiver(mainHandler) {
+            override fun onReceiveResult(code: Int, data: Bundle?) {
+                if (completed) return
+                mainHandler.removeCallbacks(timeout)
+                if (code == 0 && data?.getBoolean("audioReleased") == true) released()
+                else finish(operationFailure("AUDIO_NOT_RELEASED", "Wake audio cleanup did not finish.", "Retry when audio is released."))
+            }
+        }
+        mainHandler.postDelayed(timeout, 3000)
+        try {
+            context.startService(Intent(context, NimmyForegroundService::class.java).apply {
+                action = NimmyForegroundService.ACTION_PAUSE
+                putExtra(NimmyForegroundService.EXTRA_REASON, reason)
+                putExtra(NimmyForegroundService.EXTRA_GENERATION, generation)
+                putExtra(NimmyForegroundService.EXTRA_PAUSE_RECEIVER, receiver)
+            })
+        } catch (_: Exception) {
+            mainHandler.removeCallbacks(timeout)
+            finish(operationFailure("AUDIO_PAUSE_FAILED", "Wake audio pause failed.", "Retry from the app."))
+        }
     }
 
     private fun resumeWakeWordDetection(result: MethodChannel.Result) {
@@ -212,11 +266,16 @@ class NimmyBridgeChannel(private val context: Context) :
             result.success(operationFailure("SERVICE_NOT_RUNNING", "Wake detection is not active.", "Enable wake detection first."))
             return
         }
-        val intent = Intent(context, NimmyForegroundService::class.java).apply {
-            action = NimmyForegroundService.ACTION_RESUME
+        val generation = WakeWordRuntime.requestResume()
+        try {
+            context.startService(Intent(context, NimmyForegroundService::class.java).apply {
+                action = NimmyForegroundService.ACTION_RESUME
+                putExtra(NimmyForegroundService.EXTRA_GENERATION, generation)
+            })
+            result.success(mapOf("success" to true, "status" to "resuming"))
+        } catch (_: Exception) {
+            result.success(operationFailure("WAKE_RESUME_FAILED", "Wake detection could not resume.", "Retry from the app."))
         }
-        context.startService(intent)
-        result.success(mapOf("success" to true, "status" to "resuming"))
     }
 
     private fun operationFailure(
@@ -233,89 +292,68 @@ class NimmyBridgeChannel(private val context: Context) :
 
     private fun speak(call: MethodCall, result: MethodChannel.Result) {
         val text = call.argument<String>("text")?.trim()
-        if (text.isNullOrEmpty()) {
-            result.error("INVALID_ARGUMENT", "text is required", null)
-            return
+        val locale = call.argument<String>("localeId") ?: "en-IN"
+        val volume = call.argument<Number>("volume")?.toFloat() ?: 1f
+        if (text.isNullOrEmpty() || locale !in setOf("en-IN", "hi-IN") || !volume.isFinite() || volume !in 0f..1f) {
+            result.error("INVALID_ARGUMENT", "Valid text, localeId and volume are required.", null); return
         }
-
+        val generation = ++speechGeneration
         val existing = textToSpeech
-        if (existing != null) {
-            speakWith(existing, text, result)
-            return
-        }
-
+        if (existing != null) { speakWith(existing, text, result, locale, volume, generation); return }
         textToSpeech = TextToSpeech(context) { status ->
-            if (status == TextToSpeech.SUCCESS) {
+            mainHandler.post {
+                if (generation != speechGeneration || !OwnerAccessRuntime.unlocked) { result.success(false); return@post }
                 val ready = textToSpeech
-                if (ready == null) {
-                    result.error("TTS_UNAVAILABLE", "Text-to-speech engine is unavailable.", null)
-                } else {
-                    speakWith(ready, text, result)
-                }
-            } else {
-                textToSpeech = null
-                result.error("TTS_UNAVAILABLE", "Text-to-speech engine failed to initialize.", null)
+                if (status == TextToSpeech.SUCCESS && ready != null) speakWith(ready, text, result, locale, volume, generation)
+                else { textToSpeech = null; result.error("TTS_UNAVAILABLE", "Text-to-speech engine failed to initialize.", null) }
             }
         }
     }
-
-    private fun speakWith(engine: TextToSpeech, text: String, result: MethodChannel.Result) {
-        finishPendingSpeech(success = false)
-        engine.stop()
-        val languageStatus = engine.setLanguage(Locale("en", "IN"))
-        if (languageStatus == TextToSpeech.LANG_MISSING_DATA ||
-            languageStatus == TextToSpeech.LANG_NOT_SUPPORTED
-        ) {
-            result.error("TTS_LANGUAGE_UNAVAILABLE", "The configured speech language is unavailable.", null)
-            return
+    private fun speakWith(engine: TextToSpeech, text: String, result: MethodChannel.Result, locale: String, volume: Float, generation: Long) {
+        if (generation != speechGeneration || !OwnerAccessRuntime.unlocked) { result.success(false); return }
+        finishPendingSpeech(false); engine.stop()
+        val languageStatus = engine.setLanguage(Locale.forLanguageTag(locale))
+        if (languageStatus == TextToSpeech.LANG_MISSING_DATA || languageStatus == TextToSpeech.LANG_NOT_SUPPORTED) {
+            result.error("TTS_LANGUAGE_UNAVAILABLE", "The configured speech language is unavailable.", null); return
         }
-
         val utteranceId = "nimmy-${UUID.randomUUID()}"
-        pendingSpeechResult = result
-        pendingSpeechId = utteranceId
-        engine.setSpeechRate(0.92f)
+        pendingSpeechResult = result; pendingSpeechId = utteranceId; engine.setSpeechRate(0.92f)
         engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(id: String?) = Unit
-
-            override fun onDone(id: String?) {
-                if (id == utteranceId) finishPendingSpeech(success = true)
-            }
-
+            override fun onDone(id: String?) { mainHandler.post { if (id == pendingSpeechId && id == utteranceId) finishPendingSpeech(true) } }
             @Deprecated("Deprecated in Java")
-            override fun onError(id: String?) {
-                if (id == utteranceId) finishPendingSpeech(success = false, errorCode = "TTS_FAILED")
-            }
-
-            override fun onError(id: String?, errorCode: Int) {
-                if (id == utteranceId) finishPendingSpeech(success = false, errorCode = "TTS_FAILED")
-            }
+            override fun onError(id: String?) { mainHandler.post { if (id == pendingSpeechId && id == utteranceId) finishPendingSpeech(false, "TTS_FAILED") } }
+            override fun onError(id: String?, errorCode: Int) { onError(id) }
         })
-        val speakStatus = engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, utteranceId)
-        if (speakStatus == TextToSpeech.ERROR) {
-            finishPendingSpeech(success = false, errorCode = "TTS_FAILED")
-        }
+        val params = Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volume) }
+        if (engine.speak(text, TextToSpeech.QUEUE_FLUSH, params, utteranceId) == TextToSpeech.ERROR) finishPendingSpeech(false, "TTS_FAILED")
     }
-
     private fun finishPendingSpeech(success: Boolean, errorCode: String? = null) {
         val pending = pendingSpeechResult ?: return
-        pendingSpeechResult = null
-        pendingSpeechId = null
+        pendingSpeechResult = null; pendingSpeechId = null
         mainHandler.post {
-            if (errorCode == null) {
-                pending.success(success)
-            } else {
-                pending.error(errorCode, "Text-to-speech did not complete.", null)
-            }
+            if (errorCode == null) pending.success(success) else pending.error(errorCode, "Text-to-speech did not complete.", null)
         }
     }
-
     private fun stopSpeaking(result: MethodChannel.Result) {
-        textToSpeech?.stop()
-        finishPendingSpeech(success = false)
-        result.success(true)
+        ++speechGeneration
+        val status = textToSpeech?.stop() ?: TextToSpeech.SUCCESS
+        // On ERROR the original utterance may still be playing. Keep its
+        // completion pending so Dart cannot free the audio lease prematurely.
+        if (status != TextToSpeech.ERROR) finishPendingSpeech(false)
+        result.success(status != TextToSpeech.ERROR)
     }
+    fun stopPrivateAudio() {
+        ++speechGeneration; textToSpeech?.stop(); textToSpeech?.shutdown(); textToSpeech = null; finishPendingSpeech(false)
+    }
+    fun dispose() { stopPrivateAudio(); WakeWordRuntime.unsubscribe(wakeEventListener); eventSink = null }
 
     private fun scheduleAlarm(call: MethodCall, result: MethodChannel.Result) {
+        val alerts = context.getSharedPreferences("nimmy_notification_preferences", Context.MODE_PRIVATE).getBoolean("alerts_enabled", true)
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+        if (!alerts || !hasNotificationPermission() || !manager.areNotificationsEnabled()) {
+            result.success(mapOf("scheduled" to false, "reason" to "notifications_disabled")); return
+        }
         val title = call.argument<String>("title")?.trim()
         val body = call.argument<String>("body")?.trim()
         val triggerAtMillis = call.argument<Number>("triggerAtMillis")?.toLong()

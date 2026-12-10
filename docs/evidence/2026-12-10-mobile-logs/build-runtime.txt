@@ -1,0 +1,4 @@
+Actual Gradle daemon runtime (only non-secret fields extracted):
+Log: daemon-66.out.log
+javaHome: /workspace/scratch/b6f25eda1b28/.verification-primary/jdk17
+javaVersion: 17

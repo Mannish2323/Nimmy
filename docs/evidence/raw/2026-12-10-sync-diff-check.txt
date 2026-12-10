@@ -1,0 +1,3 @@
+$ git diff --check -- apps/mobile/lib/services/storage apps/mobile/lib/features/notes/notes_screen.dart apps/mobile/lib/features/nimmy_orb/nimmy_hydro_bubble_overlay.dart
+
+EXIT_CODE: 0

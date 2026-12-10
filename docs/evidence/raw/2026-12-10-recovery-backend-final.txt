@@ -1,0 +1,21 @@
+Command: /workspace/scratch/b6f25eda1b28/.verification-primary/backend/venv/bin/python -m pytest tests -q
+........................................................................ [ 45%]
+........................................................................ [ 91%]
+.............                                                            [100%]
+=============================== warnings summary ===============================
+../../../.verification-primary/backend/venv/lib/python3.12/site-packages/starlette/testclient.py:40
+  /workspace/scratch/b6f25eda1b28/.verification-primary/backend/venv/lib/python3.12/site-packages/starlette/testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+tests/test_ai_brain.py::TestAIBrainSubsystems::test_conflict_resolver_evolve_memory
+  /workspace/scratch/b6f25eda1b28/nimmy-development/services/ai-brain/tests/test_ai_brain.py:125: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    created_at=datetime.utcnow().isoformat(),
+
+tests/test_ai_brain.py::TestAIBrainSubsystems::test_conflict_resolver_instruction_overrides_memory
+  /workspace/scratch/b6f25eda1b28/nimmy-development/services/ai-brain/tests/test_ai_brain.py:105: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    created_at=datetime.utcnow().isoformat(),
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+157 passed, 3 warnings in 2.59s
+
+Exit code: 0

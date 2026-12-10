@@ -7,10 +7,31 @@ class NimmyNativeBridge {
 
   /// Speak through Android's visible system TTS engine. The call is best
   /// effort; the text response remains the source of truth if TTS is absent.
-  static Future<bool> speak(String text) async {
+  static Future<bool> speak(
+    String text, {
+    String localeId = 'en-IN',
+    double volume = 0.85,
+  }) async {
     try {
-      final result = await _channel.invokeMethod<bool>('speak', {'text': text});
+      final result = await _channel.invokeMethod<bool>('speak', {
+        'text': text,
+        'localeId': localeId,
+        'volume': volume.clamp(0.0, 1.0),
+      });
       return result ?? false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  static Future<bool> setReminderAlertsEnabled(bool enabled) async {
+    try {
+      return await _channel.invokeMethod<bool>('setReminderAlertsEnabled', {
+            'enabled': enabled,
+          }) ??
+          false;
     } on PlatformException {
       return false;
     } on MissingPluginException {

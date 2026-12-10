@@ -1,0 +1,5 @@
+WORKING_DIRECTORY=/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile
+$ /workspace/scratch/b6f25eda1b28/.verification-primary/flutter/bin/flutter --suppress-analytics build apk --debug --no-pub
+
+[Verification operator note, not Gradle output]
+Stopped this cache-warming run with Ctrl-C (command-session exit130) after discovering the host runtime lacked javac. The official Gradle distribution and Maven artifacts downloaded through the existing environment proxy. Restarted with verified Temurin17 JDK; this run is not a completed APK result.

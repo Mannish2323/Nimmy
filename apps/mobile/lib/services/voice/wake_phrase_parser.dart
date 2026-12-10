@@ -38,6 +38,12 @@ class WakePhraseParser {
       'okay',
       'ok',
       'haan',
+      'haan kar do',
+      'haan karo',
+      'kar do',
+      'हाँ',
+      'हां',
+      'हाँ कर दो',
       'ha',
     }.contains(normalized);
   }
@@ -52,13 +58,17 @@ class WakePhraseParser {
       'never mind',
       'nevermind',
       'nahi',
+      'nahi cancel',
+      'नहीं',
+      'नही',
+      'रद्द',
     }.contains(normalized);
   }
 
   String _normalize(String value) {
     return stripLeadingWakePhrase(value)
         .toLowerCase()
-        .replaceAll(RegExp(r"[^a-z0-9\s']"), ' ')
+        .replaceAll(RegExp(r"[^a-z0-9\u0900-\u097f\s']"), ' ')
         .replaceAll(RegExp(r'\s+'), ' ')
         .trim();
   }

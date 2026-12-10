@@ -1,0 +1,157 @@
+Source commit: 6b1d788fc61dfadbe6552ec74fdee4aa8afbe8f0
+Workflow: 48503124693 attempt 2
+Job: 149003971214
+Actual GitHub job log excerpts:
+
+2026-12-10T08:21:45.3285696Z No issues found! (ran in 11.1s)
+2026-12-10T08:22:18.7824286Z 00:22 +260: All tests passed!
+
+2026-12-10T08:22:18.8264155Z ##[group]Run flutter --suppress-analytics build apk --debug --no-pub \
+2026-12-10T08:22:18.8264542Z [36;1mflutter --suppress-analytics build apk --debug --no-pub \[0m
+2026-12-10T08:22:18.8264832Z [36;1m  2>&1 | tee "$NIMMY_LOG_DIR/build-debug.log"[0m
+2026-12-10T08:22:18.8265112Z [36;1mtest -s build/app/outputs/flutter-apk/app-debug.apk[0m
+2026-12-10T08:22:18.8292762Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-10T08:22:18.8293019Z env:
+2026-12-10T08:22:18.8293166Z   CI: true
+2026-12-10T08:22:18.8293317Z   NIMMY_FLUTTER_VERSION: 3.47.2
+2026-12-10T08:22:18.8293551Z   NIMMY_FLUTTER_COMMIT: d3b14c876900e553bc736ca19295fc09e3853e8e
+2026-12-10T08:22:18.8293845Z   NIMMY_LOG_DIR: /home/runner/work/_temp/nimmy-primary-logs
+2026-12-10T08:22:18.8294121Z   GRADLE_USER_HOME: /home/runner/work/_temp/nimmy-gradle
+2026-12-10T08:22:18.8294436Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-10T08:22:18.8294832Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-10T08:22:18.8295111Z   MAVEN_ARGS: -ntp
+2026-12-10T08:22:18.8295269Z ##[endgroup]
+2026-12-10T08:22:18.9108045Z [1/1] Android SDK
+2026-12-10T08:22:19.0922715Z   ├─ [1/6] android-arm-profile/linux-x64                           179ms
+2026-12-10T08:22:19.2063100Z   ├─ [2/6] android-arm-release/linux-x64                            54ms
+2026-12-10T08:22:19.3156111Z   ├─ [3/6] android-arm64-profile/linux-x64                          60ms
+2026-12-10T08:22:19.4227993Z   ├─ [4/6] android-arm64-release/linux-x64                          50ms
+2026-12-10T08:22:19.5186111Z   ├─ [5/6] android-x64-profile/linux-x64                            45ms
+2026-12-10T08:22:19.6223445Z   └─ [6/6] android-x64-release/linux-x64                            46ms
+2026-12-10T08:24:10.1023766Z Running Gradle task 'assembleDebug'...                          
+2026-12-10T08:24:10.1053913Z WARNING: Your app uses the following plugins that apply Kotlin Gradle Plugin (KGP): device_info_plus, flutter_webrtc
+2026-12-10T08:24:10.1072792Z Future versions of Flutter will fail to build if your app uses plugins that apply KGP.
+2026-12-10T08:24:10.1092690Z 
+2026-12-10T08:24:10.1093356Z Please check the changelogs of these plugins and upgrade to a version that supports Built-in Kotlin.
+2026-12-10T08:24:10.1094042Z If no such version exists, report the issue to the plugin. If necessary, here is a guide on filing
+2026-12-10T08:24:10.1095101Z an issue against a plugin: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-app-developers#report-incompatible-kotlin-gradle-plugin-usage-to-plugin-authors
+2026-12-10T08:24:10.1095882Z 
+2026-12-10T08:24:10.1096813Z If you are a plugin author, please migrate your plugin to Built-in Kotlin using this guide: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-plugin-authors
+2026-12-10T08:24:49.7882622Z Note: Some input files use or override a deprecated API.
+2026-12-10T08:24:49.7883757Z Note: Recompile with -Xlint:deprecation for details.
+2026-12-10T08:24:49.7897892Z Note: Some input files use unchecked or unsafe operations.
+2026-12-10T08:24:49.7899900Z Note: Recompile with -Xlint:unchecked for details.
+2026-12-10T08:26:03.7705875Z Running Gradle task 'assembleDebug'...                            224.0s
+2026-12-10T08:26:05.2855158Z ✓ Built build/app/outputs/flutter-apk/app-debug.apk
+2026-12-10T08:26:05.3033816Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T08:26:05.3034120Z with:
+2026-12-10T08:26:05.3034298Z   name: nimmy-primary-debug-48503124693-2
+2026-12-10T08:26:05.3034568Z   path: apps/mobile/build/app/outputs/flutter-apk/app-debug.apk
+2026-12-10T08:26:05.3034823Z   if-no-files-found: error
+2026-12-10T08:26:05.3035000Z   retention-days: 7
+2026-12-10T08:26:05.3035156Z   compression-level: 0
+2026-12-10T08:26:05.3035451Z   overwrite: false
+2026-12-10T08:26:05.3035612Z   include-hidden-files: false
+2026-12-10T08:26:05.3035788Z   archive: true
+2026-12-10T08:26:05.3035929Z env:
+2026-12-10T08:26:05.3036061Z   CI: true
+2026-12-10T08:26:05.3036206Z   NIMMY_FLUTTER_VERSION: 3.47.2
+2026-12-10T08:26:05.3036438Z   NIMMY_FLUTTER_COMMIT: d3b14c876900e553bc736ca19295fc09e3853e8e
+2026-12-10T08:26:05.3036722Z   NIMMY_LOG_DIR: /home/runner/work/_temp/nimmy-primary-logs
+2026-12-10T08:26:05.3036997Z   GRADLE_USER_HOME: /home/runner/work/_temp/nimmy-gradle
+2026-12-10T08:26:05.3037335Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-10T08:26:05.3037674Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-10T08:26:05.3037945Z   MAVEN_ARGS: -ntp
+2026-12-10T08:26:05.3038101Z ##[endgroup]
+2026-12-10T08:26:05.4180059Z With the provided path, there will be 1 file uploaded
+2026-12-10T08:26:05.4193357Z Artifact name is valid!
+2026-12-10T08:26:05.4196063Z Root directory input is valid!
+2026-12-10T08:26:06.0261549Z Uploading artifact: nimmy-primary-debug-48503124693-2.zip
+2026-12-10T08:26:06.0288373Z Beginning upload of artifact content to blob storage
+2026-12-10T08:26:07.3843496Z Uploaded bytes 8388608
+2026-12-10T08:26:07.4499758Z Uploaded bytes 16777216
+2026-12-10T08:26:07.4949707Z Uploaded bytes 25165824
+2026-12-10T08:26:07.5905174Z Uploaded bytes 33554432
+2026-12-10T08:26:07.7156464Z Uploaded bytes 41943040
+2026-12-10T08:26:07.7888462Z Uploaded bytes 50331648
+2026-12-10T08:26:07.8537788Z Uploaded bytes 58720256
+2026-12-10T08:26:08.0232775Z Uploaded bytes 67108864
+2026-12-10T08:26:08.0659835Z Uploaded bytes 75497472
+2026-12-10T08:26:08.1748208Z Uploaded bytes 83886080
+2026-12-10T08:26:08.2209514Z Uploaded bytes 92274688
+2026-12-10T08:26:08.3408467Z Uploaded bytes 100663296
+2026-12-10T08:26:08.4326963Z Uploaded bytes 109051904
+2026-12-10T08:26:08.5335833Z Uploaded bytes 117440512
+2026-12-10T08:26:08.5843994Z Uploaded bytes 125829120
+2026-12-10T08:26:08.7571252Z Uploaded bytes 134217728
+2026-12-10T08:26:08.8466602Z Uploaded bytes 142606336
+2026-12-10T08:26:08.8623388Z Uploaded bytes 150994944
+2026-12-10T08:26:09.0123993Z Uploaded bytes 159383552
+2026-12-10T08:26:09.1149749Z Uploaded bytes 167772160
+2026-12-10T08:26:09.3079409Z Uploaded bytes 176160768
+2026-12-10T08:26:09.3203509Z Uploaded bytes 184549376
+2026-12-10T08:26:09.3668351Z Uploaded bytes 192937984
+2026-12-10T08:26:09.4730383Z Uploaded bytes 201326592
+2026-12-10T08:26:09.6826109Z Uploaded bytes 209715200
+2026-12-10T08:26:09.6928030Z Uploaded bytes 218103808
+2026-12-10T08:26:09.7103927Z Uploaded bytes 226492416
+2026-12-10T08:26:09.9406696Z Uploaded bytes 234881024
+2026-12-10T08:26:09.9961882Z Uploaded bytes 243269632
+2026-12-10T08:26:10.0353212Z Uploaded bytes 251658240
+2026-12-10T08:26:10.3623920Z Uploaded bytes 258221958
+2026-12-10T08:26:10.4498658Z Finished uploading artifact content to blob storage!
+2026-12-10T08:26:10.4510170Z SHA256 digest of uploaded artifact is 4ccb2b587979d0674688c2ee8e0b74cb58e1b6e6c4cc8d36a0059854fd5bc10d
+2026-12-10T08:26:10.4511875Z Finalizing artifact upload
+2026-12-10T08:26:11.2964074Z Artifact nimmy-primary-debug-48503124693-2 successfully finalized. Artifact ID 16380884635
+2026-12-10T08:26:11.2964916Z Artifact nimmy-primary-debug-48503124693-2 has been successfully uploaded! Final size is 258221958 bytes. Artifact ID is 16380884635
+2026-12-10T08:26:11.2969648Z Artifact download URL: https://github.com/Mannish2323/Nimmy/actions/runs/48503124693/artifacts/16380884635
+2026-12-10T08:26:11.3169920Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T08:26:11.3170233Z with:
+2026-12-10T08:26:11.3170414Z   name: nimmy-primary-checks-48503124693-2
+2026-12-10T08:26:11.3170671Z   path: /home/runner/work/_temp/nimmy-primary-logs/
+2026-12-10T08:26:11.3170912Z   if-no-files-found: warn
+2026-12-10T08:26:11.3171092Z   retention-days: 7
+2026-12-10T08:26:11.3171262Z   compression-level: 6
+2026-12-10T08:26:11.3171426Z   overwrite: false
+2026-12-10T08:26:11.3171590Z   include-hidden-files: false
+2026-12-10T08:26:11.3171867Z   archive: true
+2026-12-10T08:26:11.3172016Z env:
+2026-12-10T08:26:11.3172160Z   CI: true
+2026-12-10T08:26:11.3172484Z   NIMMY_FLUTTER_VERSION: 3.47.2
+2026-12-10T08:26:11.3172735Z   NIMMY_FLUTTER_COMMIT: d3b14c876900e553bc736ca19295fc09e3853e8e
+2026-12-10T08:26:11.3173039Z   NIMMY_LOG_DIR: /home/runner/work/_temp/nimmy-primary-logs
+2026-12-10T08:26:11.3173339Z   GRADLE_USER_HOME: /home/runner/work/_temp/nimmy-gradle
+2026-12-10T08:26:11.3173686Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-10T08:26:11.3174046Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-10T08:26:11.3174328Z   MAVEN_ARGS: -ntp
+2026-12-10T08:26:11.3174491Z ##[endgroup]
+2026-12-10T08:26:11.4353784Z With the provided path, there will be 6 files uploaded
+2026-12-10T08:26:11.4354272Z Artifact name is valid!
+2026-12-10T08:26:11.4354473Z Root directory input is valid!
+2026-12-10T08:26:11.8462002Z Uploading artifact: nimmy-primary-checks-48503124693-2.zip
+2026-12-10T08:26:11.8489001Z Beginning upload of artifact content to blob storage
+2026-12-10T08:26:12.2824155Z Uploaded bytes 14622
+2026-12-10T08:26:12.3697117Z Finished uploading artifact content to blob storage!
+2026-12-10T08:26:12.3697710Z SHA256 digest of uploaded artifact is e1a37b4f552d34ef5aa2f778bc6de1cfb0cf13ef1f709486eb106eabace8652d
+2026-12-10T08:26:12.3698094Z Finalizing artifact upload
+2026-12-10T08:26:12.9258557Z Artifact nimmy-primary-checks-48503124693-2 successfully finalized. Artifact ID 16382066634
+2026-12-10T08:26:12.9259430Z Artifact nimmy-primary-checks-48503124693-2 has been successfully uploaded! Final size is 14622 bytes. Artifact ID is 16382066634
+2026-12-10T08:26:12.9261904Z Artifact download URL: https://github.com/Mannish2323/Nimmy/actions/runs/48503124693/artifacts/16382066634
+2026-12-10T08:26:12.9428731Z Post job cleanup.
+2026-12-10T08:26:13.0061356Z Post job cleanup.
+2026-12-10T08:26:13.0774531Z [command]/usr/bin/git version
+2026-12-10T08:26:13.0809024Z git version 2.56.1
+2026-12-10T08:26:13.0846081Z Temporarily overriding HOME='/home/runner/work/_temp/50bbfd69-ae13-43f5-a7a0-94d0ee34f992' before making global git config changes
+2026-12-10T08:26:13.0847074Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-10T08:26:13.0849573Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Nimmy/Nimmy
+2026-12-10T08:26:13.0890867Z Removing SSH command configuration
+2026-12-10T08:26:13.0891434Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T08:26:13.0912959Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-10T08:26:13.1134476Z Removing HTTP extra header
+2026-12-10T08:26:13.1135212Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T08:26:13.1154970Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-10T08:26:13.1299953Z Removing includeIf entries pointing to credentials config files
+2026-12-10T08:26:13.1308126Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T08:26:13.1343861Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-10T08:26:13.1663360Z Cleaning up orphan processes
+

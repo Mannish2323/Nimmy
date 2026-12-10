@@ -1,0 +1,3 @@
+COMMAND: /workspace/scratch/b6f25eda1b28/.verification-primary/actionlint-1.7.12/actionlint /workspace/scratch/b6f25eda1b28/nimmy-development/.github/workflows/android-primary.yml
+CWD: /workspace/scratch/b6f25eda1b28/nimmy-development
+EXIT_CODE=0

@@ -120,11 +120,24 @@ void main() {
 
       expect(find.text('Product Sync'), findsOneWidget);
       expect(find.text('Review PRs'), findsOneWidget);
-      expect(find.text('Finish API integration'), findsOneWidget);
       expect(find.text('EVENTS'), findsOneWidget);
       expect(find.text('REMINDERS'), findsOneWidget);
-      expect(find.text('TASKS DUE'), findsOneWidget);
       expect(find.text('3 ITEMS'), findsOneWidget);
+
+      // The agenda is lazy and can extend beyond a small device viewport.
+      // Verify that a user can scroll to the due task, not that every card is
+      // already mounted before scrolling.
+      await tester.scrollUntilVisible(
+        find.text('Finish API integration'),
+        200,
+        scrollable: find.byWidgetPredicate(
+          (widget) =>
+              widget is Scrollable && widget.axisDirection == AxisDirection.down,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Finish API integration').hitTestable(), findsOneWidget);
+      expect(find.text('TASKS DUE'), findsOneWidget);
     });
 
     testWidgets('opens schedule event bottom sheet on button tap', (tester) async {

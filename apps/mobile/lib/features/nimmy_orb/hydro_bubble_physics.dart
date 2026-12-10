@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 /// Viewport constraints for clamping and snapping the floating Hydro AI Bubble.
@@ -74,8 +75,14 @@ Offset clampHydroBubblePosition(
   double bubbleSize,
   HydroViewportBounds bounds,
 ) {
-  final maxX = math.max(bounds.margin, bounds.size.width - bubbleSize - bounds.margin);
-  final maxY = math.max(bounds.topInset, bounds.size.height - bubbleSize - bounds.bottomInset);
+  final maxX = math.max(
+    bounds.margin,
+    bounds.size.width - bubbleSize - bounds.margin,
+  );
+  final maxY = math.max(
+    bounds.topInset,
+    bounds.size.height - bubbleSize - bounds.bottomInset,
+  );
 
   return Offset(
     position.dx.clamp(bounds.margin, maxX).toDouble(),
@@ -143,22 +150,37 @@ List<HydroShatterParticle> spawnHydroShatterParticles({
   required Color accentColor,
   int count = 38,
   int? seed,
+  bool includeBeams = true,
 }) {
   final rng = seed != null ? math.Random(seed) : math.Random();
   final particles = <HydroShatterParticle>[];
 
   for (var i = 0; i < count; i++) {
     final angle = (i / count) * math.pi * 2 + (rng.nextDouble() - 0.5) * 0.35;
-    final isBeam = i % 3 == 0;
-    final speed = isBeam ? 190.0 + rng.nextDouble() * 210.0 : 100.0 + rng.nextDouble() * 170.0;
+    final isBeam = includeBeams && i % 3 == 0;
+    final speed = isBeam
+        ? 190.0 + rng.nextDouble() * 210.0
+        : 100.0 + rng.nextDouble() * 170.0;
 
     particles.add(
       HydroShatterParticle(
-        position: origin + Offset((rng.nextDouble() - 0.5) * 14, (rng.nextDouble() - 0.5) * 14),
-        velocity: Offset(math.cos(angle) * speed, math.sin(angle) * speed - 40.0),
-        radius: isBeam ? 2.2 + rng.nextDouble() * 2.0 : 3.0 + rng.nextDouble() * 4.2,
+        position:
+            origin +
+            Offset(
+              (rng.nextDouble() - 0.5) * 14,
+              (rng.nextDouble() - 0.5) * 14,
+            ),
+        velocity: Offset(
+          math.cos(angle) * speed,
+          math.sin(angle) * speed - 40.0,
+        ),
+        radius: isBeam
+            ? 2.2 + rng.nextDouble() * 2.0
+            : 3.0 + rng.nextDouble() * 4.2,
         alpha: 1.0,
-        decay: isBeam ? 1.5 + rng.nextDouble() * 0.5 : 1.2 + rng.nextDouble() * 0.4,
+        decay: isBeam
+            ? 1.5 + rng.nextDouble() * 0.5
+            : 1.2 + rng.nextDouble() * 0.4,
         color: i.isEven ? primaryColor : accentColor,
         isBeam: isBeam,
       ),
@@ -186,13 +208,7 @@ List<HydroShatterParticle> stepHydroShatterParticles(
     final vy = p.velocity.dy * drag + gravity * dt;
     final pos = p.position + Offset(vx * dt, vy * dt);
 
-    next.add(
-      p.copyWith(
-        position: pos,
-        velocity: Offset(vx, vy),
-        alpha: alpha,
-      ),
-    );
+    next.add(p.copyWith(position: pos, velocity: Offset(vx, vy), alpha: alpha));
   }
 
   return next;

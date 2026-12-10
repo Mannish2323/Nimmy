@@ -18,6 +18,7 @@ class PersonalTools(private val activity: Activity) : MethodChannel.MethodCallHa
     private var recorder: MediaRecorder? = null
     private var output: File? = null
     private var player: MediaPlayer? = null
+    private var playbackResult: MethodChannel.Result? = null
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         try {
@@ -76,13 +77,17 @@ class PersonalTools(private val activity: Activity) : MethodChannel.MethodCallHa
                             }
                             val audio = MediaPlayer()
                             player = audio
+                            playbackResult = result
                             try {
                                 audio.setDataSource(File(folder, name).absolutePath)
                                 audio.setOnCompletionListener { stopAudio() }
                                 audio.prepare()
                                 audio.start()
-                            } catch (e: Exception) { stopAudio(); throw e }
-                            result.success(null)
+                            } catch (e: Exception) {
+                                playbackResult = null
+                                stopAudio()
+                                throw e
+                            }
                         }
                     }
                 }
@@ -94,6 +99,9 @@ class PersonalTools(private val activity: Activity) : MethodChannel.MethodCallHa
     fun stopAudio(): Boolean {
         player?.release()
         player = null
+        val completedPlayback = playbackResult
+        playbackResult = null
+        completedPlayback?.success(null)
         var saved = true
         recorder?.let {
             try { it.stop() } catch (_: RuntimeException) { output?.delete(); saved = false }
