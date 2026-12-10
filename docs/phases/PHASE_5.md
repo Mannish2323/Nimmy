@@ -4,8 +4,10 @@
 
 **IN_PROGRESS.** The [current evidence record](../evidence/2026-12-10-cloud-chat-readiness/README.md)
 covers the narrower stateless authenticated chat gateway and mobile boundary.
-It includes 97 passing HTTP-mocked gateway checks, 16 helper checks, exact
-commands, file locations and unresolved Android/live-service gates. The gateway
+It includes 97 passing HTTP-mocked gateway checks, 16 helper checks, 308 Flutter
+tests, 47 native checks, clean analysis and a hosted debug APK build. Exact
+commands, file locations and unresolved live-service/physical-device gates are
+recorded separately. The gateway
 does not execute tools or replace the persistent full AI Brain described below.
 Historical completion checkboxes in this document are not a current phase pass.
 
