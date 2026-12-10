@@ -5,6 +5,10 @@
 This is the current inspected **1.1.0 (build 2) development preview**, approximately
 258 MB, for Android 7.0 / API 24 or newer.
 
+> **Known startup issue:** preview 1.1.0 can display an `OwnerLockService`
+> framework error. A corrected APK is being prepared. Downloading this same
+> file again does not apply that correction.
+
 ## Find it in GitHub
 
 Open the [NIMMY Android preview release](https://github.com/Mannish2323/Nimmy/releases/tag/v1.1.0-preview.1),

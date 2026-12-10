@@ -2,6 +2,10 @@
 
 **[Download Android APK — NIMMY 1.1.0 preview](https://github.com/Mannish2323/Nimmy/releases/download/v1.1.0-preview.1/NIMMY-1.1.0-Android-debug.apk)** · [Install / find the APK](DOWNLOAD_APK.md)
 
+> **Known issue in preview 1.1.0:** startup can show an `OwnerLockService` error.
+> The failure has been reproduced in a production-app regression test. A
+> corrected build is being prepared; this existing download does not contain it.
+
 **A personal Android assistant for voice, memory and actions you approve.**
 
 Nimmy brings spoken commands, daily planning and personal context into a focused
