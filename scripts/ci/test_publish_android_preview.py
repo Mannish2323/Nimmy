@@ -29,13 +29,18 @@ def bundle(data=b'fixture APK', name='app-debug.apk'):
 
 def fixture():
     manifest = copy.deepcopy(MANIFEST)
-    payload = b'fixture APK'
+    # Legacy release recovery must remain valid after the current manifest moves
+    # to a newer preview. It is an APK-shaped ZIP without trained model assets.
+    manifest['schema_version'] = 1
+    manifest.pop('wake_word', None)
+    payload = bundle(b'fixture manifest', name='AndroidManifest.xml')
     archive = bundle(payload)
     manifest.update(apk_size_bytes=len(payload), apk_sha256=hashlib.sha256(payload).hexdigest(),
                     zip_size_bytes=len(archive), zip_sha256=hashlib.sha256(archive).hexdigest())
     run = dict(id=manifest['workflow_run'], run_attempt=manifest['run_attempt'], status='completed',
                conclusion='success', path='.github/workflows/android-primary.yml',
-               head_sha=manifest['source_commit'], repository={'full_name': publisher.REPOSITORY},
+               head_sha=manifest['source_commit'], event='push', head_branch='main',
+               repository={'full_name': publisher.REPOSITORY},
                head_repository={'full_name': publisher.REPOSITORY})
     artifact = dict(id=manifest['artifact_id'], name=manifest['artifact_name'], expired=False,
                     workflow_run={'id': manifest['workflow_run'], 'head_sha': manifest['source_commit']},
@@ -53,8 +58,83 @@ class ReleaseValidation(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory) / MANIFEST['apk_file_name']
             publisher.extract_verified_apk(MANIFEST, Path(archive), target)
+            publisher.validate_bundled_wake(MANIFEST, target)
             self.assertEqual(target.stat().st_size, MANIFEST['apk_size_bytes'])
             self.assertEqual(publisher.digest(target), MANIFEST['apk_sha256'])
+
+    def test_trained_wake_release_requires_actual_matching_apk_assets(self):
+        metadata = dict(schemaVersion=1, modelVersion='nimmy-test-1', experimental=True,
+                        sampleRate=16000, frameSamples=1280, warmupFrames=25, cooldownMs=2500,
+                        inputShape=[1, 16, 96], outputShape=[1, 1], threshold=0.5,
+                        phrases=['Hey Nimmy', 'Nimmy'],
+                        evaluation={'experimental_integration_gate': {'passed': True}})
+        assets = {'wakeword/nimmy.onnx': b'classifier fixture',
+                  'melspectrogram.onnx': b'mel fixture', 'embedding_model.onnx': b'embedding fixture',
+                  'wakeword/nimmy.golden.json': b'{"fixture":true}'}
+        metadata['assets'] = {name: hashlib.sha256(data).hexdigest() for name, data in assets.items()}
+        assets['wakeword/nimmy.metadata.json'] = json.dumps(metadata).encode()
+        wake = dict(trained=True, experimental=True, real_device_tested=False,
+                    activation_scope='foreground_owner_unlocked', model_version=metadata['modelVersion'],
+                    assets_sha256={name: hashlib.sha256(data).hexdigest() for name, data in assets.items()})
+        manifest = dict(MANIFEST, schema_version=2, wake_word=wake)
+        publisher.validate_manifest(manifest)
+
+        def write_apk(path, content):
+            with zipfile.ZipFile(path, 'w') as archive:
+                for name, data in content.items():
+                    archive.writestr('assets/' + name, data)
+
+        with tempfile.TemporaryDirectory() as directory:
+            apk = Path(directory) / 'fixture.apk'
+            write_apk(apk, assets)
+            publisher.validate_bundled_wake(manifest, apk)
+            write_apk(apk, dict(assets, **{'wakeword/nimmy.onnx': b'changed weights'}))
+            with self.assertRaisesRegex(RuntimeError, 'digest mismatch'):
+                publisher.validate_bundled_wake(manifest, apk)
+            write_apk(apk, {name: data for name, data in assets.items() if name != 'wakeword/nimmy.onnx'})
+            with self.assertRaisesRegex(RuntimeError, 'Missing or duplicate'):
+                publisher.validate_bundled_wake(manifest, apk)
+            metadata['inputShape'] = [1, 8, 96]
+            assets['wakeword/nimmy.metadata.json'] = json.dumps(metadata).encode()
+            wake['assets_sha256']['wakeword/nimmy.metadata.json'] = hashlib.sha256(
+                assets['wakeword/nimmy.metadata.json']).hexdigest()
+            write_apk(apk, assets)
+            with self.assertRaisesRegex(RuntimeError, 'contract differs'):
+                publisher.validate_bundled_wake(manifest, apk)
+            metadata['inputShape'] = [1, 16, 96]
+            metadata['evaluation']['experimental_integration_gate']['passed'] = False
+            assets['wakeword/nimmy.metadata.json'] = json.dumps(metadata).encode()
+            wake['assets_sha256']['wakeword/nimmy.metadata.json'] = hashlib.sha256(
+                assets['wakeword/nimmy.metadata.json']).hexdigest()
+            write_apk(apk, assets)
+            with self.assertRaisesRegex(RuntimeError, 'quality gate'):
+                publisher.validate_bundled_wake(manifest, apk)
+
+    def test_trained_preview_cannot_claim_real_device_acceptance(self):
+        manifest = dict(MANIFEST, schema_version=2, wake_word={
+            'trained': True, 'experimental': False, 'real_device_tested': True})
+        with self.assertRaisesRegex(RuntimeError, 'device-untested status'):
+            publisher.validate_manifest(manifest)
+
+    def test_schema_one_cannot_hide_a_bundled_trained_model(self):
+        manifest, payload, _, _, _ = fixture()
+        with tempfile.TemporaryDirectory() as directory:
+            apk = Path(directory) / 'fixture.apk'
+            apk.write_bytes(payload)
+            publisher.validate_bundled_wake(manifest, apk)
+            for name in ('nimmy.onnx', 'nimmy.metadata.json', 'nimmy.golden.json'):
+                apk.write_bytes(bundle(b'present', name='assets/wakeword/' + name))
+                with self.subTest(name=name), self.assertRaisesRegex(RuntimeError, 'schema 2'):
+                    publisher.validate_bundled_wake(manifest, apk)
+
+    def test_trained_preview_rejects_pull_request_checkout_provenance(self):
+        manifest, _, _, run, artifact = fixture()
+        manifest['schema_version'] = 2
+        publisher.validate_source(manifest, run, artifact)
+        for update in ({'event': 'pull_request'}, {'event': 'pull_request_target'},
+                       {'head_branch': 'unreviewed-branch'}):
+            with self.subTest(update=update), self.assertRaisesRegex(RuntimeError, 'trusted branch'):
+                publisher.validate_source(manifest, dict(run, **update), artifact)
 
     def test_rejects_metadata_that_does_not_match_inspected_apk(self):
         for update in ({'version_name': '2.0.0'}, {'min_sdk': 23}, {'certificate_sha256': '0' * 64}):

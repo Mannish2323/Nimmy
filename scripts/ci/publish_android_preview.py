@@ -88,7 +88,7 @@ def download_asset(base, asset, path):
 
 
 def validate_manifest(manifest):
-    require(manifest["schema_version"] == 1, "Unsupported release manifest version")
+    require(manifest["schema_version"] in (1, 2), "Unsupported release manifest version")
     require(manifest["repository"] == REPOSITORY, "Unexpected repository")
     for key in ("source_commit", "mobile_tree"):
         require(re.fullmatch(r"[0-9a-f]{40}", manifest[key]), f"Invalid {key}")
@@ -105,8 +105,23 @@ def validate_manifest(manifest):
             "Artifact name does not match the selected run attempt")
     require(manifest["package"] == "ai.nimmy.nimmy" and manifest["debuggable"] is True,
             "This publisher only promotes Nimmy debug previews")
-    require(re.fullmatch(r"docs/evidence/\d{4}-\d{2}-\d{2}-apk/apk-inspection\.json", manifest["inspection_path"]),
+    require(re.fullmatch(r"docs/evidence/\d{4}-\d{2}-\d{2}-apk(?:-\d+\.\d+\.\d+)?/apk-inspection\.json", manifest["inspection_path"]),
             "Inspection must be a committed APK evidence record")
+    if manifest["schema_version"] == 2:
+        wake = manifest.get("wake_word")
+        require(isinstance(wake, dict) and wake.get("trained") is True and
+                wake.get("experimental") is True and wake.get("real_device_tested") is False,
+                "A trained preview must record its experimental, device-untested status")
+        require(wake.get("activation_scope") == "foreground_owner_unlocked",
+                "Unexpected wake activation scope")
+        require(isinstance(wake.get("model_version"), str) and
+                re.fullmatch(r"[A-Za-z0-9._-]{1,80}", wake["model_version"]), "Invalid wake model version")
+        required = {"wakeword/nimmy.onnx", "wakeword/nimmy.metadata.json", "wakeword/nimmy.golden.json",
+                    "melspectrogram.onnx", "embedding_model.onnx"}
+        require(isinstance(wake.get("assets_sha256"), dict) and set(wake["assets_sha256"]) == required,
+                "Trained wake asset manifest is incomplete")
+        require(all(isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value)
+                    for value in wake["assets_sha256"].values()), "Invalid wake asset digest")
 
 
 def validate_inspection(manifest, inspection):
@@ -120,6 +135,46 @@ def validate_inspection(manifest, inspection):
     require(inspection["inspection_passed"] is True and inspection["signature_verifies"] is True and
             inspection["signature_verify_exit_code"] == 0 and inspection["inspection_failures"] == [],
             "APK signature inspection did not pass")
+    if manifest["schema_version"] == 2:
+        require(inspection.get("wake_word") == manifest["wake_word"],
+                "Wake model differs from the recorded APK inspection")
+
+
+def validate_bundled_wake(manifest, apk):
+    """Read the actual APK bytes; a release label is not evidence of a model."""
+    if manifest["schema_version"] == 1:
+        with zipfile.ZipFile(apk) as bundle:
+            names = set(bundle.namelist())
+            trained = {"assets/wakeword/nimmy.onnx", "assets/wakeword/nimmy.metadata.json",
+                       "assets/wakeword/nimmy.golden.json"}
+            require(not names.intersection(trained),
+                    "An APK with trained wake assets requires release manifest schema 2")
+        return
+    wake = manifest["wake_word"]
+    with zipfile.ZipFile(apk) as bundle:
+        names = bundle.namelist()
+        for name, expected in wake["assets_sha256"].items():
+            member = f"assets/{name}"
+            require(names.count(member) == 1, f"Missing or duplicate wake asset: {name}")
+            data = bundle.read(member)
+            require(len(data) > 0 and hashlib.sha256(data).hexdigest() == expected,
+                    f"Bundled wake asset digest mismatch: {name}")
+        metadata = json.loads(bundle.read("assets/wakeword/nimmy.metadata.json"))
+        require(metadata["modelVersion"] == wake["model_version"] and metadata["experimental"] is True,
+                "Bundled wake metadata differs from release manifest")
+        require(metadata["schemaVersion"] == 1 and metadata["sampleRate"] == 16000 and
+                metadata["frameSamples"] == 1280 and metadata["warmupFrames"] == 25 and
+                metadata["cooldownMs"] == 2500 and
+                metadata["inputShape"] == [1, 16, 96] and metadata["outputShape"] == [1, 1],
+                "Bundled wake model contract differs")
+        require(metadata["phrases"] == ["Hey Nimmy", "Nimmy"], "Unexpected bundled wake phrases")
+        require(type(metadata["threshold"]) in (float, int) and 0 < metadata["threshold"] < 1,
+                "Invalid bundled operating threshold")
+        expected_assets = {name: value for name, value in wake["assets_sha256"].items()
+                           if name != "wakeword/nimmy.metadata.json"}
+        require(metadata["assets"] == expected_assets, "Bundled model metadata asset manifest differs")
+        require(metadata.get("evaluation", {}).get("experimental_integration_gate", {}).get("passed") is True,
+                "Bundled wake classifier failed its recorded preview quality gate")
 
 
 def validate_source(manifest, run, artifact):
@@ -128,6 +183,12 @@ def validate_source(manifest, run, artifact):
     require(run["status"] == "completed" and run["conclusion"] == "success", "Build attempt did not pass")
     require(run["path"] == ".github/workflows/android-primary.yml", "Unexpected build workflow")
     require(run["head_sha"] == manifest["source_commit"], "Build source changed")
+    if manifest["schema_version"] == 2:
+        # PR default checkout is a synthetic merge commit, unlike run.head_sha.
+        # Promote only the owned branch's push/manual build with an exact checkout.
+        require(run.get("event") in {"push", "workflow_dispatch"} and
+                f"refs/heads/{run.get('head_branch')}" in ALLOWED_REFS,
+                "Trained previews require a trusted branch push or manual source build")
     require(run["repository"]["full_name"] == REPOSITORY and run["head_repository"]["full_name"] == REPOSITORY,
             "Build does not belong to the owned repository")
     require(artifact["id"] == manifest["artifact_id"] and artifact["name"] == manifest["artifact_name"],
@@ -155,7 +216,7 @@ def write_metadata(manifest, release_commit, directory):
     provenance = dict(manifest, release_commit=release_commit,
                       release_source_policy="Publishing commit has the same apps/mobile Git tree as source_commit",
                       physical_install_tested=False, live_provider_tested=False,
-                      cloud_ai_configured=False, trained_wake_word_included=False)
+                      cloud_ai_configured=False, trained_wake_word_included=manifest["schema_version"] == 2)
     path = directory / "PROVENANCE.json"
     path.write_text(json.dumps(provenance, indent=2, sort_keys=True) + "\n")
     (directory / "SHA256SUMS").write_text(
@@ -213,6 +274,7 @@ def main():
             require(manifest["apk_file_name"] in existing, "Published release is missing its APK")
             download_asset(base, existing[manifest["apk_file_name"]], apk)
             require(digest(apk) == manifest["apk_sha256"], "Existing release APK differs from the reviewed build")
+            validate_bundled_wake(manifest, apk)
             verify_assets(manifest, release, directory)
             print(f"Existing release verified without changes: {release['html_url']}")
         else:
@@ -223,14 +285,35 @@ def main():
             with archive.open("wb") as output:
                 command("gh", "api", f"{base}/actions/artifacts/{manifest['artifact_id']}/zip", output=output)
             extract_verified_apk(manifest, archive, apk)
+            validate_bundled_wake(manifest, apk)
+            wake_description = (
+                "It fixes the OwnerLockService startup assertion, shortens the lock-screen text, and includes "
+                "an experimental, synthetically trained local classifier for “Nimmy” and “Hey Nimmy”. "
+                "Enable Say “Nimmy” in Settings and keep Nimmy open and unlocked. Say Hey Nimmy, wait for "
+                "Voice to show Listening, then speak the command; command pre-roll transfer is not implemented. "
+                "Wake detection is not speaker authentication and does not unlock the device. "
+                "Personal accent, real-phone false activations, battery use and background operation are not validated."
+                if manifest["schema_version"] == 2 else
+                "It has no trained Nimmy wake-word model. Use tap-to-talk or text."
+            )
+            upgrade_note = ""
+            if manifest["schema_version"] == 2 and manifest["certificate_sha256"] != (
+                    "5ddb98586c8a6afce9cfafa64c7d100ec44cabc8f36ec620c47560e1260c4316"):
+                upgrade_note = ("**Installing over preview 1.1.0:** this APK has a different debug signing "
+                                "certificate, so a normal in-place update over that preview is not supported. "
+                                "Only remove the old test installation if its local data is expendable. "
+                                "Keep it installed if it contains important data; this preview has no verified "
+                                "export/restore migration. Owner-controlled stable release signing remains open.\n\n")
             notes = f"""## Android preview for personal testing
 
 Download **{manifest['apk_file_name']}** from Assets and install it on Android 7.0 or newer.
 Version **{manifest['version_name']} ({manifest['version_code']})**; package `{manifest['package']}`; universal debug APK, {manifest['apk_size_bytes']:,} bytes.
 
-This preview includes the interactive microdroplet orb, local tools, owner lock and reviewed actions. The default build has no cloud AI endpoint configured and no trained Nimmy wake-word model. Use tap-to-talk or text; device speech recognition may require a network connection. Physical-phone installation, permissions and audio behavior still need testing.
+This preview includes the interactive microdroplet orb, local tools, owner lock and reviewed actions. {wake_description}
 
-This is a debug-signed development preview. The preserved APK uses certificate SHA-256 `{manifest['certificate_sha256']}`. Future builds with another signing key cannot update it in place; preserve personal data before changing installations.
+The default build has no cloud AI endpoint configured. Tap-to-talk and text remain available; device speech recognition may require a network connection. Physical-phone installation, permissions and audio behavior still need testing.
+
+{upgrade_note}This is a debug-signed development preview. The preserved APK uses certificate SHA-256 `{manifest['certificate_sha256']}`. Future builds need a compatible signing identity for in-place updates; preserve personal data before changing installations. See [Android app signing](https://developer.android.com/studio/publish/app-signing).
 
 ## Build provenance
 

@@ -1,0 +1,150 @@
+{
+  "inspection_schema_version": 1,
+  "scope": "Static APK asset and ELF-header inspection plus supplied verified-signature comparison. No APK execution, installation, model inference, microphone, device or battery test.",
+  "apk": "/workspace/scratch/b6f25eda1b28/nimmy-delivery/NIMMY-1.2.0-Android-debug.apk",
+  "apk_sha256": "f83f27c461bb36900b98b4b0821e8e498bcf19f4081b59bac0790811b50e742c",
+  "apk_size_bytes": 267643141,
+  "approved_assets": "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/android/app/src/main/assets",
+  "assets": {
+    "wakeword/nimmy.onnx": {
+      "apk_member": "assets/wakeword/nimmy.onnx",
+      "size_bytes": 436256,
+      "sha256": "bc7fa959aab12a19e6bf492a42338a5b47bca7b00b14a7c09f5832434ac86f74",
+      "matches_approved_source": true
+    },
+    "wakeword/nimmy.metadata.json": {
+      "apk_member": "assets/wakeword/nimmy.metadata.json",
+      "size_bytes": 10922,
+      "sha256": "7cbe3ba5e1bd7db4d832fc4e1ddda087b1f213554324f60956e5bbdf4456f3ea",
+      "matches_approved_source": true
+    },
+    "wakeword/nimmy.golden.json": {
+      "apk_member": "assets/wakeword/nimmy.golden.json",
+      "size_bytes": 555005,
+      "sha256": "c52a6a99d3fd5560df50e84c7ac6ef3719e5df309550a1a4c49e1540148490c2",
+      "matches_approved_source": true
+    },
+    "melspectrogram.onnx": {
+      "apk_member": "assets/melspectrogram.onnx",
+      "size_bytes": 1087958,
+      "sha256": "ba2b0e0f8b7b875369a2c89cb13360ff53bac436f2895cced9f479fa65eb176f",
+      "matches_approved_source": true
+    },
+    "embedding_model.onnx": {
+      "apk_member": "assets/embedding_model.onnx",
+      "size_bytes": 1326578,
+      "sha256": "70d164290c1d095d1d4ee149bc5e00543250a7316b59f31d056cff7bd3075c1f",
+      "matches_approved_source": true
+    }
+  },
+  "native_runtime": {
+    "flutter_native_abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "native_abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "required_libraries_per_flutter_abi": [
+      "libonnxruntime.so",
+      "libonnxruntime4j_jni.so"
+    ],
+    "libraries": [
+      {
+        "apk_member": "lib/arm64-v8a/libonnxruntime.so",
+        "abi": "arm64-v8a",
+        "size_bytes": 19158736,
+        "sha256": "6fc93f655f6ce81df027765a89a572d0e4cb19dc061bb9626bcede169b73bc9f",
+        "elf_class_bits": 64,
+        "elf_machine": 183,
+        "elf_type": 3
+      },
+      {
+        "apk_member": "lib/arm64-v8a/libonnxruntime4j_jni.so",
+        "abi": "arm64-v8a",
+        "size_bytes": 80536,
+        "sha256": "8fc7e86854b0f011a0eeca841bb970ca7ce8847aa5fb67068cee67119f593b1d",
+        "elf_class_bits": 64,
+        "elf_machine": 183,
+        "elf_type": 3
+      },
+      {
+        "apk_member": "lib/armeabi-v7a/libonnxruntime.so",
+        "abi": "armeabi-v7a",
+        "size_bytes": 14262424,
+        "sha256": "d2d7a46f9b4ecb9cc07c27e0a62b5c86b601d7b34836605cfbc931f5051d3573",
+        "elf_class_bits": 32,
+        "elf_machine": 40,
+        "elf_type": 3
+      },
+      {
+        "apk_member": "lib/armeabi-v7a/libonnxruntime4j_jni.so",
+        "abi": "armeabi-v7a",
+        "size_bytes": 52804,
+        "sha256": "359c4f2f07d6e3cd6221370139eafa74028869ec79995ec68fe7e20041dc3bb0",
+        "elf_class_bits": 32,
+        "elf_machine": 40,
+        "elf_type": 3
+      },
+      {
+        "apk_member": "lib/x86_64/libonnxruntime.so",
+        "abi": "x86_64",
+        "size_bytes": 21825968,
+        "sha256": "0e6ee3aeddfd4cf30dbc5022da4199251094024c2f6c33156fc26cddb84e2d13",
+        "elf_class_bits": 64,
+        "elf_machine": 62,
+        "elf_type": 3
+      },
+      {
+        "apk_member": "lib/x86_64/libonnxruntime4j_jni.so",
+        "abi": "x86_64",
+        "size_bytes": 76056,
+        "sha256": "5c468f5d1b7db6f2f7288e7982cdc74083f919ce1c9823be846fc3e3e7f092b0",
+        "elf_class_bits": 64,
+        "elf_machine": 62,
+        "elf_type": 3
+      }
+    ]
+  },
+  "signer_comparison": {
+    "legacy_1_1_0_certificate_sha256": "5ddb98586c8a6afce9cfafa64c7d100ec44cabc8f36ec620c47560e1260c4316",
+    "current_certificate_sha256": "d28e620472406006b6cb915d70850ef95de729863dac6d1e406b492b102d0b64",
+    "same_current_certificate": false,
+    "source": "Supplied successful apksigner inspection, bound to exact APK SHA-256 and size",
+    "signing_rotation_lineage_checked": false,
+    "installation_update_tested": false
+  },
+  "wake_word": {
+    "trained": true,
+    "experimental": true,
+    "real_device_tested": false,
+    "activation_scope": "foreground_owner_unlocked",
+    "model_version": "nimmy-experimental-20261210-v3",
+    "assets_sha256": {
+      "wakeword/nimmy.onnx": "bc7fa959aab12a19e6bf492a42338a5b47bca7b00b14a7c09f5832434ac86f74",
+      "wakeword/nimmy.metadata.json": "7cbe3ba5e1bd7db4d832fc4e1ddda087b1f213554324f60956e5bbdf4456f3ea",
+      "wakeword/nimmy.golden.json": "c52a6a99d3fd5560df50e84c7ac6ef3719e5df309550a1a4c49e1540148490c2",
+      "melspectrogram.onnx": "ba2b0e0f8b7b875369a2c89cb13360ff53bac436f2895cced9f479fa65eb176f",
+      "embedding_model.onnx": "70d164290c1d095d1d4ee149bc5e00543250a7316b59f31d056cff7bd3075c1f"
+    }
+  },
+  "wake_inspection_passed": true,
+  "inspection_failures": [],
+  "warnings": [
+    "Current signing certificate differs from 1.1.0. Direct update compatibility has not been established; signing rotation lineage and installation were not tested."
+  ],
+  "inputs": {
+    "approved_host_evidence": {
+      "path": "/workspace/scratch/b6f25eda1b28/wake-native-tools/v3-approved-bundled-native-acceptance.json",
+      "sha256": "be13677c6a94b446c35828effe041d6b1148ec3f0f8cbd30adab42c8547d16da"
+    },
+    "apk_inspection": {
+      "path": "/workspace/scratch/b6f25eda1b28/nimmy-development/docs/evidence/2026-12-10-apk-1.2.0/apk-signature-inspection.json",
+      "sha256": "2542948900bbc22519e17aeac41703041734c36975a2497f72329582d76331e2"
+    },
+    "helper_sha256": "614abb7b1d14104adb384c3c2adbf2e5ab8b05818a42697ecd9d1d628d474746"
+  }
+}

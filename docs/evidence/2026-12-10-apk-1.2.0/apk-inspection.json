@@ -1,0 +1,76 @@
+{
+  "apk": "/workspace/scratch/b6f25eda1b28/nimmy-delivery/NIMMY-1.2.0-Android-debug.apk",
+  "size_bytes": 267643141,
+  "sha256": "f83f27c461bb36900b98b4b0821e8e498bcf19f4081b59bac0790811b50e742c",
+  "package": "ai.nimmy.nimmy",
+  "version_name": "1.2.0",
+  "version_code": "3",
+  "min_sdk": "24",
+  "target_sdk": "36",
+  "debuggable": true,
+  "flutter_native_abis": [
+    "arm64-v8a",
+    "armeabi-v7a",
+    "x86_64"
+  ],
+  "manifest_read_exit_code": 0,
+  "permissions_read_exit_code": 0,
+  "signature_verify_exit_code": 0,
+  "signature_verifies": true,
+  "certificate_sha256": [
+    "d28e620472406006b6cb915d70850ef95de729863dac6d1e406b492b102d0b64"
+  ],
+  "signer_subjects": [
+    "C=US, O=Android, CN=Android Debug"
+  ],
+  "verified_schemes": {
+    "v1 scheme (JAR signing)": "false",
+    "v2 scheme (APK Signature Scheme v2)": "true",
+    "v3 scheme (APK Signature Scheme v3)": "false",
+    "v3.1 scheme (APK Signature Scheme v3.1)": "false",
+    "v3.2 scheme (APK Signature Scheme v3.2)": "false",
+    "v4 scheme (APK Signature Scheme v4)": "false"
+  },
+  "tools": {
+    "android_build_tools": "37.0.0",
+    "official_archive": "https://dl.google.com/android/repository/build-tools_r37_linux.zip",
+    "publisher_checksum_type": "sha1",
+    "publisher_checksum_verified": "70954e99f4c3d9d46ee70fa32624672fe7cd6ebe",
+    "archive_sha256": "01af179347cbcd9c208b7f8171f7b21f6dd1d2f85bcd15e88caa51d5d7b86060"
+  },
+  "scope": "Static metadata and signature integrity only; no install, launch, device, permission, audio, alarm or backend verification.",
+  "inspection_failures": [],
+  "inspection_passed": true,
+  "wake_word": {
+    "trained": true,
+    "experimental": true,
+    "real_device_tested": false,
+    "activation_scope": "foreground_owner_unlocked",
+    "model_version": "nimmy-experimental-20261210-v3",
+    "assets_sha256": {
+      "wakeword/nimmy.onnx": "bc7fa959aab12a19e6bf492a42338a5b47bca7b00b14a7c09f5832434ac86f74",
+      "wakeword/nimmy.metadata.json": "7cbe3ba5e1bd7db4d832fc4e1ddda087b1f213554324f60956e5bbdf4456f3ea",
+      "wakeword/nimmy.golden.json": "c52a6a99d3fd5560df50e84c7ac6ef3719e5df309550a1a4c49e1540148490c2",
+      "melspectrogram.onnx": "ba2b0e0f8b7b875369a2c89cb13360ff53bac436f2895cced9f479fa65eb176f",
+      "embedding_model.onnx": "70d164290c1d095d1d4ee149bc5e00543250a7316b59f31d056cff7bd3075c1f"
+    }
+  },
+  "signer_comparison": {
+    "legacy_1_1_0_certificate_sha256": "5ddb98586c8a6afce9cfafa64c7d100ec44cabc8f36ec620c47560e1260c4316",
+    "current_certificate_sha256": "d28e620472406006b6cb915d70850ef95de729863dac6d1e406b492b102d0b64",
+    "same_current_certificate": false,
+    "source": "Supplied successful apksigner inspection, bound to exact APK SHA-256 and size",
+    "signing_rotation_lineage_checked": false,
+    "installation_update_tested": false
+  },
+  "licensing_assets": {
+    "NIMMY_MODEL_CC_BY_NC_SA_4_0_LICENSE.txt": {
+      "size_bytes": 20850,
+      "sha256": "e66c269d4819aaab34b49ef5220c4ddab6756f21bb5180761a4eb8561f2b7bbd"
+    },
+    "WAKEWORD_MODEL_NOTICES.txt": {
+      "size_bytes": 1886,
+      "sha256": "98b083def6eb58387acae6799f1d06a5f43a5729eb267e1df26010f52c72513c"
+    }
+  }
+}

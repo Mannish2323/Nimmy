@@ -1,0 +1,44 @@
+{
+  "apk": "/workspace/scratch/b6f25eda1b28/nimmy-delivery/NIMMY-1.2.0-Android-debug.apk",
+  "size_bytes": 267643141,
+  "sha256": "f83f27c461bb36900b98b4b0821e8e498bcf19f4081b59bac0790811b50e742c",
+  "package": "ai.nimmy.nimmy",
+  "version_name": "1.2.0",
+  "version_code": "3",
+  "min_sdk": "24",
+  "target_sdk": "36",
+  "debuggable": true,
+  "flutter_native_abis": [
+    "arm64-v8a",
+    "armeabi-v7a",
+    "x86_64"
+  ],
+  "manifest_read_exit_code": 0,
+  "permissions_read_exit_code": 0,
+  "signature_verify_exit_code": 0,
+  "signature_verifies": true,
+  "certificate_sha256": [
+    "d28e620472406006b6cb915d70850ef95de729863dac6d1e406b492b102d0b64"
+  ],
+  "signer_subjects": [
+    "C=US, O=Android, CN=Android Debug"
+  ],
+  "verified_schemes": {
+    "v1 scheme (JAR signing)": "false",
+    "v2 scheme (APK Signature Scheme v2)": "true",
+    "v3 scheme (APK Signature Scheme v3)": "false",
+    "v3.1 scheme (APK Signature Scheme v3.1)": "false",
+    "v3.2 scheme (APK Signature Scheme v3.2)": "false",
+    "v4 scheme (APK Signature Scheme v4)": "false"
+  },
+  "tools": {
+    "android_build_tools": "37.0.0",
+    "official_archive": "https://dl.google.com/android/repository/build-tools_r37_linux.zip",
+    "publisher_checksum_type": "sha1",
+    "publisher_checksum_verified": "70954e99f4c3d9d46ee70fa32624672fe7cd6ebe",
+    "archive_sha256": "01af179347cbcd9c208b7f8171f7b21f6dd1d2f85bcd15e88caa51d5d7b86060"
+  },
+  "scope": "Static metadata and signature integrity only; no install, launch, device, permission, audio, alarm or backend verification.",
+  "inspection_failures": [],
+  "inspection_passed": true
+}

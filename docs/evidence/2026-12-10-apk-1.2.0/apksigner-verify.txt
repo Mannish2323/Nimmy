@@ -1,0 +1,25 @@
+Command: /usr/bin/java -jar /workspace/scratch/b6f25eda1b28/.verification-primary/apk-inspection/tools/apksigner.jar verify --verbose --print-certs /workspace/scratch/b6f25eda1b28/nimmy-delivery/NIMMY-1.2.0-Android-debug.apk
+
+STDOUT:
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+V2 Signer: certificate DN: C=US, O=Android, CN=Android Debug
+V2 Signer: certificate SHA-256 digest: d28e620472406006b6cb915d70850ef95de729863dac6d1e406b492b102d0b64
+V2 Signer: certificate SHA-1 digest: fcd7e6aa30e441cfdbb7e652ca01b7c8dbb53349
+V2 Signer: certificate MD5 digest: ea63313fdbcbbefadd6144682d72c41d
+V2 Signer: key algorithm: RSA
+V2 Signer: key size (bits): 2048
+V2 Signer: public key SHA-256 digest: df84bebe4499a711e7c48f1cda9b6ef670ec1e61aca31e9b7ea37542b70fc58a
+V2 Signer: public key SHA-1 digest: dc48940275c9d42a3b8c0d5b8aa8e6e506faed60
+V2 Signer: public key MD5 digest: 4b111535c9cb187b5baf7aa236fd8aa5
+
+STDERR:
+
+Exit code: 0

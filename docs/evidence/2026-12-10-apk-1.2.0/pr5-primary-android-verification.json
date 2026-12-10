@@ -1,0 +1,26 @@
+{
+  "scope": "Read-only GitHub PR5 Android CI observation, not APK content/signature inspection or a device test.",
+  "run": {
+    "id": 48524285484,
+    "run_attempt": 1,
+    "event": "pull_request",
+    "head_sha": "2ea6c5ec70068cfb6b6acfbd3862dbd37191982e",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/Mannish2323/Nimmy/actions/runs/48524285484"
+  },
+  "job_id": 149074797570,
+  "source_record": {
+    "checkout_commit": "622ec62ef3aecb2b80f2e29040de1936108a013c",
+    "workflow_sha": "622ec62ef3aecb2b80f2e29040de1936108a013c",
+    "mobile_tree": "c22204396a4ca3f5452dae9fb27be1b785a40837",
+    "run_id": "48524285484",
+    "run_attempt": "1"
+  },
+  "observed_log_lines": [
+    "2026-12-10T10:23:50.5972349Z PASS 47 native host checks including real ONNX streaming parity.",
+    "2026-12-10T10:24:40.0034603Z 00:34 +281: All tests passed!",
+    "2026-12-10T10:29:14.4077875Z ✓ Built build/app/outputs/flutter-apk/app-debug.apk"
+  ],
+  "release_source_note": "PR uses a synthetic merge checkout. Promote a successful main push artifact under schema2 policy instead."
+}

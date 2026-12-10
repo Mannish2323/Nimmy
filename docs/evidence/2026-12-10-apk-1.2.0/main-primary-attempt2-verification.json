@@ -1,0 +1,58 @@
+{
+  "scope": "Read-only GitHub main push Android CI observation and artifact metadata; no downloaded APK content/signature inspection or device test.",
+  "run": {
+    "id": 48525600290,
+    "run_attempt": 2,
+    "event": "push",
+    "head_sha": "d4d300ef68deeffec196400da7e8c10abbf8a5b9",
+    "head_branch": "main",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/Mannish2323/Nimmy/actions/runs/48525600290"
+  },
+  "job_id": 149080937339,
+  "source_record": {
+    "checkout_commit": "d4d300ef68deeffec196400da7e8c10abbf8a5b9",
+    "workflow_sha": "d4d300ef68deeffec196400da7e8c10abbf8a5b9",
+    "mobile_tree": "c22204396a4ca3f5452dae9fb27be1b785a40837",
+    "run_id": "48525600290",
+    "run_attempt": "2"
+  },
+  "artifacts": [
+    {
+      "id": 16398185257,
+      "name": "nimmy-primary-checks-48525600290-2",
+      "size_in_bytes": 17430,
+      "digest": "sha256:4d9f620554532b51ddf6b049cc00909ad6429bf9b43d00d25f54446c1f1a12fe",
+      "expired": false,
+      "workflow_run": {
+        "id": 48525600290,
+        "repository_id": 1374025219,
+        "head_repository_id": 1374025219,
+        "head_branch": "main",
+        "head_sha": "d4d300ef68deeffec196400da7e8c10abbf8a5b9"
+      }
+    },
+    {
+      "id": 16397940332,
+      "name": "nimmy-primary-debug-48525600290-2",
+      "size_in_bytes": 267643281,
+      "digest": "sha256:846cb62548ab21f91d854c3af51f8fcaf43c380abd3b27dd71fa13d63ad94c49",
+      "expired": false,
+      "workflow_run": {
+        "id": 48525600290,
+        "repository_id": 1374025219,
+        "head_repository_id": 1374025219,
+        "head_branch": "main",
+        "head_sha": "d4d300ef68deeffec196400da7e8c10abbf8a5b9"
+      }
+    }
+  ],
+  "observed_log_lines": [
+    "2026-12-10T10:33:42.7505883Z PASS 47 native host checks including real ONNX streaming parity.",
+    "2026-12-10T10:34:14.8983170Z 00:23 +281: All tests passed!",
+    "2026-12-10T10:37:55.3953891Z ✓ Built build/app/outputs/flutter-apk/app-debug.apk",
+    "2026-12-10T10:37:58.2614858Z Artifact nimmy-primary-debug-48525600290-2 successfully finalized. Artifact ID 16397940332"
+  ],
+  "previous_attempt_note": "Attempt1 failed during Maven dependency download with HTTP429 before model execution; same-source attempt2 succeeded without code changes."
+}

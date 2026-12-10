@@ -1,0 +1,22 @@
+Command: NIMMY_APK_ARTIFACT_ZIP=/workspace/scratch/b6f25eda1b28/nimmy-delivery/NIMMY-Android-Debug-1.2.0.zip python3 scripts/ci/test_publish_android_preview.py
+
+test_create_response_id_works_before_collection_is_visible_and_resumes_existing_draft (__main__.ReleaseValidation.test_create_response_id_works_before_collection_is_visible_and_resumes_existing_draft) ... ok
+test_missing_creation_response_fails_explicitly (__main__.ReleaseValidation.test_missing_creation_response_fails_explicitly) ... ok
+test_pr_event_is_rejected_before_network_or_mutation (__main__.ReleaseValidation.test_pr_event_is_rejected_before_network_or_mutation) ... ok
+test_real_manifest_and_archive (__main__.ReleaseValidation.test_real_manifest_and_archive) ... ok
+test_rejects_corrupt_archive_and_unexpected_member (__main__.ReleaseValidation.test_rejects_corrupt_archive_and_unexpected_member) ... ok
+test_rejects_expired_wrong_artifact_and_digest (__main__.ReleaseValidation.test_rejects_expired_wrong_artifact_and_digest) ... ok
+test_rejects_failed_run_wrong_source_and_foreign_repository (__main__.ReleaseValidation.test_rejects_failed_run_wrong_source_and_foreign_repository) ... ok
+test_rejects_metadata_that_does_not_match_inspected_apk (__main__.ReleaseValidation.test_rejects_metadata_that_does_not_match_inspected_apk) ... ok
+test_rejects_wrong_apk_digest (__main__.ReleaseValidation.test_rejects_wrong_apk_digest) ... ok
+test_schema_one_cannot_hide_a_bundled_trained_model (__main__.ReleaseValidation.test_schema_one_cannot_hide_a_bundled_trained_model) ... ok
+test_trained_preview_cannot_claim_real_device_acceptance (__main__.ReleaseValidation.test_trained_preview_cannot_claim_real_device_acceptance) ... ok
+test_trained_preview_rejects_pull_request_checkout_provenance (__main__.ReleaseValidation.test_trained_preview_rejects_pull_request_checkout_provenance) ... ok
+test_trained_wake_release_requires_actual_matching_apk_assets (__main__.ReleaseValidation.test_trained_wake_release_requires_actual_matching_apk_assets) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 1.386s
+
+OK
+
+Exit code: 0

@@ -1,0 +1,38 @@
+{
+  "scope": "Observed main push CI failure during public dependency download, before native compilation/inference or APK build.",
+  "run": {
+    "id": 48525600290,
+    "run_attempt": 1,
+    "event": "push",
+    "head_sha": "d4d300ef68deeffec196400da7e8c10abbf8a5b9",
+    "status": "completed",
+    "conclusion": "failure",
+    "html_url": "https://github.com/Mannish2323/Nimmy/actions/runs/48525600290"
+  },
+  "job_id": 149079396183,
+  "source_record": {
+    "checkout_commit": "d4d300ef68deeffec196400da7e8c10abbf8a5b9",
+    "workflow_sha": "d4d300ef68deeffec196400da7e8c10abbf8a5b9",
+    "mobile_tree": "c22204396a4ca3f5452dae9fb27be1b785a40837",
+    "run_id": "48525600290",
+    "run_attempt": "1"
+  },
+  "failure": "urllib.error.HTTPError: HTTP Error 429: Too Many Requests",
+  "failing_step": "Verify the trained wake model and native audio frontend",
+  "failing_location": "apps/mobile/android/tools/verify_wake_runtime.py:39 urllib.request.urlopen",
+  "download_origin": "https://repo.maven.apache.org/maven2/",
+  "model_evaluated": false,
+  "apk_built": false,
+  "logs_artifact": {
+    "id": 16393519431,
+    "name": "nimmy-primary-checks-48525600290-1"
+  },
+  "observed_log_lines": [
+    "2026-12-10T10:31:12.3985691Z No issues found! (ran in 10.3s)",
+    "2026-12-10T10:31:12.6504382Z     with urllib.request.urlopen(\"https://repo.maven.apache.org/maven2/\" + path, timeout=45) as response, temporary.open(\"wb\") as output:",
+    "2026-12-10T10:31:12.6526545Z urllib.error.HTTPError: HTTP Error 429: Too Many Requests",
+    "2026-12-10T10:31:12.6666174Z ##[error]Process completed with exit code 1.",
+    "2026-12-10T10:31:14.3607919Z Artifact nimmy-primary-checks-48525600290-1 successfully finalized. Artifact ID 16393519431"
+  ],
+  "diagnosis": "Dependency registry rate limit, not a model parity failure. Exact requested JAR URL is not printed in the job log."
+}
