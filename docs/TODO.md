@@ -13,8 +13,6 @@ A checked software subtask does not complete its whole feature or phase.
   and build/test an APK using those verified public settings. [Current code and
   test evidence](evidence/2026-12-10-cloud-chat-readiness/README.md) does not close
   the live-service/device gate. Keep PR #6 streaming disabled for this gateway.
-- [ ] F31 cloud chat: pass the current Android CI analyzer, regression and build
-  gates; local dependency setup was stopped by automatic approval review.
 - [ ] F01: review current-revision primary analyzer/test/debug-APK results and CI run.
 - [ ] F10–F11: implement owner lock, protected account-scoped local data and a
   recoverable migration; current local storage is device-scoped.
@@ -86,6 +84,11 @@ A checked software subtask does not complete its whole feature or phase.
 - [ ] Desktop and wearable support are outside the current Android-only goal.
 
 ## Current development records
+
+- [Cloud chat software/CI evidence](evidence/2026-12-10-cloud-chat-readiness/README.md):
+  97 gateway, 16 helper and 308 Flutter tests passed; 47 native checks, clean
+  analyzer and debug APK build verified on code `410f58b`. Live deployment and
+  phone acceptance remain open.
 
 - [Wake model contract and remaining acceptance](WAKE_WORD_MODEL.md).
 - [Wake model, native runtime and Flutter evidence](evidence/2026-12-10-wake-model/README.md):
