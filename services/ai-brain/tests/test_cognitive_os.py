@@ -319,6 +319,8 @@ def test_ai_inference_cannot_be_stored_as_fact_without_confirmation():
 
 @pytest.mark.anyio
 async def test_gemini_function_calling_read_only_and_proposal_flow(monkeypatch):
+    monkeypatch.setattr(settings, "NIMMY_LLM_PROVIDER", "gemini")
+    monkeypatch.setattr(settings, "GEMINI_MODEL", "gemini-3.5-flash-lite")
     monkeypatch.setattr(settings, "GEMINI_API_KEY", "fake-test-gemini-key")
     headers = {"X-Nimmy-Device-Id": "device_gem_01"}
 
