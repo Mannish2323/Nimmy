@@ -11,7 +11,7 @@ def env(monkeypatch):
     monkeypatch.setenv("SUPABASE_URL","https://example.supabase.co")
     monkeypatch.setenv("SUPABASE_ANON_KEY","public-key")
     monkeypatch.setenv("GEMINI_API_KEY","private-key")
-    monkeypatch.setenv("GEMINI_MODEL","gemini-3.8-flash")
+    monkeypatch.setenv("GEMINI_MODEL","gemini-2.5-flash")
     monkeypatch.delenv("NIMMY_OWNER_SUBJECTS",raising=False)
     app.state.test_transport=None
     yield
