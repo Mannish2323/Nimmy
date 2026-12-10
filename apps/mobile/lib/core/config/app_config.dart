@@ -5,6 +5,7 @@ class AppConfig {
     required this.aiBaseUrl,
     required this.defaultTimezone,
     this.voiceTransport = 'device',
+    this.aiGatewayMode = 'full',
   });
 
   factory AppConfig.fromEnvironment() {
@@ -20,6 +21,10 @@ class AppConfig {
         'NIMMY_VOICE_TRANSPORT',
         defaultValue: 'device',
       ),
+      aiGatewayMode: String.fromEnvironment(
+        'NIMMY_AI_GATEWAY_MODE',
+        defaultValue: 'full',
+      ),
     );
   }
 
@@ -28,9 +33,13 @@ class AppConfig {
   final String aiBaseUrl;
   final String defaultTimezone;
   final String voiceTransport;
+  final String aiGatewayMode;
 
   bool get hasSupabaseConfiguration =>
       supabaseUrl.trim().isNotEmpty && supabaseAnonKey.trim().isNotEmpty;
+
+  /// Chat-only cloud services cannot propose/execute device actions.
+  bool get usesChatOnlyGateway => aiGatewayMode.trim().toLowerCase() == 'chat_only';
 
   bool get usesLiveKitVoice => voiceTransport.trim().toLowerCase() == 'livekit';
 }
