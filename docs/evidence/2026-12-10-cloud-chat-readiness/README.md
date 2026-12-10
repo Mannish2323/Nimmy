@@ -5,6 +5,41 @@
 `d986569a544cab6410c9b8a2bdf63d05acd01fae`. This is an integration candidate,
 not a completed live assistant or production release.
 
+## Hosted verification update
+
+Code commit `410f58bbcffc1fc4ff00f6b8ea9bf91f3f25eabf` subsequently passed the
+required software gates. [Exact log excerpts](hosted-ci.txt) and
+[machine-readable provenance/artifact metadata](hosted-ci.json) record the results.
+
+| Hosted check | Actual result | Run |
+| --- | --- | --- |
+| Cloud gateway and helper tests | 97 gateway + 7 build config + 9 probe tests passed | [48600024802](https://github.com/Mannish2323/Nimmy/actions/runs/48600024802) |
+| Flutter analyzer | No issues found | [48600024818](https://github.com/Mannish2323/Nimmy/actions/runs/48600024818) |
+| Full Flutter regression | 308 passed | Same Android run |
+| Native wake runtime | 47 checks passed, including real CPU ONNX parity | Same Android run |
+| APK build helper | 10 tests passed | Same Android run |
+| Debug APK | Built on attempt 1 and uploaded | Same Android run |
+| Repository regression | All six jobs passed; AI Brain 157 tests, voice agent 16 tests | [48600025121](https://github.com/Mannish2323/Nimmy/actions/runs/48600025121) |
+
+Android CI checked the PR merge commit
+`712eaa4a1139990dc605c11a28cbbb2d6f9b2aa2`. Its mobile tree
+`eb1258f9eb6bd6bd0de14b38aa7b3c4197e0ecac` was independently matched against
+branch commit `410f58b`. Documentation-only follow-up changes do not change that
+mobile source. The SQL workflow checks nonempty files, not live migrations/RLS.
+
+At the last API read, every Android step (including Complete job) reported
+`completed/success`, and both artifacts were finalized. The aggregate run/jobs
+summary still reported `in_progress` with no conclusion. The table records the
+observed component results; it does not assert a successful aggregate conclusion.
+
+The [debug artifact](https://github.com/Mannish2323/Nimmy/actions/runs/48600024818/artifacts/16431298273)
+is an Actions ZIP, requires GitHub artifact access and expires on 17 December
+2026. Its archive digest is recorded separately from an APK digest. The APK is
+an **unconfigured debug build**, not a new published release or a cloud-ready
+installation. Stable signing, installation/data migration and phone testing
+remain separate; do not replace a valuable existing installation merely to test
+this artifact. The previously published APK remains unchanged.
+
 ## Goal and implementation
 
 Connect the existing Android local action flow to an owner-authenticated,
@@ -57,7 +92,8 @@ deployment origin was separately queried without real tokens and returned 404.
 The mobile slice adds 21 chat-only cases and one owner-token case. They cover
 privacy/history isolation, local actions, action-output refusal, real transport
 cancellation, late-result suppression, length/role contracts and owner identity.
-These are written tests, not an assertion they ran on this local host.
+These tests did not run on this local host. They subsequently passed in the
+308-test hosted run recorded above.
 
 The official Flutter 3.47.2 checkout was verified at
 `d3b14c876900e553bc736ca19295fc09e3853e8e`. Local tool bootstrap/dependency setup
@@ -68,16 +104,14 @@ showed that Flutter's tool stamp, engine tester and mobile package configuration
 were absent. Direct Dart formatting was available and does not establish type
 checking or test success.
 
-The repository's existing `Primary Android checks` workflow is the verification
-gate for the pushed code. It runs analyzer, native model checks, all Flutter tests
-and the debug APK build. See the exact revision's checks on
-[PR #8](https://github.com/Mannish2323/Nimmy/pull/8/checks); do not reuse earlier
-PR success as evidence for these changes. This record is prepared before that
-run, so no hosted result is claimed here.
+The repository's existing `Primary Android checks` workflow supplied the
+subsequent analyzer, native model, full Flutter test and debug APK results.
+The new run and exact source tree are recorded above; earlier PR success was
+not reused as evidence for this revision.
 
 The persistent AI Brain, web app, native wake model and database schemas were
-not changed. Their previous results are historical; required repository CI
-regressions remain authoritative for this integration.
+not changed. Their previous results remain historical. The new repository CI regression
+run recorded above passed for this integration.
 
 ## Independent source review
 
@@ -105,7 +139,8 @@ Flutter behavior, live authentication, deployment or a physical phone.
 
 ## Remaining acceptance and next steps
 
-1. Review current Android CI analysis, full regression, native and package results.
+1. Software CI and source/artifact provenance are reviewed above. Physical
+   Android verification remains open.
 2. Connect the actual Vercel/Supabase projects, inspect existing project settings
    and credentials, and deploy the reviewed gateway root with explicit model and
    verified owner configuration.
