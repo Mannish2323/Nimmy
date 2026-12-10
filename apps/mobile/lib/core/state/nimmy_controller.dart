@@ -778,6 +778,13 @@ class NimmyController extends ChangeNotifier {
     await refresh();
   }
 
+  Future<dynamic> automationRequest(String path, {Map<String, dynamic>? body}) {
+    final api = _apiClient;
+    if (api == null) throw StateError('Connect AI Brain to manage automations.');
+    return api.automationRequest(path, body: body,
+      accessToken: _accessTokenProvider?.call(), deviceId: _deviceId);
+  }
+
   // --- Task Operations ---
 
   Future<void> createTask({

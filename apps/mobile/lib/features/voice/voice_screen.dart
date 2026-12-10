@@ -236,6 +236,12 @@ class _VoiceScreenState extends State<VoiceScreen> {
     _textController.clear();
     FocusScope.of(context).unfocus();
     final controller = context.read<NimmyController>();
+    final mission = RegExp(r'^(?:create (?:a )?mission|new mission|mission banao|mission bana do|mission)\s*[:,-]?\s+(.+)$',
+      caseSensitive: false).firstMatch(text);
+    if (mission != null) {
+      await context.push(Uri(path: '/missions', queryParameters: {'draft': mission.group(1)!}).toString());
+      return;
+    }
     await controller.submitCommand(text, source: source);
     if (!mounted) return;
 

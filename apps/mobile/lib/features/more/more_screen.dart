@@ -12,6 +12,7 @@ class MoreScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = <_MoreItem>[
+      const _MoreItem('Missions', 'Goals with editable steps', Icons.flag_outlined, '/missions', true),
       const _MoreItem('LiveKit voice', 'Talk using cloud transcription and speech',
         Icons.spatial_audio_outlined, '/voice?transport=livekit', true),
       const _MoreItem(
@@ -53,36 +54,36 @@ class MoreScreen extends StatelessWidget {
         'Recordings',
         'Visible, user-started capture',
         Icons.graphic_eq_rounded,
-        null,
-        false,
+        '/tools/recordings',
+        true,
       ),
       const _MoreItem(
         'Automations',
         'Rules that stay under your control',
         Icons.account_tree_outlined,
-        null,
-        false,
+        '/tools/automations',
+        true,
       ),
       const _MoreItem(
         'Messages',
         'Supported integrations only',
         Icons.send_outlined,
-        null,
-        false,
+        '/tools/messages',
+        true,
       ),
       const _MoreItem(
         'App launcher',
         'Open supported Android apps',
         Icons.apps_rounded,
-        null,
-        false,
+        '/tools/launcher',
+        true,
       ),
       const _MoreItem(
         'Analytics',
         'Actionable productivity insights',
         Icons.insights_outlined,
-        null,
-        false,
+        '/tools/analytics',
+        true,
       ),
       const _MoreItem(
         'Settings',

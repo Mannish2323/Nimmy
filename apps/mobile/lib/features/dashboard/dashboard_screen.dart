@@ -18,6 +18,9 @@ class DashboardScreen extends StatelessWidget {
     final controller = context.watch<NimmyController>();
     final now = DateTime.now();
 
+    final missions = controller.projects.where((p) => p.icon == 'mission' && !p.isArchived);
+    final ids = missions.map((p) => p.id).toSet();
+    final steps = controller.tasks.where((t) => ids.contains(t.projectId));
     return PaperSurface(
       child: SafeArea(
         bottom: false,
@@ -47,6 +50,10 @@ class DashboardScreen extends StatelessWidget {
                 label: const Text('Talk to Nimmy'),
               ),
               const SizedBox(height: 24),
+              ListTile(leading: const Icon(Icons.flag_outlined), title: const Text('Missions'),
+                subtitle: Text(missions.isEmpty ? 'Create your first mission' :
+                  '${missions.length} missions · ${steps.where((t) => t.isCompleted).length}/${steps.length} steps complete'),
+                trailing: const Icon(Icons.chevron_right), onTap: () => context.push('/missions')),
               _NextUp(reminder: controller.nextReminder),
               const SizedBox(height: 12),
               Wrap(

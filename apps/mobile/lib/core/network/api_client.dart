@@ -108,6 +108,15 @@ class NimmyApiClient {
     return headers;
   }
 
+  Future<dynamic> automationRequest(String path, {Map<String, dynamic>? body,
+      String? accessToken, String? deviceId}) async {
+    final options = Options(headers: _authHeaders(accessToken: accessToken, deviceId: deviceId));
+    final url = '/api/v1/automations$path';
+    final response = body == null ? await _dio.get<dynamic>(url, options: options)
+        : await _dio.post<dynamic>(url, data: body, options: options);
+    return response.data;
+  }
+
   Future<AiChatResponse> sendChatConversation(
     List<Map<String, dynamic>> messages, {
     String? accessToken,
