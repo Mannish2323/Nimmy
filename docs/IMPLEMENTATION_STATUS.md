@@ -16,10 +16,12 @@ and the [deployment/build guide](../services/nimmy-cloud-gateway/README.md).
 
 The mobile changes isolate general-chat history from local records/actions,
 reject remote action responses, cancel in-flight chats and bind tokens to the
-active owner. New Flutter regressions are written; local analysis/test setup
-was blocked by automatic approval review of an unexpected metadata request.
-The existing GitHub Android workflow is the next verification gate. No local
-Android result is inferred from formatting. The previously reported gateway
+active owner. Local analysis/test setup was blocked by automatic approval review of an
+unexpected metadata request. The existing GitHub workflow subsequently verified
+the exact pushed mobile tree: analyzer clean, **308 Flutter tests**, **47 native
+checks** and **10 build-helper tests** passed; the debug APK was built and
+uploaded. [Hosted output and source provenance](evidence/2026-12-10-cloud-chat-readiness/hosted-ci.json)
+record code commit `410f58b`. No local Android result is inferred from formatting. The previously reported gateway
 origin currently returns HTTP 404. No live provider, cloud-configured APK,
 cloud record sync or physical phone acceptance is certified.
 
