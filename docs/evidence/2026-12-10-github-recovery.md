@@ -159,3 +159,40 @@ that GitHub publication already occurred.
 - `docs/evidence/2026-12-10-github-recovery.md`
 - `docs/evidence/raw/2026-12-10-android-retry-tests.txt`
 - `docs/evidence/raw/2026-12-10-release-validator-tests.txt`
+
+
+## Hosted draft visibility recovery
+
+The first publication workflow at `cf0e3a0` created draft release `476411297`
+successfully, but its immediate collection lookup did not return that new draft.
+[Job 149032237417](https://github.com/Mannish2323/Nimmy/actions/runs/48511970708/job/149032237417)
+stopped before any asset upload with:
+
+```text
+2026-12-10T09:11:43.2373847Z   File "/home/runner/work/Nimmy/Nimmy/scripts/ci/publish_android_preview.py", line 219, in main
+2026-12-10T09:11:43.2375231Z     existing = {item["name"]: item for item in release["assets"]}
+2026-12-10T09:11:43.2382916Z TypeError: 'NoneType' object is not subscriptable
+```
+
+The publisher now retains the creation response's numeric release ID, refreshes
+that ID, uploads assets to its canonical upload endpoint, downloads by asset ID,
+and publishes by PATCHing the same release ID. A later run resumes the existing
+draft and preserves its original target; no draft deletion, duplicate creation,
+asset overwrite or tag movement is required. Publisher/workflow changes now also
+trigger the guarded verification/promotion workflow.
+
+A regression fixture deliberately leaves the collection empty after successful
+creation and verifies publication through the returned ID. It also verifies
+partial-draft recovery from a later delivery commit without changing the target.
+The updated publisher suite passed all nine tests, including the real archive:
+
+```text
+$ NIMMY_APK_ARTIFACT_ZIP=/path/to/NIMMY-Android-Debug-1.1.0.zip python3 scripts/ci/test_publish_android_preview.py
+Ran 9 tests in 1.176s
+OK
+```
+
+[Raw stable-ID regression output](raw/2026-12-10-release-stable-id-tests.txt)
+supersedes the initial eight-test publisher count. Repository CI for `cf0e3a0`
+passed all six jobs in [run 48511977477](https://github.com/Mannish2323/Nimmy/actions/runs/48511977477).
+Actual release availability is verified separately after the repaired hosted run.

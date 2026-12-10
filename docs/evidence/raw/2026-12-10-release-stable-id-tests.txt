@@ -1,0 +1,14 @@
+test_create_response_id_works_before_collection_is_visible_and_resumes_existing_draft (__main__.ReleaseValidation.test_create_response_id_works_before_collection_is_visible_and_resumes_existing_draft) ... ok
+test_missing_creation_response_fails_explicitly (__main__.ReleaseValidation.test_missing_creation_response_fails_explicitly) ... ok
+test_pr_event_is_rejected_before_network_or_mutation (__main__.ReleaseValidation.test_pr_event_is_rejected_before_network_or_mutation) ... ok
+test_real_manifest_and_archive (__main__.ReleaseValidation.test_real_manifest_and_archive) ... ok
+test_rejects_corrupt_archive_and_unexpected_member (__main__.ReleaseValidation.test_rejects_corrupt_archive_and_unexpected_member) ... ok
+test_rejects_expired_wrong_artifact_and_digest (__main__.ReleaseValidation.test_rejects_expired_wrong_artifact_and_digest) ... ok
+test_rejects_failed_run_wrong_source_and_foreign_repository (__main__.ReleaseValidation.test_rejects_failed_run_wrong_source_and_foreign_repository) ... ok
+test_rejects_metadata_that_does_not_match_inspected_apk (__main__.ReleaseValidation.test_rejects_metadata_that_does_not_match_inspected_apk) ... ok
+test_rejects_wrong_apk_digest (__main__.ReleaseValidation.test_rejects_wrong_apk_digest) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.176s
+
+OK

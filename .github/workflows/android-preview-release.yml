@@ -6,6 +6,9 @@ name: Publish verified Android preview
     branches: [main, codex/nimmy-foundation-roadmap]
     paths:
       - 'releases/android-preview.json'
+      - '.github/workflows/android-preview-release.yml'
+      - 'scripts/ci/publish_android_preview.py'
+      - 'scripts/ci/test_publish_android_preview.py'
 
 permissions: {}
 

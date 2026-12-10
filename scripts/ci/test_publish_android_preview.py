@@ -8,6 +8,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -105,14 +106,35 @@ class ReleaseValidation(unittest.TestCase):
                 publisher.main()
             api.assert_not_called()
 
-    def test_publish_draft_resume_and_read_only_rerun(self):
+    def test_create_response_id_works_before_collection_is_visible_and_resumes_existing_draft(self):
         manifest, payload, archive, run, artifact = fixture()
-        state = {'release': None, 'tag': None, 'files': {}, 'writes': [], 'downloaded': False, 'api': []}
+        state = {'release': None, 'tag': None, 'files': {}, 'writes': [], 'downloads': set(), 'api': [],
+                 'collection_visible': False, 'next_asset_id': 1000, 'current': CURRENT}
 
-        def api(endpoint, allow_missing=False):
+        def api(endpoint, allow_missing=False, *, method='GET', data=None):
             state['api'].append(endpoint)
+            if endpoint.endswith('/releases') and method == 'POST':
+                state['writes'].append('create')
+                self.assertTrue(data['draft'])
+                self.assertTrue(data['prerelease'])
+                self.assertEqual(data['make_latest'], 'false')
+                self.assertEqual(data['target_commitish'], CURRENT)
+                state['release'] = dict(id=476411297, target_commitish=data['target_commitish'],
+                                        tag_name=data['tag_name'], draft=True, prerelease=True, assets=[],
+                                        html_url='https://github.com/Mannish2323/Nimmy/releases/tag/' + manifest['tag'])
+                return copy.deepcopy(state['release'])
             if '/releases?' in endpoint:
-                return [copy.deepcopy(state['release'])] if state['release'] else []
+                # A just-created draft is deliberately not yet visible here.
+                return [copy.deepcopy(state['release'])] if state['collection_visible'] else []
+            if endpoint.endswith('/releases/476411297'):
+                if method == 'PATCH':
+                    state['writes'].append('publish')
+                    self.assertEqual(state['downloads'], set(state['files']))
+                    self.assertEqual(len(state['files']), 3)
+                    self.assertEqual(data, {'draft': False, 'prerelease': True, 'make_latest': 'false'})
+                    state['release']['draft'] = False
+                    state['tag'] = state['release']['target_commitish']
+                return copy.deepcopy(state['release'])
             if '/git/ref/tags/' in endpoint:
                 return {'object': {'type': 'commit', 'sha': state['tag']}} if state['tag'] else None
             if '/attempts/' in endpoint:
@@ -123,42 +145,36 @@ class ReleaseValidation(unittest.TestCase):
 
         def command(*args, output=None):
             if args[:2] == ('git', 'rev-parse'):
-                return CURRENT if args[2] == 'HEAD' else manifest['mobile_tree']
-            if args[:2] == ('gh', 'api'):
+                return state['current'] if args[2] == 'HEAD' else manifest['mobile_tree']
+            self.assertEqual(args[:2], ('gh', 'api'))
+            endpoint = args[2]
+            if '/actions/artifacts/' in endpoint:
                 output.write(archive)
                 return None
-            self.assertEqual(args[:2], ('gh', 'release'))
-            operation = args[2]
-            if operation == 'create':
-                state['writes'].append('create')
-                self.assertIn('--draft', args)
-                self.assertIn('--prerelease', args)
-                self.assertIn('--latest=false', args)
-                state['release'] = dict(target_commitish=CURRENT, tag_name=manifest['tag'], draft=True,
-                                        prerelease=True, assets=[], html_url='https://github.com/Mannish2323/Nimmy/releases/tag/' + manifest['tag'])
-            elif operation == 'upload':
+            if endpoint.startswith('https://uploads.github.com/'):
                 state['writes'].append('upload')
-                path = Path(args[4])
+                path = Path(args[args.index('--input') + 1])
+                url = urlsplit(endpoint)
+                self.assertEqual(url.hostname, 'uploads.github.com')
+                self.assertEqual(url.path, '/repos/Mannish2323/Nimmy/releases/476411297/assets')
+                self.assertEqual(parse_qs(url.query), {'name': [path.name]})
+                self.assertEqual(args[args.index('--method') + 1], 'POST')
                 data = path.read_bytes()
                 self.assertNotIn(path.name, state['files'])
                 state['files'][path.name] = data
-                state['release']['assets'].append({'name': path.name, 'state': 'uploaded', 'size': len(data),
-                                                   'digest': 'sha256:' + hashlib.sha256(data).hexdigest()})
-            elif operation == 'download':
-                destination = Path(args[args.index('--dir') + 1])
-                names = [args[args.index('--pattern') + 1]] if '--pattern' in args else list(state['files'])
-                for name in names:
-                    (destination / name).write_bytes(state['files'][name])
-                state['downloaded'] = True
-            elif operation == 'edit':
-                state['writes'].append('publish')
-                self.assertTrue(state['downloaded'])
-                self.assertEqual(len(state['files']), 3)
-                state['release']['draft'] = False
-                state['tag'] = CURRENT
-            else:
-                self.fail('Unexpected release operation: ' + operation)
-            return ''
+                state['next_asset_id'] += 1
+                asset = {'id': state['next_asset_id'], 'name': path.name, 'state': 'uploaded', 'size': len(data),
+                         'digest': 'sha256:' + hashlib.sha256(data).hexdigest()}
+                state['release']['assets'].append(asset)
+                return json.dumps(asset)
+            if '/releases/assets/' in endpoint:
+                self.assertIn('Accept: application/octet-stream', args)
+                asset_id = int(endpoint.rsplit('/', 1)[1])
+                asset = next(item for item in state['release']['assets'] if item['id'] == asset_id)
+                output.write(state['files'][asset['name']])
+                state['downloads'].add(asset['name'])
+                return None
+            self.fail('Unexpected API operation: ' + endpoint)
 
         environment = {'GITHUB_REPOSITORY': publisher.REPOSITORY, 'GITHUB_EVENT_NAME': 'push',
                        'GITHUB_REF': 'refs/heads/codex/nimmy-foundation-roadmap', 'GITHUB_SHA': CURRENT,
@@ -173,6 +189,8 @@ class ReleaseValidation(unittest.TestCase):
             publisher.main()
             self.assertEqual(state['writes'], ['create', 'upload', 'upload', 'upload', 'publish'])
             self.assertEqual(state['files'][manifest['apk_file_name']], payload)
+            self.assertEqual(sum('/releases?' in endpoint for endpoint in state['api']), 1)
+            state['collection_visible'] = True
             state['writes'].clear()
             state['api'].clear()
             publisher.main()
@@ -181,11 +199,21 @@ class ReleaseValidation(unittest.TestCase):
             # Recover a partial draft whose Git tag has not been created yet.
             state['release']['draft'] = True
             state['tag'] = None
+            state['downloads'].clear()
             state['release']['assets'] = [item for item in state['release']['assets']
                                           if item['name'] != manifest['apk_file_name']]
             del state['files'][manifest['apk_file_name']]
+            # A later delivery commit resumes the same draft and original target.
+            state['current'] = 'f' * 40
+            os.environ['GITHUB_SHA'] = state['current']
             publisher.main()
             self.assertEqual(state['writes'], ['upload', 'publish'])
+            self.assertEqual(state['release']['target_commitish'], CURRENT)
+            self.assertEqual(state['tag'], CURRENT)
+
+    def test_missing_creation_response_fails_explicitly(self):
+        with self.assertRaisesRegex(RuntimeError, 'did not return a release ID'):
+            publisher.release_endpoint('repos/Mannish2323/Nimmy', None)
 
 
 if __name__ == '__main__':

@@ -9,6 +9,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+from urllib.parse import quote
 import zipfile
 
 
@@ -28,8 +29,12 @@ def command(*args, output=None):
     return result.stdout.decode().strip() if output is None else None
 
 
-def api(endpoint, allow_missing=False):
-    result = subprocess.run(["gh", "api", endpoint], capture_output=True, text=True)
+def api(endpoint, allow_missing=False, *, method="GET", data=None):
+    args = ["gh", "api", endpoint, "--method", method]
+    if data is not None:
+        args += ["--input", "-"]
+    result = subprocess.run(args, input=json.dumps(data) if data is not None else None,
+                            capture_output=True, text=True)
     if result.returncode:
         if allow_missing and "HTTP 404" in result.stderr:
             return None
@@ -54,6 +59,32 @@ def find_release(base, tag):
         if len(releases) < 100:
             return None
         page += 1
+
+
+def release_endpoint(base, release):
+    require(isinstance(release, dict) and type(release.get("id")) is int and release["id"] > 0,
+            "GitHub did not return a release ID; refusing to create or publish another release")
+    return f"{base}/releases/{release['id']}"
+
+
+def upload_asset(release, path):
+    # Address the created draft by ID; collection/tag lookups can lag a write.
+    release_id = release["id"]
+    endpoint = (f"https://uploads.github.com/repos/{REPOSITORY}/releases/{release_id}/assets"
+                f"?name={quote(path.name, safe='')}")
+    asset = json.loads(command("gh", "api", endpoint, "--method", "POST",
+                               "--header", "Content-Type: application/octet-stream", "--input", str(path)))
+    require(asset["name"] == path.name and asset["state"] == "uploaded" and
+            asset["size"] == path.stat().st_size and asset["digest"] == f"sha256:{digest(path)}",
+            f"Uploaded asset differs: {path.name}")
+    return asset
+
+
+def download_asset(base, asset, path):
+    require(type(asset.get("id")) is int and asset["id"] > 0, "GitHub did not return an asset ID")
+    with path.open("wb") as output:
+        command("gh", "api", f"{base}/releases/assets/{asset['id']}",
+                "--header", "Accept: application/octet-stream", output=output)
 
 
 def validate_manifest(manifest):
@@ -178,8 +209,9 @@ def main():
         write_metadata(manifest, release_commit, directory)
         if release and not release["draft"]:
             # Published assets remain verifiable after the source Actions artifact expires.
-            command("gh", "release", "download", tag, "--repo", REPOSITORY, "--pattern", manifest["apk_file_name"],
-                    "--dir", str(directory))
+            existing = {item["name"]: item for item in release["assets"]}
+            require(manifest["apk_file_name"] in existing, "Published release is missing its APK")
+            download_asset(base, existing[manifest["apk_file_name"]], apk)
             require(digest(apk) == manifest["apk_sha256"], "Existing release APK differs from the reviewed build")
             verify_assets(manifest, release, directory)
             print(f"Existing release verified without changes: {release['html_url']}")
@@ -191,8 +223,7 @@ def main():
             with archive.open("wb") as output:
                 command("gh", "api", f"{base}/actions/artifacts/{manifest['artifact_id']}/zip", output=output)
             extract_verified_apk(manifest, archive, apk)
-            notes = directory / "release-notes.md"
-            notes.write_text(f"""## Android preview for personal testing
+            notes = f"""## Android preview for personal testing
 
 Download **{manifest['apk_file_name']}** from Assets and install it on Android 7.0 or newer.
 Version **{manifest['version_name']} ({manifest['version_code']})**; package `{manifest['package']}`; universal debug APK, {manifest['apk_size_bytes']:,} bytes.
@@ -210,12 +241,16 @@ This is a debug-signed development preview. The preserved APK uses certificate S
 - `PROVENANCE.json` records the exact source, artifact and inspected package metadata. `SHA256SUMS` covers both the APK and provenance file.
 
 The artifact bytes and prior APK signature inspection are verified. This does not certify the unfinished production features or a physical-device test.
-""")
+"""
             if release is None:
-                command("gh", "release", "create", tag, "--repo", REPOSITORY, "--target", release_commit,
-                        "--title", f"NIMMY {manifest['version_name']} — Android preview", "--notes-file", str(notes),
-                        "--prerelease", "--draft", "--latest=false")
-                release = find_release(base, tag)
+                release = api(f"{base}/releases", method="POST", data={
+                    "tag_name": tag, "target_commitish": release_commit,
+                    "name": f"NIMMY {manifest['version_name']} — Android preview", "body": notes,
+                    "prerelease": True, "draft": True, "make_latest": "false",
+                })
+            endpoint = release_endpoint(base, release)
+            require(release["tag_name"] == tag and release["target_commitish"] == release_commit and
+                    release["draft"] is True and release["prerelease"] is True, "Unexpected draft creation response")
             existing = {item["name"]: item for item in release["assets"]}
             names = {manifest["apk_file_name"], "SHA256SUMS", "PROVENANCE.json"}
             require(set(existing) <= names, "Draft contains unrelated assets; refusing to modify it")
@@ -225,16 +260,16 @@ The artifact bytes and prior APK signature inspection are verified. This does no
                     require(existing[name]["state"] == "uploaded" and existing[name]["size"] == path.stat().st_size and
                             existing[name]["digest"] == f"sha256:{digest(path)}", f"Existing draft asset differs: {name}")
                 else:
-                    command("gh", "release", "upload", tag, str(path), "--repo", REPOSITORY)
-            release = find_release(base, tag)
+                    upload_asset(release, path)
+            release = api(endpoint)
             verify_assets(manifest, release, directory)
             downloaded = directory / "download-check"
             downloaded.mkdir()
-            command("gh", "release", "download", tag, "--repo", REPOSITORY, "--dir", str(downloaded))
-            for name in names:
+            for asset in release["assets"]:
+                name = asset["name"]
+                download_asset(base, asset, downloaded / name)
                 require(digest(downloaded / name) == digest(directory / name), f"Downloaded asset differs: {name}")
-            command("gh", "release", "edit", tag, "--repo", REPOSITORY, "--draft=false", "--prerelease", "--latest=false")
-            release = find_release(base, tag)
+            release = api(endpoint, method="PATCH", data={"draft": False, "prerelease": True, "make_latest": "false"})
             require(release["draft"] is False and release["prerelease"] is True, "Release was not published as a prerelease")
             ref = api(f"{base}/git/ref/tags/{tag}")
             require(ref["object"]["sha"] == release_commit, "Published tag source mismatch")

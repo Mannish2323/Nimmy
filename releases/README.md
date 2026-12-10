@@ -1,6 +1,6 @@
 # Android preview delivery
 
-`android-preview.json` selects one already built and reviewed Android debug APK. Changing this manifest on `main` or `codex/nimmy-foundation-roadmap` starts **Publish verified Android preview**. The workflow can also be run manually from either branch.
+`android-preview.json` selects one already built and reviewed Android debug APK. Changing this manifest or the publisher workflow/scripts on `main` or `codex/nimmy-foundation-roadmap` starts **Publish verified Android preview**. An unchanged manifest verifies the existing release or resumes its matching draft. The workflow can also be run manually from either branch.
 
 The publisher checks the successful source run and attempt, repository, workflow, artifact identity, ZIP digest, APK digest and package metadata recorded by the existing inspection. The publishing commit and original build must have the same `apps/mobile` Git tree. It then creates a draft prerelease, uploads the APK, checksum file and provenance, verifies the stored digests and downloaded assets, and publishes it with `latest=false`.
 
