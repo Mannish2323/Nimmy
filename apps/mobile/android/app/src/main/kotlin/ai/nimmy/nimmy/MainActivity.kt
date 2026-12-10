@@ -14,6 +14,13 @@ import io.flutter.embedding.engine.FlutterEngine
  */
 class MainActivity : FlutterActivity() {
 
+    private val personalTools by lazy { PersonalTools(this) }
+
+    override fun onPause() {
+        personalTools.stopAudio()
+        super.onPause()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableLockScreenDisplay()
@@ -35,6 +42,9 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+
+        io.flutter.plugin.common.MethodChannel(flutterEngine.dartExecutor.binaryMessenger,
+            "ai.nimmy.nimmy/personal_tools").setMethodCallHandler(personalTools)
 
         // Register Nimmy native bridge channel
         NimmyBridgeChannel.register(

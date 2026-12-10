@@ -17,8 +17,9 @@ Future<VoiceGateway> createVoiceGateway({
   required AppConfig config,
   required AuthService authService,
   FlutterSecureStorage? secureStorage,
+  bool requestCloudVoice = false,
 }) async {
-  if (!config.usesLiveKitVoice) {
+  if (!requestCloudVoice && !config.usesLiveKitVoice) {
     return VoiceService();
   }
 

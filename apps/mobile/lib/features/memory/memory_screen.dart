@@ -1,3 +1,4 @@
+import '../../widgets/paper_heading.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -60,10 +61,7 @@ class _MemoryScreenState extends State<MemoryScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'Memory',
-                        style: Theme.of(context).textTheme.headlineLarge,
-                      ),
+                      const PaperHeading('Memory'),
                       const SizedBox(height: 4),
                       Text(
                         'What Nimmy remembers—only with your approval.',
@@ -74,7 +72,7 @@ class _MemoryScreenState extends State<MemoryScreen> {
                 ),
                 IconButton.filled(
                   tooltip: 'Save with Nimmy',
-                  onPressed: () => context.push('/voice'),
+                  onPressed: () => context.push('/voice?compose=memory'),
                   icon: const Icon(Icons.add_rounded),
                 ),
               ],
@@ -151,7 +149,7 @@ class _MemoryScreenState extends State<MemoryScreen> {
                         ? 'Talk to Nimmy'
                         : null,
                     onAction: controller.memories.isEmpty
-                        ? () => context.push('/voice')
+                        ? () => context.push('/voice?compose=memory')
                         : null,
                   )
                 : RefreshIndicator(
