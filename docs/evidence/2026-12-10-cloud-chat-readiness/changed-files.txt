@@ -17,6 +17,8 @@ docs/evidence/2026-12-10-cloud-chat-readiness/build-config-tests.txt
 docs/evidence/2026-12-10-cloud-chat-readiness/changed-files.txt
 docs/evidence/2026-12-10-cloud-chat-readiness/diff-check.txt
 docs/evidence/2026-12-10-cloud-chat-readiness/gateway-tests.txt
+docs/evidence/2026-12-10-cloud-chat-readiness/hosted-ci.json
+docs/evidence/2026-12-10-cloud-chat-readiness/hosted-ci.txt
 docs/evidence/2026-12-10-cloud-chat-readiness/implementation-locations.txt
 docs/evidence/2026-12-10-cloud-chat-readiness/mobile-format.txt
 docs/evidence/2026-12-10-cloud-chat-readiness/public-endpoint.json
