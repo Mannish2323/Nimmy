@@ -6,11 +6,15 @@ name: Primary Android checks
     paths:
       - 'apps/mobile/**'
       - '.github/workflows/android-primary.yml'
+      - 'scripts/ci/build_android_debug.sh'
+      - 'scripts/ci/test_build_android_debug.py'
   push:
     branches: [main, develop]
     paths:
       - 'apps/mobile/**'
       - '.github/workflows/android-primary.yml'
+      - 'scripts/ci/build_android_debug.sh'
+      - 'scripts/ci/test_build_android_debug.py'
 
 permissions:
   contents: read
@@ -106,8 +110,9 @@ jobs:
       - name: Build the primary Android debug APK
         timeout-minutes: 20
         run: |
-          flutter --suppress-analytics build apk --debug --no-pub \
-            2>&1 | tee "$NIMMY_LOG_DIR/build-debug.log"
+          python3 ../../scripts/ci/test_build_android_debug.py \
+            2>&1 | tee "$NIMMY_LOG_DIR/build-retry-tests.log"
+          bash ../../scripts/ci/build_android_debug.sh
           test -s build/app/outputs/flutter-apk/app-debug.apk
 
       - name: Upload primary debug APK

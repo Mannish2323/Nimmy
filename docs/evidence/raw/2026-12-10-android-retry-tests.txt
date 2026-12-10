@@ -1,0 +1,77 @@
+# Android CI dependency retry verification — 2026-12-10
+
+## Final verification after independent review
+
+The first implementation could retry an early429 even when Flutter's internal second Gradle invocation ended with a compiler error. This was corrected before publication. The classifier now considers the final internal invocation and last failure block, and rejects mixed compiler diagnostics.
+
+Final targeted command:
+$ python3 scripts/ci/test_build_android_debug.py
+test_compiler_failure_returns_original_status_immediately (__main__.AndroidBuildRetryTest.test_compiler_failure_returns_original_status_immediately) ... ok
+test_earlier_internal_rate_limit_cannot_hide_final_compiler_failure (__main__.AndroidBuildRetryTest.test_earlier_internal_rate_limit_cannot_hide_final_compiler_failure) ... ok
+test_final_internal_rate_limit_can_recover (__main__.AndroidBuildRetryTest.test_final_internal_rate_limit_can_recover) ... ok
+test_interruption_does_not_retry_even_after_rate_limit (__main__.AndroidBuildRetryTest.test_interruption_does_not_retry_even_after_rate_limit) ... ok
+test_later_failure_block_without_rate_limit_is_not_retried (__main__.AndroidBuildRetryTest.test_later_failure_block_without_rate_limit_is_not_retried) ... ok
+test_mixed_final_failure_is_not_retried (__main__.AndroidBuildRetryTest.test_mixed_final_failure_is_not_retried) ... ok
+test_rate_limit_exhaustion_fails_after_three_attempts (__main__.AndroidBuildRetryTest.test_rate_limit_exhaustion_fails_after_three_attempts) ... ok
+test_rate_limit_then_success_keeps_both_attempts (__main__.AndroidBuildRetryTest.test_rate_limit_then_success_keeps_both_attempts) ... ok
+test_success_does_not_retry (__main__.AndroidBuildRetryTest.test_success_does_not_retry) ... ok
+test_unrelated_host_rate_limit_does_not_retry (__main__.AndroidBuildRetryTest.test_unrelated_host_rate_limit_does_not_retry) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.180s
+
+OK
+exit_code=0
+
+All 6 original cases remain. Four added cases cover: early429 then internal compiler failure (17, one invocation, no sleep); mixed final429 and compiler failure (17, one invocation); later non429 failure block (17, one invocation); final internal429 followed by outer retry success (0, two invocations, fake30-second delay).
+
+Additional fixture check used the actual hosted failure's Gradle output from job149014539854, timestamps removed, with fake Flutter/sleep. Result: Observed GitHub Gradle log fixture: final HTTP429 correctly retries once and succeeds (2 invocations, planned delay30s, fake sleep).
+Fixture: /workspace/scratch/b6f25eda1b28/nimmy-observed-gradle-429.log
+
+The six-test result below is the initial verification retained for review history; the ten-test result above supersedes it.
+
+
+Base commit: 5bb69e8e59e562b0a64173837023eb946364150c
+Changes are uncommitted working-tree edits. No remote writes or real APK rebuild performed by this verification.
+
+Files changed:
+- .github/workflows/android-primary.yml
+- scripts/ci/build_android_debug.sh
+- scripts/ci/test_build_android_debug.py
+
+Observed hosted failure:
+https://github.com/Mannish2323/Nimmy/actions/runs/48506767718/job/149014539854
+2026-12-10T08:41:20.1238136Z No issues found! (ran in 9.9s)
+2026-12-10T08:41:50.9365553Z 00:21 +260: All tests passed!
+2026-12-10T08:42:18.7378893Z                   > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.2.20/kotlin-gradle-plugins-bom-2.2.20.pom'. Received status code 429 from server: Too Many Requests
+2026-12-10T08:42:18.8998778Z Retrying Gradle Build: #1, wait time: 100ms
+2026-12-10T08:42:28.5502427Z                   > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.2.20/kotlin-gradle-plugins-bom-2.2.20.pom'. Received status code 429 from server: Too Many Requests
+
+Local verification commands and raw output:
+
+$ bash -n scripts/ci/build_android_debug.sh
+{"status":"fulfilled","value":{"chunk_id":"c0b517","wall_time_seconds":0.000041581,"exit_code":0,"original_token_count":0,"output":""}}exit_code=0
+
+$ python3 scripts/ci/test_build_android_debug.py
+test_compiler_failure_returns_original_status_immediately (__main__.AndroidBuildRetryTest.test_compiler_failure_returns_original_status_immediately) ... ok
+test_interruption_does_not_retry_even_after_rate_limit (__main__.AndroidBuildRetryTest.test_interruption_does_not_retry_even_after_rate_limit) ... ok
+test_rate_limit_exhaustion_fails_after_three_attempts (__main__.AndroidBuildRetryTest.test_rate_limit_exhaustion_fails_after_three_attempts) ... ok
+test_rate_limit_then_success_keeps_both_attempts (__main__.AndroidBuildRetryTest.test_rate_limit_then_success_keeps_both_attempts) ... ok
+test_success_does_not_retry (__main__.AndroidBuildRetryTest.test_success_does_not_retry) ... ok
+test_unrelated_host_rate_limit_does_not_retry (__main__.AndroidBuildRetryTest.test_unrelated_host_rate_limit_does_not_retry) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.115s
+
+OK
+exit_code=0
+
+$ git diff --check
+{"status":"fulfilled","value":{"chunk_id":"ef02f8","wall_time_seconds":0.000032478,"exit_code":0,"original_token_count":0,"output":""}}exit_code=0
+
+$ python3 YAML parse/assertion: .github/workflows/android-primary.yml, permissions contents:read, timeout-minutes45
+Workflow YAML parsed; read-only permissions and existing timeout retained
+exit_code=0
+
+Behavioral tests substitute only flutter and sleep inside isolated temporary directories. They verify immediate success, 429 recovery with30-second scheduled backoff, compiler failure preserving17, exhausted429 preserving9 after3attempts with30/60-second scheduled backoff, unrelated-host429 preserving7 immediately, and interruption130 immediately. No actual sleeps, provider requests, or device execution.
+

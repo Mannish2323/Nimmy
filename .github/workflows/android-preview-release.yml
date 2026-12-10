@@ -1,0 +1,42 @@
+name: Publish verified Android preview
+
+"on":
+  workflow_dispatch:
+  push:
+    branches: [main, codex/nimmy-foundation-roadmap]
+    paths:
+      - 'releases/android-preview.json'
+
+permissions: {}
+
+concurrency:
+  group: nimmy-android-preview-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Verify and publish the reviewed APK
+    if: >-
+      github.repository == 'Mannish2323/Nimmy' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/codex/nimmy-foundation-roadmap')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Check out the publishing commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check publisher validation and recovery
+        run: python3 scripts/ci/test_publish_android_preview.py
+
+      - name: Promote the verified artifact to a prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_PROMPT_DISABLED: '1'
+        run: python3 scripts/ci/publish_android_preview.py

@@ -1,0 +1,20 @@
+Original verification command: python3 .verification-primary/release-validator-checks.py
+
+test_pr_event_is_rejected_before_network_or_mutation (__main__.ReleaseValidation.test_pr_event_is_rejected_before_network_or_mutation) ... ok
+test_publish_draft_resume_and_read_only_rerun (__main__.ReleaseValidation.test_publish_draft_resume_and_read_only_rerun) ... ok
+test_real_manifest_and_archive (__main__.ReleaseValidation.test_real_manifest_and_archive) ... ok
+test_rejects_corrupt_archive_and_unexpected_member (__main__.ReleaseValidation.test_rejects_corrupt_archive_and_unexpected_member) ... ok
+test_rejects_expired_wrong_artifact_and_digest (__main__.ReleaseValidation.test_rejects_expired_wrong_artifact_and_digest) ... ok
+test_rejects_failed_run_wrong_source_and_foreign_repository (__main__.ReleaseValidation.test_rejects_failed_run_wrong_source_and_foreign_repository) ... ok
+test_rejects_metadata_that_does_not_match_inspected_apk (__main__.ReleaseValidation.test_rejects_metadata_that_does_not_match_inspected_apk) ... ok
+test_rejects_wrong_apk_digest (__main__.ReleaseValidation.test_rejects_wrong_apk_digest) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 1.247s
+
+OK
+
+Reproduction harness is now scripts/ci/test_publish_android_preview.py.
+Use NIMMY_APK_ARTIFACT_ZIP=/path/to/artifact.zip python3 scripts/ci/test_publish_android_preview.py.
+Root reran the portable harness against the same original ZIP: 8 tests, 1.343s, OK.
+Publish/resume cases use fixtures; real archive extraction uses the original APK bytes.
