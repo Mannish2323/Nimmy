@@ -183,10 +183,8 @@ void main() {
         await tester.tap(bubble);
         await _pumpTransition(tester);
         expect(find.text('Nimmy Hydro Assistant'), findsOneWidget);
-        expect(find.text('listening'), findsOneWidget);
-        await tester.tap(find.text('listening'));
-        await tester.pump();
-        expect(controller.orbState, NimmyOrbState.listening);
+        expect(find.byType(ChoiceChip), findsNothing);
+        expect(controller.orbState, NimmyOrbState.idle);
 
         // The actual parser/controller/tool registry must wait for confirmation.
         await tester.enterText(
@@ -250,9 +248,8 @@ void main() {
             builder: (context, child) => ValueListenableBuilder<bool>(
               valueListenable: reduced,
               builder: (context, disabled, _) => MediaQuery(
-                data: MediaQuery.of(
-                  context,
-                ).copyWith(disableAnimations: disabled),
+                data: MediaQuery.of(context)
+                    .copyWith(disableAnimations: disabled),
                 child: child!,
               ),
             ),

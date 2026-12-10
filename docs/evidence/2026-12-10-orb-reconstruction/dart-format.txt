@@ -1,0 +1,13 @@
+COMMAND: /workspace/scratch/b6f25eda1b28/.verification-primary/flutter/bin/cache/dart-sdk/bin/dart format apps/mobile/lib/features/nimmy_orb/nimmy_orb_widget.dart apps/mobile/lib/features/nimmy_orb/hydro_droplet_orb.dart apps/mobile/lib/features/nimmy_orb/hydro_droplet_motion.dart apps/mobile/lib/features/nimmy_orb/companion_orb_widget.dart apps/mobile/lib/features/nimmy_orb/nimmy_hydro_bubble_overlay.dart apps/mobile/lib/features/nimmy_orb/hydro_bubble_physics.dart apps/mobile/lib/features/bubble_studio/bubble_studio_screen.dart apps/mobile/lib/models/companion_config.dart apps/mobile/test/features/hydro_droplet_orb_test.dart apps/mobile/test/features/hydro_quick_sheet_voice_test.dart apps/mobile/test/features/hydro_bubble_overlay_test.dart apps/mobile/test/features/companion_studio_settings_test.dart
+CWD: /workspace/scratch/b6f25eda1b28/nimmy-development
+Warning: Package resolution error when reading "analysis_options.yaml" file for "apps/mobile/lib/features/nimmy_orb/nimmy_orb_widget.dart":
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/analysis_options.yaml".
+Warning: Package resolution error when reading "analysis_options.yaml" file for "apps/mobile/lib/features/bubble_studio/bubble_studio_screen.dart":
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/analysis_options.yaml".
+Warning: Package resolution error when reading "analysis_options.yaml" file for "apps/mobile/lib/models/companion_config.dart":
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/analysis_options.yaml".
+Warning: Package resolution error when reading "analysis_options.yaml" file for "apps/mobile/test/features/hydro_droplet_orb_test.dart":
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/analysis_options.yaml".
+Formatted 12 files (0 changed) in 0.14 seconds.
+
+EXIT_CODE=0

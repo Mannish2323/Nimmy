@@ -1,0 +1,4 @@
+COMMAND: git diff --check -- apps/mobile/lib/features/nimmy_orb/nimmy_orb_widget.dart apps/mobile/lib/features/nimmy_orb/hydro_droplet_orb.dart apps/mobile/lib/features/nimmy_orb/hydro_droplet_motion.dart apps/mobile/lib/features/nimmy_orb/companion_orb_widget.dart apps/mobile/lib/features/nimmy_orb/nimmy_hydro_bubble_overlay.dart apps/mobile/lib/features/nimmy_orb/hydro_bubble_physics.dart apps/mobile/lib/features/bubble_studio/bubble_studio_screen.dart apps/mobile/lib/models/companion_config.dart apps/mobile/test/features/hydro_droplet_orb_test.dart apps/mobile/test/features/hydro_quick_sheet_voice_test.dart apps/mobile/test/features/hydro_bubble_overlay_test.dart apps/mobile/test/features/companion_studio_settings_test.dart docs/VOICE.md apps/mobile/README.md
+CWD: /workspace/scratch/b6f25eda1b28/nimmy-development
+
+EXIT_CODE=0

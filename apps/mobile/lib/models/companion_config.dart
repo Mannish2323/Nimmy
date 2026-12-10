@@ -1,26 +1,12 @@
 import 'package:flutter/material.dart';
 
-enum SlimeTheme {
-  magicBlue,
-  purpleMagic,
-  aquaGreen,
-  darkNeon,
-}
+enum NimmyOrbStyle { droplets, companion }
 
-enum SlimeHat {
-  auto,
-  wizardHat,
-  none,
-  crown,
-  sunHat,
-  partyHat,
-}
+enum SlimeTheme { magicBlue, purpleMagic, aquaGreen, darkNeon }
 
-enum SlimeEyeStyle {
-  starry,
-  chibi,
-  happy,
-}
+enum SlimeHat { auto, wizardHat, none, crown, sunHat, partyHat }
+
+enum SlimeEyeStyle { starry, chibi, happy }
 
 enum SlimeMood {
   happy,
@@ -34,17 +20,9 @@ enum SlimeMood {
   winking,
 }
 
-enum NimmyLanguage {
-  english,
-  hindi,
-  hinglish,
-}
+enum NimmyLanguage { english, hindi, hinglish }
 
-enum AiResponseStyle {
-  concise,
-  balanced,
-  friendly,
-}
+enum AiResponseStyle { concise, balanced, friendly }
 
 extension SlimeThemePalette on SlimeTheme {
   String get label => switch (this) {
@@ -78,6 +56,7 @@ extension SlimeThemePalette on SlimeTheme {
 
 class NimmyCompanionConfig {
   const NimmyCompanionConfig({
+    this.orbStyle = NimmyOrbStyle.droplets,
     this.theme = SlimeTheme.magicBlue,
     this.hat = SlimeHat.auto,
     this.eyeStyle = SlimeEyeStyle.starry,
@@ -103,6 +82,7 @@ class NimmyCompanionConfig {
     this.developerDiagnostics = false,
   });
 
+  final NimmyOrbStyle orbStyle;
   final SlimeTheme theme;
   final SlimeHat hat;
   final SlimeEyeStyle eyeStyle;
@@ -128,6 +108,7 @@ class NimmyCompanionConfig {
   final bool developerDiagnostics;
 
   NimmyCompanionConfig copyWith({
+    NimmyOrbStyle? orbStyle,
     SlimeTheme? theme,
     SlimeHat? hat,
     SlimeEyeStyle? eyeStyle,
@@ -153,6 +134,7 @@ class NimmyCompanionConfig {
     bool? developerDiagnostics,
   }) {
     return NimmyCompanionConfig(
+      orbStyle: orbStyle ?? this.orbStyle,
       theme: theme ?? this.theme,
       hat: hat ?? this.hat,
       eyeStyle: eyeStyle ?? this.eyeStyle,
@@ -183,6 +165,7 @@ class NimmyCompanionConfig {
   }
 
   Map<String, dynamic> toJson() => {
+    'orbStyle': orbStyle.name,
     'theme': theme.name,
     'hat': hat.name,
     'eyeStyle': eyeStyle.name,
@@ -219,6 +202,11 @@ class NimmyCompanionConfig {
     }
 
     return const NimmyCompanionConfig().copyWith(
+      orbStyle: enumValue(
+        NimmyOrbStyle.values,
+        json['orbStyle'],
+        NimmyOrbStyle.droplets,
+      ),
       theme: enumValue(SlimeTheme.values, json['theme'], SlimeTheme.magicBlue),
       hat: enumValue(SlimeHat.values, json['hat'], SlimeHat.auto),
       eyeStyle: enumValue(
