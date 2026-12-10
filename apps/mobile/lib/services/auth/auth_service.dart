@@ -72,11 +72,15 @@ class AuthService extends ChangeNotifier {
 
   bool get isCloudAvailable => _client != null;
 
-  /// Short-lived Supabase access token used only to request scoped server
-  /// credentials (for example a LiveKit voice token). Never persisted here.
+  /// Current owner-bound access token for authenticated server requests.
+  /// Never include this token in application logs or build configuration.
   String? get accessToken {
     try {
-      return _client?.auth.currentSession?.accessToken;
+      final session = _client?.auth.currentSession;
+      if (!isAuthenticated || session == null || session.user.id != currentUser.id) {
+        return null;
+      }
+      return session.accessToken;
     } catch (_) {
       return null;
     }

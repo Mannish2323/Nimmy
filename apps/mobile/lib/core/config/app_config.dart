@@ -32,5 +32,12 @@ class AppConfig {
   bool get hasSupabaseConfiguration =>
       supabaseUrl.trim().isNotEmpty && supabaseAnonKey.trim().isNotEmpty;
 
+  bool get hasSecureAiEndpoint {
+    final uri = Uri.tryParse(aiBaseUrl.trim());
+    return uri != null && uri.scheme == 'https' && uri.host.isNotEmpty &&
+        uri.userInfo.isEmpty && !uri.hasQuery && !uri.hasFragment &&
+        (uri.path.isEmpty || uri.path == '/');
+  }
+
   bool get usesLiveKitVoice => voiceTransport.trim().toLowerCase() == 'livekit';
 }
