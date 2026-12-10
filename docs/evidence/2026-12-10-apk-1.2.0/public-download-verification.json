@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "url": "https://github.com/Mannish2323/Nimmy/releases/download/v1.2.0-preview.1/NIMMY-1.2.0-Android-debug.apk",
+  "authenticated": false,
+  "head": {
+    "status": 200,
+    "content_length": 267643141
+  },
+  "get_status": 200,
+  "size_bytes": 267643141,
+  "sha256": "f83f27c461bb36900b98b4b0821e8e498bcf19f4081b59bac0790811b50e742c",
+  "expected_size_bytes": 267643141,
+  "expected_sha256": "f83f27c461bb36900b98b4b0821e8e498bcf19f4081b59bac0790811b50e742c",
+  "passed": true,
+  "elapsed_seconds": 31.362,
+  "physical_installation_tested": false
+}

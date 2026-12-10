@@ -4,6 +4,21 @@ Date: 10 December 2026. This report covers the **actual downloaded APK** from th
 successful `main` push build, not an inferred package from source filenames.
 Physical installation and phone audio behavior remain untested.
 
+## Public download verified
+
+The [1.2.0 preview release](https://github.com/Mannish2323/Nimmy/releases/tag/v1.2.0-preview.1)
+is public, with the APK, `PROVENANCE.json` and `SHA256SUMS` attached. The
+[publisher run](https://github.com/Mannish2323/Nimmy/actions/runs/48528620995)
+completed successfully after downloading and hash-checking every uploaded asset.
+The [publication receipt](release-publication.json) records the release and asset
+IDs, digests and publishing commit.
+
+An additional anonymous request to the public APK URL returned HTTP **200** for
+both HEAD and GET. The complete **267,643,141-byte** public download matched the
+inspected APK's SHA-256. See [public download verification](public-download-verification.json).
+This verifies delivery of the actual file; it does not establish successful
+installation or microphone behavior on a physical phone.
+
 ## Verified file
 
 | Field | Observed result |

@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "repository": "Mannish2323/Nimmy",
+  "release": {
+    "id": 476521383,
+    "tag": "v1.2.0-preview.1",
+    "draft": false,
+    "prerelease": true,
+    "published_at": "2026-12-10T10:48:05Z",
+    "html_url": "https://github.com/Mannish2323/Nimmy/releases/tag/v1.2.0-preview.1",
+    "target_commitish": "a8f487c3f55ca22930ce146c6fbc04b7986f422e",
+    "assets": [
+      {
+        "id": 859918763,
+        "name": "NIMMY-1.2.0-Android-debug.apk",
+        "size_bytes": 267643141,
+        "state": "uploaded",
+        "digest": "sha256:f83f27c461bb36900b98b4b0821e8e498bcf19f4081b59bac0790811b50e742c",
+        "browser_download_url": "https://github.com/Mannish2323/Nimmy/releases/download/v1.2.0-preview.1/NIMMY-1.2.0-Android-debug.apk"
+      },
+      {
+        "id": 859919334,
+        "name": "PROVENANCE.json",
+        "size_bytes": 1986,
+        "state": "uploaded",
+        "digest": "sha256:4665c8ff3cc80ef6f8e4ab0ccfbcd6f549393834a8123dd817ab3c150348f7cc",
+        "browser_download_url": "https://github.com/Mannish2323/Nimmy/releases/download/v1.2.0-preview.1/PROVENANCE.json"
+      },
+      {
+        "id": 859919381,
+        "name": "SHA256SUMS",
+        "size_bytes": 178,
+        "state": "uploaded",
+        "digest": "sha256:1c84132f5d189071c3cfe86706a1e25ecc906b9387391901ab056b236331cb3c",
+        "browser_download_url": "https://github.com/Mannish2323/Nimmy/releases/download/v1.2.0-preview.1/SHA256SUMS"
+      }
+    ]
+  },
+  "publisher": {
+    "run_id": 48528620995,
+    "run_attempt": 1,
+    "head_sha": "a8f487c3f55ca22930ce146c6fbc04b7986f422e",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/Mannish2323/Nimmy/actions/runs/48528620995"
+  },
+  "validation": {
+    "uploaded_assets_downloaded_and_hash_verified_before_publication": true,
+    "local_publisher_tests": {
+      "passed": 13,
+      "skipped": 0,
+      "evidence": "publisher-tests.txt"
+    },
+    "publisher_ci_unit_tests": {
+      "passed": 12,
+      "skipped": 1,
+      "skip_reason": "Real archive environment variable not set in the unit-test step; publisher subsequently validates the actual downloaded artifact."
+    },
+    "physical_installation_tested": false
+  }
+}
