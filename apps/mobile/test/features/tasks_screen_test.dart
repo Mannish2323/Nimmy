@@ -27,7 +27,7 @@ class _FakeScheduler implements ReminderScheduler {
 
 Widget _buildTasksScreen(NimmyController controller) {
   return MaterialApp(
-    theme: NimmyTheme.darkTheme,
+    theme: NimmyTheme.paperTheme,
     home: ChangeNotifierProvider<NimmyController>.value(
       value: controller,
       child: const Scaffold(body: TasksScreen()),

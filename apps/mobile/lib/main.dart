@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import 'core/bootstrap/app_bootstrap.dart';
+import 'core/config/app_config.dart';
 import 'core/router/app_router.dart';
 import 'core/state/companion_settings_controller.dart';
 import 'core/state/nimmy_controller.dart';
@@ -22,9 +23,9 @@ Future<void> main() async {
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.light,
-      systemNavigationBarColor: JadugarColors.midnightPurple,
-      systemNavigationBarIconBrightness: Brightness.light,
+      statusBarIconBrightness: Brightness.dark,
+      systemNavigationBarColor: JadugarColors.creamPaper,
+      systemNavigationBarIconBrightness: Brightness.dark,
     ),
   );
 
@@ -41,13 +42,15 @@ class NimmyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        Provider<AppConfig>.value(value: bootstrap.config),
         ChangeNotifierProvider<NimmyController>.value(
           value: bootstrap.controller,
         ),
         ChangeNotifierProvider<AuthService>.value(
           value: bootstrap.authService,
         ),
-        Provider<VoiceGateway>.value(value: bootstrap.voiceService),
+        Provider<VoiceGateway>(create: (_) => bootstrap.voiceService,
+          dispose: (_, voice) { voice.shutdown(); }),
         Provider<PermissionService>.value(value: bootstrap.permissionService),
         ChangeNotifierProvider<WakeWordService>.value(
           value: bootstrap.wakeWordService,

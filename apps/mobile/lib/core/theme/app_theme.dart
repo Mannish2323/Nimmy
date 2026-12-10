@@ -1,26 +1,26 @@
 import 'package:flutter/material.dart';
 
 abstract final class NimmyColors {
-  // Ghibli Studio Twilight & Gouache Palette
+  // Cream paper surfaces and plum ink.
   static const Color voidBlack = Color(0xFF070B14);
-  static const Color background = Color(0xFF0B101D);
-  static const Color surface = Color(0xFF131C2E);
-  static const Color surfaceRaised = Color(0xFF1A253C);
-  static const Color surfaceSoft = Color(0xFF222F4C);
-  static const Color border = Color(0x33F59E0B);
-  static const Color borderBright = Color(0x55FBBF24);
+  static const Color background = Color(0xFFFAF1E9);
+  static const Color surface = Color(0xFFFFF9F3);
+  static const Color surfaceRaised = Color(0xFFEEE1F1);
+  static const Color surfaceSoft = Color(0xFFF4EAF4);
+  static const Color border = Color(0x44754D78);
+  static const Color borderBright = Color(0x88754D78);
 
   // Ghibli Natural Color Accents
-  static const Color amber = Color(0xFFF59E0B);
+  static const Color amber = Color(0xFFA05B10);
   static const Color amberLantern = Color(0xFFFBBF24);
-  static const Color green = Color(0xFF10B981);
+  static const Color green = Color(0xFF26714F);
   static const Color meadow = Color(0xFF34D399);
-  static const Color cyan = Color(0xFF38BDF8);
+  static const Color cyan = Color(0xFF16717C);
   static const Color sky = Color(0xFF0284C7);
   static const Color red = Color(0xFFF43F5E);
   static const Color terracotta = Color(0xFFEA580C);
-  static const Color purple = Color(0xFF8B5CF6);
-  static const Color purpleLight = Color(0xFFC084FC);
+  static const Color purple = Color(0xFF603473);
+  static const Color purpleLight = Color(0xFF734885);
   static const Color purpleDark = Color(0xFF6366F1);
   static const Color indigo = Color(0xFF4F46E5);
   static const Color pink = Color(0xFFFB7185);
@@ -28,15 +28,15 @@ abstract final class NimmyColors {
   static const Color parchment = Color(0xFFF7F4EE);
   static const Color ink = Color(0xFF1C1917);
 
-  static const Color textPrimary = Color(0xFFFAF8F5);
-  static const Color textSecondary = Color(0xFFCBD5E1);
-  static const Color textMuted = Color(0xFF94A3B8);
+  static const Color textPrimary = Color(0xFF301530);
+  static const Color textSecondary = Color(0xFF54405A);
+  static const Color textMuted = Color(0xFF68546D);
 
   static const Color amberGlow = Color(0x55F59E0B);
   static const Color purpleGlow = Color(0x558B5CF6);
 
   static const LinearGradient primaryGradient = LinearGradient(
-    colors: [amber, terracotta, purpleDark],
+    colors: [purpleLight, purple],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
@@ -68,8 +68,8 @@ abstract final class NimmyDurations {
 }
 
 class NimmyTheme {
-  static ThemeData get darkTheme {
-    const scheme = ColorScheme.dark(
+  static ThemeData get paperTheme {
+    const scheme = ColorScheme.light(
       primary: NimmyColors.purple,
       secondary: NimmyColors.cyan,
       surface: NimmyColors.surface,
@@ -82,7 +82,7 @@ class NimmyTheme {
 
     final base = ThemeData(
       useMaterial3: true,
-      brightness: Brightness.dark,
+      brightness: Brightness.light,
       colorScheme: scheme,
       scaffoldBackgroundColor: NimmyColors.background,
       splashFactory: InkSparkle.splashFactory,

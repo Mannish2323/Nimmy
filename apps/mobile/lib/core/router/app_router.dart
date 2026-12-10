@@ -79,7 +79,8 @@ class NimmyRouter {
       ),
 
       GoRoute(path: '/voice', parentNavigatorKey: _rootNavigatorKey,
-        builder: (_, state) => VoiceScreen(compose: state.uri.queryParameters['compose'])),
+        builder: (_, state) => VoiceScreen(compose: state.uri.queryParameters['compose'],
+          cloudVoice: state.uri.queryParameters['transport'] == 'livekit')),
       _modalRoute('/reminders', const RemindersScreen()),
       _modalRoute('/audit', const AuditScreen()),
       _modalRoute('/permissions', const PermissionCenterScreen()),

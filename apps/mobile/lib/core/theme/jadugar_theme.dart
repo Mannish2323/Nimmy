@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'app_theme.dart' show NimmyTheme;
 
 import '../../features/nimmy_orb/nimmy_orb_widget.dart';
 
@@ -10,10 +11,10 @@ import '../../features/nimmy_orb/nimmy_orb_widget.dart';
 
 abstract final class JadugarColors {
   // Magical Brand Palette
-  static const Color magicalPurple = Color(0xFF7950D8);
+  static const Color magicalPurple = Color(0xFF603473);
   static const Color lavender = Color(0xFFBBA5F5);
   static const Color softPink = Color(0xFFF7D8EA);
-  static const Color creamPaper = Color(0xFFFFF4E5);
+  static const Color creamPaper = Color(0xFFFAF1E9);
   static const Color midnightPurple = Color(0xFF24163F);
   static const Color goldenAccent = Color(0xFFFFD66B);
   static const Color softWhite = Color(0xFFFFFCFF);
@@ -34,7 +35,7 @@ abstract final class JadugarColors {
   static const Color parchmentMuted = Color(0xFF5E4A7E);
 
   // Navigation badge
-  static const Color orbMagical = Color(0xFF7950D8);
+  static const Color orbMagical = Color(0xFF603473);
 }
 
 abstract final class JadugarSpacing {
@@ -98,6 +99,7 @@ enum JadugarMascotPose {
 /// Brand typography presets
 abstract class JadugarTypography {
   static const TextStyle brandLarge = TextStyle(
+    fontFamily: 'serif',
     fontSize: 28,
     fontWeight: FontWeight.w800,
     letterSpacing: -0.8,
@@ -106,6 +108,7 @@ abstract class JadugarTypography {
   );
 
   static const TextStyle brandMedium = TextStyle(
+    fontFamily: 'serif',
     fontSize: 20,
     fontWeight: FontWeight.w700,
     letterSpacing: -0.4,
@@ -1083,20 +1086,20 @@ class MagicalStatusBadge extends StatelessWidget {
 
 /// 🪄 JADUGAR THEME — Magical theme overlay for existing Nimmy architecture
 ///
-/// Builds on top of existing NimmyTheme.darkTheme without replacing it.
+/// Builds on top of existing NimmyTheme.paperTheme without replacing it.
 /// All existing NimmyColors preserved. New magical colors applied as overlays.
 
 class JadugarTheme {
   /// Returns a magical theme based on the existing Nimmy dark theme
   /// with magical brand colors applied.
   static ThemeData get magicalTheme {
-    return NimmyTheme.darkTheme.copyWith(
-      scaffoldBackgroundColor: JadugarColors.midnightPurple,
+    return NimmyTheme.paperTheme.copyWith(
+      scaffoldBackgroundColor: JadugarColors.creamPaper,
       appBarTheme: const AppBarTheme(
         elevation: 0,
         scrolledUnderElevation: 0,
         backgroundColor: Colors.transparent,
-        foregroundColor: JadugarColors.softWhite,
+        foregroundColor: JadugarColors.parchmentInk,
         centerTitle: false,
       ),
       cardTheme: CardThemeData(
@@ -1156,7 +1159,7 @@ class JadugarTheme {
         showDragHandle: true,
         dragHandleColor: JadugarColors.goldenAccent,
       ),
-      textTheme: NimmyTheme.darkTheme.textTheme.copyWith(
+      textTheme: NimmyTheme.paperTheme.textTheme.copyWith(
         displayLarge: const TextStyle(
           fontSize: 36,
           height: 1.05,

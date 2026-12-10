@@ -5,18 +5,23 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/state/nimmy_controller.dart';
+import '../../core/config/app_config.dart';
+import '../../services/auth/auth_service.dart';
+import '../../services/voice/voice_gateway_factory.dart';
 import '../../widgets/paper_surface.dart';
 import '../../widgets/reminder_review.dart';
 import '../../models/tool_action.dart';
 import '../../models/reminder.dart';
 import '../../services/permissions/permission_service.dart';
 import '../../services/voice/voice_service.dart';
+import '../../services/voice/livekit_voice_service.dart';
 import '../../services/voice/wake_word_service.dart';
 import '../../widgets/confirmation_sheet.dart';
 import '../../models/nimmy_state.dart';
 
 class VoiceScreen extends StatefulWidget {
-  const VoiceScreen({super.key, this.compose});
+  const VoiceScreen({super.key, this.compose, this.cloudVoice = false});
+  final bool cloudVoice;
   final String? compose;
 
   @override
@@ -29,6 +34,8 @@ class _VoiceScreenState extends State<VoiceScreen> {
   bool _isListening = false;
   bool _finalTranscriptHandled = false;
   VoiceGateway? _voiceService;
+  bool _initializing = false;
+  bool _ownsGateway = false;
   WakeWordService? _wakeWordService;
   StreamSubscription? _wakeSubscription;
 
@@ -55,7 +62,36 @@ class _VoiceScreenState extends State<VoiceScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _voiceService ??= context.read<VoiceGateway>();
+    if (_initializing || _voiceService != null) return;
+    final shared = context.read<VoiceGateway>();
+    if (widget.cloudVoice && shared is! LiveKitVoiceService) {
+      _initializing = true;
+      unawaited(_prepareCloud());
+      return;
+    }
+    _voiceService = shared;
+    _bindWakeWord();
+  }
+
+  Future<void> _prepareCloud() async {
+    final gateway = await createVoiceGateway(
+      config: context.read<AppConfig>(),
+      authService: context.read<AuthService>(),
+      requestCloudVoice: true,
+    );
+    if (!mounted) {
+      await gateway.shutdown();
+      return;
+    }
+    setState(() {
+      _voiceService = gateway;
+      _ownsGateway = true;
+      _initializing = false;
+    });
+    _bindWakeWord();
+  }
+
+  void _bindWakeWord() {
     if (_wakeWordService == null) {
       _wakeWordService = context.read<WakeWordService>();
       _wakeSubscription = _wakeWordService!.detections.listen(_onWakeDetected);
@@ -65,9 +101,15 @@ class _VoiceScreenState extends State<VoiceScreen> {
 
   @override
   void dispose() {
-    _voiceService?.cancelListening();
-    _voiceService?.stopSpeaking();
-    _voiceService?.shutdown();
+    final voice = _voiceService;
+    if (_ownsGateway) {
+      unawaited(voice?.shutdown());
+    } else if (voice is LiveKitVoiceService) {
+      unawaited(voice.endSession());
+    } else {
+      voice?.cancelListening();
+      voice?.stopSpeaking();
+    }
     _wakeSubscription?.cancel();
     _textController.dispose();
     _focusNode.dispose();
@@ -96,7 +138,8 @@ class _VoiceScreenState extends State<VoiceScreen> {
   }
 
   Future<void> _captureCommand({bool handsFree = false}) async {
-    final voice = context.read<VoiceGateway>();
+    final voice = _voiceService;
+    if (voice == null) return;
     final controller = context.read<NimmyController>();
     _finalTranscriptHandled = false;
     if (mounted) setState(() => _isListening = true);
@@ -143,7 +186,7 @@ class _VoiceScreenState extends State<VoiceScreen> {
   }
 
   Future<void> _finishCapture(String text, {required bool handsFree}) async {
-    await context.read<VoiceGateway>().stopListening();
+    await _voiceService?.stopListening();
     if (!mounted) return;
     setState(() => _isListening = false);
     await _submit(text, source: InteractionSource.voice);
@@ -151,7 +194,8 @@ class _VoiceScreenState extends State<VoiceScreen> {
   }
 
   Future<void> _toggleListening() async {
-    final voice = context.read<VoiceGateway>();
+    final voice = _voiceService;
+    if (voice == null) return;
     final controller = context.read<NimmyController>();
     if (_isListening) {
       await voice.stopListening();
@@ -199,7 +243,7 @@ class _VoiceScreenState extends State<VoiceScreen> {
       if (source == InteractionSource.voice &&
           controller.assistantMessage.isNotEmpty) {
         controller.setOrbState(NimmyOrbState.speaking);
-        await context.read<VoiceGateway>().speak(controller.assistantMessage);
+        await _voiceService?.speak(controller.assistantMessage);
         if (mounted) controller.setOrbState(NimmyOrbState.idle);
       }
       return;
@@ -229,7 +273,7 @@ class _VoiceScreenState extends State<VoiceScreen> {
         if (!mounted || result == null) return;
         if (result.success) {
           controller.setOrbState(NimmyOrbState.speaking);
-          await context.read<VoiceGateway>().speak(result.message);
+          await _voiceService?.speak(result.message);
           if (mounted) controller.setOrbState(NimmyOrbState.success);
         }
         break;
@@ -301,7 +345,11 @@ class _VoiceScreenState extends State<VoiceScreen> {
       child: Scaffold(
         appBar: AppBar(
           centerTitle: true,
-          title: const Text('Voice'),
+          title: Text(
+            widget.cloudVoice || _voiceService is LiveKitVoiceService
+                ? 'LiveKit voice'
+                : 'Voice',
+          ),
           leading: IconButton(
             tooltip: 'Close',
             icon: const Icon(Icons.arrow_back),
@@ -396,7 +444,9 @@ class _VoiceScreenState extends State<VoiceScreen> {
               if (controller.warning != null) Text(controller.warning!),
               const SizedBox(height: 24),
               FilledButton.icon(
-                onPressed: controller.isBusy ? null : _toggleListening,
+                onPressed: controller.isBusy || _initializing
+                    ? null
+                    : _toggleListening,
                 icon: Icon(_isListening ? Icons.stop : Icons.mic_none),
                 label: Text(
                   _isListening ? 'Stop listening' : 'Start listening',

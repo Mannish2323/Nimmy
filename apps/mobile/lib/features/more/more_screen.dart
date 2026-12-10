@@ -1,3 +1,4 @@
+import '../../widgets/paper_heading.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -11,6 +12,8 @@ class MoreScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = <_MoreItem>[
+      const _MoreItem('LiveKit voice', 'Talk using cloud transcription and speech',
+        Icons.spatial_audio_outlined, '/voice?transport=livekit', true),
       const _MoreItem(
         'Bubble Studio',
         'Customize themes, hats, eyes & speed',
@@ -44,7 +47,7 @@ class MoreScreen extends StatelessWidget {
         'Capture ideas',
         Icons.note_alt_outlined,
         '/notes',
-        false,
+        true,
       ),
       const _MoreItem(
         'Recordings',
@@ -105,10 +108,7 @@ class MoreScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'More',
-                    style: Theme.of(context).textTheme.headlineLarge,
-                  ),
+                  const PaperHeading('More'),
                   const SizedBox(height: NimmySpacing.xs),
                   Text(
                     'Powerful tools, kept out of your way.',
