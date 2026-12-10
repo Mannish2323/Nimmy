@@ -1,5 +1,14 @@
 # NIMMY — PHASE 5: AI Brain + Controlled Tool System
 
+## Current cloud chat slice — 10 December 2026
+
+**IN_PROGRESS.** The [current evidence record](../evidence/2026-12-10-cloud-chat-readiness/README.md)
+covers the narrower stateless authenticated chat gateway and mobile boundary.
+It includes 97 passing HTTP-mocked gateway checks, 16 helper checks, exact
+commands, file locations and unresolved Android/live-service gates. The gateway
+does not execute tools or replace the persistent full AI Brain described below.
+Historical completion checkboxes in this document are not a current phase pass.
+
 > Status: `IN_PROGRESS` (Backend cognitive core, Gemini function calling, tool confirmation gate, mobile/web wiring verified in software; Flutter analyzer/test rerun and physical device check pending due to absent Flutter SDK on Termux)
 
 ## 1. GOAL

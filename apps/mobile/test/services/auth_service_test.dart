@@ -79,6 +79,34 @@ class _FakeSecureStorage extends Fake implements FlutterSecureStorage {
   }
 }
 
+class _OwnerSession extends Fake implements Session {
+  _OwnerSession(this.user, this.accessToken);
+  @override
+  final User user;
+  @override
+  final String accessToken;
+}
+
+class _OwnerAuthClient extends Fake implements GoTrueClient {
+  _OwnerAuthClient(this.owner);
+  final User owner;
+  Session? session;
+  @override
+  User? get currentUser => owner;
+  @override
+  Session? get currentSession => session;
+}
+
+User _owner(String id) => User.fromJson({
+  'id': id,
+  'aud': 'authenticated',
+  'role': 'authenticated',
+  'email': '$id@example.com',
+  'app_metadata': <String, dynamic>{},
+  'user_metadata': <String, dynamic>{},
+  'created_at': '2026-12-10T00:00:00Z',
+})!;
+
 void main() {
   group('AuthService', () {
     late _FakeSecureStorage fakeStorage;
@@ -171,6 +199,35 @@ void main() {
       await authService.initialize();
 
       expect(() => authService.deleteAccount(), throwsA(isA<StateError>()));
+    });
+
+    test('access token requires active authentication and matching session owner', () async {
+      final first = _owner('first-owner');
+      final second = _owner('second-owner');
+      final provider = _OwnerAuthClient(first)
+        ..session = _OwnerSession(first, 'first-token-fixture');
+      final service = AuthService(
+        client: _AuthenticatedClient(provider),
+        secureStorage: fakeStorage,
+      );
+      addTearDown(service.dispose);
+      expect(
+        service.accessToken,
+        isNull,
+        reason:
+            'An SDK session alone must not authorize an unauthenticated UI.',
+      );
+      await service.initialize();
+      expect(service.accessToken, 'first-token-fixture');
+      provider.session = _OwnerSession(second, 'second-token-fixture');
+      expect(
+        service.accessToken,
+        isNull,
+        reason:
+            'A changed SDK owner must not be used by the old owner workspace.',
+      );
+      provider.session = null;
+      expect(service.accessToken, isNull);
     });
 
     test('authenticated deletion is unsupported without signing out or clearing tokens', () async {

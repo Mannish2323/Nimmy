@@ -90,6 +90,9 @@ class NimmyController extends ChangeNotifier {
   List<NimmyHabit> _habits = const [];
   List<AuditEvent> _auditEvents = const [];
   final List<NimmyChatTurn> _conversationHistory = [];
+  // Only successful cloud-chat pairs belong here. The UI transcript also
+  // contains local actions, private summaries and errors, which must stay local.
+  final List<Map<String, dynamic>> _cloudConversation = [];
   DateTime _selectedCalendarDate = DateTime.now();
 
   NimmyOrbState _orbState = NimmyOrbState.idle;
@@ -114,12 +117,14 @@ class NimmyController extends ChangeNotifier {
 
   void invalidateOwnerSession() {
     personalAi?.cancel();
+    _apiClient?.cancelActiveChatRequests();
     _sessionGeneration++;
     _requestGeneration++;
     _sessionInvalidated = true;
     _pendingProposal = null;
     _pendingExpiresAt = null;
     _conversationHistory.clear();
+    _cloudConversation.clear();
     _calendarEvents = const [];
     _reminders = const [];
     _memories = const [];
@@ -157,6 +162,7 @@ class NimmyController extends ChangeNotifier {
       return;
     }
     personalAi?.cancel();
+    _apiClient?.cancelActiveChatRequests();
     _requestGeneration++;
     _pendingProposal = null;
     _pendingExpiresAt = null;
@@ -320,6 +326,9 @@ class NimmyController extends ChangeNotifier {
       _assistantMessage = 'Thinking…';
       _appendTurn(role: 'user', text: trimmed);
       notifyListeners();
+      if (!_current(request)) {
+        return const IntentParseResult.error('Request cancelled.');
+      }
       // A chat-only gateway cannot mutate device data. Route recognized
       // actions through the local, confirmed tool registry first.
       if (_chatOnlyGateway || personalAi != null) {
@@ -333,21 +342,47 @@ class NimmyController extends ChangeNotifier {
             request: request,
           );
         }
+        if (localAction.clarification != null) {
+          return _proposalClarification(localAction.clarification!);
+        }
+        final localAdvice = _handleOfflineAdvisory(trimmed);
+        if (localAdvice != null) {
+          _orbState = NimmyOrbState.idle;
+          _assistantMessage = localAdvice;
+          _appendTurn(
+            role: 'assistant',
+            text: localAdvice,
+            intent: 'offline_advisory',
+          );
+          notifyListeners();
+          return const IntentParseResult.error('');
+        }
       }
       final personal = personalAi;
       if (personal != null) {
         try {
-          final reply = await personal.answer(trimmed, requestCurrent: () => _current(request));
-          if (!_current(request)) return const IntentParseResult.error('Request cancelled.');
+          final reply = await personal.answer(
+            trimmed,
+            requestCurrent: () => _current(request),
+          );
+          if (!_current(request)) {
+            return const IntentParseResult.error('Request cancelled.');
+          }
           if (reply != null) {
             _orbState = NimmyOrbState.idle;
             _assistantMessage = reply;
-            _appendTurn(role: 'assistant', text: reply, intent: 'personal_ai_conversation');
+            _appendTurn(
+              role: 'assistant',
+              text: reply,
+              intent: 'personal_ai_conversation',
+            );
             notifyListeners();
             return const IntentParseResult.error('');
           }
         } on PersonalAiException catch (error) {
-          if (!_current(request)) return const IntentParseResult.error('Request cancelled.');
+          if (!_current(request)) {
+            return const IntentParseResult.error('Request cancelled.');
+          }
           _orbState = NimmyOrbState.error;
           _assistantMessage = error.message;
           _appendTurn(role: 'assistant', text: error.message, isError: true);
@@ -355,7 +390,9 @@ class NimmyController extends ChangeNotifier {
           return IntentParseResult.error(error.message);
         }
       }
-      if (_apiClient != null && (!_chatOnlyGateway || (_accessTokenProvider?.call()?.trim().isNotEmpty ?? false))) {
+      if (_apiClient != null &&
+          (!_chatOnlyGateway ||
+              (_accessTokenProvider?.call()?.trim().isNotEmpty ?? false))) {
         final aiOutcome = await _trySubmitViaAiBrain(
           trimmed,
           source: source,
@@ -397,9 +434,12 @@ class NimmyController extends ChangeNotifier {
           ? (_apiClient == null
                 ? 'Cloud AI is not configured in this APK. Local reminders, notes, tasks and memories are available.'
                 : (_accessTokenProvider?.call()?.trim().isNotEmpty ?? false)
-                    ? (_warning ?? 'Cloud AI could not answer. Try again or use a local command.')
-                    : 'Sign in to Supabase for cloud AI. Local commands still work.')
-          : (local.clarification ?? local.error ?? 'I could not understand that request.');
+                ? (_warning ??
+                      'Cloud AI could not answer. Try again or use a local command.')
+                : 'Sign in to Supabase for cloud AI. Local commands still work.')
+          : (local.clarification ??
+                local.error ??
+                'I could not understand that request.');
       _appendTurn(
         role: 'assistant',
         text: _assistantMessage,
@@ -422,65 +462,80 @@ class NimmyController extends ChangeNotifier {
     required int request,
   }) async {
     try {
-      final historyPayload = _conversationHistory
-          .skip(
-            _conversationHistory.length > 10
-                ? _conversationHistory.length - 10
-                : 0,
-          )
-          .map((t) => {'role': t.role, 'content': t.text})
-          .toList();
+      if (!_current(request)) {
+        return const IntentParseResult.error('Request cancelled.');
+      }
+      if (_chatOnlyGateway && text.runes.length > 4000) {
+        throw const NimmyApiException(
+          'Use a cloud message of at most 4000 characters.',
+        );
+      }
+      final historyPayload = _chatOnlyGateway
+          ? <Map<String, dynamic>>[
+              ..._cloudConversation,
+              {'role': 'user', 'content': text},
+            ]
+          : _conversationHistory
+                .skip(
+                  _conversationHistory.length > 10
+                      ? _conversationHistory.length - 10
+                      : 0,
+                )
+                .map((t) => {'role': t.role, 'content': t.text})
+                .toList();
 
-      final contextPayload = {
-        'tasks': _tasks
-            .take(15)
-            .map(
-              (t) => {
-                'id': t.id,
-                'title': t.title,
-                'priority': t.priority.name,
-                'status': t.status.toDbString(),
-                'due_date': t.dueDate?.toUtc().toIso8601String(),
-              },
-            )
-            .toList(),
-        'reminders': _reminders
-            .take(15)
-            .map(
-              (r) => {
-                'id': r.id,
-                'title': r.title,
-                'scheduled_at': r.scheduledAt.toUtc().toIso8601String(),
-                'status': r.status.name,
-              },
-            )
-            .toList(),
-        'calendar_events': _calendarEvents
-            .take(15)
-            .map(
-              (e) => {
-                'id': e.id,
-                'title': e.title,
-                'start_time': e.startTime.toUtc().toIso8601String(),
-                'end_time': e.endTime?.toUtc().toIso8601String(),
-              },
-            )
-            .toList(),
-        'projects': _projects
-            .take(15)
-            .map((p) => {'id': p.id, 'title': p.title})
-            .toList(),
-        'retrieved_memories': _memories
-            .take(10)
-            .map(
-              (m) => {
-                'id': m.id,
-                'category': m.category.name,
-                'content': m.content,
-              },
-            )
-            .toList(),
-      };
+      final contextPayload = _chatOnlyGateway
+          ? null
+          : {
+              'tasks': _tasks
+                  .take(15)
+                  .map(
+                    (t) => {
+                      'id': t.id,
+                      'title': t.title,
+                      'priority': t.priority.name,
+                      'status': t.status.toDbString(),
+                      'due_date': t.dueDate?.toUtc().toIso8601String(),
+                    },
+                  )
+                  .toList(),
+              'reminders': _reminders
+                  .take(15)
+                  .map(
+                    (r) => {
+                      'id': r.id,
+                      'title': r.title,
+                      'scheduled_at': r.scheduledAt.toUtc().toIso8601String(),
+                      'status': r.status.name,
+                    },
+                  )
+                  .toList(),
+              'calendar_events': _calendarEvents
+                  .take(15)
+                  .map(
+                    (e) => {
+                      'id': e.id,
+                      'title': e.title,
+                      'start_time': e.startTime.toUtc().toIso8601String(),
+                      'end_time': e.endTime?.toUtc().toIso8601String(),
+                    },
+                  )
+                  .toList(),
+              'projects': _projects
+                  .take(15)
+                  .map((p) => {'id': p.id, 'title': p.title})
+                  .toList(),
+              'retrieved_memories': _memories
+                  .take(10)
+                  .map(
+                    (m) => {
+                      'id': m.id,
+                      'category': m.category.name,
+                      'content': m.content,
+                    },
+                  )
+                  .toList(),
+            };
 
       final response = await _apiClient!.sendChatConversation(
         historyPayload,
@@ -495,6 +550,11 @@ class NimmyController extends ChangeNotifier {
         return const IntentParseResult.error('Request cancelled.');
       }
       _aiBrainReachable = true;
+      if (_chatOnlyGateway && !response.isChatOnlyReply) {
+        throw const NimmyApiException(
+          'Cloud AI returned an unsupported action response. Nothing was executed.',
+        );
+      }
       if (response.toolProposals.length > 1) {
         return _proposalClarification(
           'Please choose one action to review first. No actions were executed.',
@@ -520,13 +580,21 @@ class NimmyController extends ChangeNotifier {
           response.clarification!.isNotEmpty) {
         return _proposalClarification(response.clarification!);
       }
+      final reply = _chatOnlyGateway
+          ? String.fromCharCodes(response.reply.trim().runes.take(4000))
+          : response.reply;
+      if (_chatOnlyGateway) {
+        _cloudConversation.addAll([
+          {'role': 'user', 'content': text},
+          {'role': 'assistant', 'content': reply},
+        ]);
+        if (_cloudConversation.length > 10) {
+          _cloudConversation.removeRange(0, _cloudConversation.length - 10);
+        }
+      }
       _orbState = NimmyOrbState.idle;
-      _assistantMessage = response.reply;
-      _appendTurn(
-        role: 'assistant',
-        text: response.reply,
-        intent: response.intent,
-      );
+      _assistantMessage = reply;
+      _appendTurn(role: 'assistant', text: reply, intent: response.intent);
       notifyListeners();
       return const IntentParseResult.error('');
     } on FormatException catch (error) {
@@ -619,8 +687,7 @@ class NimmyController extends ChangeNotifier {
         stackTrace: stackTrace,
       );
       _orbState = NimmyOrbState.error;
-      _assistantMessage =
-          'I understood you, but I could not prepare the action. Nothing was changed.';
+      _assistantMessage = 'I understood you, but I could not prepare the action. Nothing was changed.';
       _appendTurn(role: 'assistant', text: _assistantMessage, isError: true);
       notifyListeners();
       return IntentParseResult.error(_assistantMessage);
@@ -973,9 +1040,8 @@ class NimmyController extends ChangeNotifier {
       case 'launch_app':
         intent = NimmyIntent.launchApp;
         final package = text('package_name', required: true)!;
-        if (!RegExp(
-          r'^[a-zA-Z][a-zA-Z0-9_]*(?:\.[a-zA-Z0-9_]+)+$',
-        ).hasMatch(package)) {
+        if (!RegExp(r'^[a-zA-Z][a-zA-Z0-9_]*(?:\.[a-zA-Z0-9_]+)+$')
+            .hasMatch(package)) {
           throw const FormatException(
             'Please select a valid installed Android app.',
           );
@@ -1046,6 +1112,14 @@ class NimmyController extends ChangeNotifier {
     String category = 'wrong_interpretation',
   }) async {
     if (!sessionActive) return 'This owner session has ended.';
+    if (_chatOnlyGateway) {
+      const message =
+          'This AI connection does not save corrections. Edit the local record or send a revised chat message.';
+      _assistantMessage = message;
+      _appendTurn(role: 'assistant', text: message, intent: 'correction');
+      notifyListeners();
+      return message;
+    }
     final request = _requestGeneration;
     final serverAck = await _apiClient?.submitCorrection(
       originalData: originalText,
@@ -1188,8 +1262,7 @@ class NimmyController extends ChangeNotifier {
       _pendingProposal = null;
       _pendingExpiresAt = null;
       _orbState = NimmyOrbState.error;
-      _assistantMessage =
-          'I could not confirm the action outcome. Check your records before retrying.';
+      _assistantMessage = 'I could not confirm the action outcome. Check your records before retrying.';
       _appendTurn(role: 'assistant', text: _assistantMessage, isError: true);
       notifyListeners();
       return null;
@@ -1218,13 +1291,14 @@ class NimmyController extends ChangeNotifier {
       return;
     }
     if (_executing) {
-      _warning =
-          'This action has already started. Its result will show when it finishes.';
+      _warning = 'This action has already started. Its result will show when it finishes.';
       if (notify) notifyListeners();
       return;
     }
     final registry = _toolRegistry;
     final accessToken = _accessTokenProvider?.call();
+    personalAi?.cancel();
+    _apiClient?.cancelActiveChatRequests();
     final request = ++_requestGeneration;
     _pendingProposal = null;
     _pendingExpiresAt = null;
@@ -1241,14 +1315,16 @@ class NimmyController extends ChangeNotifier {
         metadata: {if (reason != null) 'reason': reason},
       );
       if (!_current(request)) return;
-      await _apiClient?.syncToolCancellation(
-        requestId: proposal.requestId,
-        toolName: proposal.toolName,
-        source: proposal.source.name,
-        reason: reason,
-        accessToken: accessToken,
-        deviceId: _deviceId,
-      );
+      if (!_chatOnlyGateway) {
+        await _apiClient?.syncToolCancellation(
+          requestId: proposal.requestId,
+          toolName: proposal.toolName,
+          source: proposal.source.name,
+          reason: reason,
+          accessToken: accessToken,
+          deviceId: _deviceId,
+        );
+      }
     } catch (_) {
       /* Local revocation remains immediate even when audit/network fails. */
     }
@@ -1257,6 +1333,11 @@ class NimmyController extends ChangeNotifier {
 
   Future<dynamic> automationRequest(String path, {Map<String, dynamic>? body}) {
     if (!sessionActive) throw StateError('This owner session has ended.');
+    if (_chatOnlyGateway) {
+      throw StateError(
+        'This AI connection supports conversation only. Automations need the full AI Brain.',
+      );
+    }
     final api = _apiClient;
     if (api == null) {
       throw StateError('Connect AI Brain to manage automations.');
@@ -1599,8 +1680,7 @@ class NimmyController extends ChangeNotifier {
       if (!_current(request)) return null;
       const result = ToolExecutionResult(
         success: false,
-        message:
-            'The reminder outcome could not be confirmed. Check its record and alarm before retrying.',
+        message: 'The reminder outcome could not be confirmed. Check its record and alarm before retrying.',
       );
       _assistantMessage = result.message;
       _orbState = NimmyOrbState.error;

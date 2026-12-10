@@ -8,6 +8,24 @@
 
 ## Current development verification
 
+### Stateless cloud chat candidate
+
+- [x] Gateway negative auth/configuration, privacy, request/response, timeout and
+  per-process rate tests: 97 passed with simulated upstream HTTP.
+- [x] Public APK configuration validation: 7 passed; rejects privileged keys.
+- [x] Deployment probe safeguards: 9 passed; no real tokens in public-only mode,
+  no secret/answer text output, no live-provider claim from health alone.
+- [ ] Current Android analyzer, full regression and APK build in GitHub Actions.
+- [ ] Live Vercel deployment responds at the verified origin; previous origin 404.
+- [ ] Live owner login, other-owner rejection and real Gemini response.
+- [ ] Build with verified public settings and test chat/local tools on the phone.
+- [ ] Validate platform-wide quotas and refresh-token persistence across rotation.
+
+See [raw evidence and limitations](evidence/2026-12-10-cloud-chat-readiness/README.md).
+The source-only review and Dart formatting do not close Android acceptance.
+
+### Foundation and device gates
+
 - [ ] F01 current primary analyzer, full tests and APK build evidence reviewed.
 - [ ] F02–F03 voice cancellation and passive permission behavior checked on Android.
 - [ ] F04–F06 authenticated deployment, live provider failures and network egress checked.

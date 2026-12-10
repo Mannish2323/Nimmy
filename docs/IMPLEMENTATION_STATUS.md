@@ -5,6 +5,26 @@
 
 ## Current development review
 
+### Cloud chat integration, 10 December 2026
+
+Status: **IN_PROGRESS**. The current PR #8 continuation hardens the stateless
+Vercel gateway and mobile `chat_only` boundary. Local verification records
+**97 gateway tests, 7 public-build configuration tests and 9 deployment-probe
+tests passing**. Upstream Supabase/Gemini HTTP is mocked in gateway tests.
+See [commands, raw results and remaining gates](evidence/2026-12-10-cloud-chat-readiness/README.md)
+and the [deployment/build guide](../services/nimmy-cloud-gateway/README.md).
+
+The mobile changes isolate general-chat history from local records/actions,
+reject remote action responses, cancel in-flight chats and bind tokens to the
+active owner. New Flutter regressions are written; local analysis/test setup
+was blocked by automatic approval review of an unexpected metadata request.
+The existing GitHub Android workflow is the next verification gate. No local
+Android result is inferred from formatting. The previously reported gateway
+origin currently returns HTTP 404. No live provider, cloud-configured APK,
+cloud record sync or physical phone acceptance is certified.
+
+### Earlier foundation review
+
 This slice builds on `93388452ceaa732f7ea7c925dc0b203982d68a14` on
 `codex/nimmy-foundation-roadmap`. An environment reset required source recovery;
 pre-reset results do not certify the reconstructed files. The

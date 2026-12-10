@@ -1,0 +1,47 @@
+scripts/check_cloud_gateway.py:24:def request_json(origin, path, *, token=None, body=None):
+scripts/check_cloud_gateway.py:55:def run_checks(origin, *, owner_token=None, wrong_owner_token=None,
+scripts/check_cloud_gateway.py:56:               public_only=False, request=request_json):
+scripts/check_cloud_gateway.py:127:    result = run_checks(origin, owner_token=owner, wrong_owner_token=other,
+apps/mobile/lib/services/auth/auth_service.dart:76:  String? get accessToken {
+apps/mobile/lib/core/state/nimmy_controller.dart:63:       _chatOnlyGateway = chatOnlyGateway,
+apps/mobile/lib/core/state/nimmy_controller.dart:79:  final bool _chatOnlyGateway;
+apps/mobile/lib/core/state/nimmy_controller.dart:95:  final List<Map<String, dynamic>> _cloudConversation = [];
+apps/mobile/lib/core/state/nimmy_controller.dart:120:    _apiClient?.cancelActiveChatRequests();
+apps/mobile/lib/core/state/nimmy_controller.dart:127:    _cloudConversation.clear();
+apps/mobile/lib/core/state/nimmy_controller.dart:165:    _apiClient?.cancelActiveChatRequests();
+apps/mobile/lib/core/state/nimmy_controller.dart:334:      if (_chatOnlyGateway || personalAi != null) {
+apps/mobile/lib/core/state/nimmy_controller.dart:394:          (!_chatOnlyGateway ||
+apps/mobile/lib/core/state/nimmy_controller.dart:433:      _assistantMessage = _chatOnlyGateway
+apps/mobile/lib/core/state/nimmy_controller.dart:468:      if (_chatOnlyGateway && text.runes.length > 4000) {
+apps/mobile/lib/core/state/nimmy_controller.dart:473:      final historyPayload = _chatOnlyGateway
+apps/mobile/lib/core/state/nimmy_controller.dart:475:              ..._cloudConversation,
+apps/mobile/lib/core/state/nimmy_controller.dart:487:      final contextPayload = _chatOnlyGateway
+apps/mobile/lib/core/state/nimmy_controller.dart:553:      if (_chatOnlyGateway && !response.isChatOnlyReply) {
+apps/mobile/lib/core/state/nimmy_controller.dart:583:      final reply = _chatOnlyGateway
+apps/mobile/lib/core/state/nimmy_controller.dart:586:      if (_chatOnlyGateway) {
+apps/mobile/lib/core/state/nimmy_controller.dart:587:        _cloudConversation.addAll([
+apps/mobile/lib/core/state/nimmy_controller.dart:591:        if (_cloudConversation.length > 10) {
+apps/mobile/lib/core/state/nimmy_controller.dart:592:          _cloudConversation.removeRange(0, _cloudConversation.length - 10);
+apps/mobile/lib/core/state/nimmy_controller.dart:1115:    if (_chatOnlyGateway) {
+apps/mobile/lib/core/state/nimmy_controller.dart:1212:      if (_apiClient != null && !_chatOnlyGateway && result.success) {
+apps/mobile/lib/core/state/nimmy_controller.dart:1301:    _apiClient?.cancelActiveChatRequests();
+apps/mobile/lib/core/state/nimmy_controller.dart:1318:      if (!_chatOnlyGateway) {
+apps/mobile/lib/core/state/nimmy_controller.dart:1336:    if (_chatOnlyGateway) {
+apps/mobile/lib/core/network/api_client.dart:66:  bool get isChatOnlyReply =>
+apps/mobile/lib/core/network/api_client.dart:188:  void cancelActiveChatRequests() {
+apps/mobile/lib/core/network/api_client.dart:284:            (!parsed.isChatOnlyReply || data['role'] != 'assistant')) {
+apps/mobile/lib/core/network/api_client.dart:335:            (!AiChatResponse.fromJson(data).isChatOnlyReply ||
+apps/mobile/lib/core/bootstrap/app_bootstrap.dart:109:            chatOnly: config.usesChatOnlyGateway,
+services/nimmy-cloud-gateway/app.py:46:class BoundedRequestBody:
+services/nimmy-cloud-gateway/app.py:124:def https_origin(value: str) -> bool:
+services/nimmy-cloud-gateway/app.py:146:def public_supabase_key(value: str) -> bool:
+services/nimmy-cloud-gateway/app.py:161:class Configuration:
+services/nimmy-cloud-gateway/app.py:180:        if not https_origin(self.supabase_url) or not public_supabase_key(self.supabase_key):
+services/nimmy-cloud-gateway/app.py:189:class OwnerRateLimiter:
+services/nimmy-cloud-gateway/app.py:214:async def fetch(
+services/nimmy-cloud-gateway/app.py:227:async def check_owner(authorization: str | None, config: Configuration) -> str:
+services/nimmy-cloud-gateway/app.py:262:async def health():
+services/nimmy-cloud-gateway/app.py:267:async def ready():
+services/nimmy-cloud-gateway/app.py:281:async def chat(payload: ChatRequest, authorization: str | None = Header(default=None)):
+scripts/build_cloud_apk.py:57:def public_configuration():
+scripts/build_cloud_apk.py:74:    public = public_configuration()

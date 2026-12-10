@@ -4,10 +4,18 @@ on:
   push:
     paths:
       - "services/nimmy-cloud-gateway/**"
+      - "scripts/build_cloud_apk.py"
+      - "scripts/test_build_cloud_apk.py"
+      - "scripts/check_cloud_gateway.py"
+      - "scripts/test_check_cloud_gateway.py"
       - ".github/workflows/nimmy-cloud-gateway.yml"
   pull_request:
     paths:
       - "services/nimmy-cloud-gateway/**"
+      - "scripts/build_cloud_apk.py"
+      - "scripts/test_build_cloud_apk.py"
+      - "scripts/check_cloud_gateway.py"
+      - "scripts/test_check_cloud_gateway.py"
       - ".github/workflows/nimmy-cloud-gateway.yml"
 
 permissions:
@@ -27,7 +35,11 @@ jobs:
           python-version: "3.12"
       - name: Install gateway dependencies
         working-directory: services/nimmy-cloud-gateway
-        run: python -m pip install -r requirements.txt pytest
+        run: python -m pip install -r requirements-dev.txt
       - name: Run cloud gateway tests
         working-directory: services/nimmy-cloud-gateway
         run: python -m pytest tests -q
+      - name: Validate cloud build and verification scripts
+        run: |
+          python scripts/test_build_cloud_apk.py -v
+          python scripts/test_check_cloud_gateway.py -v

@@ -15,6 +15,25 @@ routes do not all share the strict action schema or uniform error envelope.
 
 ## Setup and authentication
 
+### Stateless Vercel chat alternative
+
+`services/nimmy-cloud-gateway` is a separate `chat_only` deployment. Its
+`NIMMY_OWNER_SUBJECTS` and `GEMINI_MODEL` are **required**; it does not expose the
+full AI Brain's tools, memory, corrections, planning or streaming routes. It
+validates the owner's Supabase bearer session and returns conversation text with
+empty tool lists. No workspace context or local-action history is sent by the
+chat-only client. Requests allow 12 messages of up to 4,000 Unicode code points
+and return at most 4,000 code points. The current mobile conversation uses up to
+11 alternating turns, ending with the user.
+
+`GET /health` is liveness. `GET /ready` checks configuration syntax only and
+explicitly returns `live_dependencies_verified: false`. Only an authenticated
+real provider request verifies live integration. See the
+[deployment and build contract](../services/nimmy-cloud-gateway/README.md).
+The full AI Brain settings and route catalog below remain separate.
+
+### Full AI Brain
+
 From `services/ai-brain`:
 
 ```bash

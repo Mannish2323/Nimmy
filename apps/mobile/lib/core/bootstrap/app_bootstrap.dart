@@ -100,21 +100,34 @@ class AppBootstrap {
       } catch (_) {
         deviceId = const Uuid().v4();
       }
+      NimmyApiClient? apiClient;
+      String? aiConfigurationWarning;
+      if (config.aiBaseUrl.trim().isNotEmpty) {
+        try {
+          apiClient = NimmyApiClient(
+            baseUrl: config.aiBaseUrl.trim(),
+            chatOnly: config.usesChatOnlyGateway,
+          );
+        } on NimmyApiException {
+          aiConfigurationWarning = 'Cloud AI configuration is invalid. Local tools remain available.';
+        }
+      }
       final controller = NimmyController(
         repository: repository,
         intentParser: NimmyIntentParser(timezone: timezone),
         toolRegistry: registry,
-        apiClient: config.aiBaseUrl.trim().isEmpty
-            ? null
-            : NimmyApiClient(baseUrl: config.aiBaseUrl.trim()),
+        apiClient: apiClient,
         accessTokenProvider: () =>
             auth.currentUser.id == owner ? auth.accessToken : null,
         deviceId: deviceId,
         timezone: timezone,
         cloudConfigured: false,
         chatOnlyGateway: config.usesChatOnlyGateway,
-        personalAi: PersonalAiConnection(ownerId: owner,
-          ownerActive: () => auth.currentUser.id == owner, storage: secure),
+        personalAi: PersonalAiConnection(
+          ownerId: owner,
+          ownerActive: () => auth.currentUser.id == owner,
+          storage: secure,
+        ),
       );
       await controller.initialize();
       final wake = WakeWordService(platform: NimmyNativeWakeWordPlatform());
@@ -126,6 +139,11 @@ class AppBootstrap {
         wake.restoreOptIn(false);
       }
       final voice = await createVoiceGateway(config: config, authService: auth);
+      final startupWarnings = <String>[
+        if (aiConfigurationWarning != null) aiConfigurationWarning,
+        if (config.hasSupabaseConfiguration)
+          CloudSyncUnavailableException.message,
+      ];
       return AppBootstrap(
         config: config,
         controller: controller,
@@ -138,9 +156,9 @@ class AppBootstrap {
         ownerLock: OwnerLockService(),
         voicePreferences: preferences,
         ownedRepository: repository,
-        startupWarning: config.hasSupabaseConfiguration
-            ? CloudSyncUnavailableException.message
-            : null,
+        startupWarning: startupWarnings.isEmpty
+            ? null
+            : startupWarnings.join(' '),
       );
     } catch (_) {
       await repository.close();

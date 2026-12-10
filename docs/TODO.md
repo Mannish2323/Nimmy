@@ -7,6 +7,14 @@ A checked software subtask does not complete its whole feature or phase.
 
 ## BLOCKING
 
+- [ ] F31 cloud chat: inspect the existing Vercel/Supabase configuration after
+  connection, restore a reachable deployment (previous origin returns 404),
+  verify a configured owner and explicit model with a real provider response,
+  and build/test an APK using those verified public settings. [Current code and
+  test evidence](evidence/2026-12-10-cloud-chat-readiness/README.md) does not close
+  the live-service/device gate. Keep PR #6 streaming disabled for this gateway.
+- [ ] F31 cloud chat: pass the current Android CI analyzer, regression and build
+  gates; local dependency setup was stopped by automatic approval review.
 - [ ] F01: review current-revision primary analyzer/test/debug-APK results and CI run.
 - [ ] F10–F11: implement owner lock, protected account-scoped local data and a
   recoverable migration; current local storage is device-scoped.
@@ -29,6 +37,10 @@ A checked software subtask does not complete its whole feature or phase.
 
 ## HIGH
 
+- [ ] Auth: persist rotated/restored Supabase refresh tokens through supported
+  auth-state events and verify sign-out/account changes plus app restarts.
+- [ ] Cloud chat: enforce and verify deployment-wide/provider usage limits;
+  the gateway's 20/minute owner limiter is per process only.
 - [ ] F02–F03/F09: device verification of voice cancellation, permission reads and
   truthful account/sync status, following the software regressions in this slice.
 - [ ] F16–F18: verify the implemented foreground, owner-unlocked activation

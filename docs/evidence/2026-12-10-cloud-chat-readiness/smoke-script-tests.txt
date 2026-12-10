@@ -1,0 +1,17 @@
+$ python3 scripts/test_check_cloud_gateway.py -v
+test_incomplete_response_is_a_sanitized_failure (__main__.GatewayProbeTests.test_incomplete_response_is_a_sanitized_failure) ... ok
+test_invalid_provider_payloads_do_not_pass (__main__.GatewayProbeTests.test_invalid_provider_payloads_do_not_pass) ... ok
+test_live_pass_requires_owner_answer_and_records_boundaries (__main__.GatewayProbeTests.test_live_pass_requires_owner_answer_and_records_boundaries) ... ok
+test_malformed_http_status_does_not_expose_remote_data (__main__.GatewayProbeTests.test_malformed_http_status_does_not_expose_remote_data) ... ok
+test_missing_owner_fails_full_verification (__main__.GatewayProbeTests.test_missing_owner_fails_full_verification) ... ok
+test_network_failure_is_machine_readable_and_cannot_pass (__main__.GatewayProbeTests.test_network_failure_is_machine_readable_and_cannot_pass) ... ok
+test_public_mode_never_calls_provider_or_claims_live_success (__main__.GatewayProbeTests.test_public_mode_never_calls_provider_or_claims_live_success) ... ok
+test_redirects_do_not_forward_bearer_token (__main__.GatewayProbeTests.test_redirects_do_not_forward_bearer_token) ... ok
+test_unready_deployment_never_receives_owner_token (__main__.GatewayProbeTests.test_unready_deployment_never_receives_owner_token) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.003s
+
+OK
+
+Exit code: 0

@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:supabase/supabase.dart';
@@ -44,15 +45,13 @@ class AuthLoading extends AuthState {
 }
 
 class AuthService extends ChangeNotifier {
-  AuthService({
-    SupabaseClient? client,
-    FlutterSecureStorage? secureStorage,
-  }) : _client = client,
-       _secureStorage =
-           secureStorage ??
-           const FlutterSecureStorage(
-             aOptions: AndroidOptions(encryptedSharedPreferences: true),
-           );
+  AuthService({SupabaseClient? client, FlutterSecureStorage? secureStorage})
+    : _client = client,
+      _secureStorage =
+          secureStorage ??
+          const FlutterSecureStorage(
+            aOptions: AndroidOptions(encryptedSharedPreferences: true),
+          );
 
   final SupabaseClient? _client;
   final FlutterSecureStorage _secureStorage;
@@ -72,11 +71,14 @@ class AuthService extends ChangeNotifier {
 
   bool get isCloudAvailable => _client != null;
 
-  /// Short-lived Supabase access token used only to request scoped server
-  /// credentials (for example a LiveKit voice token). Never persisted here.
+  /// Current owner-bound token for authenticated server requests. A provider
+  /// session left over during a local/profile transition is not authorization.
   String? get accessToken {
     try {
-      return _client?.auth.currentSession?.accessToken;
+      if (!isAuthenticated) return null;
+      final session = _client?.auth.currentSession;
+      if (session == null || session.user.id != currentUser.id) return null;
+      return session.accessToken;
     } catch (_) {
       return null;
     }
@@ -86,9 +88,15 @@ class AuthService extends ChangeNotifier {
   static const _refreshTokenKey = 'nimmy_auth_refresh_token';
 
   Future<void> initialize() async {
-    NimmyLogger.info('Initializing AuthService...', category: LogCategory.security);
+    NimmyLogger.info(
+      'Initializing AuthService...',
+      category: LogCategory.security,
+    );
     if (_client == null) {
-      NimmyLogger.info('Supabase not configured; running in local auth mode.', category: LogCategory.security);
+      NimmyLogger.info(
+        'Supabase not configured; running in local auth mode.',
+        category: LogCategory.security,
+      );
       _state = const AuthUnauthenticated();
       notifyListeners();
       return;
@@ -102,9 +110,14 @@ class AuthService extends ChangeNotifier {
       }
 
       // Check secure storage for restored token
-      final savedRefreshToken = await _secureStorage.read(key: _refreshTokenKey);
+      final savedRefreshToken = await _secureStorage.read(
+        key: _refreshTokenKey,
+      );
       if (savedRefreshToken != null && savedRefreshToken.isNotEmpty) {
-        NimmyLogger.info('Restoring session from secure storage...', category: LogCategory.security);
+        NimmyLogger.info(
+          'Restoring session from secure storage...',
+          category: LogCategory.security,
+        );
         final response = await _client.auth.setSession(savedRefreshToken);
         if (response.user != null) {
           _setAuthenticatedUser(response.user!);
@@ -112,17 +125,18 @@ class AuthService extends ChangeNotifier {
         }
       }
     } catch (e) {
-      NimmyLogger.warn('Session restoration failed; keeping unauthenticated.', category: LogCategory.security, error: e);
+      NimmyLogger.warn(
+        'Session restoration failed; keeping unauthenticated.',
+        category: LogCategory.security,
+        error: e,
+      );
     }
 
     _state = const AuthUnauthenticated();
     notifyListeners();
   }
 
-  Future<void> signIn({
-    required String email,
-    required String password,
-  }) async {
+  Future<void> signIn({required String email, required String password}) async {
     if (_client == null) {
       throw StateError('Cloud authentication is not configured in this build.');
     }
@@ -139,16 +153,25 @@ class AuthService extends ChangeNotifier {
       final user = response.user;
       final session = response.session;
       if (user == null || session == null) {
-        throw StateError('Sign in succeeded but no valid user session was returned.');
+        throw StateError(
+          'Sign in succeeded but no valid user session was returned.',
+        );
       }
 
       await _persistSession(session);
       _setAuthenticatedUser(user);
-      NimmyLogger.info('User successfully authenticated', category: LogCategory.security);
+      NimmyLogger.info(
+        'User successfully authenticated',
+        category: LogCategory.security,
+      );
     } catch (e) {
       _state = const AuthUnauthenticated();
       notifyListeners();
-      NimmyLogger.warn('Authentication failed', category: LogCategory.security, error: e);
+      NimmyLogger.warn(
+        'Authentication failed',
+        category: LogCategory.security,
+        error: e,
+      );
       rethrow;
     }
   }
@@ -186,11 +209,18 @@ class AuthService extends ChangeNotifier {
         _state = const AuthUnauthenticated();
         notifyListeners();
       }
-      NimmyLogger.info('User registered successfully', category: LogCategory.security);
+      NimmyLogger.info(
+        'User registered successfully',
+        category: LogCategory.security,
+      );
     } catch (e) {
       _state = const AuthUnauthenticated();
       notifyListeners();
-      NimmyLogger.warn('Registration failed', category: LogCategory.security, error: e);
+      NimmyLogger.warn(
+        'Registration failed',
+        category: LogCategory.security,
+        error: e,
+      );
       rethrow;
     }
   }
@@ -202,7 +232,11 @@ class AuthService extends ChangeNotifier {
         await _client.auth.signOut();
       }
     } catch (e) {
-      NimmyLogger.warn('Remote sign out error', category: LogCategory.security, error: e);
+      NimmyLogger.warn(
+        'Remote sign out error',
+        category: LogCategory.security,
+        error: e,
+      );
     } finally {
       await _clearStoredSession();
       _state = const AuthUnauthenticated();
@@ -215,7 +249,10 @@ class AuthService extends ChangeNotifier {
       throw StateError('Cloud authentication is not configured in this build.');
     }
 
-    NimmyLogger.info('Requesting password reset...', category: LogCategory.security);
+    NimmyLogger.info(
+      'Requesting password reset...',
+      category: LogCategory.security,
+    );
     await _client.auth.resetPasswordForEmail(email.trim());
   }
 
@@ -226,7 +263,9 @@ class AuthService extends ChangeNotifier {
 
     // Signing out does not delete an account or its cloud data. Keep this
     // boundary explicit until a verified server-side deletion flow exists.
-    throw UnsupportedError('Account deletion is not available in this version.');
+    throw UnsupportedError(
+      'Account deletion is not available in this version.',
+    );
   }
 
   void _setAuthenticatedUser(User user) {
@@ -251,7 +290,11 @@ class AuthService extends ChangeNotifier {
         );
       }
     } catch (e) {
-      NimmyLogger.warn('Failed to securely store session tokens', category: LogCategory.security, error: e);
+      NimmyLogger.warn(
+        'Failed to securely store session tokens',
+        category: LogCategory.security,
+        error: e,
+      );
     }
   }
 
@@ -260,7 +303,11 @@ class AuthService extends ChangeNotifier {
       await _secureStorage.delete(key: _tokenKey);
       await _secureStorage.delete(key: _refreshTokenKey);
     } catch (e) {
-      NimmyLogger.warn('Failed to clear stored session tokens', category: LogCategory.security, error: e);
+      NimmyLogger.warn(
+        'Failed to clear stored session tokens',
+        category: LogCategory.security,
+        error: e,
+      );
     }
   }
 }

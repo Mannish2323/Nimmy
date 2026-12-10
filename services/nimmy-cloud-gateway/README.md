@@ -1,71 +1,158 @@
 # Nimmy Cloud Gateway — authenticated chat
 
-A stateless FastAPI service for Vercel. It provides real Gemini conversation
-through Supabase Auth; it **does not execute device actions**.
+A stateless FastAPI service for Vercel. It answers general conversation through
+Gemini after verifying a Supabase owner session. Device actions remain in the
+mobile app's existing local review-and-confirmation flow.
 
-## Deploy to Vercel
+**Status: IN_PROGRESS.** Local contract tests are distinct from a deployed
+provider answer, a cloud-configured APK and physical-phone acceptance. The
+published 1.2.0 APK does not contain a cloud URL. See the
+[current implementation record](../../docs/IMPLEMENTATION_STATUS.md).
 
-Import the `Mannish2323/Nimmy` Git repository with the **Root Directory**
-set to `services/nimmy-cloud-gateway`. This directory contains `app.py`,
-`requirements.txt`, and `.python-version`.
+## Deploy the reviewed service
 
-Set these server-side environment variables on Vercel:
+Use the existing Nimmy Vercel project where available. Its **Root Directory**
+must be `services/nimmy-cloud-gateway`, with the reviewed branch/commit selected.
+This directory contains the supported FastAPI `app.py` entrypoint, pinned runtime
+dependencies and Python 3.12 selection. Do not select the Next.js web app or the
+full SQLite-based AI Brain as this function's root. Do not add an output directory
+or a frontend build command. These settings must be inspected on the actual
+project; changing repository code alone does not change Vercel's project settings.
 
-| Variable | Meaning |
+See [Vercel's FastAPI documentation](https://vercel.com/docs/frameworks/backend/fastapi).
+
+Set these **server-side** environment variables for the intended deployment:
+
+| Variable | Required value |
 | --- | --- |
-| `SUPABASE_URL` | URL of the *owner-selected* Supabase project |
-| `SUPABASE_ANON_KEY` | Supabase public publishable/legacy anon key |
-| `NIMMY_OWNER_SUBJECTS` | Owner's verified Supabase Auth user ID |
-| `GEMINI_API_KEY` | Secret Gemini key; **server only** |
-| `GEMINI_MODEL` | A currently supported model ID (verify in Google AI Studio) |
+| `SUPABASE_URL` | HTTPS origin of the owner's Supabase project |
+| `SUPABASE_ANON_KEY` | Public publishable or legacy `anon` key; no service-role key |
+| `NIMMY_OWNER_SUBJECTS` | Nonempty comma-separated verified Supabase Auth user IDs |
+| `GEMINI_API_KEY` | Secret Gemini key, stored only in the server's secret settings |
+| `GEMINI_MODEL` | Explicit model ID whose availability is checked for this account |
 
-Use Supabase Auth email/password for the owner. A successful `GET /health` is
-only service health, *not* proof that Gemini or Supabase Auth are working.
-Verify unauthenticated requests return 401, a wrong owner returns 403, and
-a real owner can request `POST /api/v1/chat`.
+There is no implicit Gemini model. Google's
+[deprecation documentation](https://ai.google.dev/gemini-api/docs/deprecations)
+currently marks `gemini-2.5-flash` deprecated and redirects that alias to a
+replacement model. Select and verify the intended model explicitly rather than
+relying on that alias. Syntax validation does not verify model access or billing.
 
-Then rebuild the existing Flutter app with **public** client settings:
+Create/sign in to the owner's Supabase Auth account using the existing app's
+email/password flow. Obtain its user ID from the trusted Supabase Auth dashboard;
+never accept an owner ID supplied in a chat request. Empty owner configuration,
+anonymous sessions and different owners fail closed. No database migration or
+cloud record sync is enabled by deploying this stateless service.
+
+## Verify the deployed service
+
+| Check | What it establishes |
+| --- | --- |
+| `GET /health` | Function is running; does not inspect credentials or call providers |
+| `GET /ready` | Required configuration passes syntax checks; no live dependency call |
+| Unauthenticated/invalid bearer chat → 401 | Missing/invalid sessions cannot request AI |
+| Valid other-owner bearer chat → 403 | Server's configured owner boundary is enforced |
+| Valid owner chat → usable answer | Live Supabase validation and a live Gemini response |
+| App sign-in + chat on Android | Client configuration and owner-session integration |
+
+Use the repository verification script; it never prints token values, prompts or
+provider answer text. A provider check makes one short, billable-as-applicable
+request using the server's configured model. The script stops before the owner
+request if public availability/auth checks fail and never follows redirects.
+
+From the repository root, set `NIMMY_AI_BASE_URL` to the verified HTTPS origin:
 
 ```bash
-cd apps/mobile
-flutter pub get --enforce-lockfile
-flutter build apk --debug --no-pub \
-  --dart-define=SUPABASE_URL=https://YOURPROJECT.supabase.co \
-  --dart-define=SUPABASE_ANON_KEY=YOUR_PUBLIC_KEY \
-  --dart-define=NIMMY_AI_BASE_URL=https://YOUR-DEPLOYMENT.vercel.app \
-  --dart-define=NIMMY_AI_GATEWAY_MODE=chat_only
+python3 scripts/check_cloud_gateway.py --public-only
 ```
 
-The published Nimmy 1.2.0 APK has **no cloud URL configured**. Rebuilding is
-mandatory. Sign in to Supabase in the app after owner unlock. If sign-in isn't
-complete, local actions still work; cloud chat is unavailable.
+`--public-only` explicitly records `live_provider_verified: false`. To perform
+live acceptance, supply a current owner session in the process environment as
+`NIMMY_SMOKE_ACCESS_TOKEN`, and a disposable different user's session as
+`NIMMY_SMOKE_OTHER_OWNER_TOKEN`, then run:
+
+```bash
+python3 scripts/check_cloud_gateway.py
+```
+
+Use protected environment/secret handling for these session tokens; do not place
+them in commits, build defines or command arguments. Missing other-owner evidence
+is reported as `not_tested`; no script result certifies Android behavior.
+
+An unconfigured service returns 503 with fixed error codes. Auth outages are
+reported as temporary failures, not mistaken for an expired owner session.
+Provider bodies and validation inputs are not echoed in error responses.
+
+## Build the Android client
+
+Set only these public build inputs in the build process environment:
+
+- `SUPABASE_URL`
+- `SUPABASE_ANON_KEY`
+- `NIMMY_AI_BASE_URL`
+
+Then run from the repository root with the Flutter/Java/Android SDK versions
+specified in `.github/workflows/android-primary.yml`:
+
+```bash
+python3 scripts/build_cloud_apk.py --check-config
+python3 scripts/build_cloud_apk.py
+```
+
+The builder fixes `NIMMY_AI_GATEWAY_MODE=chat_only` and
+`NIMMY_VOICE_TRANSPORT=device`, rejects cleartext/credential-bearing URLs and
+server-only Supabase keys, runs the analyzer/native checks/Flutter tests, and
+prints the resulting APK path and SHA-256. It does not include provider keys,
+owner tokens or service-role credentials. Configuration validation classifies
+public key format; it does not validate JWT signatures or live project access.
+
+An ordinary CI debug APK still has no cloud configuration. A build or successful
+`/ready` response alone is not live acceptance. Sign in to the configured owner
+account on the phone and verify a general question, a reviewed local reminder,
+logout/cancellation, network failure and retry. Existing owner vaults remain
+separate; record sync stays paused. Follow `DOWNLOAD_APK.md` for signing and
+existing-installation/data constraints before replacing a test installation.
 
 ## Contract and boundaries
 
-`POST /api/v1/chat` accepts existing Flutter messages, session, timezone,
-source and context fields. It verifies the Bearer session at Supabase Auth's
-`/auth/v1/user` endpoint, checks an optional owner allowlist, and sends only
-messages and a safe system instruction to Gemini. **Unverified client context
-is ignored**, not sent to the model. Responses include an empty tool proposal
-list and `actions_executed: false`.
+`POST /api/v1/chat` accepts at most 12 user/assistant messages, each at most
+4,000 characters, and returns at most 4,000 characters of usable assistant text.
+The last message must be a user turn. The request body is bounded. Optional legacy
+`context` is ignored by the gateway and never sent to Gemini; the chat-only mobile
+client omits private workspace context and local-action transcripts entirely.
 
-Flutter's `chat_only` routing tries typed, local commands **first**. A
-reviewed reminder, task or memory never becomes a simulated model action.
-The existing full Python AI Brain API is separate and not replaced by this
-service.
+The Supabase `/auth/v1/user` response establishes identity. Only configured,
+non-anonymous owners can reach Gemini. Responses contain empty tool lists and
+`actions_executed: false`; the mobile chat-only boundary rejects remote action
+proposals. Unsupported full-brain routes are not used for chat-only requests.
+Streaming from PR #6 must not be enabled against this buffered `/api/v1/chat`
+service. Its persistent full AI Brain integration is separate work.
 
-No cloud memory sync, durable scheduling, background wake service, provider
-tool calling, database writes or cross-device conflict resolution exists here.
-Do not deploy the full SQLite-backed AI Brain as an ephemeral Vercel function
-and claim persistent data. Add a secure Postgres-backed store with RLS and
-a real offline sync protocol before calling these features ready.
+A bounded 20 requests/minute limiter applies **per owner, per process**. Vercel
+can run multiple processes, so this is not a deployment-wide quota. Configure and
+verify platform/provider limits before personal production use. There is no
+shared durable quota store in this service. Auth has a five-second overall
+budget, model generation a thirty-second budget; the mobile receive budget is
+forty seconds and in-flight requests can be cancelled.
 
-## Tests
+There is no cloud memory sync, database mutation, durable scheduling, background
+wake, search, provider tool execution or cross-device conflict resolution here.
+Raw Gemini thought parts are excluded from the visible answer. Public health
+responses disclose no secret values, owner identifiers or project addresses.
+
+## Reproduce the isolated checks
 
 ```bash
-python -m pip install -r requirements.txt pytest
+python -m pip install -r requirements-dev.txt
 python -m pytest tests -q
 ```
 
-Unit tests mock upstream HTTP. Real account, provider billing, deployed endpoint,
-Android install and microphone checks are separate acceptance requirements.
+From the repository root:
+
+```bash
+python3 scripts/test_build_cloud_apk.py -v
+python3 scripts/test_check_cloud_gateway.py -v
+```
+
+These checks mock upstream HTTP or use isolated fixtures. Keep live service,
+Supabase owner isolation, model availability, configured APK, phone behavior and
+production release gates open until their actual results are recorded.
