@@ -276,13 +276,15 @@ class _NimmyHydroBubbleOverlayState extends State<NimmyHydroBubbleOverlay>
                           ),
                           borderRadius: BorderRadius.circular(999),
                           border: Border.all(
-                            color: const Color(0xFF38BDF8)
-                                .withValues(alpha: 0.55),
+                            color: const Color(
+                              0xFF38BDF8,
+                            ).withValues(alpha: 0.55),
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFF38BDF8)
-                                  .withValues(alpha: 0.25),
+                              color: const Color(
+                                0xFF38BDF8,
+                              ).withValues(alpha: 0.25),
                               blurRadius: 16,
                             ),
                           ],
@@ -656,8 +658,9 @@ class _HydroQuickAssistantSheetState extends State<_HydroQuickAssistantSheet>
     final controller = _controller;
     if (controller == null ||
         _ownedGeneration == null ||
-        controller.sessionGeneration != _ownedSession)
+        controller.sessionGeneration != _ownedSession) {
       return;
+    }
     unawaited(
       controller.cancelPending(
         reason: 'assistant_view_closed_or_cancelled',
@@ -735,7 +738,8 @@ class _HydroQuickAssistantSheetState extends State<_HydroQuickAssistantSheet>
       if (mounted) {
         setState(() {
           _audioFailed = true;
-          _voiceWarning = 'Voice cleanup was not confirmed. Use text or close this session before retrying audio.';
+          _voiceWarning =
+              'Voice cleanup was not confirmed. Use text or close this session before retrying audio.';
         });
       }
     } finally {
@@ -793,7 +797,8 @@ class _HydroQuickAssistantSheetState extends State<_HydroQuickAssistantSheet>
       if (mounted) {
         setState(() {
           _audioFailed = true;
-          _voiceWarning = 'Audio cleanup was not confirmed. Use text or close this session before retrying audio.';
+          _voiceWarning =
+              'Audio cleanup was not confirmed. Use text or close this session before retrying audio.';
         });
       }
     } finally {
@@ -810,7 +815,8 @@ class _HydroQuickAssistantSheetState extends State<_HydroQuickAssistantSheet>
     if (_audioFailed) {
       controller.setOrbState(
         NimmyOrbState.error,
-        message: 'Voice cleanup is unconfirmed. Type below or close and reopen this session.',
+        message:
+            'Voice cleanup is unconfirmed. Type below or close and reopen this session.',
       );
       return;
     }
@@ -825,10 +831,16 @@ class _HydroQuickAssistantSheetState extends State<_HydroQuickAssistantSheet>
       );
       return;
     }
-    if (_submitting || controller.isBusy || controller.pendingProposal != null)
+    if (_submitting ||
+        controller.isBusy ||
+        controller.pendingProposal != null) {
       return;
+    }
     final epoch = ++_captureEpoch;
     final session = controller.sessionGeneration;
+    final cfg =
+        context.read<CompanionSettingsController?>()?.config ??
+        const NimmyCompanionConfig();
     _ownedSession = session;
     _ownedGeneration = controller.interactionGeneration;
     _captureInteraction = controller.interactionGeneration;
@@ -847,7 +859,8 @@ class _HydroQuickAssistantSheetState extends State<_HydroQuickAssistantSheet>
         setState(() => _startingMic = false);
         controller.setOrbState(
           NimmyOrbState.error,
-          message: 'Microphone access is off. Type below or enable it in Permissions.',
+          message:
+              'Microphone access is off. Type below or enable it in Permissions.',
         );
         return;
       }
@@ -864,9 +877,6 @@ class _HydroQuickAssistantSheetState extends State<_HydroQuickAssistantSheet>
         );
         return;
       }
-      final cfg =
-          context.read<CompanionSettingsController?>()?.config ??
-          const NimmyCompanionConfig();
       configureDeviceSpeech(
         voice,
         language: cfg.language.name,
@@ -994,7 +1004,8 @@ class _HydroQuickAssistantSheetState extends State<_HydroQuickAssistantSheet>
       if (_captureCurrent(finishedEpoch, session)) {
         _controller!.setOrbState(
           NimmyOrbState.error,
-          message: 'The transcript could not be finalized. Edit the text and send it again.',
+          message:
+              'The transcript could not be finalized. Edit the text and send it again.',
         );
         await _releaseAfterCaptureFailure();
       }
@@ -1040,8 +1051,9 @@ class _HydroQuickAssistantSheetState extends State<_HydroQuickAssistantSheet>
           language: cfg.language.name,
           volume: cfg.voiceVolume,
         );
-        if (_requestCurrent(request, session))
+        if (_requestCurrent(request, session)) {
           completed = await voice.speak(text);
+        }
       } catch (_) {
         completed = false;
       } finally {
@@ -1083,8 +1095,9 @@ class _HydroQuickAssistantSheetState extends State<_HydroQuickAssistantSheet>
         _startingMic ||
         _isListening ||
         controller.isBusy ||
-        controller.pendingProposal != null)
+        controller.pendingProposal != null) {
       return;
+    }
     final request = ++_requestEpoch;
     final session = controller.sessionGeneration;
     _ownedSession = session;

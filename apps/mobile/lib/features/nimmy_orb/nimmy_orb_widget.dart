@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 
 import '../../core/state/companion_settings_controller.dart';
 import '../../models/companion_config.dart';
-import '../../models/nimmy_state.dart';
 import 'companion_orb_widget.dart';
 import 'hydro_droplet_orb.dart';
 

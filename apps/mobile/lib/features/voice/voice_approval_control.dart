@@ -46,12 +46,13 @@ class _VoiceApprovalControlState extends State<VoiceApprovalControl> {
     _approval?.cancel();
     _deadline?.cancel();
     _deadline = null;
-    if (mounted && update)
+    if (mounted && update) {
       setState(() {
         _starting = false;
         _listening = false;
         _stopping = true;
       });
+    }
     final pending = _pendingStart;
     if (pending != null) {
       try {
@@ -64,23 +65,26 @@ class _VoiceApprovalControlState extends State<VoiceApprovalControl> {
       try {
         await widget.voice.cancelListening();
       } catch (_) {
-        if (mounted && update && cancellation == _capture)
+        if (mounted && update && cancellation == _capture) {
           setState(() {
             _stopping = false;
             _listening = true;
-            _message = 'Microphone stop was not confirmed. Cancel voice approval to retry.';
+            _message =
+                'Microphone stop was not confirmed. Cancel voice approval to retry.';
           });
+        }
         return false;
       }
       await _wake?.releaseAudio(audioOwner, resumeWake: false);
     }
     if (identical(_audioOwner, audioOwner)) _audioOwner = null;
-    if (mounted && update && cancellation == _capture)
+    if (mounted && update && cancellation == _capture) {
       setState(() {
         _starting = false;
         _listening = false;
         _stopping = false;
       });
+    }
     return true;
   }
 
@@ -93,8 +97,9 @@ class _VoiceApprovalControlState extends State<VoiceApprovalControl> {
     final controller = context.read<NimmyController>();
     _wake = context.read<WakeWordService>();
     if (!controller.sessionActive ||
-        !identical(controller.pendingProposal, widget.proposal))
+        !identical(controller.pendingProposal, widget.proposal)) {
       return;
+    }
     NimmyCompanionConfig preferences;
     try {
       preferences = context.read<CompanionSettingsController>().config;
@@ -123,7 +128,8 @@ class _VoiceApprovalControlState extends State<VoiceApprovalControl> {
     });
     _deadline = Timer(const Duration(seconds: 10), () {
       if (!_current(capture) || !_starting) return;
-      _message = 'Microphone startup timed out. Use the review buttons while audio stops.';
+      _message =
+          'Microphone startup timed out. Use the review buttons while audio stops.';
       unawaited(_stop());
     });
     try {
@@ -143,13 +149,14 @@ class _VoiceApprovalControlState extends State<VoiceApprovalControl> {
         return;
       }
       if (!await _wake!.acquireAudio(audioOwner)) {
-        if (_current(capture))
+        if (_current(capture)) {
           setState(() {
             _starting = false;
             _message =
                 'Another audio session is active. Use the review buttons.';
             _deadline?.cancel();
           });
+        }
         return;
       }
       if (!boundContext()) {
@@ -201,8 +208,9 @@ class _VoiceApprovalControlState extends State<VoiceApprovalControl> {
       setState(() {
         _starting = false;
         _listening = result.started;
-        if (!result.started)
+        if (!result.started) {
           _message = 'Speech capture is unavailable. Use the review buttons.';
+        }
       });
       if (!result.started) {
         await _stop();
@@ -232,15 +240,17 @@ class _VoiceApprovalControlState extends State<VoiceApprovalControl> {
         !mounted ||
         _capture != capture + 1 ||
         !(widget.reviewIsCurrent?.call() ?? true) ||
-        !(ModalRoute.of(context)?.isCurrent ?? true))
+        !(ModalRoute.of(context)?.isCurrent ?? true)) {
       return;
+    }
     if (decision == SpokenApprovalDecision.confirm ||
         decision == SpokenApprovalDecision.cancel) {
       final controller = context.read<NimmyController>();
       if (controller.sessionActive &&
           controller.sessionGeneration == owner &&
-          identical(controller.pendingProposal, widget.proposal))
+          identical(controller.pendingProposal, widget.proposal)) {
         widget.onDecision(decision);
+      }
     } else {
       setState(
         () => _message = decision == SpokenApprovalDecision.stale

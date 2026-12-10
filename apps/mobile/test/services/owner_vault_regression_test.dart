@@ -257,7 +257,11 @@ void main() {
         orderedEquals(before),
         reason: 'A wrong key must not trigger destructive crash recovery.',
       );
-      expect(rejection, isNotNull, reason: 'Wrong-key open must fail closed.');
+      expect(
+        rejection,
+        isA<OwnerStorageUnavailable>(),
+        reason: 'Wrong-key open must expose one handled storage failure.',
+      );
       keys.values[repo.namespace] = originalKey;
       final recovered = HiveNimmyRepository.encrypted(
         ownerId: 'owner-wrong-key',
@@ -455,8 +459,9 @@ void main() {
       );
       expect(
         rejection,
-        isNotNull,
-        reason: 'Wrong-key journal open must fail closed.',
+        isA<OwnerStorageUnavailable>(),
+        reason:
+            'Wrong-key journal open must expose one handled storage failure.',
       );
       expect(await Hive.boxExists(_legacyMemoryBox), isTrue);
       expect(await legacyFile.readAsBytes(), orderedEquals(legacyBefore));

@@ -114,8 +114,9 @@ class LiveKitVoiceService implements VoiceGateway {
       try {
         await enabling;
       } finally {
-        if (identical(_microphoneEnabling, enabling))
+        if (identical(_microphoneEnabling, enabling)) {
           _microphoneEnabling = null;
+        }
       }
       if (!current()) {
         await local.setMicrophoneEnabled(false);
@@ -144,7 +145,8 @@ class LiveKitVoiceService implements VoiceGateway {
       );
       const failure = VoiceCaptureError(
         code: VoiceFailureCode.networkError,
-        message: 'Nimmy could not open the voice channel. Try again or type instead.',
+        message:
+            'Nimmy could not open the voice channel. Try again or type instead.',
         permanent: false,
       );
       onError(failure);
@@ -509,7 +511,8 @@ class LiveKitVoiceService implements VoiceGateway {
       _onError?.call(
         const VoiceCaptureError(
           code: VoiceFailureCode.networkError,
-          message: 'The voice connection dropped. Tap the microphone to reconnect, or type instead.',
+          message:
+              'The voice connection dropped. Tap the microphone to reconnect, or type instead.',
           permanent: false,
         ),
       );

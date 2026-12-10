@@ -42,8 +42,9 @@ class WakeWordService extends ChangeNotifier {
   }
 
   Future<bool> acquireAudio(Object owner) {
-    if (_disposed || (_audioOwner != null && !audioOwnedBy(owner)))
+    if (_disposed || (_audioOwner != null && !audioOwnedBy(owner))) {
       return Future.value(false);
+    }
     if (audioOwnedBy(owner)) return _audioAcquire ?? Future.value(true);
     _audioOwner = owner;
     final lease = Object();
@@ -134,19 +135,21 @@ class WakeWordService extends ChangeNotifier {
   }
 
   Future<WakeWordOperationResult> enable({double threshold = 0.50}) async {
-    if (!_optedIn || _disposed)
+    if (!_optedIn || _disposed) {
       return const WakeWordOperationResult(
         success: false,
         errorCode: 'WAKE_OPT_IN_REQUIRED',
         message: 'Enable wake detection explicitly in Settings.',
       );
-    if (_audioOwner != null)
+    }
+    if (_audioOwner != null) {
       return const WakeWordOperationResult(
         success: false,
         errorCode: 'AUDIO_BUSY',
         message:
             'Finish the current audio session before enabling wake detection.',
       );
+    }
     _clearError();
     _status = WakeWordStatus.starting;
     _wakeMayOwnAudio = true;
@@ -180,17 +183,19 @@ class WakeWordService extends ChangeNotifier {
   }
 
   Future<WakeWordOperationResult> pause({required String reason}) async {
-    if (_disposed)
+    if (_disposed) {
       return const WakeWordOperationResult(
         success: false,
         errorCode: 'DISPOSED',
       );
-    if (!isEnabled)
+    }
+    if (!isEnabled) {
       return const WakeWordOperationResult(
         success: true,
         status: WakeWordStatus.stopped,
         audioReleased: true,
       );
+    }
     try {
       final result = await _platform
           .pause(reason: reason)

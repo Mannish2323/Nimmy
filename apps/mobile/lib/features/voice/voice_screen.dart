@@ -148,11 +148,12 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
     _playbackGeneration++;
     _captureDeadline?.cancel();
     final owned = _ownedInteractionGeneration;
-    if (owned != null)
+    if (owned != null) {
       _controller?.cancelActiveInteraction(
         notify: false,
         expectedGeneration: owned,
       );
+    }
     unawaited(
       _cancelCapture(update: false, resumeWake: false).whenComplete(() async {
         await _cancelPlayback(update: false, resumeWake: false);
@@ -168,8 +169,9 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
 
   Future<void> _onWakeDetected(_) async {
     if (!mounted || _isListening || _isStarting || _isSpeaking) return;
-    if (_controller?.isBusy != false || _wakeWordService?.optedIn != true)
+    if (_controller?.isBusy != false || _wakeWordService?.optedIn != true) {
       return;
+    }
     await _captureCommand();
   }
 
@@ -181,13 +183,14 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
     final audioOwner = _captureAudioOwner;
     _captureDeadline?.cancel();
     _captureDeadline = null;
-    if (mounted && update)
+    if (mounted && update) {
       setState(() {
         _isStarting = false;
         _isListening = false;
         _isStoppingCapture = true;
         _level = null;
       });
+    }
     final start = _pendingStart;
     if (start != null) {
       try {
@@ -208,7 +211,8 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
           });
           _controller?.setOrbState(
             NimmyOrbState.error,
-            message: 'Microphone stop was not confirmed. Tap Cancel capture to retry.',
+            message:
+                'Microphone stop was not confirmed. Tap Cancel capture to retry.',
           );
         }
         return false;
@@ -216,13 +220,14 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
       await wake?.releaseAudio(audioOwner, resumeWake: resumeWake);
     }
     if (identical(_captureAudioOwner, audioOwner)) _captureAudioOwner = null;
-    if (mounted && update && cancellation == _captureGeneration)
+    if (mounted && update && cancellation == _captureGeneration) {
       setState(() {
         _isStarting = false;
         _isListening = false;
         _isStoppingCapture = false;
         _level = null;
       });
+    }
     return true;
   }
 
@@ -246,7 +251,8 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
           setState(() => _isSpeaking = true);
           _controller?.setOrbState(
             NimmyOrbState.error,
-            message: 'Voice stop was not confirmed. Tap Stop current interaction to retry.',
+            message:
+                'Voice stop was not confirmed. Tap Stop current interaction to retry.',
           );
         }
         return false;
@@ -255,8 +261,9 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
       await _wakeWordService?.releaseAudio(audioOwner, resumeWake: resumeWake);
     }
     if (identical(_playbackAudioOwner, audioOwner)) _playbackAudioOwner = null;
-    if (mounted && update && cancellation == _playbackGeneration)
+    if (mounted && update && cancellation == _playbackGeneration) {
       setState(() => _isSpeaking = false);
+    }
     return true;
   }
 
@@ -271,8 +278,9 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
         controller.isBusy ||
         _isStarting ||
         _isStoppingCapture ||
-        _isListening)
+        _isListening) {
       return;
+    }
     final capture = ++_captureGeneration;
     final audioOwner = Object();
     _captureAudioOwner = audioOwner;
@@ -303,7 +311,8 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
       setState(() => _isStarting = false);
       controller.setOrbState(
         NimmyOrbState.error,
-        message: 'Microphone handoff was not confirmed. Stop other audio or use text.',
+        message:
+            'Microphone handoff was not confirmed. Stop other audio or use text.',
       );
       return;
     }
@@ -425,8 +434,9 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
         completion != _captureGeneration ||
         !_controller!.sessionActive ||
         owner != _controller!.sessionGeneration ||
-        interaction != _controller!.interactionGeneration)
+        interaction != _controller!.interactionGeneration) {
       return;
+    }
     setState(() {
       _isStarting = false;
       _isListening = false;
@@ -443,7 +453,8 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
       if (!await _cancelCapture()) return;
       _controller?.setOrbState(
         NimmyOrbState.idle,
-        message: 'Capture cancelled. Nothing was submitted; you can edit the transcript.',
+        message:
+            'Capture cancelled. Nothing was submitted; you can edit the transcript.',
       );
       return;
     }
@@ -464,7 +475,8 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
         setState(() => _isStarting = false);
         controller.setOrbState(
           NimmyOrbState.error,
-          message: 'Microphone permission could not be checked. You can type instead.',
+          message:
+              'Microphone permission could not be checked. You can type instead.',
         );
       }
       return;
@@ -474,7 +486,8 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
     if (permission != NimmyPermissionStatus.allowed) {
       controller.setOrbState(
         NimmyOrbState.error,
-        message: 'Microphone access is off. You can type instead or enable it in Permissions.',
+        message:
+            'Microphone access is off. You can type instead or enable it in Permissions.',
       );
       return;
     }
@@ -497,8 +510,9 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
     final voice = _voiceService;
     final controller = _controller!;
     final config = _preferences;
-    if (voice == null || !config.voiceTtsEnabled || !controller.sessionActive)
+    if (voice == null || !config.voiceTtsEnabled || !controller.sessionActive) {
       return;
+    }
     final existingOwner = _playbackAudioOwner;
     if (existingOwner != null &&
         (_wakeWordService?.audioOwnedBy(existingOwner) ?? false)) {
@@ -544,13 +558,14 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
         controller.sessionActive &&
         owner == controller.sessionGeneration) {
       setState(() => _isSpeaking = false);
-      if (interaction == controller.interactionGeneration)
+      if (interaction == controller.interactionGeneration) {
         controller.setOrbState(
           after,
           message: spoken
               ? text
               : '$text Voice playback did not complete; the text above is the result.',
         );
+      }
     }
     if (_failedAudioStops.contains(audioOwner)) return;
     await _wakeWordService?.releaseAudio(
@@ -581,7 +596,8 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
     if (_phraseParser.isAffirmative(text)) {
       controller.setOrbState(
         NimmyOrbState.idle,
-        message: 'Use the confirmation microphone inside the current review, or its buttons.',
+        message:
+            'Use the confirmation microphone inside the current review, or its buttons.',
       );
       return;
     }
@@ -604,12 +620,14 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
     if (!mounted ||
         !controller.sessionActive ||
         owner != controller.sessionGeneration ||
-        _ownedInteractionGeneration != controller.interactionGeneration)
+        _ownedInteractionGeneration != controller.interactionGeneration) {
       return;
+    }
     if (controller.pendingProposal == null) {
       if (source == InteractionSource.voice &&
-          controller.assistantMessage.isNotEmpty)
+          controller.assistantMessage.isNotEmpty) {
         await _speak(controller.assistantMessage);
+      }
       return;
     }
     final proposal = controller.pendingProposal!;
@@ -664,8 +682,9 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
     if (!mounted ||
         !controller.sessionActive ||
         owner != controller.sessionGeneration ||
-        !identical(controller.pendingProposal, proposal))
+        !identical(controller.pendingProposal, proposal)) {
       return;
+    }
     switch (decision) {
       case ConfirmationDecision.confirm:
         final execution = controller.confirmPending(
@@ -674,9 +693,12 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
         );
         _ownedInteractionGeneration = controller.interactionGeneration;
         final result = await execution;
-        if (!mounted || result == null || owner != controller.sessionGeneration)
+        if (!mounted ||
+            result == null ||
+            owner != controller.sessionGeneration) {
           return;
-        if (result.success)
+        }
+        if (result.success) {
           await _speak(
             [
               result.message,
@@ -684,6 +706,7 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
             ].join(' '),
             after: NimmyOrbState.success,
           );
+        }
         break;
       case ConfirmationDecision.edit:
         await controller.cancelPending(
@@ -704,8 +727,9 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
     }
     if (mounted &&
         controller.sessionActive &&
-        owner == controller.sessionGeneration)
+        owner == controller.sessionGeneration) {
       await _wakeWordService?.resume();
+    }
   }
 
   Future<void> _openCorrectionDialog(String originalMessage) async {

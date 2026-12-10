@@ -146,8 +146,9 @@ class NimmyController extends ChangeNotifier {
   void cancelActiveInteraction({bool notify = true, int? expectedGeneration}) {
     if (!sessionActive ||
         (expectedGeneration != null &&
-            expectedGeneration != _requestGeneration))
+            expectedGeneration != _requestGeneration)) {
       return;
+    }
     _requestGeneration++;
     _pendingProposal = null;
     _pendingExpiresAt = null;
@@ -251,8 +252,9 @@ class NimmyController extends ChangeNotifier {
     final audit = await repository.listAuditEvents();
     if (!sessionActive ||
         owner != _sessionGeneration ||
-        !identical(repository, _repository))
+        !identical(repository, _repository)) {
       return;
+    }
     _calendarEvents = events;
     _reminders = reminders;
     _memories = memories;
@@ -281,17 +283,20 @@ class NimmyController extends ChangeNotifier {
     InteractionSource source = InteractionSource.text,
     Map<String, dynamic> auditMetadata = const {},
   }) async {
-    if (!sessionActive)
+    if (!sessionActive) {
       return const IntentParseResult.error('This owner session has ended.');
-    if (_isBusy || _executing)
+    }
+    if (_isBusy || _executing) {
       return const IntentParseResult.error(
         'Nimmy is already handling another action.',
       );
+    }
     final trimmed = text.trim();
-    if (trimmed.isEmpty)
+    if (trimmed.isEmpty) {
       return const IntentParseResult.clarification(
         'Tell me what you want me to remember, schedule, or accomplish.',
       );
+    }
     final request = ++_requestGeneration;
     _isBusy = true;
     try {
@@ -314,14 +319,16 @@ class NimmyController extends ChangeNotifier {
           auditMetadata: auditMetadata,
           request: request,
         );
-        if (!_current(request))
+        if (!_current(request)) {
           return const IntentParseResult.error('Request cancelled.');
+        }
         if (aiOutcome != null) return aiOutcome;
       }
-      if (!_current(request))
+      if (!_current(request)) {
         return const IntentParseResult.error('Request cancelled.');
+      }
       final local = _intentParser.parse(trimmed, source: source);
-      if (local.hasProposal)
+      if (local.hasProposal) {
         return await _stageProposal(
           local.proposal!,
           source: source,
@@ -329,6 +336,7 @@ class NimmyController extends ChangeNotifier {
           customResult: local,
           request: request,
         );
+      }
       final advisory = _handleOfflineAdvisory(trimmed);
       if (advisory != null) {
         _orbState = NimmyOrbState.idle;
@@ -437,13 +445,15 @@ class NimmyController extends ChangeNotifier {
         source: source.name,
         context: contextPayload,
       );
-      if (!_current(request))
+      if (!_current(request)) {
         return const IntentParseResult.error('Request cancelled.');
+      }
       _aiBrainReachable = true;
-      if (response.toolProposals.length > 1)
+      if (response.toolProposals.length > 1) {
         return _proposalClarification(
           'Please choose one action to review first. No actions were executed.',
         );
+      }
       if (response.toolProposals.isNotEmpty) {
         final payload = response.toolProposals.first;
         final mapped = _mapAiProposal(
@@ -474,12 +484,14 @@ class NimmyController extends ChangeNotifier {
       notifyListeners();
       return const IntentParseResult.error('');
     } on FormatException catch (error) {
-      if (!_current(request))
+      if (!_current(request)) {
         return const IntentParseResult.error('Request cancelled.');
+      }
       return _proposalClarification(error.message);
     } on NimmyApiException catch (error) {
-      if (!_current(request))
+      if (!_current(request)) {
         return const IntentParseResult.error('Request cancelled.');
+      }
       _aiBrainReachable = false;
       NimmyLogger.warn(
         'AI Brain unreachable; falling back to local cognitive parser',
@@ -488,8 +500,9 @@ class NimmyController extends ChangeNotifier {
       );
       return null;
     } catch (error, stackTrace) {
-      if (!_current(request))
+      if (!_current(request)) {
         return const IntentParseResult.error('Request cancelled.');
+      }
       _aiBrainReachable = false;
       NimmyLogger.log(
         LogLevel.warn,
@@ -511,24 +524,27 @@ class NimmyController extends ChangeNotifier {
     DateTime? expiresAt,
     required int request,
   }) async {
-    if (!_current(request))
+    if (!_current(request)) {
       return const IntentParseResult.error('Request cancelled.');
+    }
     try {
       await _toolRegistry.audit(
         proposal,
         AuditStatus.proposed,
         metadata: {...auditMetadata, 'input': proposal.input.toJson()},
       );
-      if (!_current(request))
+      if (!_current(request)) {
         return const IntentParseResult.error('Request cancelled.');
+      }
       final localExpiry = _clock().toUtc().add(const Duration(minutes: 2));
       final expiry = expiresAt != null && expiresAt.isBefore(localExpiry)
           ? expiresAt
           : localExpiry;
-      if (!expiry.isAfter(_clock().toUtc()))
+      if (!expiry.isAfter(_clock().toUtc())) {
         return _proposalClarification(
           'That proposal expired. Please request it again. Nothing was executed.',
         );
+      }
       _pendingProposal = proposal;
       _pendingExpiresAt = expiry;
       _orbState = NimmyOrbState.confirming;
@@ -541,12 +557,14 @@ class NimmyController extends ChangeNotifier {
         toolSummary: proposal.toolName,
       );
       await refresh();
-      if (!_current(request))
+      if (!_current(request)) {
         return const IntentParseResult.error('Request cancelled.');
+      }
       return customResult ?? IntentParseResult.proposal(proposal);
     } catch (error, stackTrace) {
-      if (!_current(request))
+      if (!_current(request)) {
         return const IntentParseResult.error('Request cancelled.');
+      }
       NimmyLogger.error(
         'Failed to audit proposal',
         category: LogCategory.tool,
@@ -554,7 +572,8 @@ class NimmyController extends ChangeNotifier {
         stackTrace: stackTrace,
       );
       _orbState = NimmyOrbState.error;
-      _assistantMessage = 'I understood you, but I could not prepare the action. Nothing was changed.';
+      _assistantMessage =
+          'I understood you, but I could not prepare the action. Nothing was changed.';
       _appendTurn(role: 'assistant', text: _assistantMessage, isError: true);
       notifyListeners();
       return IntentParseResult.error(_assistantMessage);
@@ -657,8 +676,9 @@ class NimmyController extends ChangeNotifier {
       final raw = text(key, required: required);
       if (raw == null) return null;
       final value = DateTime.tryParse(raw);
-      if (value == null)
+      if (value == null) {
         throw FormatException('Please clarify $key, including date and time.');
+      }
       return value.toUtc();
     }
 
@@ -684,17 +704,19 @@ class NimmyController extends ChangeNotifier {
       final matches = values.where(
         (value) => value.name.toLowerCase() == raw.toLowerCase(),
       );
-      if (matches.isEmpty)
+      if (matches.isEmpty) {
         throw FormatException('Please choose a supported $key.');
+      }
       return matches.single;
     }
 
     String existingId(String key, Iterable<String> ids, String label) {
       final id = text(key, required: true)!;
-      if (!ids.contains(id))
+      if (!ids.contains(id)) {
         throw FormatException(
           'That $label is not in this owner’s local records. Choose it again.',
         );
+      }
       return id;
     }
 
@@ -725,18 +747,20 @@ class NimmyController extends ChangeNotifier {
                 .where((task) => task.title.toLowerCase().contains(query))
                 .toList()
           : exact;
-      if (matches.length != 1)
+      if (matches.length != 1) {
         throw FormatException(
           matches.isEmpty
               ? 'No local task matches that title. Which task do you mean?'
               : 'More than one task matches. Please choose the exact task.',
         );
+      }
       return matches.single.id;
     }
 
     void hasEdits(Set<String> keys) {
-      if (!keys.any((key) => args[key] != null))
+      if (!keys.any((key) => args[key] != null)) {
         throw const FormatException('What would you like to change?');
+      }
     }
 
     final ToolInput input;
@@ -902,8 +926,9 @@ class NimmyController extends ChangeNotifier {
       case 'launch_app':
         intent = NimmyIntent.launchApp;
         final package = text('package_name', required: true)!;
-        if (!RegExp(r'^[a-zA-Z][a-zA-Z0-9_]*(?:\.[a-zA-Z0-9_]+)+$')
-            .hasMatch(package)) {
+        if (!RegExp(
+          r'^[a-zA-Z][a-zA-Z0-9_]*(?:\.[a-zA-Z0-9_]+)+$',
+        ).hasMatch(package)) {
           throw const FormatException(
             'Please select a valid installed Android app.',
           );
@@ -983,8 +1008,9 @@ class NimmyController extends ChangeNotifier {
       accessToken: _accessTokenProvider?.call(),
       deviceId: _deviceId,
     );
-    if (!_current(request))
+    if (!_current(request)) {
       return 'Correction response discarded after the session changed.';
+    }
     final ack =
         serverAck ??
         'The correction was not saved to the server. Please edit the saved memory directly or retry.';
@@ -1004,8 +1030,9 @@ class NimmyController extends ChangeNotifier {
         pending == null ||
         _isBusy ||
         _executing ||
-        (expectedProposal != null && !identical(expectedProposal, pending)))
+        (expectedProposal != null && !identical(expectedProposal, pending))) {
       return null;
+    }
     if (_pendingExpiresAt == null ||
         !_pendingExpiresAt!.isAfter(_clock().toUtc())) {
       await cancelPending(
@@ -1020,8 +1047,9 @@ class NimmyController extends ChangeNotifier {
       return null;
     }
     if (reviewedReminder != null &&
-        (expectedProposal == null || pending.input is! CreateReminderInput))
+        (expectedProposal == null || pending.input is! CreateReminderInput)) {
       return null;
+    }
     final proposal = reviewedReminder == null
         ? pending
         : ToolProposal(
@@ -1072,11 +1100,12 @@ class NimmyController extends ChangeNotifier {
           deviceId: _deviceId,
         );
         if (!_current(request)) return null;
-        if (!recorded)
+        if (!recorded) {
           warning = [
             if (warning != null) warning,
             'The local action completed, but the server receipt was not acknowledged.',
           ].join(' ');
+        }
       }
       _pendingProposal = null;
       _pendingExpiresAt = null;
@@ -1112,7 +1141,8 @@ class NimmyController extends ChangeNotifier {
       _pendingProposal = null;
       _pendingExpiresAt = null;
       _orbState = NimmyOrbState.error;
-      _assistantMessage = 'I could not confirm the action outcome. Check your records before retrying.';
+      _assistantMessage =
+          'I could not confirm the action outcome. Check your records before retrying.';
       _appendTurn(role: 'assistant', text: _assistantMessage, isError: true);
       notifyListeners();
       return null;
@@ -1133,13 +1163,16 @@ class NimmyController extends ChangeNotifier {
   }) async {
     if (!sessionActive ||
         (expectedGeneration != null &&
-            expectedGeneration != _requestGeneration))
+            expectedGeneration != _requestGeneration)) {
       return;
+    }
     final proposal = _pendingProposal;
-    if (expectedProposal != null && !identical(expectedProposal, proposal))
+    if (expectedProposal != null && !identical(expectedProposal, proposal)) {
       return;
+    }
     if (_executing) {
-      _warning = 'This action has already started. Its result will show when it finishes.';
+      _warning =
+          'This action has already started. Its result will show when it finishes.';
       if (notify) notifyListeners();
       return;
     }
@@ -1178,8 +1211,9 @@ class NimmyController extends ChangeNotifier {
   Future<dynamic> automationRequest(String path, {Map<String, dynamic>? body}) {
     if (!sessionActive) throw StateError('This owner session has ended.');
     final api = _apiClient;
-    if (api == null)
+    if (api == null) {
       throw StateError('Connect AI Brain to manage automations.');
+    }
     return api.automationRequest(
       path,
       body: body,
@@ -1485,11 +1519,12 @@ class NimmyController extends ChangeNotifier {
     ToolProposal proposal,
   ) async {
     if (!sessionActive) return null;
-    if (_isBusy || _executing)
+    if (_isBusy || _executing) {
       return const ToolExecutionResult(
         success: false,
         message: 'Finish or cancel the current interaction first.',
       );
+    }
     final request = ++_requestGeneration;
     final registry = _toolRegistry;
     _pendingProposal = null;
@@ -1517,7 +1552,8 @@ class NimmyController extends ChangeNotifier {
       if (!_current(request)) return null;
       const result = ToolExecutionResult(
         success: false,
-        message: 'The reminder outcome could not be confirmed. Check its record and alarm before retrying.',
+        message:
+            'The reminder outcome could not be confirmed. Check its record and alarm before retrying.',
       );
       _assistantMessage = result.message;
       _orbState = NimmyOrbState.error;

@@ -125,15 +125,13 @@ class NimmyNativeBridge {
     int? id,
   }) async {
     try {
-      final result = await _channel.invokeMapMethod<String, dynamic>(
-        'scheduleAlarm',
-        {
-          'title': title,
-          'body': body,
-          'triggerAtMillis': scheduledTime.millisecondsSinceEpoch,
-          'id': id ?? scheduledTime.millisecondsSinceEpoch ~/ 1000,
-        },
-      );
+      final result = await _channel
+          .invokeMapMethod<String, dynamic>('scheduleAlarm', {
+            'title': title,
+            'body': body,
+            'triggerAtMillis': scheduledTime.millisecondsSinceEpoch,
+            'id': id ?? scheduledTime.millisecondsSinceEpoch ~/ 1000,
+          });
       return result ?? {'scheduled': false};
     } on PlatformException catch (e) {
       return {'scheduled': false, 'error': e.message};

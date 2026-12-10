@@ -143,10 +143,14 @@ void main() {
         await tester.pump();
         expect(nimmy.orbState, NimmyOrbState.idle);
         expect(find.text('Microphone off'), findsOneWidget);
+        await tester.ensureVisible(find.text('Purple Magic'));
+        await tester.pump();
         await tester.tap(find.text('Purple Magic'));
         await tester.pump();
         expect(companion.config.theme, SlimeTheme.purpleMagic);
 
+        await tester.ensureVisible(find.text('Character'));
+        await tester.pump();
         await tester.tap(find.text('Character'));
         await tester.pump();
         expect(companion.config.orbStyle, NimmyOrbStyle.companion);

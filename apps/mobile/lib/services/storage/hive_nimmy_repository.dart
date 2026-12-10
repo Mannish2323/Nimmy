@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:hive_flutter/hive_flutter.dart';
@@ -78,12 +79,9 @@ class HiveNimmyRepository implements NimmyRepository {
     try {
       final boxes = <Box<String>>[];
       for (final name in legacyBoxNames) {
-        final box = await Hive.openBox<String>(
+        final box = await _openPreservingFiles(
           key == null ? name : _encryptedName(name),
-          encryptionCipher: key == null ? null : HiveAesCipher(key),
-          // A missing/wrong restored key or damaged file must never trigger
-          // Hive's default recovery truncation of the owner's source data.
-          crashRecovery: false,
+          key: key,
         );
         _opened.add(box);
         boxes.add(box);
@@ -107,17 +105,75 @@ class HiveNimmyRepository implements NimmyRepository {
 
   String _encryptedName(String name) =>
       'nimmy_${namespace}_${name.substring(6)}_encrypted_v2';
+
+  /// Hive 2.2.3 reports a failed open through both its returned future and an
+  /// internal waiting completer. With no second opener, that completer produces
+  /// an uncaught duplicate even when the caller handles the returned failure.
+  /// Keep this compatibility boundary local to opening a box: surface one typed
+  /// failure and forward every unrelated asynchronous error to the caller zone.
+  Future<Box<String>> _openPreservingFiles(String name, {List<int>? key}) {
+    final result = Completer<Box<String>>();
+    final callerZone = Zone.current;
+    final earlyErrors = <({Object error, StackTrace stack})>[];
+    Object? openingFailure;
+    var settled = false;
+
+    void reportUnexpected(Object error, StackTrace stack) {
+      if (!identical(error, openingFailure)) {
+        callerZone.handleUncaughtError(error, stack);
+      }
+    }
+
+    runZonedGuarded(
+      () async {
+        try {
+          final box = await Hive.openBox<String>(
+            name,
+            encryptionCipher: key == null ? null : HiveAesCipher(key),
+            // Reject wrong keys/corruption without Hive's recovery truncation.
+            crashRecovery: false,
+          );
+          settled = true;
+          result.complete(box);
+        } catch (error, stack) {
+          openingFailure = error;
+          settled = true;
+          result.completeError(
+            const OwnerStorageUnavailable(
+              'Protected storage could not be opened. Existing files were not reset.',
+            ),
+            stack,
+          );
+        } finally {
+          // Hive's duplicate can arrive before its returned future is rejected.
+          // Defer identity comparison until the actual opening result is known.
+          for (final pending in earlyErrors) {
+            reportUnexpected(pending.error, pending.stack);
+          }
+          earlyErrors.clear();
+        }
+      },
+      (error, stack) {
+        if (settled) {
+          reportUnexpected(error, stack);
+        } else {
+          earlyErrors.add((error: error, stack: stack));
+        }
+      },
+    );
+    return result.future;
+  }
+
   Future<void> _migrateLegacy(List<Box<String>> boxes, List<int> key) async {
-    final journal = await Hive.openBox<String>(
+    final journal = await _openPreservingFiles(
       'nimmy_${namespace}_migration_v2',
-      encryptionCipher: HiveAesCipher(key),
-      crashRecovery: false,
+      key: key,
     );
     try {
       for (var i = 0; i < legacyBoxNames.length; i++) {
         final name = legacyBoxNames[i];
         if (!await Hive.boxExists(name)) continue;
-        final old = await Hive.openBox<String>(name, crashRecovery: false);
+        final old = await _openPreservingFiles(name);
         try {
           final records = Map<dynamic, String>.from(old.toMap());
           if (journal.get(name) != 'verified') {

@@ -227,15 +227,17 @@ class _ProposalPreview extends StatelessWidget {
         if (input.dueDate != null) rows.add(('Due', date(input.dueDate!)));
         optional('Description', input.description);
         optional('Project ID', input.projectId);
-        if (input.tags != null)
+        if (input.tags != null) {
           rows.add((
             'Tags',
             input.tags!.isEmpty ? '(clear tags)' : input.tags!.join(', '),
           ));
+        }
       case CompleteTaskInput():
         rows.addAll([('Action', 'Complete task'), ('Task ID', input.taskId)]);
-        if (input.completedAt != null)
+        if (input.completedAt != null) {
           rows.add(('Completed at', date(input.completedAt!)));
+        }
       case DeleteTaskInput():
         rows.addAll([('Action', 'Delete task'), ('Task ID', input.taskId)]);
       case RescheduleTaskInput():
@@ -266,11 +268,13 @@ class _ProposalPreview extends StatelessWidget {
           ('Event ID', input.id),
         ]);
         optional('Title', input.title);
-        if (input.startTime != null)
+        if (input.startTime != null) {
           rows.add(('Start', date(input.startTime!)));
+        }
         if (input.endTime != null) rows.add(('End', date(input.endTime!)));
-        if (input.isAllDay != null)
+        if (input.isAllDay != null) {
           rows.add(('All day', input.isAllDay! ? 'Yes' : 'No'));
+        }
         optional('Type', input.eventType?.name);
         optional('Description', input.description);
         optional('Location', input.location);

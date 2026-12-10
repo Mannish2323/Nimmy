@@ -584,10 +584,11 @@ class _NimmyParticleOrbPainter extends CustomPainter {
     canvas.translate(center.dx, center.dy - radius * 0.92);
     final crownPaint = Paint()
       ..shader =
-          const LinearGradient(colors: [Color(0xFFFDE047), Color(0xFFF59E0B)])
-              .createShader(
-                Rect.fromCircle(center: Offset.zero, radius: radius * 0.5),
-              );
+          const LinearGradient(
+            colors: [Color(0xFFFDE047), Color(0xFFF59E0B)],
+          ).createShader(
+            Rect.fromCircle(center: Offset.zero, radius: radius * 0.5),
+          );
     final crown = Path()
       ..moveTo(-radius * 0.36, 0)
       ..lineTo(-radius * 0.42, -radius * 0.34)
