@@ -61,6 +61,14 @@ def test_chat_proposes_reminder_requires_confirmation_and_executes_idempotently(
     assert unconfirmed.status_code == 200
     assert unconfirmed.json()["success"] is False
 
+    # Host review now needs the immutable argument hash and bound nonce.
+    approval = client.post(
+        f"/api/v1/tools/proposals/{prop['request_id']}/approve",
+        json={"arguments_hash": prop["arguments_hash"]}, headers=headers,
+    )
+    assert approval.status_code == 200
+    approval_token = approval.json()["approval_token"]
+
     # Confirmed execution persists and writes audit trail
     confirmed = client.post(
         "/api/v1/tools/execute",
@@ -69,6 +77,7 @@ def test_chat_proposes_reminder_requires_confirmation_and_executes_idempotently(
             "tool_name": prop["tool_name"],
             "arguments": prop["arguments"],
             "confirmed": True,
+            "approval_token": approval_token,
         },
         headers=headers,
     )
@@ -86,6 +95,7 @@ def test_chat_proposes_reminder_requires_confirmation_and_executes_idempotently(
             "tool_name": prop["tool_name"],
             "arguments": prop["arguments"],
             "confirmed": True,
+            "approval_token": approval_token,
         },
         headers=headers,
     )

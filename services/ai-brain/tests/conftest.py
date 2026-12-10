@@ -38,6 +38,10 @@ def _explicit_test_configuration(monkeypatch, request):
     monkeypatch.setattr(
         settings, "NIMMY_ALLOW_LOCAL_BRAIN", not bool(request.node.get_closest_marker("auth_required"))
     )
+    monkeypatch.setattr(settings, "NIMMY_OWNER_SUBJECTS", ())
+    monkeypatch.setattr(settings, "NIMMY_PROPOSAL_TTL_SECONDS", 900)
+    from app.main import api_rate_limiter
+    api_rate_limiter.reset()  # Isolate scenarios; within-test throttling stays active.
     monkeypatch.setattr(settings, "NIMMY_MCP_ALLOW_PRIVATE_NETWORKS", False)
     monkeypatch.setattr(settings, "NIMMY_LLM_PROVIDER", "auto")
     for name in (

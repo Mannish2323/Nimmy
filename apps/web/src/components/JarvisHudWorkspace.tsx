@@ -436,6 +436,7 @@ export default function JarvisHudWorkspace() {
         request_id: prop.request_id,
         tool_name: prop.tool_name,
         arguments: prop.arguments,
+        arguments_hash: prop.arguments_hash,
         confirmed: true,
       });
       setProposalStates((prev) => ({

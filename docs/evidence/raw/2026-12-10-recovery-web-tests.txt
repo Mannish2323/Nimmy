@@ -1,0 +1,40 @@
+Command: /opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node --test tests/apiToolApproval.test.ts tests/hudTheme.test.ts tests/hydroBubblePhysics.test.ts tests/hydroStudioConfig.test.ts
+(node:13) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/b6f25eda1b28/nimmy-development/apps/web/tests/apiToolApproval.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/b6f25eda1b28/nimmy-development/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ review approval precedes execution and the nonce stays out of arguments (10.996293ms)
+✔ legacy cards and unconfirmed calls cannot send execution requests (0.531072ms)
+✔ an uncertain execution retry reuses the original nonce (1.926726ms)
+✔ denied approval never falls through to execution (1.034893ms)
+(node:14) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/b6f25eda1b28/nimmy-development/apps/web/tests/hudTheme.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/b6f25eda1b28/nimmy-development/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ sanitizeHudHue wraps angles and falls back to default for invalid inputs (1.058808ms)
+✔ hslToRgb and computeHudPalette produce valid hex and rgb strings (2.328377ms)
+✔ computeFrameIntervalMs throttles cleanly in power-save and reduced-motion modes (4.913862ms)
+(node:20) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/b6f25eda1b28/nimmy-development/apps/web/tests/hydroBubblePhysics.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/b6f25eda1b28/nimmy-development/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ clampBubblePosition keeps bubble inside viewport safe bounds (2.177545ms)
+✔ snapBubbleToHorizontalEdge snaps to closer left or right edge (0.393459ms)
+✔ computeBinProximity enters capture zone when dragged near bottom bin (0.393198ms)
+✔ shatter particles burst radially and dissolve cleanly over simulation steps (5.515857ms)
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/b6f25eda1b28/nimmy-development/apps/web/tests/hydroStudioConfig.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/b6f25eda1b28/nimmy-development/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ sanitizeHydroStudioConfig falls back to safe defaults for invalid fields (1.44038ms)
+✔ sanitizeHydroStudioConfig preserves valid customization selections (1.341755ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 275.684532
+
+Exit code: 0

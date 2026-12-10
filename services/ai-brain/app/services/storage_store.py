@@ -395,11 +395,12 @@ class NimmyStore:
                 if fts_count == 0:
                     conn.execute("INSERT INTO memories_fts(memories_fts) VALUES('rebuild')")
 
-    # ── Memories ──────────────────────────────────────────────────────────────
         with self._lock, self._connect() as conn:
             columns = {row[1] for row in conn.execute("PRAGMA table_info(calendar_events)")}
             if "color_hex" not in columns:
                 conn.execute("ALTER TABLE calendar_events ADD COLUMN color_hex TEXT")
+
+    # ── Memories ──────────────────────────────────────────────────────────────
 
     def find_memory_by_request_id(self, user_id: str, request_id: str) -> Optional[Dict[str, Any]]:
         with self._lock, self._connect() as conn:

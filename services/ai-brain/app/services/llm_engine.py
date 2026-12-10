@@ -1305,7 +1305,11 @@ class LLMEngine:
             if stored is None or stored["state"] not in {"pending", "approved"}:
                 question = "That proposal is no longer pending. Select the saved record to review a change."
                 return ChatResponse(reply=question, intent="correction", clarification=question, **base_kwargs)
-            self._tools.ledger.require_live(stored)
+            try:
+                self._tools.ledger.require_live(stored)
+            except ValueError:
+                question = "That review expired. Request the action again before changing it."
+                return ChatResponse(reply=question, intent="correction", clarification=question, **base_kwargs)
             parsed = parse_schedule_expression(stripped, tz_name=tz_name)
             if parsed.clarification:
                 return ChatResponse(

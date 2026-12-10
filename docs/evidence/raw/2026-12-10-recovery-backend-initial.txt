@@ -1,0 +1,75 @@
+Command: /workspace/scratch/b6f25eda1b28/.verification-primary/backend/venv/bin/python -m pytest tests -q
+....................................................................F... [ 75%]
+.......................                                                  [100%]
+=================================== FAILURES ===================================
+_ test_chat_proposes_reminder_requires_confirmation_and_executes_idempotently __
+
+    def test_chat_proposes_reminder_requires_confirmation_and_executes_idempotently():
+        headers = {"X-Nimmy-Device-Id": "device_alpha_01"}
+        chat_res = client.post(
+            "/api/v1/chat",
+            json={"messages": [{"role": "user", "content": "Remind me tomorrow at 9 AM to review Nimmy PR"}]},
+            headers=headers,
+        )
+        assert chat_res.status_code == 200
+        body = chat_res.json()
+        assert body["intent"] == "reminder_creation"
+        assert body["requires_confirmation"] is True
+        assert len(body["tool_proposals"]) == 1
+    
+        prop = body["tool_proposals"][0]
+        assert prop["tool_name"] == "create_reminder"
+    
+        # Before confirmation: nothing persisted in agenda
+        agenda_before = client.get("/api/v1/tools/agenda", headers=headers).json()
+        assert len(agenda_before["reminders"]) == 0
+    
+        # Unconfirmed execution MUST be denied
+        unconfirmed = client.post(
+            "/api/v1/tools/execute",
+            json={
+                "request_id": prop["request_id"],
+                "tool_name": prop["tool_name"],
+                "arguments": prop["arguments"],
+                "confirmed": False,
+            },
+            headers=headers,
+        )
+        assert unconfirmed.status_code == 200
+        assert unconfirmed.json()["success"] is False
+    
+        # Confirmed execution persists and writes audit trail
+        confirmed = client.post(
+            "/api/v1/tools/execute",
+            json={
+                "request_id": prop["request_id"],
+                "tool_name": prop["tool_name"],
+                "arguments": prop["arguments"],
+                "confirmed": True,
+            },
+            headers=headers,
+        )
+>       assert confirmed.status_code == 200
+E       assert 403 == 200
+E        +  where 403 = <Response [403 Forbidden]>.status_code
+
+tests/test_cognitive_os.py:75: AssertionError
+=============================== warnings summary ===============================
+../../../.verification-primary/backend/venv/lib/python3.12/site-packages/starlette/testclient.py:40
+  /workspace/scratch/b6f25eda1b28/.verification-primary/backend/venv/lib/python3.12/site-packages/starlette/testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+tests/test_ai_brain.py::TestAIBrainSubsystems::test_conflict_resolver_evolve_memory
+  /workspace/scratch/b6f25eda1b28/nimmy-development/services/ai-brain/tests/test_ai_brain.py:125: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    created_at=datetime.utcnow().isoformat(),
+
+tests/test_ai_brain.py::TestAIBrainSubsystems::test_conflict_resolver_instruction_overrides_memory
+  /workspace/scratch/b6f25eda1b28/nimmy-development/services/ai-brain/tests/test_ai_brain.py:105: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    created_at=datetime.utcnow().isoformat(),
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_cognitive_os.py::test_chat_proposes_reminder_requires_confirmation_and_executes_idempotently
+1 failed, 94 passed, 3 warnings in 1.46s
+
+Exit code: 1

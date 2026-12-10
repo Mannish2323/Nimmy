@@ -31,6 +31,9 @@ export interface ToolProposal {
   requires_confirmation: boolean;
   summary: string;
   clarification_needed?: string;
+  arguments_hash?: string | null;
+  expires_at?: string | null;
+  execution_supported?: boolean;
 }
 
 export interface ToolExecuteResponse {
@@ -398,34 +401,68 @@ export async function sendChatMessage(
   }
 }
 
+type BoundApproval = { token: string; hash: string; fingerprint: string };
+// Memory-only recovery for an uncertain transport result; never persist credentials.
+const toolApprovals = new Map<string, BoundApproval>();
+
+function stableJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;
+  if (value !== null && typeof value === "object") {
+    const record = value as Record<string, unknown>;
+    return `{${Object.keys(record).sort().map((key) => `${JSON.stringify(key)}:${stableJson(record[key])}`).join(",")}}`;
+  }
+  return JSON.stringify(value) ?? "null";
+}
+
 export async function executeToolProposal(params: {
   request_id: string;
   tool_name: string;
   arguments: Record<string, unknown>;
+  arguments_hash?: string | null;
   confirmed: boolean;
   source?: string;
   original_text?: string;
 }): Promise<ToolExecuteResponse> {
+  const fail = (message: string): ToolExecuteResponse => ({
+    success: false, message, tool_name: params.tool_name,
+    request_id: params.request_id, was_duplicate: false,
+  });
+  if (!params.confirmed) return fail("Explicit review is required before execution.");
+  if (!params.arguments_hash || !/^[0-9a-f]{64}$/.test(params.arguments_hash)) {
+    return fail("This card lacks the current approval contract. Request a new proposal and review it again.");
+  }
+  const cacheKey = `${getDeviceId()}:${params.request_id}`;
+  const fingerprint = stableJson({ tool_name: params.tool_name, arguments: params.arguments });
   try {
+    let approval = toolApprovals.get(cacheKey);
+    if (approval && (approval.hash !== params.arguments_hash || approval.fingerprint !== fingerprint)) {
+      return fail("The action changed after review. Request a new proposal before continuing.");
+    }
+    if (!approval) {
+      const response = await requestJson<{ request_id: string; approval_token: string; expires_at: string }>(
+        `/api/v1/tools/proposals/${encodeURIComponent(params.request_id)}/approve`,
+        { method: "POST", body: JSON.stringify({ arguments_hash: params.arguments_hash }) }
+      );
+      if (response.request_id !== params.request_id || !response.approval_token) {
+        return fail("Approval could not be verified. Review the action again.");
+      }
+      approval = { token: response.approval_token, hash: params.arguments_hash, fingerprint };
+      if (toolApprovals.size >= 128) toolApprovals.delete(toolApprovals.keys().next().value!);
+      toolApprovals.set(cacheKey, approval);
+    }
     return await requestJson<ToolExecuteResponse>("/api/v1/tools/execute", {
       method: "POST",
       body: JSON.stringify({
-        source: "text",
-        ...params,
+        request_id: params.request_id, tool_name: params.tool_name,
+        arguments: params.arguments, confirmed: true, source: params.source ?? "text",
+        ...(params.original_text ? { original_text: params.original_text } : {}),
+        approval_token: approval.token,
       }),
     });
   } catch (err: unknown) {
-    const message =
-      err instanceof Error
-        ? err.message
-        : "Could not execute tool while backend is offline.";
-    return {
-      success: false,
-      message,
-      tool_name: params.tool_name,
-      request_id: params.request_id,
-      was_duplicate: false,
-    };
+    // Keep the original bound nonce after uncertainty; do not silently mint a
+    // new approval. The server validates expiry/state and returns cached outcomes.
+    return fail(err instanceof Error ? err.message : "The action outcome is unconfirmed. Check its saved status before retrying.");
   }
 }
 
@@ -454,6 +491,7 @@ export async function cancelToolProposal(
       method: "POST",
       body: JSON.stringify(payload),
     });
+    toolApprovals.delete(`${getDeviceId()}:${payload.request_id}`);
     return { synced: true };
   } catch {
     return { synced: false };
