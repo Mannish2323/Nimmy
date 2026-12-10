@@ -15,7 +15,9 @@
 - [x] Public APK configuration validation: 7 passed; rejects privileged keys.
 - [x] Deployment probe safeguards: 9 passed; no real tokens in public-only mode,
   no secret/answer text output, no live-provider claim from health alone.
-- [ ] Current Android analyzer, full regression and APK build in GitHub Actions.
+- [x] Code `410f58b`: Android analyzer clean; 308 Flutter tests, 47 native checks
+  and 10 build-helper tests passed; debug APK built and uploaded in
+  [run 48600024818](https://github.com/Mannish2323/Nimmy/actions/runs/48600024818).
 - [ ] Live Vercel deployment responds at the verified origin; previous origin 404.
 - [ ] Live owner login, other-owner rejection and real Gemini response.
 - [ ] Build with verified public settings and test chat/local tools on the phone.
