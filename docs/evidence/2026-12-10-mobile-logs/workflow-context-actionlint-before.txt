@@ -1,0 +1,11 @@
+COMMAND: /workspace/scratch/b6f25eda1b28/.verification-primary/actionlint-1.7.12/actionlint /workspace/scratch/b6f25eda1b28/.verification-primary/android-primary-before-context-fix.yml
+CWD: /workspace/scratch/b6f25eda1b28/nimmy-development
+../.verification-primary/android-primary-before-context-fix.yml:35:26: context "runner" is not allowed here. available contexts are "github", "inputs", "matrix", "needs", "secrets", "strategy", "vars". see https://docs.github.com/en/actions/learn-github-actions/contexts#context-availability for more details [expression]
+   |
+35 |       NIMMY_LOG_DIR: ${{ runner.temp }}/nimmy-primary-logs
+   |                          ^~~~~~~~~~~
+../.verification-primary/android-primary-before-context-fix.yml:36:29: context "runner" is not allowed here. available contexts are "github", "inputs", "matrix", "needs", "secrets", "strategy", "vars". see https://docs.github.com/en/actions/learn-github-actions/contexts#context-availability for more details [expression]
+   |
+36 |       GRADLE_USER_HOME: ${{ runner.temp }}/nimmy-gradle
+   |                             ^~~~~~~~~~~
+EXIT_CODE=1

@@ -2,6 +2,8 @@
 
 Status: **Local source checks and debug APK build passed; overall phase remains IN PROGRESS pending remote CI and device/service acceptance.** This record covers the existing `apps/mobile` Flutter application on branch `codex/nimmy-foundation-roadmap`, based on `b9f408229a46911f74b3b00ac0b9828dc0a28fa8`. It does not credit the separate `apps/android-native` prototype as a primary-app capability.
 
+Post-publication follow-up: the first primary Actions run failed before launching jobs. A disallowed job-level `runner` expression was reproduced and fixed; [the workflow context evidence](2026-12-10-primary-workflow-context-fix.md) records the exact local diagnostics and validation. The remote status below is retained as the original pre-publication snapshot, not the current remote outcome.
+
 ## Changes under test
 
 - `VoiceGateway.stopSpeaking()` remains `Future<bool>`. `LiveKitVoiceService` now implements that same return type, returns the actual publish result when stopping an active request, and returns `true` for an already-idle service without opening a session. The interface explicitly distinguishes a successfully sent stop request from a remote playback acknowledgement.

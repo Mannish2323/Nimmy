@@ -58,6 +58,7 @@ docs/evidence/2026-12-10-backend-process-smoke.txt
 docs/evidence/2026-12-10-calendar-tests.txt
 docs/evidence/2026-12-10-files-changed.txt
 docs/evidence/2026-12-10-foundation.md
+docs/evidence/2026-12-10-github-ci.md
 docs/evidence/2026-12-10-mobile-baseline.md
 docs/evidence/2026-12-10-mobile-logs/analyze-final.txt
 docs/evidence/2026-12-10-mobile-logs/analyze-initial.txt
@@ -82,10 +83,15 @@ docs/evidence/2026-12-10-mobile-logs/pub-get-repaired.txt
 docs/evidence/2026-12-10-mobile-logs/tests-full-final.txt
 docs/evidence/2026-12-10-mobile-logs/tests-full-initial-aborted.txt
 docs/evidence/2026-12-10-mobile-logs/voice-permission-tests.txt
+docs/evidence/2026-12-10-mobile-logs/workflow-context-actionlint-after.txt
+docs/evidence/2026-12-10-mobile-logs/workflow-context-actionlint-before.txt
+docs/evidence/2026-12-10-mobile-logs/workflow-context-tool.txt
+docs/evidence/2026-12-10-mobile-logs/workflow-context-validation.txt
 docs/evidence/2026-12-10-mobile-logs/workflow-validation.txt
 docs/evidence/2026-12-10-orb-lifecycle.md
 docs/evidence/2026-12-10-paper-surface-tests.txt
 docs/evidence/2026-12-10-paper-surface.md
+docs/evidence/2026-12-10-primary-workflow-context-fix.md
 docs/evidence/2026-12-10-secret-pattern-review.json
 docs/evidence/2026-12-10-sync-safeguards.md
 docs/evidence/2026-12-10-theme-compile.txt

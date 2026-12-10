@@ -32,14 +32,17 @@ jobs:
       CI: 'true'
       NIMMY_FLUTTER_VERSION: '3.47.2'
       NIMMY_FLUTTER_COMMIT: 'd3b14c876900e553bc736ca19295fc09e3853e8e'
-      NIMMY_LOG_DIR: ${{ runner.temp }}/nimmy-primary-logs
-      GRADLE_USER_HOME: ${{ runner.temp }}/nimmy-gradle
 
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: Initialize runner directories
+        run: |
+          echo "NIMMY_LOG_DIR=$RUNNER_TEMP/nimmy-primary-logs" >> "$GITHUB_ENV"
+          echo "GRADLE_USER_HOME=$RUNNER_TEMP/nimmy-gradle" >> "$GITHUB_ENV"
 
       - name: Set up JDK 17
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0

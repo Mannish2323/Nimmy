@@ -41,7 +41,7 @@ application and FastAPI backend. No second Android app is included.
 | Full primary Flutter suite | 146 passed, exit 0 on final source; host/plugin test seams | [Final test output](2026-12-10-mobile-logs/tests-full-final.txt) |
 | Mobile dependency lock | Enforced resolution passed; lock hash unchanged | [Locked resolution](2026-12-10-mobile-logs/pub-get-enforced-final.txt) |
 | Primary debug APK | Built successfully, exit 0; 258,084,330 bytes; hash in mobile evidence | [Mobile baseline](2026-12-10-mobile-baseline.md) |
-| Remote GitHub Actions | Not run at this pre-publication evidence snapshot; inspect the draft PR checks | Primary Android workflow and PR |
+| Initial remote GitHub Actions | Six legacy CI jobs passed, including 95 backend tests; new Android workflow's configuration failure required a follow-up fix | [GitHub CI record](2026-12-10-github-ci.md) and current PR Checks |
 | Voice/permission regressions | 12 passed; platform/channel and transport test seams | Mobile baseline below |
 | Storage preservation | 31 passed, including real temporary Hive close/reopen; cloud sync still disabled | [Sync safeguard report](2026-12-10-sync-safeguards.md) |
 | Account deletion | 7 service tests passed; authenticated unsupported operation preserves session/tokens | [Account deletion report](2026-12-10-account-deletion.md) |
