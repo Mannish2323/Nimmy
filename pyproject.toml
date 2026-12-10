@@ -1,0 +1,29 @@
+[project]
+name = "nimmy"
+version = "0.1.0"
+description = "Nimmy — Omniscient Voice & Multimodal AI Assistant (PC + Android + LiveKit)"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "aiohttp>=3.14.5",
+    "beautifulsoup4>=4.15.0",
+    "ddgs>=9.16.1",
+    "duckduckgo-search>=8.1.1",
+    "fastapi>=0.115.0",
+    "google-genai>=3.3.0",
+    "langchain-community>=0.4.2",
+    "livekit-agents>=1.8.12",
+    "livekit-plugins-google>=1.8.12",
+    "numpy>=2.5.5",
+    "playwright>=1.65.2",
+    "python-dotenv>=1.2.4",
+    "uvicorn[standard]>=0.30.0",
+    "wikipedia>=1.4.0",
+]
+
+[project.scripts]
+nimmy = "nimmy:main"
+
+[build-system]
+requires = ["uv_build>=0.13.8,<0.14.0"]
+build-backend = "uv_build"

@@ -1,0 +1,61 @@
+{
+  "owner": "Manish",
+  "mode": "full_access_local_first",
+  "require_confirmation_for": [
+    "delete_data",
+    "system_shutdown",
+    "external_payment"
+  ],
+  "updated_at": "2026-12-09T21:03:54",
+  "learned_rules": [
+    {
+      "id": 1,
+      "scope": "messaging",
+      "rule_text": "Always confirm full contact name before scheduling an outbound message.",
+      "source_error_id": 1,
+      "created_at": "2026-11-19T13:36:02"
+    },
+    {
+      "id": 2,
+      "scope": "pc_executor",
+      "rule_text": "Validate payload and allowlist before running 'open_app'.",
+      "source_error_id": 2,
+      "created_at": "2026-11-19T13:43:53"
+    },
+    {
+      "id": 3,
+      "scope": "testing",
+      "rule_text": "Always test before shipping.",
+      "source_error_id": 3,
+      "created_at": "2026-11-19T13:51:26"
+    },
+    {
+      "id": 4,
+      "scope": "task_execution",
+      "rule_text": "Check preconditions and permissions before running 'whatsapp_send'.",
+      "source_error_id": 4,
+      "created_at": "2026-11-19T14:07:43"
+    },
+    {
+      "id": 5,
+      "scope": "audio",
+      "rule_text": "Check volume first",
+      "source_error_id": 5,
+      "created_at": "2026-11-19T14:07:43"
+    },
+    {
+      "id": 6,
+      "scope": "task_execution",
+      "rule_text": "Check preconditions and permissions before running 'bluetooth_sync'.",
+      "source_error_id": 7,
+      "created_at": "2026-11-19T14:10:50"
+    },
+    {
+      "id": 7,
+      "scope": "validation",
+      "rule_text": "Validate inputs before routing",
+      "source_error_id": 8,
+      "created_at": "2026-11-19T14:10:50"
+    }
+  ]
+}
