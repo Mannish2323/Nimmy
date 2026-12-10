@@ -669,17 +669,9 @@ class NimmyController extends ChangeNotifier {
 
   Future<ToolExecutionResult?> confirmPending({
     Map<String, dynamic> auditMetadata = const {},
-    ToolProposal? expectedProposal,
-    CreateReminderInput? reviewedReminder,
   }) async {
-    final pending = _pendingProposal;
-    if (pending == null || _isBusy ||
-        (expectedProposal != null && !identical(expectedProposal, pending))) return null;
-    if (reviewedReminder != null && (expectedProposal == null || pending.input is! CreateReminderInput)) return null;
-    final proposal = reviewedReminder == null ? pending : ToolProposal(
-      requestId: pending.requestId, intent: pending.intent, toolName: pending.toolName,
-      input: reviewedReminder, source: pending.source, originalText: pending.originalText,
-    );
+    final proposal = _pendingProposal;
+    if (proposal == null || _isBusy) return null;
 
     _isBusy = true;
     _orbState = NimmyOrbState.executing;
@@ -776,13 +768,6 @@ class NimmyController extends ChangeNotifier {
     _assistantMessage = 'Cancelled. Nothing was changed.';
     _appendTurn(role: 'assistant', text: _assistantMessage);
     await refresh();
-  }
-
-  Future<dynamic> automationRequest(String path, {Map<String, dynamic>? body}) {
-    final api = _apiClient;
-    if (api == null) throw StateError('Connect AI Brain to manage automations.');
-    return api.automationRequest(path, body: body,
-      accessToken: _accessTokenProvider?.call(), deviceId: _deviceId);
   }
 
   // --- Task Operations ---

@@ -123,7 +123,7 @@ void main() {
       expect(find.widgetWithText(InkResponse, 'Memory'), findsOneWidget);
       expect(find.widgetWithText(InkResponse, 'More'), findsOneWidget);
       expect(find.byKey(const Key('shell_orb_button')), findsOneWidget);
-      expect(find.text('nimmy ✦'), findsOneWidget);
+      expect(find.text('Hey, I’m Nimmy.'), findsOneWidget);
 
       // 2. Navigate to Tasks
       await tester.tap(find.widgetWithText(InkResponse, 'Tasks'));
@@ -148,7 +148,7 @@ void main() {
       // 6. Navigate back to Home
       await tester.tap(find.widgetWithText(InkResponse, 'Home'));
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('nimmy ✦'), findsOneWidget);
+      expect(find.text('Hey, I’m Nimmy.'), findsOneWidget);
 
       // 7. Center Orb opens Voice modal
       await tester.tap(find.byKey(const Key('shell_orb_button')));
@@ -160,7 +160,7 @@ void main() {
       await tester.tap(find.byTooltip('Close'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('nimmy ✦'), findsOneWidget);
+      expect(find.text('Hey, I’m Nimmy.'), findsOneWidget);
 
       // 9. Rapid tab switching resilience without exceptions
       for (int i = 0; i < 2; i++) {
@@ -174,7 +174,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 60));
       }
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('nimmy ✦'), findsOneWidget);
+      expect(find.text('Hey, I’m Nimmy.'), findsOneWidget);
     });
   });
 }

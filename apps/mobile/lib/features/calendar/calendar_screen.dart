@@ -1,4 +1,3 @@
-import '../../widgets/paper_heading.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -34,7 +33,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final totalItems = events.length + reminders.length + tasks.length;
 
     return Scaffold(
-      backgroundColor: NimmyColors.background,
+      backgroundColor: NimmyColors.voidBlack,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -64,7 +63,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           ),
                         ),
                         const SizedBox(height: 2),
-                        const PaperHeading('Calendar & Agenda'),
+                        Text(
+                          'Calendar & Agenda',
+                          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                color: NimmyColors.textPrimary,
+                              ),
+                        ),
                       ],
                     ),
                   ),
@@ -94,12 +99,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     onTap: () => setState(() => _activeView = 'Timeline'),
                   ),
                   const Spacer(),
-                  IconButton(tooltip: 'Choose date', icon: const Icon(Icons.calendar_month_outlined),
-                    onPressed: () async {
-                      final date = await showDatePicker(context: context, initialDate: selectedDate,
-                        firstDate: DateTime(selectedDate.year - 100), lastDate: DateTime(selectedDate.year + 101));
-                      if (date != null && context.mounted) controller.selectCalendarDate(date);
-                    }),
                   IconButton(
                     tooltip: 'Today',
                     visualDensity: VisualDensity.compact,

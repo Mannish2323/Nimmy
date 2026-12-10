@@ -30,7 +30,7 @@ Widget _buildCalendarScreen(NimmyController controller) {
   return ChangeNotifierProvider<NimmyController>.value(
     value: controller,
     child: MaterialApp(
-      theme: NimmyTheme.paperTheme,
+      theme: NimmyTheme.darkTheme,
       home: const CalendarScreen(),
     ),
   );

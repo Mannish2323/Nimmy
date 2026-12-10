@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -43,7 +45,44 @@ class AppShell extends StatelessWidget {
     final selected = _selectedIndex(context);
     return Scaffold(
       extendBody: true,
-      body: selected == 0 ? child : NimmyHydroBubbleOverlay(child: child),
+      body: NimmyHydroBubbleOverlay(child: child),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      floatingActionButton: Semantics(
+        button: true,
+        label: 'Talk to Nimmy',
+        hint: 'Opens voice center',
+        child: Container(
+          width: 64,
+          height: 64,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: const LinearGradient(
+              colors: [JadugarColors.magicalPurple, JadugarColors.midnightPurple],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: JadugarColors.purpleGlow,
+                blurRadius: 30,
+                spreadRadius: 2,
+              ),
+            ],
+          ),
+          child: IconButton(
+            key: const Key('shell_orb_button'),
+            onPressed: () {
+              HapticFeedback.mediumImpact();
+              NimmyLogger.info(
+                'Voice action triggered from shell orb button',
+                category: LogCategory.ui,
+              );
+              context.push('/voice');
+            },
+            icon: const Icon(Icons.mic_rounded, color: Colors.white, size: 28),
+          ),
+        ),
+      ),
       bottomNavigationBar: _NimmyBottomBar(
         selectedIndex: selected,
         onSelect: (index) {
@@ -90,7 +129,9 @@ class _NimmyBottomBar extends StatelessWidget {
         child: SizedBox(
           height: 76,
           child: Row(
-            children: List.generate(AppShell._destinations.length, (index) {
+            children: List.generate(AppShell._destinations.length + 1, (slot) {
+              if (slot == 2) return const SizedBox(width: 70);
+              final index = slot < 2 ? slot : slot - 1;
               final item = AppShell._destinations[index];
               final active = selectedIndex == index;
               return Expanded(
@@ -101,7 +142,7 @@ class _NimmyBottomBar extends StatelessWidget {
                     selected: active,
                     label: item.$4,
                     child: Column(
-                      mainAxisSize: MainAxisSize.max,
+                      mainAxisSize: MainAxisSize.min,
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         AnimatedSwitcher(
@@ -109,7 +150,9 @@ class _NimmyBottomBar extends StatelessWidget {
                           child: Icon(
                             active ? item.$2 : item.$3,
                             key: ValueKey(active),
-                            color: active ? JadugarColors.parchmentInk : JadugarColors.parchmentMuted,
+                            color: active
+                                ? item.$5
+                                : JadugarColors.parchmentMuted,
                             size: 22,
                           ),
                         ),
@@ -118,11 +161,13 @@ class _NimmyBottomBar extends StatelessWidget {
                           item.$4,
                           maxLines: 1,
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: 10,
                             fontWeight: active
                                 ? FontWeight.w800
                                 : FontWeight.w600,
-                            color: active ? JadugarColors.parchmentInk : JadugarColors.parchmentMuted,
+                            color: active
+                                ? item.$5
+                                : JadugarColors.parchmentMuted,
                             letterSpacing: 0.3,
                           ),
                         ),

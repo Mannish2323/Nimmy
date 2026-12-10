@@ -1,4 +1,3 @@
-import 'package:nimmy/core/router/app_router.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nimmy/core/bootstrap/app_bootstrap.dart';
 import 'package:nimmy/core/config/app_config.dart';
@@ -41,12 +40,11 @@ void main() {
       permissionService: PermissionService(),
     );
 
-    NimmyRouter.router.go('/home');
     await tester.pumpWidget(NimmyApp(bootstrap: bootstrap));
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('nimmy ✦'), findsOneWidget);
+    expect(find.text('Hey, I’m Nimmy.'), findsOneWidget);
     expect(find.text('Talk to Nimmy'), findsOneWidget);
-    expect(find.text('Add reminder'), findsOneWidget);
+    expect(find.text('LOCAL MODE'), findsOneWidget);
   });
 }

@@ -7,7 +7,7 @@ import 'package:provider/provider.dart';
 
 Widget _buildAuthScreen({AuthService? authService}) {
   return MaterialApp(
-    theme: NimmyTheme.paperTheme,
+    theme: NimmyTheme.darkTheme,
     home: ChangeNotifierProvider<AuthService>.value(
       value: authService ?? AuthService(client: null),
       child: const AuthScreen(),

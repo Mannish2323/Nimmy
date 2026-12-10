@@ -1,4 +1,3 @@
-import '../../widgets/paper_heading.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -62,7 +61,13 @@ class _TasksScreenState extends State<TasksScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const PaperHeading('Productivity'),
+                      Text(
+                        'Productivity',
+                        style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: -0.5,
+                            ),
+                      ),
                       const SizedBox(height: 2),
                       Text(
                         '${controller.pendingTaskCount} active tasks • ${controller.projects.length} projects',
@@ -89,7 +94,7 @@ class _TasksScreenState extends State<TasksScreen>
             padding: const EdgeInsets.symmetric(horizontal: NimmySpacing.lg),
             indicatorColor: NimmyColors.purple,
             indicatorWeight: 3,
-            labelColor: NimmyColors.purple,
+            labelColor: Colors.white,
             unselectedLabelColor: NimmyColors.textMuted,
             tabs: [
               Tab(
@@ -110,7 +115,7 @@ class _TasksScreenState extends State<TasksScreen>
                           style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
-                            color: NimmyColors.textPrimary,
+                            color: Colors.white,
                           ),
                         ),
                       ),
@@ -980,7 +985,7 @@ class _TaskCard extends StatelessWidget {
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                         decoration:
                             task.isCompleted ? TextDecoration.lineThrough : null,
-                        color: task.isCompleted ? NimmyColors.textMuted : NimmyColors.textPrimary,
+                        color: task.isCompleted ? NimmyColors.textMuted : Colors.white,
                         fontWeight: FontWeight.w600,
                       ),
                 ),
@@ -1120,7 +1125,7 @@ class _CreateTaskSheetState extends State<_CreateTaskSheet> {
         MediaQuery.of(context).viewInsets.bottom + NimmySpacing.lg,
       ),
       decoration: const BoxDecoration(
-        color: NimmyColors.surface,
+        color: Color(0xFF161524),
         borderRadius: BorderRadius.vertical(top: Radius.circular(NimmyRadius.xl)),
         border: Border(top: BorderSide(color: NimmyColors.border)),
       ),
@@ -1149,7 +1154,7 @@ class _CreateTaskSheetState extends State<_CreateTaskSheet> {
             TextField(
               controller: _titleController,
               autofocus: true,
-              style: const TextStyle(color: NimmyColors.textPrimary, fontSize: 16),
+              style: const TextStyle(color: Colors.white, fontSize: 16),
               decoration: const InputDecoration(
                 hintText: 'What needs to be done?',
                 labelText: 'Task Title',
@@ -1158,7 +1163,7 @@ class _CreateTaskSheetState extends State<_CreateTaskSheet> {
             const SizedBox(height: NimmySpacing.sm),
             TextField(
               controller: _descController,
-              style: const TextStyle(color: NimmyColors.textPrimary),
+              style: const TextStyle(color: Colors.white),
               decoration: const InputDecoration(
                 hintText: 'Add additional details or notes',
                 labelText: 'Notes (optional)',
@@ -1185,7 +1190,7 @@ class _CreateTaskSheetState extends State<_CreateTaskSheet> {
               DropdownButtonFormField<String?>(
                 initialValue: _selectedProjectId,
                 decoration: const InputDecoration(labelText: 'Project'),
-                dropdownColor: NimmyColors.surface,
+                dropdownColor: const Color(0xFF1E1D30),
                 items: [
                   const DropdownMenuItem(value: null, child: Text('No Project')),
                   ...widget.controller.projects.map((p) => DropdownMenuItem(

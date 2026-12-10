@@ -1,5 +1,3 @@
-import '../../features/missions/missions_screen.dart';
-import '../../features/utilities/tools_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -80,18 +78,12 @@ class NimmyRouter {
         ),
       ),
 
-      GoRoute(path: '/voice', parentNavigatorKey: _rootNavigatorKey,
-        builder: (_, state) => VoiceScreen(compose: state.uri.queryParameters['compose'],
-          cloudVoice: state.uri.queryParameters['transport'] == 'livekit')),
+      _modalRoute('/voice', const VoiceScreen()),
       _modalRoute('/reminders', const RemindersScreen()),
       _modalRoute('/audit', const AuditScreen()),
       _modalRoute('/permissions', const PermissionCenterScreen()),
       _modalRoute('/notes', const NotesScreen()),
       _modalRoute('/bubble-studio', const BubbleStudioScreen()),
-      GoRoute(path: '/missions', parentNavigatorKey: _rootNavigatorKey,
-        builder: (_, state) => MissionsScreen(draft: state.uri.queryParameters['draft'])),
-      for (final tool in UtilityTool.values)
-        _modalRoute('/tools/${tool.name}', ToolsScreen(tool: tool)),
       _modalRoute('/settings', const SettingsScreen()),
       _modalRoute('/auth', const AuthScreen()),
     ],

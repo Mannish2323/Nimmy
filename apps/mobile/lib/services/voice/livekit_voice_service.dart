@@ -37,8 +37,6 @@ class LiveKitVoiceService implements VoiceGateway {
   Future<void>? _connecting;
   bool _connected = false;
   bool _disposed = false;
-  int _generation = 0;
-  Completer<void>? _ready;
 
   bool _isListening = false;
   bool _finalDelivered = false;
@@ -88,14 +86,8 @@ class LiveKitVoiceService implements VoiceGateway {
     _onError = onError;
     _onStatus = onStatus;
 
-    final generation = _generation;
     try {
       await _ensureConnected();
-      if (generation != _generation) throw StateError('Voice session closed');
-      final local = _room?.localParticipant;
-      if (local == null) throw StateError('Voice room disconnected');
-      await local.setMicrophoneEnabled(true);
-      if (generation != _generation) throw StateError('Voice session closed');
     } on VoiceTokenException catch (error) {
       final failure = VoiceCaptureError(
         code: error.code == 'authentication_required'
@@ -117,7 +109,8 @@ class LiveKitVoiceService implements VoiceGateway {
       );
       const failure = VoiceCaptureError(
         code: VoiceFailureCode.networkError,
-        message: 'Nimmy could not open the voice channel. Try again or type instead.',
+        message:
+            'Nimmy could not open the voice channel. Try again or type instead.',
         permanent: false,
       );
       onError(failure);
@@ -131,23 +124,10 @@ class LiveKitVoiceService implements VoiceGateway {
     _partialTranscript = '';
     _finalDelivered = false;
     _isListening = true;
-    final sent = await _publish(<String, Object?>{
+    await _publish(<String, Object?>{
       'type': VoiceClientMessage.captureStart,
       'request_id': _captureRequestId,
     });
-    if (!sent) {
-      await cancelListening();
-      const error = VoiceCaptureError(
-        code: VoiceFailureCode.networkError,
-        message: 'Could not start cloud capture. Try again or type instead.',
-        permanent: false,
-      );
-      onError(error);
-      return const VoiceCaptureStartResult(
-        VoiceCaptureStartStatus.failed,
-        error: error,
-      );
-    }
     onStatus('listening');
     return const VoiceCaptureStartResult(VoiceCaptureStartStatus.started);
   }
@@ -164,7 +144,6 @@ class LiveKitVoiceService implements VoiceGateway {
         'request_id': requestId,
       });
     }
-    await _room?.localParticipant?.setMicrophoneEnabled(false);
     final partial = _partialTranscript.trim();
     if (partial.isNotEmpty && !_finalDelivered) {
       unawaited(_deliverFinalAfterGrace(requestId, partial));
@@ -183,7 +162,6 @@ class LiveKitVoiceService implements VoiceGateway {
         'type': VoiceClientMessage.captureCancel,
         'request_id': requestId,
       });
-      await _room?.localParticipant?.setMicrophoneEnabled(false);
     }
   }
 
@@ -262,17 +240,6 @@ class LiveKitVoiceService implements VoiceGateway {
   Future<void> shutdown() async {
     if (_disposed) return;
     _disposed = true;
-    await endSession();
-    _tokenSource.close();
-  }
-
-  Future<void> endSession() async {
-    ++_generation;
-    _ready = null;
-    _connecting = null;
-    _onTranscript = null;
-    _onError = null;
-    _onStatus = null;
     _isListening = false;
     _captureRequestId = null;
     final completer = _speechDone;
@@ -280,6 +247,7 @@ class LiveKitVoiceService implements VoiceGateway {
     _speechRequestId = null;
     if (completer != null && !completer.isCompleted) completer.complete(false);
     await _disconnectRoom();
+    _tokenSource.close();
   }
 
   // -- connection ---------------------------------------------------------
@@ -299,16 +267,12 @@ class LiveKitVoiceService implements VoiceGateway {
 
     final future = _connect();
     _connecting = future;
-    return future.whenComplete(() {
-      if (identical(_connecting, future)) _connecting = null;
-    });
+    return future.whenComplete(() => _connecting = null);
   }
 
   Future<void> _connect() async {
-    final generation = _generation;
     await _disconnectRoom();
     final credentials = await _tokenSource.fetch();
-    if (generation != _generation) throw StateError('Voice session closed');
     if (credentials.isExpired) {
       throw const VoiceTokenException(
         'The voice session token expired before connecting.',
@@ -317,41 +281,25 @@ class LiveKitVoiceService implements VoiceGateway {
     }
 
     final room = _roomFactory();
-    final ready = Completer<void>();
-    _ready = ready;
     final listener = room.createListener()
       ..on<lk.DataReceivedEvent>((event) {
-        if (generation != _generation || event.topic != VoiceProtocol.topic)
-          return;
+        if (event.topic != VoiceProtocol.topic) return;
         _handleServerPacket(event.data);
       })
-      ..on<lk.RoomDisconnectedEvent>((event) {
-        if (identical(_room, room)) _handleDisconnected();
-      });
+      ..on<lk.RoomDisconnectedEvent>((event) => _handleDisconnected());
 
     _room = room;
     _roomListener = listener;
 
     try {
-      await room
-          .connect(credentials.url, credentials.token)
-          .timeout(connectTimeout);
+      await room.connect(credentials.url, credentials.token).timeout(
+        connectTimeout,
+      );
       final local = room.localParticipant;
       if (local == null) {
         throw StateError('LiveKit room has no local participant.');
       }
-      final deadline = Stopwatch()..start();
-      while (!ready.isCompleted &&
-          generation == _generation &&
-          deadline.elapsed < connectTimeout) {
-        await _publish(<String, Object?>{'type': VoiceClientMessage.ping});
-        await Future.any<void>([
-          ready.future,
-          Future<void>.delayed(const Duration(milliseconds: 350)),
-        ]);
-      }
-      if (generation != _generation) throw StateError('Voice session closed');
-      if (!ready.isCompleted) throw TimeoutException('Voice agent unavailable');
+      await local.setMicrophoneEnabled(true);
       _connected = true;
       NimmyLogger.info(
         'LiveKit voice channel connected',
@@ -359,13 +307,13 @@ class LiveKitVoiceService implements VoiceGateway {
         context: {'room': credentials.room},
       );
     } on TimeoutException {
-      if (identical(room, _room)) await _disconnectRoom();
+      await _disconnectRoom();
       throw const VoiceTokenException(
         'Timed out connecting to the voice channel.',
         code: 'connect_timeout',
       );
     } catch (error) {
-      if (identical(room, _room)) await _disconnectRoom();
+      await _disconnectRoom();
       NimmyLogger.warn(
         'LiveKit room connection failed',
         category: LogCategory.voice,
@@ -419,7 +367,8 @@ class LiveKitVoiceService implements VoiceGateway {
       _onError?.call(
         const VoiceCaptureError(
           code: VoiceFailureCode.networkError,
-          message: 'The voice connection dropped. Tap the microphone to reconnect, or type instead.',
+          message:
+              'The voice connection dropped. Tap the microphone to reconnect, or type instead.',
           permanent: false,
         ),
       );
@@ -428,10 +377,10 @@ class LiveKitVoiceService implements VoiceGateway {
 
   // -- packets ------------------------------------------------------------
 
-  Future<bool> _publish(Map<String, Object?> message) async {
+  Future<void> _publish(Map<String, Object?> message) async {
     final room = _room;
     final local = room?.localParticipant;
-    if (local == null) return false;
+    if (local == null) return;
     final payload = Uint8List.fromList(
       utf8.encode(VoiceProtocol.encode(message)),
     );
@@ -441,14 +390,12 @@ class LiveKitVoiceService implements VoiceGateway {
         reliable: true,
         topic: VoiceProtocol.topic,
       );
-      return true;
     } catch (error) {
       NimmyLogger.warn(
         'LiveKit voice packet publish failed',
         category: LogCategory.voice,
         error: error,
       );
-      return false;
     }
   }
 
@@ -468,10 +415,7 @@ class LiveKitVoiceService implements VoiceGateway {
         break;
       case VoiceServerMessage.state:
         final value = VoiceProtocol.stringField(message, 'value');
-        final ready = _ready;
-        if (value == 'idle' && ready != null && !ready.isCompleted)
-          ready.complete();
-        if (_connected && value != null) _onStatus?.call(value);
+        if (value != null) _onStatus?.call(value);
         break;
       case VoiceServerMessage.error:
         final text =
@@ -494,7 +438,10 @@ class LiveKitVoiceService implements VoiceGateway {
     final text = VoiceProtocol.stringField(message, 'text') ?? '';
     if (text.isNotEmpty) _partialTranscript = text;
     final isFinal = VoiceProtocol.boolField(message, 'final') ?? false;
-    _onTranscript?.call(text.isEmpty ? _partialTranscript : text, isFinal);
+    _onTranscript?.call(
+      text.isEmpty ? _partialTranscript : text,
+      isFinal,
+    );
     if (isFinal) {
       _finalDelivered = true;
       _isListening = false;
@@ -514,7 +461,10 @@ class LiveKitVoiceService implements VoiceGateway {
     _onStatus?.call('idle');
   }
 
-  Future<void> _deliverFinalAfterGrace(String? requestId, String text) async {
+  Future<void> _deliverFinalAfterGrace(
+    String? requestId,
+    String text,
+  ) async {
     await Future<void>.delayed(finalTranscriptGrace);
     if (_finalDelivered || _captureRequestId != requestId) return;
     _finalDelivered = true;

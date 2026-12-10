@@ -8,7 +8,7 @@ import 'package:nimmy/widgets/nimmy_snackbar.dart';
 
 Widget _buildTestApp(Widget child, {bool disableAnimations = false}) {
   return MaterialApp(
-    theme: NimmyTheme.paperTheme,
+    theme: NimmyTheme.darkTheme,
     home: MediaQuery(
       data: MediaQueryData(disableAnimations: disableAnimations),
       child: Scaffold(body: child),
