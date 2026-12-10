@@ -122,7 +122,7 @@ async def run_due_automations(
         except ValueError as exc:
             raise HTTPException(status_code=400, detail="Invalid now_iso timestamp") from exc
     runs = automation_engine.run_due(user_id=auth.user_id, now=ref_dt)
-    return {"executed_count": len(runs), "runs": runs}
+    return {"executed_count": len(runs), "processed_count": len(runs), "business_actions_executed": 0, "runs": runs}
 
 
 @router.get("/{rule_id}/runs")

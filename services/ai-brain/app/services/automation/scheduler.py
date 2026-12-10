@@ -9,7 +9,7 @@ from typing import Any, Dict, List, Optional
 from zoneinfo import ZoneInfo
 
 from ..storage_store import NimmyStore, nimmy_store
-from ..tool_engine import tool_engine
+from ..tool_engine import ToolEngine
 from .skills_loader import execute_skill_manifest, parse_skill_toml
 
 _DAILY_CRON_RE = re.compile(r"^(\d{1,2})\s+(\d{1,2})\s+\*\s+\*\s+\*$")
@@ -74,6 +74,7 @@ class AutomationEngine:
 
     def __init__(self, store: Optional[NimmyStore] = None) -> None:
         self._store = store or nimmy_store
+        self._tools = ToolEngine(self._store)
 
     def create_rule(
         self,
@@ -134,7 +135,11 @@ class AutomationEngine:
             rule["next_run_at"] = compute_next_run(rule["trigger_type"], rule["trigger_config"])
         return self._store.upsert_automation(rule)
 
-    def run_due(
+    def run_due(self, *, user_id: str, now: Optional[datetime] = None) -> List[Dict[str, Any]]:
+        with self._store.transaction():
+            return self._run_due_locked(user_id=user_id, now=now)
+
+    def _run_due_locked(
         self,
         *,
         user_id: str,
@@ -150,6 +155,9 @@ class AutomationEngine:
         runs: List[Dict[str, Any]] = []
 
         for rule in due_rules:
+            if rule["action_type"] in {"propose_tool", "skill"} and self._tools.ledger.has_live_review(user_id):
+                # No schedule advance: this rule remains due until review is resolved.
+                continue
             proposals: List[Dict[str, Any]] = []
             output: Dict[str, Any] = {}
             status = "executed"
@@ -159,13 +167,13 @@ class AutomationEngine:
                 action_type = rule["action_type"]
                 cfg = rule["action_config"]
                 if action_type == "daily_briefing":
-                    output = tool_engine.execute_read_only(
+                    output = self._tools.execute_read_only(
                         user_id=user_id,
                         tool_name="daily_briefing",
                         arguments={},
                     )
                 elif action_type == "propose_tool":
-                    prop = tool_engine.build_proposal(
+                    prop = self._tools.build_proposal(
                         user_id=user_id,
                         tool_name=str(cfg["tool_name"]),
                         intent=f"automation:{rule['name']}",
@@ -182,12 +190,13 @@ class AutomationEngine:
                         dict(cfg.get("variables") or {}),
                         user_id=user_id,
                         source="automation",
+                        executor=self._tools,
                     )
-                    output = res["outputs"]
+                    output = {**res["outputs"], "deferred_steps": res["deferred_steps"], "continuation": res["continuation"]}
                     proposals.extend(res["tool_proposals"])
             except Exception as exc:
                 status = "error"
-                error_msg = str(exc)
+                error_msg = "Automation processing failed: " + type(exc).__name__
 
             run_record = self._store.append_automation_run(
                 automation_id=rule["id"],

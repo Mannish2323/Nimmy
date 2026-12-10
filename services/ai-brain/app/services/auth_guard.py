@@ -41,6 +41,16 @@ def _detail(code: str, message: str) -> dict[str, str]:
     return {"code": code, "message": message}
 
 
+def enforce_owner_policy(context: AuthContext) -> AuthContext:
+    """Optional server-only subject allowlist; dev namespaces cannot bypass it."""
+    owners = settings.NIMMY_OWNER_SUBJECTS
+    if owners and (not context.is_authenticated or context.user_id not in owners):
+        raise HTTPException(status_code=403, detail=_detail(
+            "owner_not_allowed", "This identity is not enabled for this private Nimmy instance."
+        ))
+    return context
+
+
 async def _verify_supabase_token(access_token: str) -> str:
     try:
         async with httpx.AsyncClient(timeout=8.0) as client:
@@ -124,20 +134,20 @@ async def resolve_auth_context(request: Request) -> AuthContext:
 
         if settings.SUPABASE_URL and settings.SUPABASE_ANON_KEY:
             user_id = await _verify_supabase_token(token)
-            return AuthContext(
+            return enforce_owner_policy(AuthContext(
                 user_id=user_id,
                 is_authenticated=True,
                 auth_mode="supabase",
                 device_id=raw_device or None,
-            )
+            ))
 
         user_id = _verify_local_jwt(token)
-        return AuthContext(
+        return enforce_owner_policy(AuthContext(
             user_id=user_id,
             is_authenticated=True,
             auth_mode="jwt",
             device_id=raw_device or None,
-        )
+        ))
 
     if not settings.NIMMY_ALLOW_LOCAL_BRAIN:
         raise HTTPException(
@@ -157,16 +167,16 @@ async def resolve_auth_context(request: Request) -> AuthContext:
                     "X-Nimmy-Device-Id must be 4-64 alphanumeric, '-' or '_' characters.",
                 ),
             )
-        return AuthContext(
+        return enforce_owner_policy(AuthContext(
             user_id=f"local-{raw_device}",
             is_authenticated=False,
             auth_mode="local",
             device_id=raw_device,
-        )
+        ))
 
-    return AuthContext(
+    return enforce_owner_policy(AuthContext(
         user_id="local-default",
         is_authenticated=False,
         auth_mode="local",
         device_id=None,
-    )
+    ))

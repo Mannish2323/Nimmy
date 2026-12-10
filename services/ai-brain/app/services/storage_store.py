@@ -31,6 +31,7 @@ class NimmyStore:
     def __init__(self, db_path: Optional[str] = None) -> None:
         self._db_path = db_path or settings.NIMMY_DB_PATH
         self._lock = threading.RLock()
+        self._transaction_state = threading.local()
         self._memory_conn: Optional[sqlite3.Connection] = None
         self._ensure_initialized()
 
@@ -49,6 +50,11 @@ class NimmyStore:
 
     @contextmanager
     def _connect(self) -> Iterator[sqlite3.Connection]:
+        active = getattr(self._transaction_state, "connection", None)
+        if active is not None:
+            # The outer transaction owns commit/rollback and the connection.
+            yield active
+            return
         if self._db_path == ":memory:":
             if self._memory_conn is None:
                 self._memory_conn = sqlite3.connect(":memory:", check_same_thread=False)
@@ -77,10 +83,53 @@ class NimmyStore:
         finally:
             conn.close()
 
+    @contextmanager
+    def transaction(self) -> Iterator[sqlite3.Connection]:
+        """One SQLite action transaction, with nested dispatch savepoints."""
+        with self._lock:
+            active = getattr(self._transaction_state, "connection", None)
+            if active is not None:
+                savepoint = "nimmy_" + uuid.uuid4().hex
+                active.execute(f"SAVEPOINT {savepoint}")
+                try:
+                    yield active
+                except BaseException:
+                    active.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
+                    active.execute(f"RELEASE SAVEPOINT {savepoint}")
+                    raise
+                else:
+                    active.execute(f"RELEASE SAVEPOINT {savepoint}")
+                return
+            with self._connect() as conn:
+                conn.execute("BEGIN IMMEDIATE")
+                self._transaction_state.connection = conn
+                try:
+                    yield conn
+                except BaseException:
+                    conn.rollback()
+                    raise
+                finally:
+                    self._transaction_state.connection = None
+
     def _ensure_initialized(self) -> None:
         with self._lock, self._connect() as conn:
             conn.executescript(
                 """
+                CREATE TABLE IF NOT EXISTS action_proposals (
+                    id TEXT PRIMARY KEY, user_id TEXT NOT NULL, tool_name TEXT NOT NULL,
+                    arguments_json TEXT NOT NULL, arguments_hash TEXT NOT NULL,
+                    intent TEXT NOT NULL, summary TEXT NOT NULL, source TEXT NOT NULL,
+                    created_at TEXT NOT NULL, expires_at TEXT NOT NULL,
+                    state TEXT NOT NULL DEFAULT 'pending', approval_token_hash TEXT,
+                    approved_at TEXT, consumed_at TEXT, result_json TEXT,
+                    target_version_hash TEXT
+                );
+                CREATE INDEX IF NOT EXISTS idx_proposals_owner ON action_proposals(user_id, state);
+                CREATE TABLE IF NOT EXISTS local_action_receipts (
+                    id TEXT PRIMARY KEY, user_id TEXT NOT NULL, request_id TEXT NOT NULL,
+                    tool_name TEXT NOT NULL, report_json TEXT NOT NULL, report_hash TEXT NOT NULL,
+                    created_at TEXT NOT NULL, UNIQUE(user_id, request_id)
+                );
                 CREATE TABLE IF NOT EXISTS memories (
                     id TEXT PRIMARY KEY,
                     user_id TEXT NOT NULL,
@@ -347,6 +396,10 @@ class NimmyStore:
                     conn.execute("INSERT INTO memories_fts(memories_fts) VALUES('rebuild')")
 
     # ── Memories ──────────────────────────────────────────────────────────────
+        with self._lock, self._connect() as conn:
+            columns = {row[1] for row in conn.execute("PRAGMA table_info(calendar_events)")}
+            if "color_hex" not in columns:
+                conn.execute("ALTER TABLE calendar_events ADD COLUMN color_hex TEXT")
 
     def find_memory_by_request_id(self, user_id: str, request_id: str) -> Optional[Dict[str, Any]]:
         with self._lock, self._connect() as conn:
@@ -709,8 +762,8 @@ class NimmyStore:
                 INSERT INTO calendar_events (
                     id, user_id, request_id, task_id, title, description,
                     event_type, start_time, end_time, is_all_day, location,
-                    created_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    created_at, updated_at, color_hex
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(id) DO UPDATE SET
                     title = excluded.title,
                     description = excluded.description,
@@ -719,6 +772,7 @@ class NimmyStore:
                     end_time = excluded.end_time,
                     is_all_day = excluded.is_all_day,
                     location = excluded.location,
+                    color_hex = excluded.color_hex,
                     updated_at = excluded.updated_at
                 """,
                 (
@@ -735,6 +789,7 @@ class NimmyStore:
                     record.get("location"),
                     record["created_at"],
                     record["updated_at"],
+                    record.get("color_hex"),
                 ),
             )
             return record

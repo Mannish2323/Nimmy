@@ -9,7 +9,7 @@ from typing import Any, Dict, List, Optional
 
 from ...schemas import ToolProposal
 from ..security import injection_scanner
-from ..tool_engine import requires_confirmation, tool_engine
+from ..tool_engine import ToolEngine, requires_confirmation, tool_engine
 
 
 @dataclass(slots=True)
@@ -90,16 +90,19 @@ def execute_skill_manifest(
     *,
     user_id: str,
     source: str = "skill",
+    executor: Optional[ToolEngine] = None,
 ) -> Dict[str, Any]:
     """Run read-only steps immediately and convert mutations into `ToolProposal`s."""
+    executor = executor or tool_engine
     env: Dict[str, Any] = dict(variables or {})
     outputs: Dict[str, Any] = {}
     proposals: List[ToolProposal] = []
 
-    for step in manifest.steps:
+    deferred_steps = []
+    for index, step in enumerate(manifest.steps):
         args = _render_args(step.arguments_template, env)
         if not requires_confirmation(step.tool_name):
-            result = tool_engine.execute_read_only(
+            result = executor.execute_read_only(
                 user_id=user_id,
                 tool_name=step.tool_name,
                 arguments=args,
@@ -108,7 +111,7 @@ def execute_skill_manifest(
             outputs[key] = result
             env[key] = json.dumps(result, default=str)
         else:
-            proposal = tool_engine.build_proposal(
+            proposal = executor.build_proposal(
                 user_id=user_id,
                 tool_name=step.tool_name,
                 intent=f"skill:{manifest.name}",
@@ -117,10 +120,14 @@ def execute_skill_manifest(
                 source=source,
             )
             proposals.append(proposal)
+            deferred_steps = [s.tool_name for s in manifest.steps[index + 1:]]
+            break
 
     return {
         "skill": manifest.name,
         "outputs": outputs,
         "tool_proposals": [p.model_dump() for p in proposals],
         "requires_confirmation": len(proposals) > 0,
+        "deferred_steps": deferred_steps,
+        "continuation": "manual_review_required" if proposals else "finished_reads",
     }

@@ -8,18 +8,21 @@ and dynamic multilingual language tutoring backed by user-scoped DB state.
 from __future__ import annotations
 
 import json
+import logging
 import re
 from datetime import datetime, timezone
 from typing import List, Optional
 
 import httpx
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from ..config import settings
 from ..services.auth_guard import AuthContext, resolve_auth_context
 from ..services.storage_store import nimmy_store
 from ..services.tool_engine import tool_engine
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
@@ -93,12 +96,15 @@ class MoodCheckResponse(BaseModel):
 
 
 class LanguageTutorRequest(BaseModel):
-    target_language: str
-    topic_or_phrase: str
-    user_proficiency: str = "beginner"
+    target_language: str = Field(min_length=1, max_length=80)
+    topic_or_phrase: str = Field(max_length=2000)
+    user_proficiency: str = Field(default="beginner", max_length=80)
 
 
 class LanguageTutorResponse(BaseModel):
+    provider: str = "offline_template"
+    is_fallback: bool = True
+    warning: Optional[str] = "A fixed offline example, not a generated translation of your exact phrase."
     language: str
     phrase_native: str
     phrase_phonetic: str
@@ -250,7 +256,7 @@ async def language_tutor(
     first_key = next((k.strip() for k in raw_keys.split(",") if k.strip()), None)
     if first_key:
         try:
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{settings.GEMINI_MODEL}:generateContent?key={first_key}"
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{settings.GEMINI_MODEL}:generateContent"
             prompt = (
                 f"Create a concise {level} language lesson for {target} focused on '{topic}'. "
                 "Return strict JSON with keys: language, phrase_native, phrase_phonetic, translation, grammar_note, practice_tip, "
@@ -259,6 +265,7 @@ async def language_tutor(
             async with httpx.AsyncClient(timeout=12.0) as client:
                 resp = await client.post(
                     url,
+                    headers={"x-goog-api-key": first_key},
                     json={
                         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
                         "generationConfig": {"responseMimeType": "application/json", "temperature": 0.4},
@@ -267,12 +274,23 @@ async def language_tutor(
                 resp.raise_for_status()
                 raw_json = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
                 parsed = json.loads(raw_json)
+                parsed.update(provider="gemini", is_fallback=False, warning=None)
                 return LanguageTutorResponse(**parsed)
-        except Exception:
-            pass
+        except Exception as exc:
+            status = exc.response.status_code if isinstance(exc, httpx.HTTPStatusError) else None
+            logger.warning("tutor_provider_failed provider=gemini error_type=%s status=%s", type(exc).__name__, status)
 
     lower_target = target.lower()
     lower_topic = topic.lower()
+    greeting = any(k in lower_topic for k in ("greet", "hello", "hi", "namaste", "bonjour", "konnichiwa"))
+    thanks = any(k in lower_topic for k in ("thank", "dhanyawad", "shukriya", "merci"))
+    food = any(k in lower_topic for k in ("food", "eat", "khana", "restaurant", "order", "coffee"))
+    help_topic = any(k in lower_topic for k in ("help", "madad"))
+    supported = (("japan" in lower_target and (greeting or thanks or food or help_topic)) or
+                 (("french" in lower_target or "français" in lower_target) and (greeting or thanks or food)) or
+                 ("hindi" in lower_target and (greeting or thanks or help_topic)))
+    if not supported:
+        raise HTTPException(status_code=503, detail={"code": "tutor_unavailable", "message": "Custom translation is unavailable. Only fixed offline greetings, thanks, food or help examples are supported for selected languages."})
 
     if "japan" in lower_target:
         if any(k in lower_topic for k in ("thank", "dhanyawad", "shukriya")):
@@ -285,7 +303,7 @@ async def language_tutor(
             native, phonetic, trans = "手伝ってください。", "Tetsudatte kudasai.", "Please help me."
             grammar = "Te-form verb + 'kudasai' forms a polite request."
         else:
-            native, phonetic, trans = "こんにちは、お元気ですか？", "Konnichiwa, o-genki desu ka?", f"Hello, how are you? (Topic: {topic})"
+            native, phonetic, trans = "こんにちは、お元気ですか？", "Konnichiwa, o-genki desu ka?", f"Hello, how are you?"
             grammar = "The particle 'ka' (か) turns a statement into a polite question."
         return LanguageTutorResponse(
             language="Japanese (日本語)",
@@ -308,7 +326,7 @@ async def language_tutor(
             native, phonetic, trans = "Je voudrais un café, s'il vous plaît.", "Zhuh voo-dreh uhn kah-fay, seel voo pleh.", "I would like a coffee, please."
             grammar = "'Je voudrais' (conditional polite) is much softer than 'je veux' (I want)."
         else:
-            native, phonetic, trans = "Bonjour, comment allez-vous ?", "Bohn-zhoor, koh-mahn tah-lay voo?", f"Hello, how are you? (Topic: {topic})"
+            native, phonetic, trans = "Bonjour, comment allez-vous ?", "Bohn-zhoor, koh-mahn tah-lay voo?", f"Hello, how are you?"
             grammar = "Use 'vous' for formal situations and 'tu' for friends."
         return LanguageTutorResponse(
             language="French (Français)",
@@ -331,7 +349,7 @@ async def language_tutor(
             native, phonetic, trans = "कृपया मेरी मदद करें।", "Kripaya meri madad karein.", "Please help me."
             grammar = "'Karein' is the respectful imperative form paired with 'aap'."
         else:
-            native, phonetic, trans = "नमस्ते! आप कैसे हैं?", "Namaste! Aap kaise hain?", f"Hello! How are you? (Topic: {topic})"
+            native, phonetic, trans = "नमस्ते! आप कैसे हैं?", "Namaste! Aap kaise hain?", f"Hello! How are you?"
             grammar = "'Aap' (आप) is respectful; 'kaise' changes to 'kaisi' for feminine."
         return LanguageTutorResponse(
             language="Hindi (हिन्दी)",
@@ -346,15 +364,4 @@ async def language_tutor(
             ],
         )
 
-    return LanguageTutorResponse(
-        language=f"{target.title()} (Hinglish Coach)",
-        phrase_native=f"Aaj hum '{topic}' seekh rahe hain!",
-        phrase_phonetic=f"Aaj hum '{topic}' seekh rahe hain!",
-        translation=f"Today we are practicing '{topic}' ({level} level).",
-        grammar_note="Hinglish blends Hindi sentence structure with English nouns/verbs naturally.",
-        practice_tip="Ask Nimmy with GEMINI_API_KEY configured in `.env` for custom exercises in any language.",
-        example_conversation=[
-            {"speaker": "You", "line": f"Mujhe '{topic}' ke baare mein practice karni hai.", "meaning": f"I want to practice '{topic}'."},
-            {"speaker": "Nimmy", "line": "Zaroor! Chaliye ek example sentence banate hain.", "meaning": "Sure! Let's build an example sentence."},
-        ],
-    )
+    raise HTTPException(status_code=503, detail="This offline lesson is unavailable.")

@@ -76,6 +76,11 @@ class Settings(BaseModel):
         os.getenv("NIMMY_MCP_ALLOW_PRIVATE_NETWORKS", "false").lower() == "true"
     )
     JWT_SECRET: str = os.getenv("JWT_SECRET", "")
+    # Optional exact verified subject allowlist; dev namespaces cannot bypass it.
+    NIMMY_OWNER_SUBJECTS: tuple[str, ...] = tuple(
+        item.strip() for item in os.getenv("NIMMY_OWNER_SUBJECTS", "").split(",") if item.strip()
+    )
+    NIMMY_PROPOSAL_TTL_SECONDS: int = int(os.getenv("NIMMY_PROPOSAL_TTL_SECONDS", "900"))
     NIMMY_API_RATE_LIMIT_PER_MIN: int = int(
         os.getenv("NIMMY_API_RATE_LIMIT_PER_MIN", "120")
     )
