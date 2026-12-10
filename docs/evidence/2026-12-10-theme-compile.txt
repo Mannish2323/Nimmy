@@ -1,0 +1,9 @@
+Narrow pre-existing theme/splash compile repairs — 2026-12-10
+Flutter SDK: 3.47.2 / Dart 3.13.2
+CWD: apps/mobile
+$ dart analyze lib/core/theme/jadugar_theme.dart lib/features/onboarding/splash_screen.dart
+Analyzing jadugar_theme.dart, splash_screen.dart...
+No issues found!
+
+Exit code: 0
+Scope: runtime EdgeInsets constants, AnimatedBuilder callback syntax, valid Material icon names and an existing mascot expression. Layout dimensions and structure were preserved. This scoped analysis is not a full app build or visual/device test.

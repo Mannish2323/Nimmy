@@ -122,8 +122,8 @@ class _SplashScreenState extends State<SplashScreen>
                   ],
                 ),
               ),
-            ),
-          ),
+            );
+          },
         ),
       ),
     );
@@ -150,35 +150,35 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       subtitle: 'Your magical AI companion',
       expression: JadugarMascotExpression.happy,
       description:
-          'Nimmy helps you remember, schedule, create, and explore — all with your voice.',
-      icon: Icons.wand_magic_rounded,
+          'Use voice or text to save memories, manage tasks, and review reminders.',
+      icon: Icons.auto_fix_high_rounded,
       color: JadugarColors.magicalPurple,
     ),
     _OnboardingPage(
       title: 'Speak Your Mind',
       subtitle: 'Voice-first AI interactions',
-      expression: JadugarMascotExpression.listening,
+      expression: JadugarMascotExpression.thinking,
       description:
-          'Just say “Hey Nimmy” and tell me what you need. No typing required.',
+          'Tap the microphone to speak. Hands-free wake activation is not available in this build.',
       icon: Icons.mic_rounded,
       color: JadugarColors.lavender,
     ),
     _OnboardingPage(
       title: 'Create Magic',
-      subtitle: 'AI tools at your fingertips',
+      subtitle: 'Tasks and reminders at your fingertips',
       expression: JadugarMascotExpression.excited,
       description:
-          'Generate images, write content, study smarter, translate languages, and more.',
+          'Review proposed actions before saving changes, then check your action history for the result.',
       icon: Icons.auto_awesome_rounded,
       color: JadugarColors.goldenAccent,
     ),
     _OnboardingPage(
       title: 'Your Magical Library',
-      subtitle: 'Save everything you create',
+      subtitle: 'Keep what matters to you',
       expression: JadugarMascotExpression.magicalSuccess,
       description:
-          'Every conversation, image, and idea is saved to your personal library.',
-      icon: Icons.library_rounded,
+          'Save the notes and memories you choose, then find them in your library.',
+      icon: Icons.library_books_rounded,
       color: JadugarColors.softPink,
     ),
   ];

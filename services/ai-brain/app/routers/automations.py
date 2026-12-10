@@ -9,6 +9,7 @@ import httpx
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
+from ..config import settings
 from ..services.auth_guard import AuthContext, resolve_auth_context
 from ..services.automation import (
     MCPDiscoveryError,
@@ -154,18 +155,24 @@ async def discover_mcp_tools(
     req: MCPDiscoverRequest,
     _auth: AuthContext = Depends(resolve_auth_context),
 ) -> Dict[str, Any]:
+    if req.allow_private and not settings.NIMMY_MCP_ALLOW_PRIVATE_NETWORKS:
+        raise HTTPException(
+            status_code=403,
+            detail="Private MCP networks are disabled by server policy.",
+        )
     try:
         client = MCPHttpClient(
             req.url,
             token=req.token,
-            allow_private=req.allow_private,
+            allow_private=req.allow_private and settings.NIMMY_MCP_ALLOW_PRIVATE_NETWORKS,
         )
         tools = await client.list_tools()
         return {"tools": tools, "count": len(tools)}
     except MCPDiscoveryError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except httpx.HTTPError as exc:
-        raise HTTPException(status_code=502, detail=f"MCP endpoint unreachable: {exc}") from exc
+        # HTTP exception text can contain credential-bearing URLs. Never echo it.
+        raise HTTPException(status_code=502, detail="MCP endpoint unreachable.") from exc
 
 
 @router.post("/mcp/propose")

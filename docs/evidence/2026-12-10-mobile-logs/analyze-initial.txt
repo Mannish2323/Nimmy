@@ -1,0 +1,62 @@
+WORKING_DIRECTORY=/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile
+$ /workspace/scratch/b6f25eda1b28/.verification-primary/flutter/bin/flutter --suppress-analytics analyze --no-pub
+Analyzing mobile...
+
+  error • The named parameter 'stackTrace' isn't defined. Try correcting the name to an existing named parameter's name, or defining a named parameter with the name 'stackTrace' • lib/core/state/nimmy_controller.dart:395:9 • undefined_named_parameter
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/core/state/nimmy_controller.dart:677:78 • curly_braces_in_flow_control_structures
+  error • Invalid constant value • lib/core/theme/jadugar_theme.dart:517:56 • invalid_constant
+  error • Invalid constant value • lib/core/theme/jadugar_theme.dart:527:56 • invalid_constant
+  error • Invalid constant value • lib/core/theme/jadugar_theme.dart:599:56 • invalid_constant
+  error • Expected to find ';' • lib/core/theme/jadugar_theme.dart:906:11 • expected_token
+  error • Expected an identifier • lib/core/theme/jadugar_theme.dart:906:12 • missing_identifier
+  error • Unexpected text ';'. Try removing the text • lib/core/theme/jadugar_theme.dart:906:12 • unexpected_token
+  error • Expected to find '}' • lib/core/theme/jadugar_theme.dart:907:9 • expected_token
+  error • Expected to find ';' • lib/core/theme/jadugar_theme.dart:908:7 • expected_token
+warning • Dead code. Try removing the code, or fixing the code before it so that it can be reached • lib/core/theme/jadugar_theme.dart:908:8 • dead_code
+  error • Expected an identifier • lib/core/theme/jadugar_theme.dart:908:8 • missing_identifier
+  error • Expected to find ';' • lib/core/theme/jadugar_theme.dart:908:8 • expected_token
+  error • Unexpected text ';'. Try removing the text • lib/core/theme/jadugar_theme.dart:908:8 • unexpected_token
+  error • Expected an identifier • lib/core/theme/jadugar_theme.dart:909:5 • missing_identifier
+  error • Unexpected text ';'. Try removing the text • lib/core/theme/jadugar_theme.dart:909:5 • unexpected_token
+   info • Unnecessary empty statement. Try removing the empty statement or restructuring the code • lib/core/theme/jadugar_theme.dart:909:6 • empty_statements
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/features/missions/missions_screen.dart:21:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/features/missions/missions_screen.dart:33:9 • curly_braces_in_flow_control_structures
+  error • Undefined name 'InteractionSource'. Try correcting the name to one that is defined, or defining the name • lib/features/nimmy_orb/nimmy_hydro_bubble_overlay.dart:626:40 • undefined_identifier
+  error • Undefined class 'InteractionSource'. Try changing the name to the name of an existing class, or creating a class with the name 'InteractionSource' • lib/features/nimmy_orb/nimmy_hydro_bubble_overlay.dart:631:5 • undefined_class
+  error • Undefined name 'InteractionSource'. Try correcting the name to one that is defined, or defining the name • lib/features/nimmy_orb/nimmy_hydro_bubble_overlay.dart:631:32 • undefined_identifier
+  error • There's no constant named 'idea' in 'MemoryCategory'. Try correcting the name to the name of an existing constant, or defining a constant named 'idea' • lib/features/notes/notes_screen.dart:48:72 • undefined_enum_constant
+   info • The private field _category could be 'final'. Try making the field 'final' • lib/features/notes/notes_screen.dart:318:18 • prefer_final_fields
+warning • The value of the field '_category' isn't used. Try removing the field, or using it • lib/features/notes/notes_screen.dart:318:18 • unused_field
+  error • Undefined name 'InteractionSource'. Try correcting the name to one that is defined, or defining the name • lib/features/notes/notes_screen.dart:333:15 • undefined_identifier
+  error • Expected to find ';' • lib/features/onboarding/splash_screen.dart:125:13 • expected_token
+  error • Expected an identifier • lib/features/onboarding/splash_screen.dart:125:14 • missing_identifier
+  error • Unexpected text ';'. Try removing the text • lib/features/onboarding/splash_screen.dart:125:14 • unexpected_token
+  error • Expected to find '}' • lib/features/onboarding/splash_screen.dart:126:11 • expected_token
+  error • Expected to find ';' • lib/features/onboarding/splash_screen.dart:128:7 • expected_token
+warning • Dead code. Try removing the code, or fixing the code before it so that it can be reached • lib/features/onboarding/splash_screen.dart:128:8 • dead_code
+  error • Expected an identifier • lib/features/onboarding/splash_screen.dart:128:8 • missing_identifier
+  error • Expected to find ';' • lib/features/onboarding/splash_screen.dart:128:8 • expected_token
+  error • Unexpected text ';'. Try removing the text • lib/features/onboarding/splash_screen.dart:128:8 • unexpected_token
+  error • Expected an identifier • lib/features/onboarding/splash_screen.dart:129:5 • missing_identifier
+  error • Unexpected text ';'. Try removing the text • lib/features/onboarding/splash_screen.dart:129:5 • unexpected_token
+   info • Unnecessary empty statement. Try removing the empty statement or restructuring the code • lib/features/onboarding/splash_screen.dart:129:6 • empty_statements
+  error • Invalid constant value • lib/features/onboarding/splash_screen.dart:154:13 • invalid_constant
+  error • The getter 'wand_magic_rounded' isn't defined for the type 'Icons'. Try importing the library that defines 'wand_magic_rounded', correcting the name to the name of an existing getter, or defining a getter or field named 'wand_magic_rounded' • lib/features/onboarding/splash_screen.dart:154:19 • undefined_getter
+  error • Invalid constant value • lib/features/onboarding/splash_screen.dart:160:19 • invalid_constant
+  error • There's no constant named 'listening' in 'JadugarMascotExpression'. Try correcting the name to the name of an existing constant, or defining a constant named 'listening' • lib/features/onboarding/splash_screen.dart:160:43 • undefined_enum_constant
+  error • Invalid constant value • lib/features/onboarding/splash_screen.dart:181:13 • invalid_constant
+  error • The getter 'library_rounded' isn't defined for the type 'Icons'. Try importing the library that defines 'library_rounded', correcting the name to the name of an existing getter, or defining a getter or field named 'library_rounded' • lib/features/onboarding/splash_screen.dart:181:19 • undefined_getter
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/features/utilities/tools_screen.dart:51:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/features/utilities/tools_screen.dart:70:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/features/utilities/tools_screen.dart:107:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/features/utilities/tools_screen.dart:141:7 • curly_braces_in_flow_control_structures
+warning • Unused import: 'core/theme/app_theme.dart'. Try removing the import directive • lib/main.dart:10:8 • unused_import
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/services/permissions/permission_service.dart:116:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/services/voice/livekit_voice_service.dart:326:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/services/voice/livekit_voice_service.dart:474:11 • curly_braces_in_flow_control_structures
+   info • The member 'close' overrides an inherited member but isn't annotated with '@override'. Try adding the '@override' annotation • lib/services/voice/voice_token_client.dart:143:8 • annotate_overrides
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/widgets/reminder_review.dart:34:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/widgets/reminder_review.dart:51:7 • curly_braces_in_flow_control_structures
+
+55 issues found. (ran in 21.6s)
+EXIT_CODE=1

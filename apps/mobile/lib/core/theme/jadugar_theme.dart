@@ -514,7 +514,7 @@ class _NimmyMascotState extends State<NimmyMascot>
                 children: [
                   // Wizard hat shadow
                   Container(
-                    margin: const EdgeInsets.only(top: widget.size * 0.18),
+                    margin: EdgeInsets.only(top: widget.size * 0.18),
                     width: widget.size * 0.75,
                     height: widget.size * 0.45,
                     decoration: BoxDecoration(
@@ -524,7 +524,7 @@ class _NimmyMascotState extends State<NimmyMascot>
                   ),
                   // Wizard hat
                   Container(
-                    margin: const EdgeInsets.only(top: widget.size * 0.12),
+                    margin: EdgeInsets.only(top: widget.size * 0.12),
                     width: widget.size * 0.7,
                     height: widget.size * 0.55,
                     decoration: BoxDecoration(
@@ -596,7 +596,7 @@ class _NimmyMascotState extends State<NimmyMascot>
                   ),
                   // Purple robe collar
                   Container(
-                    margin: const EdgeInsets.only(top: widget.size * 0.55),
+                    margin: EdgeInsets.only(top: widget.size * 0.55),
                     width: widget.size * 0.85,
                     height: widget.size * 0.25,
                     decoration: BoxDecoration(
@@ -903,8 +903,8 @@ class _MagicalButtonState extends State<MagicalButton>
                       ],
                     ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }

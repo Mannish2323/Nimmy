@@ -117,7 +117,8 @@ class LiveKitVoiceService implements VoiceGateway {
       );
       const failure = VoiceCaptureError(
         code: VoiceFailureCode.networkError,
-        message: 'Nimmy could not open the voice channel. Try again or type instead.',
+        message:
+            'Nimmy could not open the voice channel. Try again or type instead.',
         permanent: false,
       );
       onError(failure);
@@ -244,18 +245,19 @@ class LiveKitVoiceService implements VoiceGateway {
   }
 
   @override
-  Future<void> stopSpeaking() async {
+  Future<bool> stopSpeaking() async {
     final requestId = _speechRequestId;
     final completer = _speechDone;
     _speechDone = null;
     _speechRequestId = null;
     if (completer != null && !completer.isCompleted) completer.complete(false);
     if (requestId != null) {
-      await _publish(<String, Object?>{
+      return _publish(<String, Object?>{
         'type': VoiceClientMessage.speakStop,
         'request_id': requestId,
       });
     }
+    return true;
   }
 
   @override
@@ -321,8 +323,9 @@ class LiveKitVoiceService implements VoiceGateway {
     _ready = ready;
     final listener = room.createListener()
       ..on<lk.DataReceivedEvent>((event) {
-        if (generation != _generation || event.topic != VoiceProtocol.topic)
+        if (generation != _generation || event.topic != VoiceProtocol.topic) {
           return;
+        }
         _handleServerPacket(event.data);
       })
       ..on<lk.RoomDisconnectedEvent>((event) {
@@ -419,7 +422,8 @@ class LiveKitVoiceService implements VoiceGateway {
       _onError?.call(
         const VoiceCaptureError(
           code: VoiceFailureCode.networkError,
-          message: 'The voice connection dropped. Tap the microphone to reconnect, or type instead.',
+          message:
+              'The voice connection dropped. Tap the microphone to reconnect, or type instead.',
           permanent: false,
         ),
       );
@@ -469,8 +473,9 @@ class LiveKitVoiceService implements VoiceGateway {
       case VoiceServerMessage.state:
         final value = VoiceProtocol.stringField(message, 'value');
         final ready = _ready;
-        if (value == 'idle' && ready != null && !ready.isCompleted)
+        if (value == 'idle' && ready != null && !ready.isCompleted) {
           ready.complete();
+        }
         if (_connected && value != null) _onStatus?.call(value);
         break;
       case VoiceServerMessage.error:

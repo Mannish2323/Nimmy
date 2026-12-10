@@ -140,6 +140,7 @@ class VoiceTokenClient implements VoiceTokenSource {
     );
   }
 
+  @override
   void close() => _client.close();
 
   static Map<String, Object?> _decodeBody(String raw) {
@@ -148,8 +149,7 @@ class VoiceTokenClient implements VoiceTokenSource {
       final decoded = jsonDecode(raw);
       if (decoded is! Map) return const <String, Object?>{};
       return <String, Object?>{
-        for (final entry in decoded.entries)
-          entry.key.toString(): entry.value,
+        for (final entry in decoded.entries) entry.key.toString(): entry.value,
       };
     } on FormatException {
       return const <String, Object?>{};

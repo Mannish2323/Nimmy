@@ -6,7 +6,12 @@ plugins {
 
 android {
     namespace = "ai.nimmy.nimmy"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            // The SDK Manager publishes this platform as android-37.0.
+            minorApiLevel = 0
+        }
+    }
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

@@ -14,6 +14,7 @@ Orchestrates:
 from __future__ import annotations
 
 import json
+import logging
 import re
 import time
 from datetime import datetime, timedelta, timezone
@@ -33,6 +34,20 @@ from .security import injection_scanner, redact_sensitive_text
 from .storage_store import NimmyStore, nimmy_store
 from .tool_engine import ToolEngine, requires_confirmation, tool_engine
 from .traces import rank_providers_for_complexity, score_complexity
+
+logger = logging.getLogger(__name__)
+
+
+def _log_provider_failure(provider: str, exc: Exception) -> None:
+    """Keep diagnostics without exception text, URLs, headers or prompt bodies."""
+    safe_provider = provider if provider in {"gemini", "ollama", "openai_compat"} else "other"
+    status = exc.response.status_code if isinstance(exc, httpx.HTTPStatusError) else None
+    logger.warning(
+        "LLM provider call failed: provider=%s error_type=%s status=%s",
+        safe_provider,
+        type(exc).__name__,
+        status,
+    )
 
 _GEMINI_TOOL_DECLARATIONS: List[Dict[str, Any]] = [
     {
@@ -347,7 +362,7 @@ class LLMEngine:
                     )
                     break
                 except Exception as exc:
-                    print(f"[Nimmy LLM] {engine.engine_id} call failed: {exc}")
+                    _log_provider_failure(engine.engine_id, exc)
 
         keys = self.api_keys
         if response is None and provider_mode in ("auto", "gemini") and keys:
@@ -367,7 +382,7 @@ class LLMEngine:
                     )
                     break
                 except Exception as exc:
-                    print(f"[Nimmy LLM] Gemini call failed: {exc}")
+                    _log_provider_failure("gemini", exc)
                     self._rotate_key()
 
         if response is None:
@@ -627,7 +642,7 @@ class LLMEngine:
         assembled: Dict[str, Any],
         key: str,
     ) -> ChatResponse:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent?key={key}"
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent"
 
         contents: List[Dict[str, Any]] = []
         for m in messages[-12:]:
@@ -652,7 +667,7 @@ class LLMEngine:
                         "maxOutputTokens": 900,
                     },
                 }
-                resp = await client.post(url, json=payload)
+                resp = await client.post(url, headers={"x-goog-api-key": key}, json=payload)
                 resp.raise_for_status()
                 data = resp.json()
                 candidates = data.get("candidates", [])

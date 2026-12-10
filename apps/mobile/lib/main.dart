@@ -7,7 +7,6 @@ import 'core/config/app_config.dart';
 import 'core/router/app_router.dart';
 import 'core/state/companion_settings_controller.dart';
 import 'core/state/nimmy_controller.dart';
-import 'core/theme/app_theme.dart';
 import 'core/theme/jadugar_theme.dart';
 import 'services/auth/auth_service.dart';
 import 'services/permissions/permission_service.dart';

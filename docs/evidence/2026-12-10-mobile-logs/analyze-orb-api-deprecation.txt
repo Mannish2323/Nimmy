@@ -1,0 +1,8 @@
+WORKING_DIRECTORY=/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile
+$ /workspace/scratch/b6f25eda1b28/.verification-primary/flutter/bin/flutter --suppress-analytics analyze --no-pub
+Analyzing mobile...
+
+   info • 'of' is deprecated and shouldn't be used. Use TickerMode.valuesOf to get both enabled and forceFrames. This feature was deprecated after v3.35.0-0.0.pre. Try replacing the use of the deprecated member with the replacement • lib/features/nimmy_orb/nimmy_orb_widget.dart:101:38 • deprecated_member_use
+
+1 issue found. (ran in 4.7s)
+EXIT_CODE=1

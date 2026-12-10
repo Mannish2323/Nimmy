@@ -1,0 +1,19 @@
+WORKING_DIRECTORY=/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile
+$ /workspace/scratch/b6f25eda1b28/.verification-primary/flutter/bin/flutter --suppress-analytics pub get --enforce-lockfile
+[1/10] Material Fonts                                               7.0s
+[2/10] Gradle Wrapper                                               4.7s
+[3/10] Flutter SDK
+  ├─ [1/5] sky_engine                                               7.8s
+  ├─ [2/5] flutter_gpu                                              7.3s
+  ├─ [3/5] flutter_patched_sdk                                      6.9s
+  ├─ [4/5] flutter_patched_sdk_product                              5.4s
+  └─ [5/5] linux-x64                                                5.9s
+[10/10] linux-x64/font-subset                                       4.7s
+Resolving dependencies...
+Because nimmy depends on device_info_plus ^10.1.4 which doesn't match any versions, version solving failed.
+
+
+You can try the following suggestion to make the pubspec resolve:
+* Try an upgrade of your constraints: flutter pub upgrade --major-versions
+Failed to update packages.
+EXIT_CODE=1

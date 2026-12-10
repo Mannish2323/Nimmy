@@ -1,0 +1,8 @@
+Command: python (Path.is_file, stat size, streaming hashlib.sha256)
+Artifact: apps/mobile/build/app/outputs/flutter-apk/app-debug.apk
+Bytes: 258084330
+SHA256: 65674cdcc36e6ed375e1068e9d33946c0f35f93fcf0d0b7394a989c1d9395e82
+Build command exit: 0
+Gradle assembleDebug duration: 789.2s
+Physical-device install/runtime: NOT RUN
+GitHub Actions execution: NOT RUN (pre-publication snapshot)

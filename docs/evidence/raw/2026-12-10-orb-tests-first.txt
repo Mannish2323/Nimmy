@@ -1,0 +1,66 @@
+00:00 +0: loading /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart
+00:00 +0: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: NimmyCompanionConfig & Controller clamps bounds and preserves fields through JSON round-trip
+00:00 +1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: Hydro Bubble Physics clampHydroBubblePosition keeps bubble inside viewport bounds
+00:00 +2: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: Hydro Bubble Physics clampHydroBubblePosition keeps bubble inside viewport bounds
+00:00 +3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and hat and persists selections
+00:00 +4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and hat and persists selections
+00:00 +5: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and hat and persists selections
+00:00 +6: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and hat and persists selections
+00:01 +7: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: NimmyHydroBubbleOverlay Widget opens quick assistant sheet, confirms a real proposal, and supports bin dismiss/restore
+00:01 +7: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen SettingsScreen displays appearance, animation and behavior
+[2026-12-10T04:39:09.778341Z] [INFO] [security] Initializing AuthService...
+[2026-12-10T04:39:09.780622Z] [INFO] [security] Supabase not configured; running in local auth mode.
+00:01 +7: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: NimmyHydroBubbleOverlay Widget opens quick assistant sheet, confirms a real proposal, and supports bin dismiss/restore
+
+Warning: A call to tap() with finder "Found 1 widget with text "listening": [
+  Text("listening", inherit: true, size: 11.0, dependencies: [DefaultSelectionStyle, DefaultTextStyle, MediaQuery]),
+]" derived an Offset (Offset(327.9, 1607.8)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+Indeed, Offset(327.9, 1607.8) is outside the bounds of the root of the render tree, Size(800.0, 1400.0).
+The finder corresponds to this RenderBox: RenderParagraph#cb470 relayoutBoundary=up28
+The hit test result at that offset is: HitTestResult(HitTestEntry<HitTestTarget>#b6ae1(_ReusableRenderView#46b03), HitTestEntry<HitTestTarget>#7e72d(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2165:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1947:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1080:7)
+#3      main.<anonymous closure>.<anonymous closure> (file:///workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart:184:22)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+00:01 +8: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: NimmyHydroBubbleOverlay Widget opens quick assistant sheet, confirms a real proposal, and supports bin dismiss/restore
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: NimmyOrbState:<NimmyOrbState.listening>
+  Actual: NimmyOrbState:<NimmyOrbState.idle>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure>.<anonymous closure> (file:///workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart:186:9)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart line 186
+The test description was:
+  opens quick assistant sheet, confirms a real proposal, and supports bin dismiss/restore
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:02 +8 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: NimmyHydroBubbleOverlay Widget opens quick assistant sheet, confirms a real proposal, and supports bin dismiss/restore [E]
+  Test failed. See exception logs above.
+  The test description was: opens quick assistant sheet, confirms a real proposal, and supports bin dismiss/restore
+
+00:02 +8 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: Orb animation lifecycle system reduced motion stops scheduled work and can resume animation
+00:02 +9 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: Orb animation lifecycle battery-saver changes pause and resume orb scheduling
+00:02 +10 -1: Some tests failed.
+
+Failing tests:
+  /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: NimmyHydroBubbleOverlay Widget opens quick assistant sheet, confirms a real proposal, and supports bin dismiss/restore

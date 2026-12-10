@@ -388,7 +388,8 @@ class NimmyController extends ChangeNotifier {
       return null;
     } catch (e, st) {
       _aiBrainReachable = false;
-      NimmyLogger.warn(
+      NimmyLogger.log(
+        LogLevel.warn,
         'Unexpected AI Brain error; falling back to local parser',
         category: LogCategory.ai,
         error: e,
@@ -673,9 +674,15 @@ class NimmyController extends ChangeNotifier {
     CreateReminderInput? reviewedReminder,
   }) async {
     final pending = _pendingProposal;
-    if (pending == null || _isBusy ||
-        (expectedProposal != null && !identical(expectedProposal, pending))) return null;
-    if (reviewedReminder != null && (expectedProposal == null || pending.input is! CreateReminderInput)) return null;
+    if (pending == null ||
+        _isBusy ||
+        (expectedProposal != null && !identical(expectedProposal, pending))) {
+      return null;
+    }
+    if (reviewedReminder != null &&
+        (expectedProposal == null || pending.input is! CreateReminderInput)) {
+      return null;
+    }
     final proposal = reviewedReminder == null ? pending : ToolProposal(
       requestId: pending.requestId, intent: pending.intent, toolName: pending.toolName,
       input: reviewedReminder, source: pending.source, originalText: pending.originalText,

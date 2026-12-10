@@ -1,0 +1,4 @@
+00:00 +0: loading /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart
+00:00 +0: Orb animation lifecycle system reduced motion stops scheduled work and can resume animation
+00:00 +1: Orb animation lifecycle battery-saver changes pause and resume orb scheduling
+00:01 +2: All tests passed!

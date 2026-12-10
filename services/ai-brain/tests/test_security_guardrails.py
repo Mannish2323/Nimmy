@@ -73,7 +73,8 @@ def test_ssrf_blocks_private_metadata_disguised_and_unresolvable(monkeypatch):
     assert check_ssrf("http://[::ffff:169.254.169.254]/") is not None
     assert check_ssrf("http://2130706433/") is not None  # disguised 127.0.0.1
     assert check_ssrf("file:///etc/passwd") is not None
-    assert check_ssrf("http://127.0.0.1:11434/api/tags", allow_private=True) is None
+    assert check_ssrf("http://127.0.0.1:11434/api/tags", allow_private=True) is not None
+    assert check_ssrf("http://192.168.1.20:9000/mcp", allow_private=True) is None
 
     def _raise_gai(*_args, **_kwargs):
         raise socket.gaierror("not found")

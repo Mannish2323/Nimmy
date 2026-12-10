@@ -1,0 +1,570 @@
+WORKING_DIRECTORY=/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile
+$ /workspace/scratch/b6f25eda1b28/.verification-primary/flutter/bin/flutter --suppress-analytics test --no-pub --reporter expanded
+00:00 +0: loading /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widgets/design_system_test.dart
+00:00 +0: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widgets/design_system_test.dart: NimmyDialog renders dialog title, message and buttons
+00:00 +1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widgets/design_system_test.dart: NimmyDialog cancel button returns false
+00:01 +2: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widgets/design_system_test.dart: NimmySnackbar displays success message and action callback
+00:01 +3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widgets/design_system_test.dart: NimmySnackbar displays error snackbar with distinct styling
+00:01 +4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widgets/design_system_test.dart: LoadingShimmer renders animated shimmer when animations enabled
+00:01 +5: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widgets/design_system_test.dart: LoadingShimmer renders static container when reduced motion is requested
+00:01 +6: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widgets/design_system_test.dart: ErrorView renders full error view with retry callback
+00:01 +7: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widgets/design_system_test.dart: ErrorView renders compact error view inline
+00:06 +8: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:08 +9: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:08 +10: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:08 +11: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+[2026-12-10T04:33:33.523520Z] [DEBUG] [ui] Navigating to destination: /tasks
+[2026-12-10T04:33:33.883488Z] [DEBUG] [ui] Navigating to destination: /calendar
+00:09 +12: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+[2026-12-10T04:33:34.062891Z] [DEBUG] [ui] Navigating to destination: /memory
+00:09 +13: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+[2026-12-10T04:33:34.262799Z] [DEBUG] [ui] Navigating to destination: /more
+[2026-12-10T04:33:34.435690Z] [DEBUG] [ui] Navigating to destination: /home
+══╡ EXCEPTION CAUGHT BY FLUTTER FRAMEWORK ╞═════════════════════════════════════════════════════════
+The following assertion was thrown:
+ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a ColoredBox that has a background color. Because ListTile paints its
+background and ink splashes on the nearest Material ancestor, this ColoredBox will hide those
+effects.
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the
+intermediate ColoredBox.
+
+ListTile: ListTile(onTap: Closure: () => void)
+ColoredBox:
+  ColoredBox(color: Color(alpha: 1.0000, red: 0.9804, green: 0.9451, blue: 0.9137, colorSpace: ColorSpace.sRGB))
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER FRAMEWORK ╞═════════════════════════════════════════════════════════
+The following assertion was thrown:
+ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a ColoredBox that has a background color. Because ListTile paints its
+background and ink splashes on the nearest Material ancestor, this ColoredBox will hide those
+effects.
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the
+intermediate ColoredBox.
+
+ListTile: ListTile(onTap: Closure: () => void)
+ColoredBox:
+  ColoredBox(color: Color(alpha: 1.0000, red: 0.9804, green: 0.9451, blue: 0.9137, colorSpace: ColorSpace.sRGB))
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:09 +14: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:10 +15: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+
+Warning: A call to tap() with finder "Found 1 widget with type "InkResponse" that are ancestors of widget with text "Tasks": [
+  InkResponse,
+]" derived an Offset (Offset(324.0, 2362.0)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: RenderSemanticsAnnotations#4a2ed relayoutBoundary=up1
+The hit test result at that offset is: HitTestResult(_RenderColoredBox#61579@Offset(54.0, 2362.0), RenderAnimatedOpacity#2a1c8@Offset(54.0, 2362.0), RenderIgnorePointer#104cc@Offset(54.0, 2362.0), RenderAnimatedOpacity#63736@Offset(324.0, 2362.0), RenderRepaintBoundary#05f3a@Offset(324.0, 2362.0), RenderSemanticsAnnotations#f4674@Offset(324.0, 2362.0), RenderOffstage#a7602@Offset(324.0, 2362.0), RenderSemanticsAnnotations#13094@Offset(324.0, 2362.0), _RenderTheater#20d27@Offset(324.0, 2362.0), RenderAbsorbPointer#31cb3@Offset(324.0, 2362.0), RenderPointerListener#af459@Offset(324.0, 2362.0), RenderSemanticsAnnotations#d3903@Offset(324.0, 2362.0), RenderSemanticsAnnotations#c1871@Offset(324.0, 2362.0), RenderSemanticsAnnotations#2b733@Offset(324.0, 2362.0), RenderTapRegionSurface#e8950@Offset(324.0, 2362.0), RenderSemanticsAnnotations#206df@Offset(324.0, 2362.0), RenderSemanticsAnnotations#e119d@Offset(324.0, 2362.0), HitTestEntry<HitTestTarget>#8fbd8(_ReusableRenderView#892fb), HitTestEntry<HitTestTarget>#93806(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2165:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1947:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1080:7)
+#3      main.<anonymous closure>.<anonymous closure> (file:///workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart:167:22)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+[2026-12-10T04:33:34.987847Z] [DEBUG] [ui] Navigating to destination: /calendar
+00:10 +16: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:10 +17: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:10 +18: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:10 +19: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+[2026-12-10T04:33:35.168761Z] [DEBUG] [ui] Navigating to destination: /memory
+00:10 +20: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+[2026-12-10T04:33:35.287904Z] [DEBUG] [ui] Navigating to destination: /home
+══╡ EXCEPTION CAUGHT BY FLUTTER FRAMEWORK ╞═════════════════════════════════════════════════════════
+The following assertion was thrown:
+ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a ColoredBox that has a background color. Because ListTile paints its
+background and ink splashes on the nearest Material ancestor, this ColoredBox will hide those
+effects.
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the
+intermediate ColoredBox.
+
+ListTile: ListTile(onTap: Closure: () => void)
+ColoredBox:
+  ColoredBox(color: Color(alpha: 1.0000, red: 0.9804, green: 0.9451, blue: 0.9137, colorSpace: ColorSpace.sRGB))
+════════════════════════════════════════════════════════════════════════════════════════════════════
+[2026-12-10T04:33:35.403390Z] [DEBUG] [ui] Navigating to destination: /tasks
+[2026-12-10T04:33:35.517854Z] [DEBUG] [ui] Navigating to destination: /calendar
+00:11 +21: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+[2026-12-10T04:33:35.680929Z] [DEBUG] [ui] Navigating to destination: /memory
+[2026-12-10T04:33:35.751801Z] [DEBUG] [ui] Navigating to destination: /home
+══╡ EXCEPTION CAUGHT BY FLUTTER FRAMEWORK ╞═════════════════════════════════════════════════════════
+The following assertion was thrown:
+ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a ColoredBox that has a background color. Because ListTile paints its
+background and ink splashes on the nearest Material ancestor, this ColoredBox will hide those
+effects.
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the
+intermediate ColoredBox.
+
+ListTile: ListTile(onTap: Closure: () => void)
+ColoredBox:
+  ColoredBox(color: Color(alpha: 1.0000, red: 0.9804, green: 0.9451, blue: 0.9137, colorSpace: ColorSpace.sRGB))
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following message was thrown:
+Multiple exceptions (4) were detected during the running of the current test, and at least one was
+unexpected.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:11 +21 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:11 +21 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal [E]
+  Test failed. See exception logs above.
+  The test description was: renders all destinations and navigates through tabs and voice modal
+
+00:12 +22 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:12 +23 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:12 +24 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:12 +25 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:12 +26 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:12 +27 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:12 +28 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:12 +29 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:13 +30 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:14 +30 -1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/calendar_screen_test.dart: CalendarScreen Widget Tests renders events, reminders, and tasks scheduled for today
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "Finish API integration": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure>.<anonymous closure> (file:///workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/calendar_screen_test.dart:123:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/calendar_screen_test.dart line 123
+The test description was:
+  renders events, reminders, and tasks scheduled for today
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:14 +30 -2: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:14 +30 -2: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/calendar_screen_test.dart: CalendarScreen Widget Tests renders events, reminders, and tasks scheduled for today [E]
+  Test failed. See exception logs above.
+  The test description was: renders events, reminders, and tasks scheduled for today
+
+00:15 +31 -2: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:15 +31 -2: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart: opens the real Nimmy command center
+══╡ EXCEPTION CAUGHT BY FLUTTER FRAMEWORK ╞═════════════════════════════════════════════════════════
+The following assertion was thrown:
+ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a ColoredBox that has a background color. Because ListTile paints its
+background and ink splashes on the nearest Material ancestor, this ColoredBox will hide those
+effects.
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the
+intermediate ColoredBox.
+
+ListTile: ListTile(onTap: Closure: () => void)
+ColoredBox:
+  ColoredBox(color: Color(alpha: 1.0000, red: 0.9804, green: 0.9451, blue: 0.9137, colorSpace: ColorSpace.sRGB))
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "Add reminder": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart:50:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart line 50
+The test description was:
+  opens the real Nimmy command center
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following message was thrown:
+Multiple exceptions (2) were detected during the running of the current test, and at least one was
+unexpected.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:15 +31 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:15 +31 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/widget_test.dart: opens the real Nimmy command center [E]
+  Test failed. See exception logs above.
+  The test description was: opens the real Nimmy command center
+
+00:16 +32 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:16 +33 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:16 +34 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:16 +35 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:16 +36 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:16 +37 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:16 +38 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:16 +39 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:16 +40 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:17 +41 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:17 +42 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:17 +43 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:17 +44 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:17 +45 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:17 +46 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:17 +47 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:17 +48 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:17 +49 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:17 +50 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:17 +51 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:17 +52 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:18 +53 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:18 +54 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:18 +55 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:18 +56 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:18 +57 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:18 +57 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/auth_service_test.dart: AuthService initializes with unauthenticated local profile when client is null
+[2026-12-10T04:33:43.247961Z] [INFO] [security] Initializing AuthService...
+[2026-12-10T04:33:43.252947Z] [INFO] [security] Supabase not configured; running in local auth mode.
+00:18 +58 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:18 +58 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/auth_service_test.dart: AuthService refuses sign-in with explicit error when cloud is unconfigured
+[2026-12-10T04:33:43.265032Z] [INFO] [security] Initializing AuthService...
+[2026-12-10T04:33:43.265353Z] [INFO] [security] Supabase not configured; running in local auth mode.
+00:18 +59 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:18 +59 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/auth_service_test.dart: AuthService refuses sign-up with explicit error when cloud is unconfigured
+[2026-12-10T04:33:43.274017Z] [INFO] [security] Initializing AuthService...
+[2026-12-10T04:33:43.274530Z] [INFO] [security] Supabase not configured; running in local auth mode.
+00:18 +60 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:18 +60 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/auth_service_test.dart: AuthService refuses password reset with explicit error when cloud is unconfigured
+[2026-12-10T04:33:43.277977Z] [INFO] [security] Initializing AuthService...
+[2026-12-10T04:33:43.278238Z] [INFO] [security] Supabase not configured; running in local auth mode.
+00:18 +61 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:18 +61 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/auth_service_test.dart: AuthService signs out cleanly, clears tokens, and reverts to local state
+[2026-12-10T04:33:43.283991Z] [INFO] [security] Signing out user...
+00:18 +62 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:18 +62 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/auth_service_test.dart: AuthService refuses account deletion when not authenticated
+[2026-12-10T04:33:43.287775Z] [INFO] [security] Initializing AuthService...
+[2026-12-10T04:33:43.288293Z] [INFO] [security] Supabase not configured; running in local auth mode.
+00:18 +63 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:18 +63 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/auth_service_test.dart: AuthService authenticated deletion is unsupported without signing out or clearing tokens
+[2026-12-10T04:33:43.292759Z] [INFO] [security] Initializing AuthService...
+00:18 +64 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:18 +64 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/ai_controller_integration_test.dart: NimmyController stages AI Brain tool proposal and requires confirmation
+[2026-12-10T04:33:43.573288Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":29}
+[2026-12-10T04:33:43.599204Z] [INFO] [tool] Executing confirmed proposal: create_reminder
+[2026-12-10T04:33:43.660466Z] [INFO] [tool] Tool execution finished: success=true | context: {"tool":"create_reminder","success":true,"message":"Done. Your reminder is scheduled."}
+00:19 +65 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:19 +65 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/ai_controller_integration_test.dart: NimmyController falls back to Hinglish local parser when AI Brain throws
+[2026-12-10T04:33:43.673809Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":39}
+[2026-12-10T04:33:43.675051Z] [WARN] [ai] AI Brain unreachable; falling back to local cognitive parser | error: NimmyApiException: Offline
+[2026-12-10T04:33:43.678999Z] [INFO] [tool] Executing confirmed proposal: save_memory
+[2026-12-10T04:33:43.695596Z] [INFO] [tool] Tool execution finished: success=true | context: {"tool":"save_memory","success":true,"message":"Done. I saved that to your memory."}
+00:19 +66 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:19 +67 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:19 +67 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/wake_word_service_test.dart: forwards local detections and updates active status
+[2026-12-10T04:33:44.354600Z] [INFO] [voice] Local wake phrase detected | context: {"score":0.91,"local":true}
+00:19 +68 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:19 +69 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:19 +70 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:19 +71 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:19 +72 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:19 +73 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:19 +74 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:20 +75 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:20 +76 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:20 +77 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:20 +78 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:20 +79 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:20 +80 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:20 +81 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:20 +82 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:20 +83 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:20 +84 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:20 +85 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:20 +86 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:20 +87 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:20 +88 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:20 +89 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:20 +90 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:20 +91 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:20 +92 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:20 +93 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:20 +94 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:20 +95 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:20 +96 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:20 +97 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:20 +98 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:20 +99 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:20 +100 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:20 +101 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:20 +102 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:20 +103 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:20 +104 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:20 +105 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:20 +106 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:20 +107 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:21 +108 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:21 +109 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:21 +110 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:21 +111 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:21 +111 -3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: NimmyHydroBubbleOverlay Widget opens quick assistant sheet, stages confirmation, and supports bin dismiss/restore
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown running a test:
+pumpAndSettle timed out
+
+When the exception was thrown, this was the stack:
+#0      WidgetTester.pumpAndSettle.<anonymous closure> (package:flutter_test/src/widget_tester.dart:717:11)
+<asynchronous suspension>
+#1      TestAsyncUtils.guard.<anonymous closure> (package:flutter_test/src/test_async_utils.dart:130:27)
+<asynchronous suspension>
+#2      main.<anonymous closure>.<anonymous closure> (file:///workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart:142:7)
+<asynchronous suspension>
+#3      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#4      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  opens quick assistant sheet, stages confirmation, and supports bin dismiss/restore
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:21 +111 -4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:21 +111 -4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/hydro_bubble_overlay_test.dart: NimmyHydroBubbleOverlay Widget opens quick assistant sheet, stages confirmation, and supports bin dismiss/restore [E]
+  Test failed. See exception logs above.
+  The test description was: opens quick assistant sheet, stages confirmation, and supports bin dismiss/restore
+
+00:21 +112 -4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:21 +113 -4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:21 +114 -4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:21 +115 -4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:21 +116 -4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:22 +117 -4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:22 +118 -4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:22 +119 -4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:22 +120 -4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:22 +121 -4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:22 +122 -4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:22 +123 -4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:22 +124 -4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:22 +125 -4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:22 +126 -4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:22 +127 -4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:22 +128 -4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:23 +128 -4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/core/nimmy_logger_test.dart: NimmyLogger records structured log entry with category and timestamp
+[2026-12-10T04:33:47.962576Z] [INFO] [system] App initialized
+00:23 +129 -4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:23 +129 -4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/core/nimmy_logger_test.dart: NimmyLogger filters logs below minLevel
+[2026-12-10T04:33:47.974820Z] [WARN] [system] Warning alert
+[2026-12-10T04:33:47.975877Z] [ERROR] [system] Critical failure
+00:23 +130 -4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:23 +130 -4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/core/nimmy_logger_test.dart: NimmyLogger redacts Bearer tokens in message
+[2026-12-10T04:33:47.979825Z] [INFO] [system] Request header: Bearer [REDACTED]
+00:23 +131 -4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:23 +132 -4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:23 +132 -4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/core/nimmy_logger_test.dart: NimmyLogger redacts sensitive fields in context map
+[2026-12-10T04:33:47.989050Z] [INFO] [system] User action | context: {"username":"alice","password":"[REDACTED]","auth_token":"[REDACTED]","sub":{"apiKey":"[REDACTED]"}}
+00:23 +133 -4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:23 +134 -4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:23 +134 -4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/core/nimmy_logger_test.dart: NimmyLogger redacts Basic authorization headers in message
+[2026-12-10T04:33:47.995321Z] [INFO] [system] Authorization: Basic [REDACTED]
+00:23 +135 -4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:23 +135 -4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/core/nimmy_logger_test.dart: NimmyLogger recursively sanitizes nested Iterables and Maps
+[2026-12-10T04:33:47.998106Z] [INFO] [system] Payload info | context: {"items":[{"authKey":"[REDACTED]"},"Bearer [REDACTED]"]}
+00:23 +136 -4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:23 +137 -4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+00:23 +137 -4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/core/nimmy_logger_test.dart: NimmyLogger maintains maximum buffer limit without leaking memory
+[2026-12-10T04:33:48.004535Z] [DEBUG] [system] Log message #0
+[2026-12-10T04:33:48.004828Z] [DEBUG] [system] Log message #1
+[2026-12-10T04:33:48.005094Z] [DEBUG] [system] Log message #2
+[2026-12-10T04:33:48.005315Z] [DEBUG] [system] Log message #3
+[2026-12-10T04:33:48.005624Z] [DEBUG] [system] Log message #4
+[2026-12-10T04:33:48.005887Z] [DEBUG] [system] Log message #5
+[2026-12-10T04:33:48.006007Z] [DEBUG] [system] Log message #6
+[2026-12-10T04:33:48.006197Z] [DEBUG] [system] Log message #7
+[2026-12-10T04:33:48.006393Z] [DEBUG] [system] Log message #8
+[2026-12-10T04:33:48.006642Z] [DEBUG] [system] Log message #9
+[2026-12-10T04:33:48.006749Z] [DEBUG] [system] Log message #10
+[2026-12-10T04:33:48.006832Z] [DEBUG] [system] Log message #11
+[2026-12-10T04:33:48.006909Z] [DEBUG] [system] Log message #12
+[2026-12-10T04:33:48.006984Z] [DEBUG] [system] Log message #13
+[2026-12-10T04:33:48.007055Z] [DEBUG] [system] Log message #14
+[2026-12-10T04:33:48.007153Z] [DEBUG] [system] Log message #15
+[2026-12-10T04:33:48.007353Z] [DEBUG] [system] Log message #16
+[2026-12-10T04:33:48.007463Z] [DEBUG] [system] Log message #17
+[2026-12-10T04:33:48.007644Z] [DEBUG] [system] Log message #18
+[2026-12-10T04:33:48.007789Z] [DEBUG] [system] Log message #19
+[2026-12-10T04:33:48.007891Z] [DEBUG] [system] Log message #20
+[2026-12-10T04:33:48.007986Z] [DEBUG] [system] Log message #21
+[2026-12-10T04:33:48.008074Z] [DEBUG] [system] Log message #22
+[2026-12-10T04:33:48.008257Z] [DEBUG] [system] Log message #23
+[2026-12-10T04:33:48.008455Z] [DEBUG] [system] Log message #24
+[2026-12-10T04:33:48.008595Z] [DEBUG] [system] Log message #25
+[2026-12-10T04:33:48.008752Z] [DEBUG] [system] Log message #26
+[2026-12-10T04:33:48.008907Z] [DEBUG] [system] Log message #27
+[2026-12-10T04:33:48.009077Z] [DEBUG] [system] Log message #28
+[2026-12-10T04:33:48.009219Z] [DEBUG] [system] Log message #29
+[2026-12-10T04:33:48.009413Z] [DEBUG] [system] Log message #30
+[2026-12-10T04:33:48.009700Z] [DEBUG] [system] Log message #31
+[2026-12-10T04:33:48.010020Z] [DEBUG] [system] Log message #32
+[2026-12-10T04:33:48.010700Z] [DEBUG] [system] Log message #33
+[2026-12-10T04:33:48.010911Z] [DEBUG] [system] Log message #34
+[2026-12-10T04:33:48.011114Z] [DEBUG] [system] Log message #35
+[2026-12-10T04:33:48.011326Z] [DEBUG] [system] Log message #36
+[2026-12-10T04:33:48.011469Z] [DEBUG] [system] Log message #37
+[2026-12-10T04:33:48.011668Z] [DEBUG] [system] Log message #38
+[2026-12-10T04:33:48.011956Z] [DEBUG] [system] Log message #39
+[2026-12-10T04:33:48.012111Z] [DEBUG] [system] Log message #40
+[2026-12-10T04:33:48.012300Z] [DEBUG] [system] Log message #41
+[2026-12-10T04:33:48.012441Z] [DEBUG] [system] Log message #42
+[2026-12-10T04:33:48.012582Z] [DEBUG] [system] Log message #43
+[2026-12-10T04:33:48.012720Z] [DEBUG] [system] Log message #44
+[2026-12-10T04:33:48.013053Z] [DEBUG] [system] Log message #45
+[2026-12-10T04:33:48.013276Z] [DEBUG] [system] Log message #46
+[2026-12-10T04:33:48.013432Z] [DEBUG] [system] Log message #47
+[2026-12-10T04:33:48.013565Z] [DEBUG] [system] Log message #48
+[2026-12-10T04:33:48.013690Z] [DEBUG] [system] Log message #49
+[2026-12-10T04:33:48.013822Z] [DEBUG] [system] Log message #50
+[2026-12-10T04:33:48.014081Z] [DEBUG] [system] Log message #51
+[2026-12-10T04:33:48.014334Z] [DEBUG] [system] Log message #52
+[2026-12-10T04:33:48.014496Z] [DEBUG] [system] Log message #53
+[2026-12-10T04:33:48.014596Z] [DEBUG] [system] Log message #54
+[2026-12-10T04:33:48.014681Z] [DEBUG] [system] Log message #55
+[2026-12-10T04:33:48.014761Z] [DEBUG] [system] Log message #56
+[2026-12-10T04:33:48.014892Z] [DEBUG] [system] Log message #57
+[2026-12-10T04:33:48.015023Z] [DEBUG] [system] Log message #58
+[2026-12-10T04:33:48.015210Z] [DEBUG] [system] Log message #59
+[2026-12-10T04:33:48.015384Z] [DEBUG] [system] Log message #60
+[2026-12-10T04:33:48.015512Z] [DEBUG] [system] Log message #61
+[2026-12-10T04:33:48.015798Z] [DEBUG] [system] Log message #62
+[2026-12-10T04:33:48.015948Z] [DEBUG] [system] Log message #63
+[2026-12-10T04:33:48.016326Z] [DEBUG] [system] Log message #64
+[2026-12-10T04:33:48.016500Z] [DEBUG] [system] Log message #65
+[2026-12-10T04:33:48.016599Z] [DEBUG] [system] Log message #66
+[2026-12-10T04:33:48.016682Z] [DEBUG] [system] Log message #67
+[2026-12-10T04:33:48.016802Z] [DEBUG] [system] Log message #68
+[2026-12-10T04:33:48.016956Z] [DEBUG] [system] Log message #69
+[2026-12-10T04:33:48.017449Z] [DEBUG] [system] Log message #70
+[2026-12-10T04:33:48.017632Z] [DEBUG] [system] Log message #71
+[2026-12-10T04:33:48.017868Z] [DEBUG] [system] Log message #72
+[2026-12-10T04:33:48.018017Z] [DEBUG] [system] Log message #73
+[2026-12-10T04:33:48.018147Z] [DEBUG] [system] Log message #74
+[2026-12-10T04:33:48.018301Z] [DEBUG] [system] Log message #75
+[2026-12-10T04:33:48.018566Z] [DEBUG] [system] Log message #76
+[2026-12-10T04:33:48.018715Z] [DEBUG] [system] Log message #77
+[2026-12-10T04:33:48.018864Z] [DEBUG] [system] Log message #78
+[2026-12-10T04:33:48.018991Z] [DEBUG] [system] Log message #79
+[2026-12-10T04:33:48.019126Z] [DEBUG] [system] Log message #80
+[2026-12-10T04:33:48.019324Z] [DEBUG] [system] Log message #81
+[2026-12-10T04:33:48.019435Z] [DEBUG] [system] Log message #82
+[2026-12-10T04:33:48.019514Z] [DEBUG] [system] Log message #83
+[2026-12-10T04:33:48.019699Z] [DEBUG] [system] Log message #84
+[2026-12-10T04:33:48.019796Z] [DEBUG] [system] Log message #85
+[2026-12-10T04:33:48.019888Z] [DEBUG] [system] Log message #86
+[2026-12-10T04:33:48.020087Z] [DEBUG] [system] Log message #87
+[2026-12-10T04:33:48.020194Z] [DEBUG] [system] Log message #88
+[2026-12-10T04:33:48.020302Z] [DEBUG] [system] Log message #89
+[2026-12-10T04:33:48.020387Z] [DEBUG] [system] Log message #90
+[2026-12-10T04:33:48.020452Z] [DEBUG] [system] Log message #91
+[2026-12-10T04:33:48.020523Z] [DEBUG] [system] Log message #92
+[2026-12-10T04:33:48.020909Z] [DEBUG] [system] Log message #93
+[2026-12-10T04:33:48.020980Z] [DEBUG] [system] Log message #94
+[2026-12-10T04:33:48.021041Z] [DEBUG] [system] Log message #95
+[2026-12-10T04:33:48.021151Z] [DEBUG] [system] Log message #96
+[2026-12-10T04:33:48.021282Z] [DEBUG] [system] Log message #97
+[2026-12-10T04:33:48.021371Z] [DEBUG] [system] Log message #98
+[2026-12-10T04:33:48.021431Z] [DEBUG] [system] Log message #99
+[2026-12-10T04:33:48.021489Z] [DEBUG] [system] Log message #100
+[2026-12-10T04:33:48.021546Z] [DEBUG] [system] Log message #101
+[2026-12-10T04:33:48.021602Z] [DEBUG] [system] Log message #102
+[2026-12-10T04:33:48.021670Z] [DEBUG] [system] Log message #103
+[2026-12-10T04:33:48.021727Z] [DEBUG] [system] Log message #104
+[2026-12-10T04:33:48.021873Z] [DEBUG] [system] Log message #105
+[2026-12-10T04:33:48.022006Z] [DEBUG] [system] Log message #106
+[2026-12-10T04:33:48.022169Z] [DEBUG] [system] Log message #107
+[2026-12-10T04:33:48.022285Z] [DEBUG] [system] Log message #108
+[2026-12-10T04:33:48.022375Z] [DEBUG] [system] Log message #109
+[2026-12-10T04:33:48.022450Z] [DEBUG] [system] Log message #110
+[2026-12-10T04:33:48.022568Z] [DEBUG] [system] Log message #111
+[2026-12-10T04:33:48.022674Z] [DEBUG] [system] Log message #112
+[2026-12-10T04:33:48.022759Z] [DEBUG] [system] Log message #113
+[2026-12-10T04:33:48.022821Z] [DEBUG] [system] Log message #114
+[2026-12-10T04:33:48.022891Z] [DEBUG] [system] Log message #115
+[2026-12-10T04:33:48.023054Z] [DEBUG] [system] Log message #116
+[2026-12-10T04:33:48.023139Z] [DEBUG] [system] Log message #117
+[2026-12-10T04:33:48.023213Z] [DEBUG] [system] Log message #118
+[2026-12-10T04:33:48.023349Z] [DEBUG] [system] Log message #119
+[2026-12-10T04:33:48.023427Z] [DEBUG] [system] Log message #120
+[2026-12-10T04:33:48.023490Z] [DEBUG] [system] Log message #121
+[2026-12-10T04:33:48.023619Z] [DEBUG] [system] Log message #122
+[2026-12-10T04:33:48.023715Z] [DEBUG] [system] Log message #123
+[2026-12-10T04:33:48.023777Z] [DEBUG] [system] Log message #124
+[2026-12-10T04:33:48.023835Z] [DEBUG] [system] Log message #125
+[2026-12-10T04:33:48.023891Z] [DEBUG] [system] Log message #126
+[2026-12-10T04:33:48.023982Z] [DEBUG] [system] Log message #127
+[2026-12-10T04:33:48.024288Z] [DEBUG] [system] Log message #128
+[2026-12-10T04:33:48.024392Z] [DEBUG] [system] Log message #129
+[2026-12-10T04:33:48.024456Z] [DEBUG] [system] Log message #130
+[2026-12-10T04:33:48.024517Z] [DEBUG] [system] Log message #131
+[2026-12-10T04:33:48.024575Z] [DEBUG] [system] Log message #132
+[2026-12-10T04:33:48.024631Z] [DEBUG] [system] Log message #133
+[2026-12-10T04:33:48.024684Z] [DEBUG] [system] Log message #134
+[2026-12-10T04:33:48.024738Z] [DEBUG] [system] Log message #135
+[2026-12-10T04:33:48.024791Z] [DEBUG] [system] Log message #136
+[2026-12-10T04:33:48.024847Z] [DEBUG] [system] Log message #137
+[2026-12-10T04:33:48.025012Z] [DEBUG] [system] Log message #138
+[2026-12-10T04:33:48.025198Z] [DEBUG] [system] Log message #139
+[2026-12-10T04:33:48.025341Z] [DEBUG] [system] Log message #140
+[2026-12-10T04:33:48.025418Z] [DEBUG] [system] Log message #141
+[2026-12-10T04:33:48.025582Z] [DEBUG] [system] Log message #142
+[2026-12-10T04:33:48.025731Z] [DEBUG] [system] Log message #143
+[2026-12-10T04:33:48.025849Z] [DEBUG] [system] Log message #144
+[2026-12-10T04:33:48.025961Z] [DEBUG] [system] Log message #145
+[2026-12-10T04:33:48.026194Z] [DEBUG] [system] Log message #146
+[2026-12-10T04:33:48.026384Z] [DEBUG] [system] Log message #147
+[2026-12-10T04:33:48.027672Z] [DEBUG] [system] Log message #148
+[2026-12-10T04:33:48.027882Z] [DEBUG] [system] Log message #149
+[2026-12-10T04:33:48.028227Z] [DEBUG] [system] Log message #150
+[2026-12-10T04:33:48.028484Z] [DEBUG] [system] Log message #151
+[2026-12-10T04:33:48.028680Z] [DEBUG] [system] Log message #152
+[2026-12-10T04:33:48.028808Z] [DEBUG] [system] Log message #153
+[2026-12-10T04:33:48.028931Z] [DEBUG] [system] Log message #154
+[2026-12-10T04:33:48.029137Z] [DEBUG] [system] Log message #155
+[2026-12-10T04:33:48.029318Z] [DEBUG] [system] Log message #156
+[2026-12-10T04:33:48.029589Z] [DEBUG] [system] Log message #157
+[2026-12-10T04:33:48.029783Z] [DEBUG] [system] Log message #158
+[2026-12-10T04:33:48.029911Z] [DEBUG] [system] Log message #159
+[2026-12-10T04:33:48.030027Z] [DEBUG] [system] Log message #160
+[2026-12-10T04:33:48.030278Z] [DEBUG] [system] Log message #161
+[2026-12-10T04:33:48.030407Z] [DEBUG] [system] Log message #162
+[2026-12-10T04:33:48.030636Z] [DEBUG] [system] Log message #163
+[2026-12-10T04:33:48.030790Z] [DEBUG] [system] Log message #164
+[2026-12-10T04:33:48.030901Z] [DEBUG] [system] Log message #165
+[2026-12-10T04:33:48.030977Z] [DEBUG] [system] Log message #166
+[2026-12-10T04:33:48.031077Z] [DEBUG] [system] Log message #167
+[2026-12-10T04:33:48.031152Z] [DEBUG] [system] Log message #168
+[2026-12-10T04:33:48.031223Z] [DEBUG] [system] Log message #169
+[2026-12-10T04:33:48.031388Z] [DEBUG] [system] Log message #170
+[2026-12-10T04:33:48.031514Z] [DEBUG] [system] Log message #171
+[2026-12-10T04:33:48.031701Z] [DEBUG] [system] Log message #172
+[2026-12-10T04:33:48.031811Z] [DEBUG] [system] Log message #173
+[2026-12-10T04:33:48.031953Z] [DEBUG] [system] Log message #174
+[2026-12-10T04:33:48.032097Z] [DEBUG] [system] Log message #175
+[2026-12-10T04:33:48.032196Z] [DEBUG] [system] Log message #176
+[2026-12-10T04:33:48.032309Z] [DEBUG] [system] Log message #177
+[2026-12-10T04:33:48.032399Z] [DEBUG] [system] Log message #178
+[2026-12-10T04:33:48.032464Z] [DEBUG] [system] Log message #179
+[2026-12-10T04:33:48.032652Z] [DEBUG] [system] Log message #180
+[2026-12-10T04:33:48.032934Z] [DEBUG] [system] Log message #181
+[2026-12-10T04:33:48.033086Z] [DEBUG] [system] Log message #182
+[2026-12-10T04:33:48.033166Z] [DEBUG] [system] Log message #183
+[2026-12-10T04:33:48.033316Z] [DEBUG] [system] Log message #184
+[2026-12-10T04:33:48.033458Z] [DEBUG] [system] Log message #185
+[2026-12-10T04:33:48.034006Z] [DEBUG] [system] Log message #186
+00:23 +138 -4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and wizard hat cleanly
+
+[Verification operator note, not Flutter output]
+This already-failing run was stopped with Ctrl-C after 138 passes and 4 observed failures while the companion-studio test did not settle. The command-session tool returned exit_code=130. No completed full-suite result is claimed.

@@ -1,5 +1,14 @@
 # NIMMY — Phase 2: Authentication + User + Security
 
+> Current review (2026-12-10): **IN_PROGRESS**. The historical checkmarks and raw
+> results below apply to their original revisions, not this development branch.
+> Current changes, tests and limitations are in
+> [the foundation evidence](../evidence/2026-12-10-foundation.md) and
+> [the feature checklist](../FEATURE_CHECKLIST.md).
+> Cloud repository synchronization is paused. API auth is required by default;
+> device IDs are not owner authentication. Applicable real-device gates remain open.
+
+
 ## GOAL
 
 Implement production-grade authentication, secure local credential and token storage via Android Keystore, user-scoped profile state management, resilient offline-first authentication fallback, and seamless dynamic repository switching between local and Supabase cloud modes.

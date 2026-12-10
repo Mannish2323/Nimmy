@@ -91,14 +91,14 @@ class SettingsScreen extends StatelessWidget {
                       Text(
                         isAuthenticated
                             ? user.email
-                            : 'Tap to sign in & enable cloud sync.',
+                            : 'Sign in to connected services. Sync is paused.',
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ],
                   ),
                 ),
                 StatusBadge(
-                  label: isAuthenticated ? 'CLOUD' : 'LOCAL',
+                  label: isAuthenticated ? 'SIGNED IN' : 'LOCAL',
                   color: isAuthenticated ? NimmyColors.green : NimmyColors.amber,
                 ),
               ],
@@ -113,7 +113,7 @@ class SettingsScreen extends StatelessWidget {
                 _SettingsTile(
                   icon: Icons.logout_rounded,
                   title: 'Sign Out',
-                  subtitle: 'Disconnect cloud session and revert to local mode',
+                  subtitle: 'Disconnect your account; keep data on this device',
                   onTap: () async {
                     final confirm = await NimmyDialog.showConfirmation(
                       context,
@@ -134,27 +134,13 @@ class SettingsScreen extends StatelessWidget {
                     }
                   },
                 ),
-                _SettingsTile(
-                  icon: Icons.delete_forever_rounded,
-                  title: 'Delete Account',
-                  subtitle:
-                      'Permanently remove cloud account & synced data',
-                  onTap: () async {
-                    final confirm = await NimmyDialog.showConfirmation(
-                      context,
-                      title: 'Delete Account',
-                      message:
-                          'This action is irreversible. All synced memories, reminders, and profile data will be permanently deleted.',
-                      confirmLabel: 'Delete Account',
-                      isDestructive: true,
-                    );
-                    if (confirm == true && context.mounted) {
-                      await authService.deleteAccount();
-                      if (context.mounted) {
-                        NimmySnackbar.showSuccess(context, 'Account deleted.');
-                      }
-                    }
-                  },
+                const ListTile(
+                  enabled: false,
+                  leading: Icon(Icons.delete_forever_rounded),
+                  title: Text('Delete Account'),
+                  subtitle: Text(
+                    'Account deletion is not available in this version.',
+                  ),
                 ),
               ],
             ),
@@ -380,9 +366,9 @@ class SettingsScreen extends StatelessWidget {
                 icon: Icons.cloud_off_outlined,
                 title: 'Cloud Sync State',
                 subtitle: controller.isLocalOnly
-                    ? 'Local device mode • zero silent cloud upload'
-                    : 'Authenticated Supabase RLS sync active',
-                badge: controller.isLocalOnly ? 'LOCAL' : 'SYNCED',
+                    ? 'Stored on this device • cloud sync paused'
+                    : 'Cloud repository connected • delivery status unavailable',
+                badge: controller.isLocalOnly ? 'LOCAL' : 'CONNECTED',
               ),
             ],
           ),

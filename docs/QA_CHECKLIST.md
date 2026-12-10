@@ -2,6 +2,26 @@
 
 > Every page, workflow, and phase must be tracked here.
 > Status: ⬜ Not Tested | 🟡 Partial | ✅ Pass | ❌ Fail | 🚫 N/A
+> 2026-12-10: legacy per-page/workflow marks below are historical component
+> observations. They are not a current release pass. Use the current evidence
+> index and exact revision before certifying any workflow.
+
+## Current development verification
+
+- [ ] F01 current primary analyzer, full tests and APK build evidence reviewed.
+- [ ] F02–F03 voice cancellation and passive permission behavior checked on Android.
+- [ ] F04–F06 authenticated deployment, live provider failures and network egress checked.
+- [ ] F07–F09 local-data preservation and sync-paused UI checked on a real device.
+- [ ] Owner lock, protected local data and negative account-switch checks pass.
+- [ ] Server proposal approval, replay and atomic mutation/audit tests pass.
+- [ ] Live Supabase RLS negative tests pass in a disposable project.
+- [ ] Wake classifier manifest and held-out evaluation reviewed.
+- [ ] Actual notification/recording/voice outcomes recorded for every applicable condition.
+- [ ] Signed release and seven-day personal-use evidence reviewed.
+
+Narrow software checks are recorded in [the evidence index](evidence/2026-12-10-foundation.md).
+These boxes include runtime or review gates and must not be checked from source
+presence or a workflow definition alone.
 
 ---
 
@@ -38,8 +58,8 @@
 
 | Phase | Architecture | Implementation | Testing | Documentation | Verification |
 |-------|-------------|---------------|---------|---------------|-------------|
-| 0 — Foundation | ✅ | ✅ | ✅ | ✅ | ✅ |
-| 1 — App Shell | ✅ | ✅ | ✅ | ✅ | 🟡 (Device pass pending) |
+| 0 — Foundation | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 (Current evidence/device gates pending) |
+| 1 — App Shell | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 (Current evidence/device gates pending) |
 | 2 — Auth | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
 | 3 — Tasks | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
 | 4 — Calendar | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
@@ -78,3 +98,25 @@
 | Microphone denied | ⬜ | — | — | — | — |
 | App update | ⬜ | — | — | — | — |
 | Logout/login | ⬜ | — | — | — | — |
+
+## Re-checkable Android scenario record
+
+For each physical result record: device model, Android version, app revision,
+configuration, permission state, exact steps, expected outcome, observed outcome,
+logs/screenshots with private data removed, and pass/fail. A blank row is untested.
+Distinguish app dismissal, process death, force-stop, reboot and screen-off; they
+are not interchangeable lifecycle conditions.
+
+### Data and identity regressions
+
+- [ ] Local offline edit survives close/reopen and account login/logout.
+- [ ] A newer remote item cannot overwrite an unsynced local edit.
+- [ ] Local deletion is not resurrected from stale remote data.
+- [ ] Paused sync shows no success or synced badge.
+- [ ] Cloud-only records are not falsely described as downloaded.
+- [ ] AI/network status does not imply all data remains on-device.
+- [ ] Account switch cannot reveal or upload another owner's personal data.
+- [ ] Export/restore/deletion matches actual files and records.
+
+Cloud-sync success tests stay blocked while the safety gate is active. Local
+preservation tests can pass without claiming that pending mutations are uploaded.

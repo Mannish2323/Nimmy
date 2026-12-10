@@ -1,0 +1,10 @@
+WORKING_DIRECTORY=/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile
+$ /workspace/scratch/b6f25eda1b28/.verification-primary/flutter/bin/flutter --suppress-analytics analyze --no-pub
+Waiting for another flutter command to release the startup lock...
+Analyzing mobile...
+
+warning • Unused import: '../../core/theme/app_theme.dart'. Try removing the import directive • lib/features/notes/notes_screen.dart:6:8 • unused_import
+warning • Unused import: '../../models/tool_action.dart'. Try removing the import directive • lib/features/notes/notes_screen.dart:9:8 • unused_import
+
+2 issues found. (ran in 13.1s)
+EXIT_CODE=1

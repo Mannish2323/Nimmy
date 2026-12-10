@@ -1,0 +1,3 @@
+$ git diff --check -- apps/mobile/lib/features/nimmy_orb/nimmy_orb_widget.dart apps/mobile/lib/features/nimmy_orb/nimmy_hydro_bubble_overlay.dart apps/mobile/test/features/hydro_bubble_overlay_test.dart apps/mobile/test/features/companion_studio_settings_test.dart
+
+EXIT_CODE: 0

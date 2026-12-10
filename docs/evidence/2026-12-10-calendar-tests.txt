@@ -1,0 +1,10 @@
+Date: 2026-12-10
+CWD: apps/mobile
+$ flutter --suppress-analytics test --no-pub --reporter expanded test/features/calendar_screen_test.dart
+00:00 +0: loading /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/calendar_screen_test.dart
+00:00 +0: CalendarScreen Widget Tests renders headline, date strip, and empty state when no items
+00:01 +1: CalendarScreen Widget Tests renders events, reminders, and tasks scheduled for today
+00:01 +2: CalendarScreen Widget Tests opens schedule event bottom sheet on button tap
+00:02 +3: All tests passed!
+
+Exit code: 0

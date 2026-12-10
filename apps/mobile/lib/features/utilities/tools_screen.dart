@@ -47,12 +47,13 @@ class _ToolsScreenState extends State<ToolsScreen> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    if (widget.tool == UtilityTool.recordings)
+    if (widget.tool == UtilityTool.recordings) {
       unawaited(
         native
             .invokeMethod<bool>('closeAudio')
             .then<void>((_) {}, onError: (Object _) {}),
       );
+    }
     draft.dispose();
     super.dispose();
   }
@@ -66,13 +67,14 @@ class _ToolsScreenState extends State<ToolsScreen> with WidgetsBindingObserver {
     try {
       await action();
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         error = switch (widget.tool) {
           UtilityTool.automations =>
             'Could not reach AI Brain. Check your connection, then retry.',
           UtilityTool.recordings => 'Recording unavailable. Check microphone permission or try a longer clip.',
           _ => 'Android could not open the requested app.',
         };
+      }
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -103,8 +105,9 @@ class _ToolsScreenState extends State<ToolsScreen> with WidgetsBindingObserver {
       NimmyPermission.microphone,
     );
     if (!mounted) return;
-    if (permission != NimmyPermissionStatus.allowed)
+    if (permission != NimmyPermissionStatus.allowed) {
       throw StateError('Microphone permission needed');
+    }
     await native.invokeMethod<void>('record', {'owner': owner});
     recording = true;
   }
@@ -137,8 +140,9 @@ class _ToolsScreenState extends State<ToolsScreen> with WidgetsBindingObserver {
       body: data,
     );
     if (!mounted) return;
-    if (path == '/run-due')
+    if (path == '/run-due') {
       result = '${response["executed_count"]} due rules ran.';
+    }
     await refresh();
   }
 

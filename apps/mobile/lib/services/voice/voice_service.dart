@@ -52,6 +52,9 @@ abstract interface class VoiceGateway {
 
   Future<bool> speak(String text);
 
+  /// Stops active speech, or succeeds without opening a session if already idle.
+  /// For a remote transport, true means the stop request was sent, not that
+  /// remote playback has acknowledged completion.
   Future<bool> stopSpeaking();
 
   /// Releases microphone and transport resources. Safe to call more than once.
@@ -177,11 +180,10 @@ class VoiceService implements VoiceGateway {
         VoiceFailureCode.networkError,
       String value when value.contains('timeout') =>
         VoiceFailureCode.sttTimeout,
-      String value when value.contains('no_match') ||
-          value.contains('no speech') =>
+      String value
+          when value.contains('no_match') || value.contains('no speech') =>
         VoiceFailureCode.noSpeech,
-      String value when value.contains('busy') ||
-          value.contains('audio') =>
+      String value when value.contains('busy') || value.contains('audio') =>
         VoiceFailureCode.micUnavailable,
       _ => VoiceFailureCode.sttFailed,
     };

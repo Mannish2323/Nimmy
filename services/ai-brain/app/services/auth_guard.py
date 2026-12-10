@@ -1,15 +1,17 @@
 """
 🟣 NIMMY AI Brain — Authentication & User Isolation Guard
 =========================================================
-Resolves the caller identity from verified Bearer credentials or, when local
-mode is explicitly enabled, an isolated device identifier.
+Resolves the caller identity from verified Bearer credentials or, when the
+development local mode is explicitly enabled, a client-selected namespace.
 
 Security invariants:
 - Never trust a client-supplied `user_id` inside JSON request bodies.
 - Any supplied `Authorization` header MUST be a valid Bearer token; invalid or
   expired tokens always fail closed with HTTP 401.
-- Local mode (`NIMMY_ALLOW_LOCAL_BRAIN=true`) scopes unauthenticated callers
-  by `X-Nimmy-Device-Id`, preventing cross-device data access.
+- Authentication is required by default. A device ID never substitutes for
+  verified credentials while authentication is required.
+- Development local mode (`NIMMY_ALLOW_LOCAL_BRAIN=true`) namespaces data by
+  `X-Nimmy-Device-Id`. Anyone can copy this header; it provides no access control.
 """
 
 from __future__ import annotations
@@ -102,11 +104,12 @@ def _verify_local_jwt(access_token: str) -> str:
 
 
 async def resolve_auth_context(request: Request) -> AuthContext:
-    """FastAPI dependency returning an isolated, verified caller identity."""
-    header = request.headers.get("authorization", "").strip()
+    """Resolve verified identity, or an explicitly opted-in dev namespace."""
+    raw_header = request.headers.get("authorization")
+    header = (raw_header or "").strip()
     raw_device = request.headers.get("x-nimmy-device-id", "").strip()
 
-    if header:
+    if raw_header is not None:
         if not header.lower().startswith("bearer "):
             raise HTTPException(
                 status_code=401,

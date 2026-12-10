@@ -10,6 +10,7 @@ import '../../core/state/companion_settings_controller.dart';
 import '../../core/state/nimmy_controller.dart';
 import '../../core/theme/jadugar_theme.dart';
 import '../../models/companion_config.dart';
+import '../../models/reminder.dart';
 import '../../services/permissions/permission_service.dart';
 import '../../services/voice/voice_service.dart';
 import '../../widgets/confirmation_sheet.dart';
@@ -286,6 +287,7 @@ class _NimmyHydroBubbleOverlayState extends State<NimmyHydroBubbleOverlay>
             // Bottom Drag-to-Bin dismiss target
             if (!_isDismissed && _isDragging)
               Positioned(
+                key: const Key('hydro_delete_bin'),
                 left: binCenter.dx - _binSize / 2,
                 top: binCenter.dy - _binSize / 2,
                 child: IgnorePointer(
@@ -347,6 +349,8 @@ class _NimmyHydroBubbleOverlayState extends State<NimmyHydroBubbleOverlay>
             // Draggable Floating Hydro AI Assistant Bubble
             if (!_isDismissed)
               Positioned(
+                // Keep the active drag recognizer when the sibling bin appears.
+                key: const Key('hydro_assistant_position'),
                 left: pos.dx,
                 top: pos.dy,
                 child: Semantics(
@@ -355,6 +359,7 @@ class _NimmyHydroBubbleOverlayState extends State<NimmyHydroBubbleOverlay>
                   hint: 'Tap to open assistant or drag to bottom bin to dismiss',
                   child: GestureDetector(
                     key: const Key('hydro_assistant_bubble'),
+                    behavior: HitTestBehavior.opaque,
                     onTap: () => _openAssistantSheet(
                       context,
                       pos + const Offset(_bubbleSize / 2, _bubbleSize / 2),
@@ -442,13 +447,17 @@ class _NimmyHydroBubbleOverlayState extends State<NimmyHydroBubbleOverlay>
                     child: AnimatedScale(
                       scale: _inBinZone ? 0.84 : (_isDragging ? 1.06 : 1.0),
                       duration: const Duration(milliseconds: 140),
-                      child: NimmyOrbWidget(
-                        size: bubbleSize,
-                        state: orbState,
-                        audioLevel: orbState == NimmyOrbState.listening ||
-                                orbState == NimmyOrbState.speaking
-                            ? 0.72
-                            : 0.30,
+                      // The overlay owns drag/tap gestures. The orb's local
+                      // deformation recognizer must not win this gesture arena.
+                      child: IgnorePointer(
+                        child: NimmyOrbWidget(
+                          size: bubbleSize,
+                          state: orbState,
+                          audioLevel: orbState == NimmyOrbState.listening ||
+                                  orbState == NimmyOrbState.speaking
+                              ? 0.72
+                              : 0.30,
+                        ),
                       ),
                     ),
                   ),

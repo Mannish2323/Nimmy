@@ -1,0 +1,6 @@
+WORKING_DIRECTORY=/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile
+$ /workspace/scratch/b6f25eda1b28/.verification-primary/flutter/bin/cache/dart-sdk/bin/dart format lib/services/permissions/permission_service.dart lib/services/voice/voice_service.dart lib/services/voice/livekit_voice_service.dart lib/services/voice/voice_token_client.dart test/services/permission_service_test.dart test/services/voice_stop_contract_test.dart
+Formatted lib/services/voice/livekit_voice_service.dart
+Formatted lib/services/voice/voice_token_client.dart
+Formatted 6 files (2 changed) in 0.04 seconds.
+EXIT_CODE=0

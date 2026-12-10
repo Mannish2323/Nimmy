@@ -1,0 +1,29 @@
+Account deletion availability guard — targeted local evidence
+Date: 2026-12-10
+Flutter: 3.47.2 / Dart: 3.13.2
+CWD: apps/mobile
+$ flutter --suppress-analytics test --no-pub test/services/auth_service_test.dart --reporter expanded
+00:00 +0: loading <repo>/apps/mobile/test/services/auth_service_test.dart
+00:00 +0: AuthService initializes with unauthenticated local profile when client is null
+[2026-12-10T04:31:42.034215Z] [INFO] [security] Initializing AuthService...
+[2026-12-10T04:31:42.039179Z] [INFO] [security] Supabase not configured; running in local auth mode.
+00:00 +1: AuthService refuses sign-in with explicit error when cloud is unconfigured
+[2026-12-10T04:31:42.049878Z] [INFO] [security] Initializing AuthService...
+[2026-12-10T04:31:42.050203Z] [INFO] [security] Supabase not configured; running in local auth mode.
+00:00 +2: AuthService refuses sign-up with explicit error when cloud is unconfigured
+[2026-12-10T04:31:42.058851Z] [INFO] [security] Initializing AuthService...
+[2026-12-10T04:31:42.059179Z] [INFO] [security] Supabase not configured; running in local auth mode.
+00:00 +3: AuthService refuses password reset with explicit error when cloud is unconfigured
+[2026-12-10T04:31:42.065240Z] [INFO] [security] Initializing AuthService...
+[2026-12-10T04:31:42.065643Z] [INFO] [security] Supabase not configured; running in local auth mode.
+00:00 +4: AuthService signs out cleanly, clears tokens, and reverts to local state
+[2026-12-10T04:31:42.077863Z] [INFO] [security] Signing out user...
+00:00 +5: AuthService refuses account deletion when not authenticated
+[2026-12-10T04:31:42.084940Z] [INFO] [security] Initializing AuthService...
+[2026-12-10T04:31:42.089285Z] [INFO] [security] Supabase not configured; running in local auth mode.
+00:00 +6: AuthService authenticated deletion is unsupported without signing out or clearing tokens
+[2026-12-10T04:31:42.094443Z] [INFO] [security] Initializing AuthService...
+00:00 +7: All tests passed!
+
+Exit code: 0
+Sanitization: only the absolute worktree prefix was replaced. Identities and stored tokens in the regression are test fixtures; no live provider or account was used.

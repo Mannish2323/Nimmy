@@ -1,0 +1,11 @@
+WORKING_DIRECTORY=/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile
+$ /workspace/scratch/b6f25eda1b28/.verification-primary/flutter/bin/flutter --suppress-analytics pub get
+Resolving dependencies...
+Because nimmy depends on livekit_client ^2.14.0 which depends on device_info_plus >=12.3.0 <14.0.0, device_info_plus >=12.3.0 <14.0.0 is required.
+So, because nimmy depends on device_info_plus ^10.1.2, version solving failed.
+
+
+You can try the following suggestion to make the pubspec resolve:
+* Consider downgrading your constraint on livekit_client: flutter pub add livekit_client:'^2.3.1+hotfix.1'
+Failed to update packages.
+EXIT_CODE=1

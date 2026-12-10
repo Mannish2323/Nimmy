@@ -3,9 +3,8 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/state/nimmy_controller.dart';
-import '../../core/theme/app_theme.dart';
 import '../../models/memory.dart';
-import '../../models/tool_action.dart';
+import '../../models/reminder.dart';
 
 /// 📜 Neat & Clean Tactile Paper Notes & Journal UI
 /// Designed with warm parchment tones, ruled margins, clean editorial typography,
@@ -45,7 +44,6 @@ class _NotesScreenState extends State<NotesScreen> {
       if (!matchesSearch) return false;
       if (_selectedTag == 'All') return true;
       if (_selectedTag == 'Journal') return m.category == MemoryCategory.note;
-      if (_selectedTag == 'Ideas') return m.category == MemoryCategory.idea;
       if (_selectedTag == 'Decisions') return m.category == MemoryCategory.decision;
       return true;
     }).toList();
@@ -118,7 +116,7 @@ class _NotesScreenState extends State<NotesScreen> {
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     child: Row(
-                      children: ['All', 'Journal', 'Ideas', 'Decisions'].map((tag) {
+                      children: ['All', 'Journal', 'Decisions'].map((tag) {
                         final selected = _selectedTag == tag;
                         return Padding(
                           padding: const EdgeInsets.only(right: 8),
@@ -315,7 +313,6 @@ class _PaperNoteEditorSheet extends StatefulWidget {
 
 class _PaperNoteEditorSheetState extends State<_PaperNoteEditorSheet> {
   final _contentController = TextEditingController();
-  MemoryCategory _category = MemoryCategory.note;
 
   @override
   void dispose() {

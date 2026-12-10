@@ -1,0 +1,33 @@
+00:00 +0: loading /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart
+00:00 +0: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/supabase_repository_contract_test.dart: listGoals explicitly rejects unsupported cloud storage
+00:00 +1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate stale cloud cannot overwrite newer offline records
+00:00 +2: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/supabase_repository_contract_test.dart: saveGoal explicitly rejects unsupported cloud storage
+00:00 +3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate older local records cannot overwrite newer cloud records
+00:00 +4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate older local records cannot overwrite newer cloud records
+00:00 +5: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate older local records cannot overwrite newer cloud records
+00:00 +6: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/supabase_repository_contract_test.dart: saveHabit explicitly rejects unsupported cloud storage
+00:00 +7: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate local-only records are not uploaded without a safe sync contract
+00:00 +8: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/supabase_repository_contract_test.dart: deleteHabit explicitly rejects unsupported cloud storage
+00:00 +9: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate repeated sync attempts do not access either store
+00:00 +10: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate initialization preserves local data and never initializes remote
+00:00 +11: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate a local initialization failure is surfaced unchanged
+00:00 +12: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate local fallback remains editable after the explicit sync failure
+00:00 +13: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate local recovery reads keep filters and never contact remote
+00:00 +14: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate saveCalendarEvent rejects before partial local or remote writes
+00:00 +15: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate deleteCalendarEvent rejects before partial local or remote writes
+00:00 +16: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate saveReminder rejects before partial local or remote writes
+00:00 +17: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate deleteReminder rejects before partial local or remote writes
+00:00 +18: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate saveMemory rejects before partial local or remote writes
+00:00 +19: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate deleteMemory rejects before partial local or remote writes
+00:00 +20: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate saveTask rejects before partial local or remote writes
+00:00 +21: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate deleteTask rejects before partial local or remote writes
+00:00 +22: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate saveProject rejects before partial local or remote writes
+00:00 +23: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate deleteProject rejects before partial local or remote writes
+00:00 +24: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate saveGoal rejects before partial local or remote writes
+00:00 +25: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate deleteGoal rejects before partial local or remote writes
+00:00 +26: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate saveHabit rejects before partial local or remote writes
+00:00 +27: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate deleteHabit rejects before partial local or remote writes
+00:00 +28: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate appendAuditEvent rejects before partial local or remote writes
+00:00 +29: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Real Hive storage close/reopen offline edits persist after close/reopen despite stale cloud
+00:00 +30: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/sync_safeguards_test.dart: Real Hive storage close/reopen offline deletions are not resurrected after close/reopen
+00:00 +31: All tests passed!

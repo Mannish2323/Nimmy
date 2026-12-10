@@ -96,6 +96,7 @@ cmake-build-*/
 docker-compose.override.yml
 
 # ---- Logs & Coverage ----
+.verification-primary/
 logs/
 *.log
 npm-debug.log*

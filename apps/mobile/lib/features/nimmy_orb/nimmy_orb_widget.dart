@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -57,6 +58,8 @@ class _NimmyOrbWidgetState extends State<NimmyOrbWidget>
   late final AnimationController _breath;
   late final AnimationController _orbit;
   late final AnimationController _blink;
+  Timer? _blinkTimer;
+  bool _blinkAllowed = false;
 
   Offset _touchTarget = Offset.zero;
   Offset _smoothTouch = Offset.zero;
@@ -68,36 +71,85 @@ class _NimmyOrbWidgetState extends State<NimmyOrbWidget>
     _breath = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 2200),
-    )..repeat(reverse: true);
+    );
 
     _orbit = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 6500),
-    )..repeat();
+    );
 
     _blink = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 220),
-    );
+    )..addStatusListener(_onBlinkStatus);
+  }
 
-    _scheduleNextBlink();
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _updateAnimationPolicy();
+  }
+
+  @override
+  void didUpdateWidget(covariant NimmyOrbWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _updateAnimationPolicy();
+  }
+
+  void _updateAnimationPolicy() {
+    final settings = _maybeSettings(context)?.config ?? const NimmyCompanionConfig();
+    final motionAllowed = TickerMode.valuesOf(context).enabled &&
+        !MediaQuery.disableAnimationsOf(context) &&
+        !settings.batterySaverAnimation;
+    _blinkAllowed = motionAllowed && settings.blinkEnabled && widget.showEyes;
+
+    if (motionAllowed) {
+      if (!_orbit.isAnimating) _orbit.repeat();
+      if (settings.bounceEnabled && !_breath.isAnimating) {
+        _breath.repeat(reverse: true);
+      } else if (!settings.bounceEnabled) {
+        _breath.stop();
+      }
+    } else {
+      _orbit.stop();
+      _breath.stop();
+    }
+
+    if (_blinkAllowed) {
+      if (_blinkTimer == null && !_blink.isAnimating) _scheduleNextBlink();
+    } else {
+      _blinkTimer?.cancel();
+      _blinkTimer = null;
+      _blink.stop();
+      _blink.value = 0;
+    }
+  }
+
+  void _onBlinkStatus(AnimationStatus status) {
+    if (!_blinkAllowed) return;
+    if (status == AnimationStatus.completed) {
+      _blink.reverse();
+    } else if (status == AnimationStatus.dismissed) {
+      _scheduleNextBlink();
+    }
   }
 
   void _scheduleNextBlink() {
-    Future.delayed(
+    _blinkTimer?.cancel();
+    _blinkTimer = Timer(
       Duration(milliseconds: 2800 + math.Random().nextInt(2200)),
       () {
-        if (!mounted) return;
-        _blink.forward().then((_) {
-          if (!mounted) return;
-          _blink.reverse().then((_) => _scheduleNextBlink());
-        });
+        _blinkTimer = null;
+        if (!mounted || !_blinkAllowed) return;
+        _blink.forward(from: 0);
       },
     );
   }
 
   @override
   void dispose() {
+    _blinkAllowed = false;
+    _blinkTimer?.cancel();
     _breath.dispose();
     _orbit.dispose();
     _blink.dispose();

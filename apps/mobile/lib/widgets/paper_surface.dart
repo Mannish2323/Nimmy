@@ -24,7 +24,8 @@ class PaperSurface extends StatelessWidget {
             style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
           ),
         ),
-        child: ColoredBox(color: cream, child: child),
+        // Tiles paint their ink on this surface instead of behind an opaque box.
+        child: Material(color: cream, child: child),
       ),
     );
   }

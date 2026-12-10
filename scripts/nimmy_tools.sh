@@ -8,7 +8,7 @@
 #   perf                - Real-time CPU, RAM, and background process monitor
 #   adb-connect <ip:p>  - Connects to Android device over wireless ADB
 #   run-web             - Starts Web with Webpack (Android/Termux optimized)
-#   run-brain           - Starts Python AI Brain FastAPI server
+#   run-brain           - Starts AI Brain on loopback (NIMMY_BRAIN_HOST overrides)
 #   status              - Full ecosystem health & service status check
 # ==============================================================================
 
@@ -86,8 +86,9 @@ case "$1" in
         ;;
 
     run-brain)
-        echo -e "${PURPLE}🧠 Starting Python AI Brain on http://0.0.0.0:8000...${NC}"
-        python3 -m uvicorn services.ai-brain.app.main:app --host 0.0.0.0 --port 8000 --reload
+        BRAIN_BIND_HOST="${NIMMY_BRAIN_HOST:-127.0.0.1}"
+        echo -e "${PURPLE}🧠 Starting Python AI Brain on http://${BRAIN_BIND_HOST}:8000...${NC}"
+        python3 -m uvicorn services.ai-brain.app.main:app --host "$BRAIN_BIND_HOST" --port 8000 --reload
         ;;
 
     status)

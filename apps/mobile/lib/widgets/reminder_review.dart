@@ -30,7 +30,7 @@ class _ReminderReviewState extends State<ReminderReview> {
       firstDate: DateTime(when.year - 1),
       lastDate: DateTime(when.year + 100),
     );
-    if (date != null && mounted)
+    if (date != null && mounted) {
       setState(() {
         when = DateTime(
           date.year,
@@ -40,6 +40,7 @@ class _ReminderReviewState extends State<ReminderReview> {
           when.minute,
         );
       });
+    }
   }
 
   Future<void> editTime() async {
@@ -47,7 +48,7 @@ class _ReminderReviewState extends State<ReminderReview> {
       context: context,
       initialTime: TimeOfDay.fromDateTime(when),
     );
-    if (time != null && mounted)
+    if (time != null && mounted) {
       setState(() {
         when = DateTime(
           when.year,
@@ -57,6 +58,7 @@ class _ReminderReviewState extends State<ReminderReview> {
           time.minute,
         );
       });
+    }
   }
 
   @override

@@ -1,81 +1,121 @@
-# 🟣 Nimmy
+# Nimmy
 
-**Remember everything. Manage anything. Just ask Nimmy.**
+**A personal Android assistant for voice, memory, tasks, and controlled actions.**
 
-Nimmy is an Android-first, voice-first personal AI operating system. The first
-verified product slice is intentionally narrow and real:
+The primary application is `apps/mobile` (Flutter with Kotlin Android services).
+`services/ai-brain` supplies an optional FastAPI reasoning and tool layer. This
+repository also contains a web control center. Development prioritizes Android,
+its data, and real device behavior.
 
-```text
-voice or text
-  → intent + entity detection
-  → controlled tool proposal
-  → confirmation
-  → local/cloud persistence
-  → audit history
-  → truthful Nimmy response
-```
+## Start here
 
-The executable MVP tools are `create_reminder` and `save_memory`. Unsupported
-recording, messaging, calendar, task, and autonomous-agent behavior is labeled
-future work instead of being simulated.
+- [Feature checklist](docs/FEATURE_CHECKLIST.md): fixes, unfinished capabilities,
+  new modules, and explicit acceptance criteria.
+- [Development roadmap](docs/DEVELOPMENT_ROADMAP.md): implementation order,
+  dependencies, and runnable milestones.
+- [Research decisions](docs/RESEARCH_NOTES.md): primary sources and design decisions.
+- [Current status](docs/IMPLEMENTATION_STATUS.md) and
+  [verification evidence](docs/evidence/2026-12-10-foundation.md).
+- [Product contract](PRODUCT_SPEC.md) and [agent rules](AGENTS.md).
+
+## Current boundaries
+
+Source exists for local tasks/projects/goals/habits, reminders, memory, controlled
+tool proposals, audit history, device speech/TTS, foreground recording, an app
+launcher, and the interactive hydro bubble. The backend includes persistent
+SQLite memory, model adapters, retrieval, and automation/MCP discovery. Source
+presence does not prove that every workflow has passed Android device testing.
+
+Important limits on this development branch:
+
+- Cloud repository synchronization is deliberately paused. The previous merge
+  could overwrite offline edits. Startup and sign-in keep using local storage;
+  signing in does not migrate or upload the local repository.
+- Local data is currently device-scoped. Account-scoped encrypted storage and
+  safe migration remain required work. Sign-out does not erase local data.
+- Account switching also needs context isolation: existing conversation/local
+  context can be sent using the next account's API token. This is a release
+  blocker; the current build is not suitable for multiple owners sharing a device.
+- Configured AI/voice services still receive their requests. Pausing repository
+  sync does not disable network inference or best-effort backend tool execution.
+  A locally successful tool can still create server records; the mobile client
+  currently ignores mirroring failures rather than confirming reconciliation.
+- The custom `wakeword/nimmy.onnx` classifier is missing. Tap-to-talk remains the
+  fallback; always-available wake activation has not been verified.
+- Opening another app is an Android launch action. Actions inside other apps
+  require separately supported integrations.
+- Live models, Supabase RLS, release signing, and physical Android behavior
+  require their own evidence. No whole product phase is marked complete.
+- The default Gemini model needs migration. Review the
+  [model-lifecycle finding](docs/RESEARCH_NOTES.md#9-model-lifecycle) and validate
+  the provider adapter before enabling live Gemini.
 
 ## Repository
 
-```text
-apps/mobile/       Flutter + Dart Android-first app
-apps/web/          Next.js control-center placeholder
-services/ai-brain/ Optional FastAPI boundary for future AI routing
-database/          PostgreSQL/Supabase migrations
-PRODUCT_SPEC.md    Canonical product rules and MVP scope
-SYSTEM_ARCHITECTURE.md
-DATABASE_SCHEMA.md
-AI_TOOL_CONTRACTS.md
-PERMISSION_CONFIRMATION_MATRIX.md
-SCREEN_NAVIGATION_MAP.md
-PHASE_BACKLOG.md
-ACCEPTANCE_CRITERIA.md
-MVP_FUTURE_BOUNDARY.md
-```
+| Path | Purpose |
+| --- | --- |
+| `apps/mobile/` | Primary Flutter app and Kotlin bridge/services |
+| `services/ai-brain/` | FastAPI, model adapters, controlled tools, SQLite |
+| `services/voice-agent/` | Optional LiveKit voice-agent protocol |
+| `apps/web/` | Existing Next.js control center |
+| `database/migrations/` | Supabase schema/RLS; live verification pending |
+| `docs/` | Feature status, research, development plan, and test evidence |
 
-Rust, C++, and Go directories that exist in the repository are deferred
-experiments. They are not required by, or part of, the MVP runtime.
+Existing Go/Rust/C++ experiments are not required for this Android slice.
+No second native Android application is imported on this branch.
 
 ## Mobile development
 
-The project uses Flutter and Kotlin. A workspace-local Flutter SDK may be used
-on machines where Flutter is not on `PATH`:
+Use the Flutter and Android versions pinned in
+[the primary Android workflow](.github/workflows/android-primary.yml).
+From `apps/mobile`:
 
-```powershell
-cd apps/mobile
-..\..\flutter\bin\flutter.bat pub get
-..\..\flutter\bin\flutter.bat analyze
-..\..\flutter\bin\flutter.bat test
+```bash
+flutter pub get --enforce-lockfile
+flutter analyze
+flutter test
+flutter build apk --debug
 ```
 
-For a configured Supabase session, pass runtime values through secure build
-configuration rather than committing them:
+Build configuration uses `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
+`NIMMY_AI_BASE_URL`, `NIMMY_TIMEZONE`, and `NIMMY_VOICE_TRANSPORT`.
+Service-role keys and model-provider keys belong only on a secured backend.
+The Supabase anon key is a public client identifier, not a service-role secret.
+For an Indian device, configure `NIMMY_TIMEZONE=Asia/Kolkata` explicitly when
+checking date/time parsing.
 
-```text
-SUPABASE_URL
-SUPABASE_ANON_KEY
-NIMMY_AI_BASE_URL
-NIMMY_TIMEZONE
+Flutter reads these values through `--dart-define`, not the backend `.env` or
+ordinary exported shell variables. For local development with the optional AI
+client disabled:
+
+```bash
+flutter run --dart-define=NIMMY_TIMEZONE=Asia/Kolkata --dart-define=NIMMY_AI_BASE_URL=
 ```
 
-Without a cloud session Nimmy runs in local-only mode. This is an intentional,
-supported mode, not a fake cloud success.
+Set `NIMMY_AI_BASE_URL` to your authenticated endpoint when enabling the backend.
+If omitted, the source defaults to the Android-emulator host `http://10.0.2.2:8000`.
 
-## Verification rule
+## Backend development
 
-The analyzer and automated tests cover the parser, confirmation gate,
-idempotent tools, audit events, memory flow, and command-center smoke path.
-Android notification and speech behavior still require a physical-device pass.
+From `services/ai-brain`, use a Python virtual environment:
 
-> Do not mark a checklist item ✅ merely because the UI exists. Mark it ✅ only
-> after the actual workflow has been implemented, tested, and verified.
+```bash
+python -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt pytest
+.venv/bin/python -m pytest -q
+.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
 
-## Product boundary
+Bearer authentication is required by default. `NIMMY_ALLOW_LOCAL_BRAIN=true`
+explicitly enables unauthenticated development mode; a device ID in that mode
+is a namespace, not an identity credential. Use a trusted local connection and
+configure real authentication before exposing the API. See
+[.env.example](.env.example) and
+[backend migration notes](docs/evidence/2026-12-10-backend-hardening.md).
 
-Read [PRODUCT_SPEC.md](PRODUCT_SPEC.md) first. The remaining architecture and
-acceptance documents state exactly what is implemented, what is verification
-pending, and what is future.
+## Verification
+
+Current raw test/build output belongs in `docs/evidence/`. Historical pass counts
+are not proof for a new revision. CI configuration is not a completed CI run, an
+APK build is not a device test, and sign-in is not proof of synchronization.
+Use the [QA checklist](docs/QA_CHECKLIST.md) before changing a feature status.

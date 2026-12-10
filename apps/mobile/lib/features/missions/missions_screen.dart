@@ -17,10 +17,11 @@ class _MissionsScreenState extends State<MissionsScreen> {
   @override
   void initState() {
     super.initState();
-    if (widget.draft != null)
+    if (widget.draft != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) editName(initial: widget.draft!);
       });
+    }
   }
 
   Future<void> save(Future<void> Function() action) async {
@@ -29,12 +30,13 @@ class _MissionsScreenState extends State<MissionsScreen> {
     try {
       await action();
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Could not save your change. Please try again.'),
           ),
         );
+      }
     } finally {
       if (mounted) setState(() => busy = false);
     }
