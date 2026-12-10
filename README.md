@@ -1,5 +1,7 @@
 # Nimmy
 
+**[Download Android APK — NIMMY 1.1.0 preview](https://github.com/Mannish2323/Nimmy/releases/download/v1.1.0-preview.1/NIMMY-1.1.0-Android-debug.apk)** · [Install / find the APK](DOWNLOAD_APK.md)
+
 **A personal Android assistant for voice, memory and actions you approve.**
 
 Nimmy brings spoken commands, daily planning and personal context into a focused
