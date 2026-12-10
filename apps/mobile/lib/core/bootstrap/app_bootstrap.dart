@@ -103,11 +103,11 @@ class AppBootstrap {
         repository: repository,
         intentParser: NimmyIntentParser(timezone: timezone),
         toolRegistry: registry,
-        apiClient: config.aiBaseUrl.trim().isEmpty
-            ? null
-            : NimmyApiClient(baseUrl: config.aiBaseUrl.trim()),
+        apiClient: config.hasSecureAiEndpoint && config.hasSupabaseConfiguration
+            ? NimmyApiClient(baseUrl: config.aiBaseUrl.trim(), useStreaming: true)
+            : null,
         accessTokenProvider: () =>
-            auth.currentUser.id == owner ? auth.accessToken : null,
+            auth.isAuthenticated && auth.currentUser.id == owner ? auth.accessToken : null,
         deviceId: deviceId,
         timezone: timezone,
         cloudConfigured: false,

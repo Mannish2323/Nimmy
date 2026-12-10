@@ -36,12 +36,15 @@ class Settings(BaseModel):
     # AI Model Provider (auto | ollama | openai_compat | gemini | local_nlu)
     NIMMY_LLM_PROVIDER: str = os.getenv("NIMMY_LLM_PROVIDER", "auto").strip().lower()
     GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
-    GEMINI_MODEL: str = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    # Require an explicitly selected supported model; never silently route retired aliases.
+    GEMINI_MODEL: str = os.getenv("GEMINI_MODEL", "").strip()
     OLLAMA_HOST: str = os.getenv("OLLAMA_HOST", "").strip()
     OLLAMA_MODEL: str = os.getenv("OLLAMA_MODEL", "qwen3:8b").strip()
     OPENAI_COMPAT_HOST: str = os.getenv("OPENAI_COMPAT_HOST", "").strip()
     OPENAI_COMPAT_MODEL: str = os.getenv("OPENAI_COMPAT_MODEL", "local-model").strip()
     OPENAI_COMPAT_API_KEY: str = os.getenv("OPENAI_COMPAT_API_KEY", "").strip()
+    OPENAI_COMPAT_TOKEN_FIELD: str = os.getenv("OPENAI_COMPAT_TOKEN_FIELD", "max_tokens").strip()
+    NIMMY_STREAM_FALLBACK: bool = os.getenv("NIMMY_STREAM_FALLBACK", "false").lower() == "true"
 
     # Supabase / Vector DB
     SUPABASE_URL: str = os.getenv("SUPABASE_URL", "")
