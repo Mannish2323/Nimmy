@@ -1,0 +1,22 @@
+{
+  "model_sha256": "4777761dc060f1dc6183bd6c341029d53dc62444c906f9eb95aa4deac1033a82",
+  "threshold": 0.5,
+  "comparison": "score > threshold",
+  "phrase_recall": {
+    "Nimmy": {
+      "detected": 265,
+      "total": 300,
+      "recall": 0.8833333333333333
+    },
+    "Hey Nimmy": {
+      "detected": 290,
+      "total": 300,
+      "recall": 0.9666666666666667
+    }
+  },
+  "final_test_outcomes_examined": false,
+  "near_miss_false_clips": 11,
+  "near_miss_clips": 1200,
+  "general_negative_false_windows": 0,
+  "general_negative_windows": 8000
+}

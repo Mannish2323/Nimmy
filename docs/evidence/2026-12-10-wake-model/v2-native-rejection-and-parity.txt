@@ -1,0 +1,22 @@
+default_acceptance EXIT 1
+Exception in thread "main" java.lang.IllegalArgumentException: Wake model has not passed its experimental integration quality gate
+	at ai.nimmy.nimmy.wake.WakeModelManifest.require(WakeModelManifest.java:106)
+	at ai.nimmy.nimmy.wake.WakeModelManifest.requireActivationApproved(WakeModelManifest.java:75)
+	at WakeRuntimeHostTest.main(WakeRuntimeHostTest.java:43)
+Traceback (most recent call last):
+  File "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/android/tools/verify_wake_runtime.py", line 62, in <module>
+    main()
+  File "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/android/tools/verify_wake_runtime.py", line 58, in main
+    subprocess.run(command, check=True, env=environment)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-cp', '/tmp/nimmy-wake-classes-sufsznt7:/workspace/scratch/b6f25eda1b28/wake-native-tools/onnxruntime-1.21.0.jar:/workspace/scratch/b6f25eda1b28/wake-native-tools/json-20240303.jar', 'WakeRuntimeHostTest', '/workspace/scratch/b6f25eda1b28/.nimmy-wake-training/staging/assets']' returned non-zero exit status 1.
+
+offline_inspection EXIT 0
+OFFLINE NUMERICAL INSPECTION ONLY; activationApproved=false; NOT an acceptance result.
+Model=nimmy-experimental-20261210-v2 threshold=0.5
+PARITY stream=deterministic_tones frames=40 maxScoreError=8.940696716308594E-8 maxEmbeddingError=0.0
+PARITY stream=deterministic_tones frames=40 maxScoreError=8.940696716308594E-8 maxEmbeddingError=0.0
+PARITY stream=heldout_nimmy_speech frames=57 maxScoreError=1.1920928955078125E-7 maxEmbeddingError=0.0
+PARITY stream=heldout_nimmy_speech frames=57 maxScoreError=1.1920928955078125E-7 maxEmbeddingError=0.0
+OFFLINE NUMERICAL CHECKS: 46 completed. NOT APPROVED FOR LIVE ACTIVATION.

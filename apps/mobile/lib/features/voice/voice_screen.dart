@@ -17,6 +17,7 @@ import '../../services/voice/voice_gateway_factory.dart';
 import '../../services/voice/voice_service.dart';
 import '../../services/voice/livekit_voice_service.dart';
 import '../../services/voice/wake_word_service.dart';
+import '../../services/voice/wake_activation_coordinator.dart';
 import '../../services/voice/speech_level_normalizer.dart';
 import '../../services/voice/voice_approval_session.dart';
 import '../../services/voice/wake_phrase_parser.dart';
@@ -56,7 +57,8 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
   bool _initializing = false;
   bool _ownsGateway = false;
   WakeWordService? _wakeWordService;
-  StreamSubscription? _wakeSubscription;
+  WakeActivationCoordinator? _wakeCoordinator;
+  bool _wakeActivationScheduled = false;
   bool _typing = false;
   double? _level;
 
@@ -126,16 +128,60 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
   }
 
   void _bindWakeWord() {
-    if (_wakeWordService == null) {
-      _wakeWordService = context.read<WakeWordService>();
-      _wakeSubscription = _wakeWordService!.detections.listen(_onWakeDetected);
-      unawaited(_wakeWordService!.initialize());
+    _wakeWordService ??= context.read<WakeWordService>();
+    WakeActivationCoordinator? coordinator;
+    try {
+      coordinator = context.read<WakeActivationCoordinator>();
+    } on ProviderNotFoundException {
+      // Isolated/manual Voice surfaces have no automatic wake activation.
     }
+    if (!identical(coordinator, _wakeCoordinator)) {
+      _wakeCoordinator?.removeListener(_scheduleWakeActivation);
+      _wakeCoordinator = coordinator;
+      _wakeCoordinator?.addListener(_scheduleWakeActivation);
+    }
+    _scheduleWakeActivation();
+  }
+
+  void _scheduleWakeActivation() {
+    if (!mounted ||
+        _wakeActivationScheduled ||
+        _wakeCoordinator?.pending == null ||
+        _voiceService == null) {
+      return;
+    }
+    _wakeActivationScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _wakeActivationScheduled = false;
+      if (!mounted) return;
+      final coordinator = _wakeCoordinator;
+      final token = coordinator?.consumeActivation(
+        canCapture:
+            !widget.cloudVoice &&
+            _voiceService is! LiveKitVoiceService &&
+            !_initializing &&
+            !_isListening &&
+            !_isStarting &&
+            !_isSpeaking &&
+            !_isStoppingCapture &&
+            _controller?.isBusy == false &&
+            _controller?.sessionActive == true,
+        surfaceIsCurrent: ModalRoute.of(context)?.isCurrent == true,
+      );
+      if (token == null || coordinator == null) return;
+      unawaited(
+        _captureCommand(
+          wakeActivation: token,
+        ).whenComplete(() => coordinator.completeActivation(token)),
+      );
+    });
+    // A reduced-motion/idle Voice page may have no ticker scheduling a frame.
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused) {
+    if (state != AppLifecycleState.resumed) {
       unawaited(_cancelCapture(resumeWake: false));
       unawaited(_cancelPlayback(resumeWake: false));
     }
@@ -159,20 +205,15 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
         await _cancelPlayback(update: false, resumeWake: false);
         if (_ownsGateway) await _voiceService?.shutdown();
         // Shared gateways belong to bootstrap; do not close a newer surface's session.
+        // A dismissed Voice surface must not leave the app-wide wake engine
+        // paused. The service still checks owner/foreground, consent and leases.
+        await _wakeWordService?.recoverIgnoredDetection();
       }),
     );
-    _wakeSubscription?.cancel();
+    _wakeCoordinator?.removeListener(_scheduleWakeActivation);
     _textController.dispose();
     _focusNode.dispose();
     super.dispose();
-  }
-
-  Future<void> _onWakeDetected(_) async {
-    if (!mounted || _isListening || _isStarting || _isSpeaking) return;
-    if (_controller?.isBusy != false || _wakeWordService?.optedIn != true) {
-      return;
-    }
-    await _captureCommand();
   }
 
   Future<bool> _cancelCapture({
@@ -267,7 +308,7 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
     return true;
   }
 
-  Future<void> _captureCommand() async {
+  Future<void> _captureCommand({WakeActivationToken? wakeActivation}) async {
     final voice = _voiceService;
     final controller = _controller;
     final wake = _wakeWordService;
@@ -279,6 +320,10 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
         _isStarting ||
         _isStoppingCapture ||
         _isListening) {
+      return;
+    }
+    if (wakeActivation != null &&
+        _wakeCoordinator?.isActivationCurrent(wakeActivation) != true) {
       return;
     }
     final capture = ++_captureGeneration;
@@ -302,8 +347,13 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
       unawaited(_cancelCapture(resumeWake: false));
     });
     final acquired = await wake.acquireAudio(audioOwner);
-    if (!_captureCurrent(capture, owner, interaction)) {
+    if (!_captureCurrent(capture, owner, interaction) ||
+        (wakeActivation != null &&
+            _wakeCoordinator?.isActivationCurrent(wakeActivation) != true)) {
       await wake.releaseAudio(audioOwner, resumeWake: false);
+      if (mounted && capture == _captureGeneration) {
+        setState(() => _isStarting = false);
+      }
       return;
     }
     if (!acquired) {
@@ -322,8 +372,14 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
       language: config.language.name,
       volume: config.voiceVolume,
     );
-    final pending = Future<VoiceCaptureStartResult>.microtask(
-      () => voice.startCommandCapture(
+    final pending = Future<VoiceCaptureStartResult>.microtask(() {
+      if (!_captureCurrent(capture, owner, interaction) ||
+          (wakeActivation != null &&
+              _wakeCoordinator?.isActivationCurrent(wakeActivation) != true)) {
+        return const VoiceCaptureStartResult(VoiceCaptureStartStatus.failed);
+      }
+      return voice.startCommandCapture(
+        onDevice: wakeActivation != null,
         onTranscript: (text, isFinal) {
           if (!_captureCurrent(capture, owner, interaction)) return;
           setState(() {
@@ -355,8 +411,8 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
           final level = _levels.add(sample);
           if (level != null) setState(() => _level = level);
         },
-      ),
-    );
+      );
+    });
     _pendingStart = pending;
     final VoiceCaptureStartResult result;
     try {
@@ -373,6 +429,11 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
       return;
     }
     if (identical(_pendingStart, pending)) _pendingStart = null;
+    if (wakeActivation != null &&
+        _wakeCoordinator?.isActivationCurrent(wakeActivation) != true) {
+      await _cancelCapture(resumeWake: false);
+      return;
+    }
     if (!_captureCurrent(capture, owner, interaction)) return;
     _captureDeadline?.cancel();
     setState(() {

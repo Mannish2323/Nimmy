@@ -1,0 +1,39 @@
+{
+  "checks": [
+    "All source audio and packed feature/index hashes match",
+    "Every recording has complete, disjoint feature offsets and the declared source/tail windows",
+    "Float32 shape and finite-value checks pass",
+    "All real-audio hours retained; inserted context excluded from source exposure",
+    "Four boundary recordings match direct frozen-frontend streaming at every frame"
+  ],
+  "classifier_used": false,
+  "embedding_sha256": "5a58e5650c6108af41a5ebc3b40a6e07f262543e03c51cf18bca7a54044f8b8d",
+  "recordings": 3739,
+  "status": "PASS",
+  "streaming_parity": [
+    {
+      "id": "4-102844-A-49",
+      "maximum_absolute_error": 0.0,
+      "source": "esc50_folds_4_5",
+      "streaming_frames": 69
+    },
+    {
+      "id": "5-9032-A-0",
+      "maximum_absolute_error": 0.0,
+      "source": "esc50_folds_4_5",
+      "streaming_frames": 69
+    },
+    {
+      "id": "1688-142285-0000",
+      "maximum_absolute_error": 0.0,
+      "source": "librispeech_test_other",
+      "streaming_frames": 194
+    },
+    {
+      "id": "8461-281231-0038",
+      "maximum_absolute_error": 0.0,
+      "source": "librispeech_test_other",
+      "streaming_frames": 134
+    }
+  ]
+}

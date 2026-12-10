@@ -11,7 +11,10 @@ import android.provider.Settings
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 
-object OwnerAccessRuntime { @Volatile var unlocked = false }
+object OwnerAccessRuntime {
+    @Volatile var unlocked = false
+        set(value) { field = value; WakeWordRuntime.setOwnerUnlocked(value) }
+}
 
 class OwnerAccess(private val activity: Activity, private val onLocked: () -> Unit = {}) : MethodChannel.MethodCallHandler {
     private data class Attempt(val generation: Long, val reply: MethodChannel.Result, var requestCode: Int? = null)

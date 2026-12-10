@@ -1,0 +1,105 @@
+{
+  "scope": "Production Java and all native Kotlin source typechecking; not an Android Gradle build or device execution. Generated resource ID only is stubbed. Actual CPU ONNX model fixture parity is a separate full-suite command.",
+  "environment": {
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17\nOpenJDK Runtime Environment (build 21.0.13.1+2-1-deb13u1-Debian)\nOpenJDK 64-Bit Server VM (build 21.0.13.1+2-1-deb13u1-Debian, mixed mode, sharing)\n",
+    "telemetry": "ORT_DISABLE_TELEMETRY=1 before JVM; production setTelemetry(false) before sessions"
+  },
+  "results": [
+    {
+      "argv": [
+        "java",
+        "-jar",
+        "/workspace/scratch/b6f25eda1b28/wake-native-tools/ecj-3.41.0.jar",
+        "-17",
+        "-nowarn",
+        "-cp",
+        "/workspace/scratch/b6f25eda1b28/wake-native-tools/onnxruntime-1.21.0.jar:/workspace/scratch/b6f25eda1b28/wake-native-tools/kotlin/android-api.jar",
+        "-d",
+        "/workspace/scratch/b6f25eda1b28/wake-native-tools/classes",
+        "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/android/app/src/main/java/ai/nimmy/nimmy/wake/WakeCaptureGate.java",
+        "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/android/app/src/main/java/ai/nimmy/nimmy/wake/WakeModelManifest.java",
+        "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/android/app/src/main/java/ai/nimmy/nimmy/wake/WakeOnnxPipeline.java"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "java",
+        "-cp",
+        "/workspace/scratch/b6f25eda1b28/wake-native-tools/kotlin/*",
+        "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler",
+        "-no-stdlib",
+        "-no-reflect",
+        "-jvm-target",
+        "17",
+        "-classpath",
+        "/workspace/scratch/b6f25eda1b28/wake-native-tools/classes:/workspace/scratch/b6f25eda1b28/wake-native-tools/onnxruntime-1.21.0.jar:/workspace/scratch/b6f25eda1b28/wake-native-tools/kotlin/android-api.jar:/workspace/scratch/b6f25eda1b28/wake-native-tools/kotlin/core.jar:/workspace/scratch/b6f25eda1b28/wake-native-tools/kotlin/flutter-embedding.jar:/workspace/scratch/b6f25eda1b28/wake-native-tools/kotlin/coroutines.jar:/workspace/scratch/b6f25eda1b28/wake-native-tools/kotlin/annotations.jar:/workspace/scratch/b6f25eda1b28/wake-native-tools/kotlin/kotlin-stdlib.jar:/workspace/scratch/b6f25eda1b28/wake-native-tools/kotlin/lifecycle-common.jar",
+        "-d",
+        "/workspace/scratch/b6f25eda1b28/wake-native-tools/kotlin-classes",
+        "/workspace/scratch/b6f25eda1b28/wake-native-tools/kotlin/ResourceIds.kt",
+        "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/AudioRecordingDaemon.kt",
+        "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/MainActivity.kt",
+        "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/NimmyAlarmReceiver.kt",
+        "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/NimmyBridgeChannel.kt",
+        "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/NimmyFloatingBubbleService.kt",
+        "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/NimmyForegroundService.kt",
+        "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/NimmyWakeWordEngine.kt",
+        "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/OwnerAccess.kt",
+        "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/PersonalTools.kt",
+        "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/WakeWordRuntime.kt"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python3",
+        "apps/mobile/android/tools/verify_wake_runtime.py",
+        "--cache",
+        "/workspace/scratch/b6f25eda1b28/wake-native-tools",
+        "--gates-only"
+      ],
+      "exitCode": 0,
+      "stdout": "PASS 16 authority/PCM checks; model parity NOT RUN (no assets argument).\n",
+      "stderr": ""
+    }
+  ],
+  "sourceSha256": {
+    "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/android/app/src/main/java/ai/nimmy/nimmy/wake/WakeCaptureGate.java": "120868e1db85b50cc68dfff7c20bd944e01ef39c95443af924a51ec28275c144",
+    "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/android/app/src/main/java/ai/nimmy/nimmy/wake/WakeModelManifest.java": "38f9ddd7c1d59b9daf40054c99a7586a9ee2327b889f204a0562cbfe89b162ef",
+    "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/android/app/src/main/java/ai/nimmy/nimmy/wake/WakeOnnxPipeline.java": "5735693b50c09e0cadc3520867c0fbe0de14dc09e968d173dca3178f01e6480f",
+    "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/AudioRecordingDaemon.kt": "70ae7bf957b7d8d2b9da8f6ce48255631d8fcd0337ffae67e41a11c7b275615c",
+    "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/MainActivity.kt": "67f5fd885aa13f2eee55ea8c7eceffb2cc7fa50faab539bec13edf43111b7e7b",
+    "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/NimmyAlarmReceiver.kt": "b26a47267e3553d1b445f4669e80ae6f04f06bae7be1447b479e582d17ea84ab",
+    "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/NimmyBridgeChannel.kt": "ba27964e017ddbe5bd682ea5d39196e4d8630b62a55495cf01b7e4f05fce4ead",
+    "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/NimmyFloatingBubbleService.kt": "b766abd725114ad8829245850d1286068f2b5e3299702a88e3ce4047acabfb5f",
+    "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/NimmyForegroundService.kt": "11d83d833e161600e2d4cd1d2b5fe87472f08d47228ad1720d9f6e41bc53126d",
+    "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/NimmyWakeWordEngine.kt": "c629786d8cb9369fd6189d34e1b621a08ad8ae6a81ac8a8d917374b66b794a30",
+    "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/OwnerAccess.kt": "b8a54da6eea3c39b831a33f3191768648cd72d870666d62f7c4cefc2f76c93d9",
+    "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/PersonalTools.kt": "c3d0ce6e55cfd7bdc9a931c48a6882078e1c74e50ce61a008b4a2587cb18f817",
+    "/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/WakeWordRuntime.kt": "f92fd9a64c0f009b5bd98acac24a5b3600d61e817a3dfdb7c431a2d6f50a4097",
+    "/workspace/scratch/b6f25eda1b28/wake-native-tools/kotlin/ResourceIds.kt": "bb307d856c51dacc2fd1a86403d84c92a05e2fe087bfedc2695450817a233b2f"
+  },
+  "dependencySha256": {
+    "/workspace/scratch/b6f25eda1b28/wake-native-tools/ecj-3.41.0.jar": "47bda183cd94a8bdb704f5b35690224f75b7d2fb563c8b8f9bbcfab987c3029b",
+    "/workspace/scratch/b6f25eda1b28/wake-native-tools/onnxruntime-1.21.0.jar": "5b57b8c6303303f8d8cbed7f787f31611718b746ab2fa45c888c9df153f1b3c2",
+    "/workspace/scratch/b6f25eda1b28/wake-native-tools/json-20240303.jar": "3cf6cd6892e32e2b4c1c39e0f52f5248a2f5b37646fdfbb79a66b46b618414ed",
+    "/workspace/scratch/b6f25eda1b28/wake-native-tools/kotlin/kotlin-script-runtime.jar": "ae4397fbb3aa2a1ada09290e753bba99a4114548977c3115526b9958f4cb1a04",
+    "/workspace/scratch/b6f25eda1b28/wake-native-tools/kotlin/lifecycle-common.jar": "533ded8ee0645a18f6653da53fe1ec5a15430e7f36a737d45e410531f30f3318",
+    "/workspace/scratch/b6f25eda1b28/wake-native-tools/kotlin/kotlin-compiler.jar": "c54a00718c8c0e3ee858bf42771c7f401c5e3c1738861e18e9536371042fa1b3",
+    "/workspace/scratch/b6f25eda1b28/wake-native-tools/kotlin/android-all.jar": "6be2218c6a53fe3c57bc22ebdc723edcb7270a8a6f187545708aa5c0ed813977",
+    "/workspace/scratch/b6f25eda1b28/wake-native-tools/kotlin/annotations.jar": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478",
+    "/workspace/scratch/b6f25eda1b28/wake-native-tools/kotlin/trove.jar": "c5fd725bffab51846bf3c77db1383c60aaaebfe1b7fe2f00d23fe1b7df0a439d",
+    "/workspace/scratch/b6f25eda1b28/wake-native-tools/kotlin/kotlin-stdlib.jar": "1bcc74e8ce84e2c25eaafde10f1248349cce3062b6e36978cbeec610db1e930a",
+    "/workspace/scratch/b6f25eda1b28/wake-native-tools/kotlin/android-api.jar": "7628f56d6c6b17fb861dc826378301bfd9c68417ee4af8f9b534fa37e3f31056",
+    "/workspace/scratch/b6f25eda1b28/wake-native-tools/kotlin/flutter-embedding.jar": "7e32ce0eeede5a5ac49cdde3d0b98f4743d13586da5c79d4cd519fbd7bb20dac",
+    "/workspace/scratch/b6f25eda1b28/wake-native-tools/kotlin/core.jar": "f03039a7d2ef503c930af60136635a5aa5a9986b40f53b207186194495be76cb",
+    "/workspace/scratch/b6f25eda1b28/wake-native-tools/kotlin/kotlin-reflect.jar": "3277ac102ae17aad10a55abec75ff5696c8d109790396434b496e75087854203",
+    "/workspace/scratch/b6f25eda1b28/wake-native-tools/kotlin/coroutines.jar": "ad89c2892235e670f222d819cb3d81188143cb19a05b59df9889ae4269f5c70a",
+    "/workspace/scratch/b6f25eda1b28/wake-native-tools/kotlin/kotlin-daemon.jar": "d9e83df1d847a201ba3c016a786ced091be9503997d09f6a9cf1796ee489f374",
+    "/workspace/scratch/b6f25eda1b28/wake-native-tools/kotlin/core.aar": "2c27de199535675005553066597a4b20fa1eea7c228ab4ef6b32b5fe39ca1f59"
+  }
+}

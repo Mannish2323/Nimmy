@@ -1,0 +1,54 @@
+{
+  "clips": 10400,
+  "positive": 2400,
+  "negative": 8000,
+  "speakers": 400,
+  "training_only": true,
+  "shards": [
+    {
+      "shard": 4,
+      "clips": 1733,
+      "seconds": 161.74053980100052,
+      "embeddings_sha256": "8bc032c1886f159a8d9f929ace0c15edbedff3f8fcb2540a7830c888330520c0",
+      "records_sha256": "63ac9b379fe04538274ffef569bbcb8dee723a7571dec598ceba2ba8ac3b597f"
+    },
+    {
+      "shard": 2,
+      "clips": 1733,
+      "seconds": 162.4140172110001,
+      "embeddings_sha256": "9e917e51cea39c83e1162b314e6d398358327b91b07b7e81af29ead6ddcb2a80",
+      "records_sha256": "7c6e290c3a5c02fc3c87269b6cba87abe92ef99f17550846e395c5aea944df2c"
+    },
+    {
+      "shard": 0,
+      "clips": 1734,
+      "seconds": 163.52218413899936,
+      "embeddings_sha256": "a5bcf4d7f3ab3c8e619cd93abb850a7fb0cb48f42d9ce11d5dde18af009bba50",
+      "records_sha256": "9dd43ab45372ea6a9dfea986b3252b9dd1d5bd8a86b11acd8ecacf739ed2c477"
+    },
+    {
+      "shard": 5,
+      "clips": 1733,
+      "seconds": 172.71998707800049,
+      "embeddings_sha256": "73c887d49c06a442efdacfcb5fd82467c50452689634cef2fcbcca664d95ce75",
+      "records_sha256": "1c1f4e9eec31c5ff9157b678adbcdbe16d4db006d04def0b45973045cb849e61"
+    },
+    {
+      "shard": 3,
+      "clips": 1733,
+      "seconds": 173.92001536600037,
+      "embeddings_sha256": "5dfeb4dacba623a8ae41440b860c386000b3d52b312102c9dd81f603e49e7537",
+      "records_sha256": "3be7cb46d47a45c45bcfe78efc390bdadae06c170fe6892d78277d05439e9580"
+    },
+    {
+      "shard": 1,
+      "clips": 1734,
+      "seconds": 174.2837800239995,
+      "embeddings_sha256": "c2bdb489c032b72fa45e710fefb12376bc7c90466abfb6505bb4398790c6417f",
+      "records_sha256": "3a31f5838157843d7c3bddf19d2e67af7dfb92696b899c35e9ec346a37e9ae31"
+    }
+  ],
+  "embeddings_sha256": "e002f07142f9825db75c0ce622b95c622b04fc1be207e1aa8be09ee5c4f7058e",
+  "records_sha256": "95b6999c2c4e9d8446031185faaca09742d4a0aa723a49af032371288cd45960",
+  "elapsed_seconds": 175.25147633600045
+}

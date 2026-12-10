@@ -9,7 +9,13 @@ class MainActivity : FlutterActivity() {
     private val personalTools by lazy { PersonalTools(this) }
     private var nimmyBridge: NimmyBridgeChannel? = null
     private val ownerAccess by lazy { OwnerAccess(this) { nimmyBridge?.stopPrivateAudio(); personalTools.stopAudio() } }
+    override fun onResume() {
+        super.onResume()
+        WakeWordRuntime.setForeground(true)
+    }
     override fun onPause() {
+        WakeWordRuntime.setForeground(false)
+        nimmyBridge?.stopWakeForOwnerBoundary("app_backgrounded")
         personalTools.stopAudio()
         if (!ownerAccess.authenticating) ownerAccess.lock()
         super.onPause()

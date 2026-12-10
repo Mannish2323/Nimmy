@@ -12,6 +12,9 @@
 See [FEATURE_CHECKLIST.md](FEATURE_CHECKLIST.md) for F01–F42, acceptance criteria,
 new modules and dependencies. See [current evidence](evidence/2026-12-10-foundation.md)
 for exact commands, mocks, results and unverified device/deployment boundaries.
+Current wake work is detailed in [WAKE_WORD_MODEL.md](WAKE_WORD_MODEL.md) and
+[the wake evidence](evidence/2026-12-10-wake-model/README.md). Experimental v3
+passed fresh held-out software gates; owner/device acceptance remains open.
 
 | Feature | Screen | Frontend | Backend | Database | API | Permission | Confirmation | Offline | Sync | Audit | Tests | Real Device | Evidence | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -22,6 +25,8 @@ for exact commands, mocks, results and unverified device/deployment boundaries.
 | F07–F09 Local data protection | Bootstrap/Auth/Settings | Changed | Adapter blocked | Local retained | Cloud goals/habits unsupported | — | — | Local available | Paused | Local existing | New data preservation cases | Pending | `evidence/2026-12-10-sync-safeguards.md` | IN_PROGRESS |
 | F10–F14 Owner/action integrity | Auth/Confirmation | Missing/partial | Partial | Migration/atomicity needed | Bound approvals needed | Owner auth | Required | Protection pending | Paused | Atomicity pending | Negative/live gates pending | Pending | Feature checklist and roadmap | IN_PROGRESS |
 | F15–F25 Voice/capture/recovery | Voice/Reminders/Tools | Existing/partial | Partial | Existing/partial | Audio processing incomplete | Mic/notification/alarm | Reviewed saves | Partial | Paused | Partial | Device/processing gates pending | Pending | Feature checklist and roadmap | IN_PROGRESS |
+| F15 Experimental Nimmy/Hey Nimmy model | Settings/Voice | Model capability/error state | Cached Java ORT on Android | Owner opt-in preference | Native manifest/preflight | Mic + notification; foreground unlocked owner | Wake never grants approval | Wake inference local; STT provider may use network | — | Status only | Fresh v3 held-out gate and 47 native host checks passed; APK/device separate | Pending | [Model](WAKE_WORD_MODEL.md), [evidence](evidence/2026-12-10-wake-model/README.md) | IN_PROGRESS |
+| F16 App-wide wake activation and audio handoff | All routes → Voice | Single coordinator + one activation token | Native generation fence and release ACK | Restored consent does not start a run | Fresh event ID/time/session validation | Foreground, unlocked, idle, explicit run | Existing action review retained | Device voice only for automatic wake; no LiveKit auto-start | — | Status/errors | Included in 281 passing Flutter tests; analyzer clean | Pending | `wake_activation_coordinator.dart`, `wake_word_service.dart`, [evidence](evidence/2026-12-10-wake-model/README.md) | IN_PROGRESS |
 | F26–F28 Safe sync/migrations | Storage/Tasks | Missing/partial | Missing/partial | Revisions/outbox needed | CRUD needed | Owner auth | Conflict review | Local available | Paused | Needed | Recovery/conflict gates pending | Pending | Feature checklist and roadmap | IN_PROGRESS |
 | F29–F33 Grounded intelligence | Chat/Library | Missing/partial | Missing/partial | Provenance needed | Search/files/streaming needed | Upload consent | Reviewed saves | Partial | Paused | Partial | Held-out evaluation pending | Pending | Feature checklist and roadmap | IN_PROGRESS |
 | F34–F38 Automation/workflow | Tools/Timeline | Missing/partial | Discovery/manual scheduling | Existing/partial | Executor needed | Per-tool | Bound approval needed | Partial | Paused | Receipts needed | End-to-end gates pending | Pending | Feature checklist and roadmap | IN_PROGRESS |
@@ -117,7 +122,12 @@ for exact commands, mocks, results and unverified device/deployment boundaries.
 | Bubble Studio + 10-Category Companion Settings | `/studio` (Web) + `/bubble-studio`, `/settings` (Mobile) | ✅ | — | Local Hive / localStorage | Native overlay bridge | SYSTEM_ALERT_WINDOW (optional) | — | ✅ | — | — | ✅ (`hydroStudioConfig.test.ts`, `companion_studio_settings_test.dart`) | Pending | `bubble_studio_screen.dart`, `settings_screen.dart`, `studio/page.tsx`, `companion_settings_controller.dart` | IN_PROGRESS |
 | Intent parser | Voice | ✅ | — | — | — | — | — | ✅ | — | — | ✅ (5) | — | intent_parser.dart | IN_PROGRESS |
 
-## Phase 6 — Hands-free Voice
+## Phase 6 — Hands-free Voice (historical component record)
+
+The rows below preserve the earlier transport checks. The current F15/F16 rows
+above supersede their old runner/model state. The device speech provider may use
+the internet; an old offline checkmark does not certify offline STT. Wake v3 is
+restricted to an explicitly started, foreground, owner-unlocked session.
 
 | Feature | Screen | Frontend | Backend | Database | API | Permission | Confirmation | Offline | Sync | Audit | Tests | Real Device | Evidence | Status |
 |---------|--------|----------|---------|----------|-----|------------|--------------|---------|------|-------|-------|-------------|----------|--------|

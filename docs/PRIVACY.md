@@ -2,7 +2,8 @@
 
 Updated 10 December 2026. This describes implemented source and remaining limits;
 physical Android and live-service acceptance remain open. See the
-[current build evidence](evidence/2026-12-10-master-build.md).
+[current build evidence](evidence/2026-12-10-master-build.md) and
+[wake-model evidence](evidence/2026-12-10-wake-model/README.md).
 
 ## Owner access and device storage
 
@@ -43,17 +44,27 @@ an optional separately configured cloud path. Raw voice-note `.m4a` files are
 app-private and stored in owner-derived folders, but are **not encrypted by the
 Hive vault**. Recording stops when leaving the screen or backgrounding.
 
-Wake detection requires explicit opt-in, a supported device, microphone and
-notification permission, and the proper model. This build does not contain a
-trained `wakeword/nimmy.onnx`. Restoring the opt-in preference does not silently
-start a microphone. The wake service exposes a visible foreground notification
-and supports stop. There is no promise of activation after force-stop, reboot or
-all battery restrictions.
+Wake detection uses the bundled [experimental Nimmy/Hey Nimmy model](WAKE_WORD_MODEL.md).
+It requires explicit opt-in/start, microphone and notification permission, and
+Nimmy open in the foreground with the owner unlocked. The native classifier
+processes its rolling audio in memory on the device. Training used public datasets
+and synthetic speech, with no private owner recordings. Recognizing the phrase
+does not identify the speaker, unlock the app or approve a tool action.
+
+Restoring an opt-in preference does not start a microphone. A visible microphone
+notification provides Turn off, which revokes the active run until an explicit
+new start. Backgrounding or locking stops wake capture and clears pending
+activations; a previously started run may resume after the app is foreground and
+unlocked again. This build does not provide screen-off, locked-app, force-stop or
+reboot wake. A valid wake can open device speech capture under this prior opt-in;
+the phone's speech provider may use the internet. It never automatically starts
+the optional LiveKit transport.
 
 Wake capture, speech recognition, TTS and foreground audio utilities coordinate
 ownership. A stop request without acknowledged release does not free that
 ownership. Native generations invalidate delayed start/resume/authentication
-callbacks. Physical-device handoff and interruption acceptance remain required.
+callbacks; event IDs and owner/session checks reject duplicate or stale wake
+activations. Physical-device handoff and interruption acceptance remain required.
 
 Broad shared-media storage permissions were removed from the app-owned manifest
 because attachments are not implemented. An optional overlay requires Android's

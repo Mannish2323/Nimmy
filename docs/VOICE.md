@@ -132,27 +132,45 @@ Sources: [shared facade](../apps/mobile/lib/features/nimmy_orb/nimmy_orb_widget.
 [Studio](../apps/mobile/lib/features/bubble_studio/bubble_studio_screen.dart), and
 [level normalizer](../apps/mobile/lib/services/voice/speech_level_normalizer.dart).
 
-## Wake detection: explicit opt-in, missing model
+## Wake detection: trained experimental model
 
-`VoicePreferenceStore` stores consent per owner. Restoring a preference restores
-consent only; it does not automatically start recording at launch. Settings
-starts/stops detection through an explicit action. Failed startup or failed
-preference persistence leaves detection off. Enabled detection uses a visible
-microphone foreground-service notification; command capture and recording use
-the shared lease rather than competing with it.
+The app bundles `nimmy-experimental-20261210-v3`, a real trained classifier for
+**Hey Nimmy** and **Nimmy**. Its compact manifest records provenance, licenses,
+asset hashes, tensor contract and fresh held-out results. The default native
+host gate passes 47 checks using actual ONNX Runtime inference. See the
+[model report](WAKE_WORD_MODEL.md) and [raw evidence](evidence/2026-12-10-wake-model/README.md).
+Positive evaluation is synthetic: 388/400 Hey Nimmy and 350/400 Nimmy detections.
+Separate fresh speech/environmental trials yielded one false event in 6.452658
+hours. Owner, phone, music/TV and continuous household acceptance remain open.
 
-The required classifier remains absent:
-`apps/mobile/android/app/src/main/assets/wakeword/nimmy.onnx`.
-The bridge reports `WAKE_ENGINE_UNAVAILABLE`; manual mic and text are available.
-Do not rename another phrase's model and call it Nimmy. A production classifier
-must be openWakeWord-compatible and evaluated for `Hey Nimmy` and `Nimmy`.
-Record provenance, license, SHA-256, training configuration, held-out recall and
-false activations, threshold and physical-device results before claiming
-hands-free detection works.
+`VoicePreferenceStore` persists consent per owner. Restoring it does not start a
+microphone. Explicit Settings enablement starts a requested run only with the
+owner unlocked, the activity resumed and required permissions available.
+Detection suspends on lock/background. Notification Stop revokes the run and
+pending activation; it cannot silently restart after a later unlock.
+
+App-owned Java/Kotlin caches the mel, embedding and classifier ONNX sessions.
+It uses raw PCM16 amplitudes and deterministic warmup. Required assets, hashes,
+tensors, golden cases and a passed experimental quality gate are checked before
+live capture; failures leave manual mic/text available.
+
+A single `WakeActivationCoordinator` validates fresh unique native detections,
+session/generation and foreground authority. It opens Voice with a one-use
+activation token. Voice waits for native `audioReleased=true`, then rechecks the
+session before device command capture; it does not automatically open LiveKit.
+Stale, duplicate and replayed events cannot start a second command session.
+
+Say **Hey Nimmy**, wait for **Listening**, then speak the command. There is no
+command pre-roll transfer, so an uninterrupted wake-plus-command can lose its
+beginning. Wake inference is local; phone command speech may use internet.
+A phrase is not owner authentication. Boot, lock-screen, screen-off and sustained
+background wake operation are not supported claims.
 
 Sources: [model contract](../apps/mobile/android/app/src/main/assets/wakeword/README.md),
 [wake service](../apps/mobile/lib/services/voice/wake_word_service.dart),
-[consent store](../apps/mobile/lib/services/voice/voice_preference_store.dart).
+[activation coordinator](../apps/mobile/lib/services/voice/wake_activation_coordinator.dart),
+[consent store](../apps/mobile/lib/services/voice/voice_preference_store.dart), and
+[native pipeline](../apps/mobile/android/app/src/main/java/ai/nimmy/nimmy/wake/WakeOnnxPipeline.java).
 
 ## Owner access, local vault and sync boundary
 

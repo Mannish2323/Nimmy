@@ -14,4 +14,24 @@ SHA-256: 70D164290C1D095D1D4EE149BC5E00543250A7316B59F31D056CFF7BD3075C1F
 The Apache License 2.0 is included beside this file as
 WAKEWORD_APACHE_2_0_LICENSE.txt.
 
-No application-specific Nimmy classifier is included at this time.
+wakeword/nimmy.onnx
+Nimmy experimental classifier trained for “Nimmy” and “Hey Nimmy”.
+Distributed under CC-BY-NC-SA-4.0. The complete license is included as
+NIMMY_MODEL_CC_BY_NC_SA_4_0_LICENSE.txt. This classifier's license is separate
+from the application's code and the Apache-2.0 frontend models above.
+
+Training data credits:
+- Synthetic speech: Piper en_US-libritts_r-medium, derived from LibriTTS-R
+  train-clean-360 (CC BY 4.0). https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/libritts_r/medium/MODEL_CARD
+- General negative features and separate negative benchmark: David Scripka,
+  openwakeword_features (CC-BY-NC-SA-4.0).
+  https://huggingface.co/datasets/davidscripka/openwakeword_features
+- Frontend architecture and reference feature algorithm: David Scripka's
+  openWakeWord (Apache-2.0), using the attributed Google speech embedding.
+  https://github.com/dscripka/openWakeWord
+
+Training modifies classifier weights only; the two frontend graph bytes are
+unchanged. No private owner recordings were used or bundled. Model version,
+SHA-256 digests, pinned dataset sources and actual evaluation are recorded in
+wakeword/nimmy.metadata.json and the repository's docs/WAKE_WORD_MODEL.md.
+The experimental model recognizes phrases; it does not authenticate a speaker.

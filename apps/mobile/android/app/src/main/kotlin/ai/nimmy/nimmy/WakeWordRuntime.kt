@@ -1,6 +1,8 @@
 package ai.nimmy.nimmy
 
 import android.content.Context
+import ai.nimmy.nimmy.wake.WakeCaptureGate
+import ai.nimmy.nimmy.wake.WakeModelManifest
 import java.util.concurrent.CopyOnWriteArraySet
 
 /**
@@ -9,50 +11,54 @@ import java.util.concurrent.CopyOnWriteArraySet
  * never retained or forwarded across the bridge.
  */
 object WakeWordRuntime {
-    @Volatile var audioReleased = true
-        private set
+    private val gate = WakeCaptureGate()
+    val audioReleased: Boolean get() = gate.isAudioReleased
     @Volatile var startPending = false
         private set
-    private var requestGeneration = 0L
-    private var requestedState = STATUS_STOPPED
     private var serviceOwner: Any? = null
-    private val audioOwners = mutableSetOf<Any>()
+    private var detectionSequence = 0L
+
+    val captureAllowed: Boolean get() = gate.isAllowed
+    val captureRequested: Boolean get() = gate.isRequested
+    val generation: Long get() = gate.generation()
+
+    @Synchronized
+    fun setForeground(value: Boolean) { gate.setForeground(value) }
+
+    @Synchronized
+    fun setOwnerUnlocked(value: Boolean) { gate.setOwnerUnlocked(value) }
 
     @Synchronized
     fun requestStart(): Long {
-        requestedState = STATUS_ACTIVE
+        val generation = gate.requestCapture()
         startPending = true
-        val generation = ++requestGeneration
         updateStatus(STATUS_STARTING)
         return generation
     }
 
     @Synchronized
     fun requestPause(stopping: Boolean = false): Long {
-        requestedState = if (stopping) STATUS_STOPPED else STATUS_PAUSED
-        return ++requestGeneration
+        if (stopping) startPending = false
+        return gate.revoke()
     }
 
     @Synchronized
     fun requestResume(): Long {
-        requestedState = STATUS_ACTIVE
-        return ++requestGeneration
+        return gate.requestCapture()
     }
 
     @Synchronized
-    fun isCurrent(generation: Long): Boolean = generation == requestGeneration
+    fun isCurrent(generation: Long): Boolean = gate.isCurrent(generation)
 
     @Synchronized
     fun mayCapture(generation: Long): Boolean =
-        generation == requestGeneration && requestedState == STATUS_ACTIVE
+        gate.mayCapture(generation)
 
     // Check and start are one short critical section. A pause cannot revoke a
     // generation between its check and engine.start(); it then joins that work.
     @Synchronized
     fun runCurrent(generation: Long, action: () -> Unit): Boolean {
-        if (generation != requestGeneration) return false
-        action()
-        return true
+        return gate.runCurrent(generation) { action() }
     }
 
     @Synchronized
@@ -79,19 +85,15 @@ object WakeWordRuntime {
 
     @Synchronized
     fun startDispatchFailed(generation: Long) {
-        if (generation == requestGeneration) startPending = false
+        if (gate.isCurrent(generation)) startPending = false
     }
 
     @Synchronized
-    fun holdAudio(owner: Any) {
-        audioOwners.add(owner)
-        audioReleased = false
-    }
+    fun holdAudio(owner: Any, generation: Long): Boolean = gate.holdAudio(owner, generation)
 
     @Synchronized
     fun releaseAudio(owner: Any) {
-        audioOwners.remove(owner)
-        audioReleased = audioOwners.isEmpty()
+        gate.releaseAudio(owner)
     }
 
     @Volatile
@@ -126,6 +128,7 @@ object WakeWordRuntime {
         publish(statusEvent(value, reason))
     }
 
+    @Synchronized
     fun publishDetection(phrase: String, score: Float) {
         status = STATUS_WAKE_DETECTED
         publish(
@@ -134,6 +137,9 @@ object WakeWordRuntime {
                 "status" to STATUS_WAKE_DETECTED,
                 "phrase" to phrase,
                 "score" to score.toDouble(),
+                "eventId" to "${gate.generation()}:${++detectionSequence}",
+                "generation" to gate.generation(),
+                "audioReleased" to audioReleased,
                 "timestamp" to System.currentTimeMillis(),
                 "local" to true
             )
@@ -147,6 +153,7 @@ object WakeWordRuntime {
                 "type" to "error",
                 "status" to STATUS_ERROR,
                 "errorCode" to code,
+                "generation" to gate.generation(),
                 "message" to message,
                 "recovery" to recovery,
                 "timestamp" to System.currentTimeMillis(),
@@ -156,7 +163,8 @@ object WakeWordRuntime {
     }
 
     private fun publish(event: Map<String, Any?>) {
-        latestEvent = event
+        // New listeners receive status, never an old command activation.
+        latestEvent = if (event["type"] == "wake_detected") statusEvent(STATUS_WAKE_DETECTED) else event
         listeners.forEach { listener -> listener(event) }
     }
 
@@ -165,6 +173,8 @@ object WakeWordRuntime {
             "type" to "status",
             "status" to value,
             "reason" to reason,
+            "generation" to gate.generation(),
+            "audioReleased" to audioReleased,
             "timestamp" to System.currentTimeMillis(),
             "local" to true
         )
@@ -182,13 +192,28 @@ object WakeWordAssets {
     const val MEL_MODEL = "melspectrogram.onnx"
     const val EMBEDDING_MODEL = "embedding_model.onnx"
     const val NIMMY_MODEL = "wakeword/nimmy.onnx"
+    const val MANIFEST = "wakeword/nimmy.metadata.json"
+    const val GOLDEN = "wakeword/nimmy.golden.json"
 
-    val required = listOf(MEL_MODEL, EMBEDDING_MODEL, NIMMY_MODEL)
+    val required = listOf(MEL_MODEL, EMBEDDING_MODEL, NIMMY_MODEL, MANIFEST, GOLDEN)
+    @Volatile var validatedManifest: WakeModelManifest? = null
+        private set
+    @Volatile var validationError: String? = null
+        private set
+
+    fun validated(manifest: WakeModelManifest) {
+        validatedManifest = manifest
+        validationError = null
+    }
+
+    fun invalid() {
+        validatedManifest = null
+        validationError = "WAKE_MODEL_INVALID"
+    }
 
     fun missing(context: Context): List<String> = required.filterNot { path ->
         try {
-            context.assets.open(path).use { input -> input.read() }
-            true
+            context.assets.open(path).use { input -> input.read() != -1 }
         } catch (_: Exception) {
             false
         }

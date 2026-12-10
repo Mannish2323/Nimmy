@@ -1,0 +1,475 @@
+{
+  "base_commit": "91ccee3b4a2d81bfb2a6995968181d6ef15f39ed",
+  "files": {
+    ".github/workflows/android-primary.yml": {
+      "sha256": "aba9eadbe1bcbe63c6071b1aabf18bf6c1efa28f5d471094633f201daaef34ee",
+      "size_bytes": 6175
+    },
+    "apps/mobile/README.md": {
+      "sha256": "1d2902a541f5d0503e43f26c8108d71117b200a48ef5a5f56b0580d61df9a271",
+      "size_bytes": 7591
+    },
+    "apps/mobile/android/app/build.gradle.kts": {
+      "sha256": "1f78b2c3870ea4c766b1618beb9f7a134cb7efe5eb023435e286873506abdee4",
+      "size_bytes": 3283
+    },
+    "apps/mobile/android/app/src/main/assets/NIMMY_MODEL_CC_BY_NC_SA_4_0_LICENSE.txt": {
+      "sha256": "e66c269d4819aaab34b49ef5220c4ddab6756f21bb5180761a4eb8561f2b7bbd",
+      "size_bytes": 20850
+    },
+    "apps/mobile/android/app/src/main/assets/WAKEWORD_MODEL_NOTICES.txt": {
+      "sha256": "98b083def6eb58387acae6799f1d06a5f43a5729eb267e1df26010f52c72513c",
+      "size_bytes": 1886
+    },
+    "apps/mobile/android/app/src/main/assets/wakeword/README.md": {
+      "sha256": "f34b66aa4f9834948e7a8227d38be33fa2fcc52ff35918d59f5ae359c00e7f49",
+      "size_bytes": 2547
+    },
+    "apps/mobile/android/app/src/main/assets/wakeword/nimmy.golden.json": {
+      "sha256": "c52a6a99d3fd5560df50e84c7ac6ef3719e5df309550a1a4c49e1540148490c2",
+      "size_bytes": 555005
+    },
+    "apps/mobile/android/app/src/main/assets/wakeword/nimmy.metadata.json": {
+      "sha256": "7cbe3ba5e1bd7db4d832fc4e1ddda087b1f213554324f60956e5bbdf4456f3ea",
+      "size_bytes": 10922
+    },
+    "apps/mobile/android/app/src/main/assets/wakeword/nimmy.onnx": {
+      "sha256": "bc7fa959aab12a19e6bf492a42338a5b47bca7b00b14a7c09f5832434ac86f74",
+      "size_bytes": 436256
+    },
+    "apps/mobile/android/app/src/main/java/ai/nimmy/nimmy/wake/WakeCaptureGate.java": {
+      "sha256": "120868e1db85b50cc68dfff7c20bd944e01ef39c95443af924a51ec28275c144",
+      "size_bytes": 2185
+    },
+    "apps/mobile/android/app/src/main/java/ai/nimmy/nimmy/wake/WakeModelManifest.java": {
+      "sha256": "38f9ddd7c1d59b9daf40054c99a7586a9ee2327b889f204a0562cbfe89b162ef",
+      "size_bytes": 5397
+    },
+    "apps/mobile/android/app/src/main/java/ai/nimmy/nimmy/wake/WakeOnnxPipeline.java": {
+      "sha256": "5735693b50c09e0cadc3520867c0fbe0de14dc09e968d173dca3178f01e6480f",
+      "size_bytes": 11960
+    },
+    "apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/MainActivity.kt": {
+      "sha256": "67f5fd885aa13f2eee55ea8c7eceffb2cc7fa50faab539bec13edf43111b7e7b",
+      "size_bytes": 2354
+    },
+    "apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/NimmyBridgeChannel.kt": {
+      "sha256": "ba27964e017ddbe5bd682ea5d39196e4d8630b62a55495cf01b7e4f05fce4ead",
+      "size_bytes": 24995
+    },
+    "apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/NimmyForegroundService.kt": {
+      "sha256": "11d83d833e161600e2d4cd1d2b5fe87472f08d47228ad1720d9f6e41bc53126d",
+      "size_bytes": 19760
+    },
+    "apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/NimmyWakeWordEngine.kt": {
+      "sha256": "c629786d8cb9369fd6189d34e1b621a08ad8ae6a81ac8a8d917374b66b794a30",
+      "size_bytes": 6907
+    },
+    "apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/OwnerAccess.kt": {
+      "sha256": "b8a54da6eea3c39b831a33f3191768648cd72d870666d62f7c4cefc2f76c93d9",
+      "size_bytes": 4700
+    },
+    "apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/WakeWordRuntime.kt": {
+      "sha256": "f92fd9a64c0f009b5bd98acac24a5b3600d61e817a3dfdb7c431a2d6f50a4097",
+      "size_bytes": 6987
+    },
+    "apps/mobile/android/host-tests/README.md": {
+      "sha256": "3824988467efa72b98a5c68f9d2e96bdefd8f3ac20ac1817c76762a0009ea26b",
+      "size_bytes": 3230
+    },
+    "apps/mobile/android/host-tests/WakeRuntimeHostTest.java": {
+      "sha256": "673161e2d5bee3a5d6b1615c3cf2b8699ad6a28d8a52ed0eb2825f9236467294",
+      "size_bytes": 10476
+    },
+    "apps/mobile/android/tools/verify_wake_runtime.py": {
+      "sha256": "4d910f16765c114e9b0df2c1edb4abed0e3913d75085d117bf08da35193415dd",
+      "size_bytes": 3207
+    },
+    "apps/mobile/lib/features/auth/owner_lock_gate.dart": {
+      "sha256": "7a6d9a5c3158023ba678927a61299d67a975348fe9df7f3d41afa3040d758b41",
+      "size_bytes": 3581
+    },
+    "apps/mobile/lib/features/settings/settings_screen.dart": {
+      "sha256": "e6f214b806481fbbf57c37fb20b6b18514e32dd6f326d90adc8b410903b50e01",
+      "size_bytes": 24796
+    },
+    "apps/mobile/lib/features/voice/voice_screen.dart": {
+      "sha256": "64507acebfd0c61547f8074d274020aa088efda88334659e5562fc01f62fce58",
+      "size_bytes": 34060
+    },
+    "apps/mobile/lib/main.dart": {
+      "sha256": "79f1b958256d8511238e5cabbfb2ea5b6051c63dbf38089e476fb452855bf9b9",
+      "size_bytes": 7859
+    },
+    "apps/mobile/lib/models/wake_word.dart": {
+      "sha256": "520ebd14cbc8d97cfe1543d54c54a9490e2941ba6df345732436e662a7a12586",
+      "size_bytes": 7031
+    },
+    "apps/mobile/lib/services/voice/wake_activation_coordinator.dart": {
+      "sha256": "069eb7eeeddc019b02c9f28e0fcbf3ea7fcfbc6580493e79bb34a5085edb9d5e",
+      "size_bytes": 7402
+    },
+    "apps/mobile/lib/services/voice/wake_activation_scope.dart": {
+      "sha256": "a282f67e8f0aaf9fdec6ed936cf1dba9676d7790e8477633158aadd25a751ebf",
+      "size_bytes": 3476
+    },
+    "apps/mobile/lib/services/voice/wake_word_service.dart": {
+      "sha256": "31338d4f1335b15ff8fbd5fee14cf3ebfaf83d8687b6dbe99ba447eabf481a3b",
+      "size_bytes": 15807
+    },
+    "apps/mobile/pubspec.yaml": {
+      "sha256": "25ddd94b0834e068f82ae3d3acaa9fef96dc817be959ddb5412c306aa9f6dc05",
+      "size_bytes": 1065
+    },
+    "apps/mobile/test/features/owner_startup_regression_test.dart": {
+      "sha256": "675cdc1f093def0c8cb21aabaaf17430c7085896b153b982d3400fe63841724e",
+      "size_bytes": 3947
+    },
+    "apps/mobile/test/features/wake_activation_flow_test.dart": {
+      "sha256": "d9d95dc5b3fcfbd0f9d065169a22ea5d96b3550eb641134ea2a2afc306d31112",
+      "size_bytes": 9988
+    },
+    "apps/mobile/test/helpers/fake_wake_word_platform.dart": {
+      "sha256": "c03d3812271f26b3e66b359d37b54b841611a81d6c03e93fc6b09beba4859536",
+      "size_bytes": 3050
+    },
+    "apps/mobile/test/services/wake_activation_coordinator_test.dart": {
+      "sha256": "b3c81e04488681b7f47ef250ce7e97ffa593023b7ebce1a6b3febf274ad63c08",
+      "size_bytes": 11303
+    },
+    "apps/mobile/test/services/wake_word_service_test.dart": {
+      "sha256": "dd51319a72834c9bb20c5501cb5e9f1720c696b3b4a4873bdfdb4e72bf7868f7",
+      "size_bytes": 5928
+    },
+    "docs/ARCHITECTURE.md": {
+      "sha256": "490f295d8165c42ee6ee68ef15fe384fda16fb43082734c946677a4fa1bb829a",
+      "size_bytes": 11884
+    },
+    "docs/DEVELOPMENT_ROADMAP.md": {
+      "sha256": "0b208303f0739cbc9634c0d26df3faf1e1f8816d9585ad518e36710e5db94c10",
+      "size_bytes": 13313
+    },
+    "docs/FEATURE_CHECKLIST.md": {
+      "sha256": "a69486d1f37712b4d8c57c1185a76f61324cd7b330f3935a698341d1650f4136",
+      "size_bytes": 18238
+    },
+    "docs/FEATURE_MATRIX.md": {
+      "sha256": "1fdde4e3db524cbe07eeb0ae503de371dcc8d2db073d4530c0fb5e9bda49e459",
+      "size_bytes": 23376
+    },
+    "docs/IMPLEMENTATION_STATUS.md": {
+      "sha256": "4be497731ae172713a2f602b078c4d371b33a1abaf7924a9e6df6c923b68b177",
+      "size_bytes": 16948
+    },
+    "docs/MASTER_PROMPT_CONTEXT.md": {
+      "sha256": "f61daf4489db4b30b7214e609598978f282bd83268fc40e51a06785b001ebaed",
+      "size_bytes": 4823
+    },
+    "docs/PRIVACY.md": {
+      "sha256": "b3c4887671944e3491d946165fa741833194f553a32dd13ac5f00a55eef2b346",
+      "size_bytes": 6743
+    },
+    "docs/QA_CHECKLIST.md": {
+      "sha256": "c4942c64a746a025c0e5643ceb35a2a93f9cf72320c1565fbc8f421e1ad9e557",
+      "size_bytes": 8614
+    },
+    "docs/TODO.md": {
+      "sha256": "f61af8155e8bd82c4858e8ec01ec93166846fd77f14e8205dd8b285df4aedcda",
+      "size_bytes": 5107
+    },
+    "docs/VOICE.md": {
+      "sha256": "b6dbb2bef0d48b11b3c11c3ccc22ac7053b4018b68fcca2b85220a59776e5f3a",
+      "size_bytes": 15541
+    },
+    "docs/WAKE_WORD_MODEL.md": {
+      "sha256": "c66ed4af283160773b7f41346bc0605a5418c2665aa4084b9823dbddef6012b2",
+      "size_bytes": 10954
+    },
+    "docs/evidence/2026-12-10-wake-model/README.md": {
+      "sha256": "99500e58c1d3179f16cf7e6807b27036771ac77c24d2c7162201c6acd4a1b6ea",
+      "size_bytes": 6631
+    },
+    "docs/evidence/2026-12-10-wake-model/changed-files.txt": {
+      "sha256": "95ae18720e59ba69597d06b79e1550b23daa8c2206abc091cfedec62837ffdf0",
+      "size_bytes": 5985
+    },
+    "docs/evidence/2026-12-10-wake-model/frontend_verification.json": {
+      "sha256": "eba0e99f65cf53f55fec2a0a4c8ae93cc0f445e75999218212d47a47a702758b",
+      "size_bytes": 462
+    },
+    "docs/evidence/2026-12-10-wake-model/mobile-analyze.txt": {
+      "sha256": "e040f0f2648202c14cbfb728222d5fd2c94e4d2073658a87e7ee2388a588fd95",
+      "size_bytes": 96
+    },
+    "docs/evidence/2026-12-10-wake-model/mobile-tests.txt": {
+      "sha256": "224373f418437f2da03eefca448086833de1fcb75a2996a9febe8a8f9cfe3c0c",
+      "size_bytes": 78916
+    },
+    "docs/evidence/2026-12-10-wake-model/native-source-verification.json": {
+      "sha256": "b882c5f12c7e442a2ab77d30d5d21be26aebd134b0be8a0d25707afe1f9a8ce9",
+      "size_bytes": 9762
+    },
+    "docs/evidence/2026-12-10-wake-model/native-source-verification.txt": {
+      "sha256": "9c1307a980c95929985a54befc179726a3dd9e2291c5f9a8369b37b05bfc91d0",
+      "size_bytes": 96
+    },
+    "docs/evidence/2026-12-10-wake-model/owner-startup-after.txt": {
+      "sha256": "05a10676700b022b98efc8438edbd2d39561fec1e143e0677bf42de8d89a6638",
+      "size_bytes": 1231
+    },
+    "docs/evidence/2026-12-10-wake-model/owner-startup-before.txt": {
+      "sha256": "612b5aa33299a4e9b2fe5caedf38be61b9218ed618469ab65006a6206b311986",
+      "size_bytes": 2957
+    },
+    "docs/evidence/2026-12-10-wake-model/rejected-v2-calibration_exported.json": {
+      "sha256": "e83da09b8809feeb0b48898b55f915486b366cb3d0cfcd755c1ed44d63f89107",
+      "size_bytes": 549
+    },
+    "docs/evidence/2026-12-10-wake-model/rejected-v2-evaluation.json": {
+      "sha256": "0d1669533d60cc3f3b40014404f2677ea6ad30af78b8ed7adbcb84e02fe598a2",
+      "size_bytes": 7694
+    },
+    "docs/evidence/2026-12-10-wake-model/rejected-v2-fit_manifest.json": {
+      "sha256": "7e6ecd0f243297d178d8fc0e7c87e4a4d760e2075ca5866b678d441d11450320",
+      "size_bytes": 1757
+    },
+    "docs/evidence/2026-12-10-wake-model/rejected-v2-selection.json": {
+      "sha256": "66e1d118b0b2417d3aa6947f3ce74da917d8c5f6d8a2171c7f392730274e287c",
+      "size_bytes": 267
+    },
+    "docs/evidence/2026-12-10-wake-model/v2-native-rejection-and-parity.json": {
+      "sha256": "4c34f5270b3b1b933d8a55091f1920648be36041fa63518886b73a3c4dea5cb7",
+      "size_bytes": 6039
+    },
+    "docs/evidence/2026-12-10-wake-model/v2-native-rejection-and-parity.txt": {
+      "sha256": "f51d3e6c6b8ace8b94ed703648d7f207544560024fd77328112814173fc6420c",
+      "size_bytes": 1925
+    },
+    "docs/evidence/2026-12-10-wake-model/v3-approved-bundled-native-acceptance.json": {
+      "sha256": "be13677c6a94b446c35828effe041d6b1148ec3f0f8cbd30adab42c8547d16da",
+      "size_bytes": 1807
+    },
+    "docs/evidence/2026-12-10-wake-model/v3-approved-bundled-native-acceptance.txt": {
+      "sha256": "ff4fc9a8e9b96dde36dbc8448761460db8e2cf4ca6d462c1c5eada23c4df7cc5",
+      "size_bytes": 532
+    },
+    "docs/evidence/2026-12-10-wake-model/v3-evaluation.json": {
+      "sha256": "ac9410aaf6e4dee57291a3d1d5a56ae87aa3deff21a06f1feb41af3a4b6e1522",
+      "size_bytes": 4254
+    },
+    "docs/evidence/2026-12-10-wake-model/v3-pending-quality-native-inspection.json": {
+      "sha256": "466e3cadd56a89ba6e7627b9f7cbd05526b08c2f1ceb409db8b34baf72882660",
+      "size_bytes": 3728
+    },
+    "docs/evidence/2026-12-10-wake-model/v3-pending-quality-native-inspection.txt": {
+      "sha256": "425bdb36e72329c1a0ea4c332e2bcd3b038e157bf8e0bc666b57d08709d58c5a",
+      "size_bytes": 1938
+    },
+    "docs/evidence/2026-12-10-wake-model/wake_flutter_analyze.txt": {
+      "sha256": "1ce30704774671428a33103aba1740ba56ab13b892664dc6f1c8c7f0784d3fc5",
+      "size_bytes": 96
+    },
+    "docs/evidence/2026-12-10-wake-model/wake_flutter_focused.txt": {
+      "sha256": "db41c3896268c6187aa44d20eac948c3d06bf2bfba1f04110cf4c7863e383855",
+      "size_bytes": 9785
+    },
+    "docs/phases/PHASE_6.md": {
+      "sha256": "5fabc567dc6fa8ba493e7ca176f3fe296ad3710b4b45453720db2b0433d9949e",
+      "size_bytes": 15228
+    },
+    "docs/prompts/NIMMY-Complete-Master-Prompt.md": {
+      "sha256": "51337d22bfb365caef413975150ee462226beb07be973631b11e28348594268b",
+      "size_bytes": 99028
+    },
+    "tools/wakeword/.gitignore": {
+      "sha256": "4c206e794c6a46d48fb1d94e2208b0d2363e64fe4fcc7faf9b1473438fb7c22e",
+      "size_bytes": 32
+    },
+    "tools/wakeword/README.md": {
+      "sha256": "05a79cd0cbd658b22b7eb691677437b212d8047f591a2d0edc85232d982829a6",
+      "size_bytes": 14488
+    },
+    "tools/wakeword/acquire_independent_eval.py": {
+      "sha256": "fda770bb9c81dafd9a91f8665cc85c888ac2ad2425efe0a3b1124db168f4ab8f",
+      "size_bytes": 31625
+    },
+    "tools/wakeword/cache_streaming.py": {
+      "sha256": "9b2790016c54c43960ed551886aca02fa4e064a8d61a3242e05038b1ea868259",
+      "size_bytes": 4245
+    },
+    "tools/wakeword/data_sources.py": {
+      "sha256": "7087fb4c4b44ef8460552f0557aa03f475d9ff5498a9f5fa8c7d16f7f79ef557",
+      "size_bytes": 16788
+    },
+    "tools/wakeword/download_voice.py": {
+      "sha256": "e6358ed21555b95a3a8dd1dea02bb111afb69ce764c6d4ec3ddd0b980252e0e5",
+      "size_bytes": 2571
+    },
+    "tools/wakeword/evaluate_v3.py": {
+      "sha256": "7de5cead87c0f6bf45271eea8d3c35a3e5a0e031ecfbf370df1c691f95d823ee",
+      "size_bytes": 19257
+    },
+    "tools/wakeword/evidence/v3/README.md": {
+      "sha256": "1eb5495a5c7b37eb9a30c7a8a799558ef617464346a0e4da3c6c3a814c9cbe67",
+      "size_bytes": 10306
+    },
+    "tools/wakeword/evidence/v3/artifact_hashes.json": {
+      "sha256": "717bc2c9d177af542bbf8e1774a7c3af50b4fb527cb69b87900bf4181917d9cf",
+      "size_bytes": 393
+    },
+    "tools/wakeword/evidence/v3/base_config.json": {
+      "sha256": "4a0cc441951d1614130c33d8cec2926c647639952c37a6686fbecea134006e0f",
+      "size_bytes": 7982
+    },
+    "tools/wakeword/evidence/v3/calibration_exported.json": {
+      "sha256": "e12c7b6f30affa726f402a0163c5b43ac14cfc2a7997c5d68a5974aa83c22f16",
+      "size_bytes": 541
+    },
+    "tools/wakeword/evidence/v3/environment.json": {
+      "sha256": "04632a90f9f93f851a8cc9d87340dc0cba37311007e0ee2d81c19d0f8995634a",
+      "size_bytes": 345
+    },
+    "tools/wakeword/evidence/v3/evaluation.json": {
+      "sha256": "ac9410aaf6e4dee57291a3d1d5a56ae87aa3deff21a06f1feb41af3a4b6e1522",
+      "size_bytes": 4254
+    },
+    "tools/wakeword/evidence/v3/evidence_hashes.json": {
+      "sha256": "d40520594ef5106eeca53bb73d81e3ec14b4573935b399b9bfaac2df13a6b461",
+      "size_bytes": 4112
+    },
+    "tools/wakeword/evidence/v3/fresh_negative_recording_results.jsonl.gz": {
+      "sha256": "e6e8b92cdae0d01e7f0eb220367af17a8e7b9fe566c3a59dfd9c2cef245d9253",
+      "size_bytes": 19295
+    },
+    "tools/wakeword/evidence/v3/fresh_synthetic_config.json": {
+      "sha256": "173c95afa710a2da945d10233e5ca60c99a84145516ebbdbe20d704c69ddd694",
+      "size_bytes": 3294
+    },
+    "tools/wakeword/evidence/v3/fresh_synthetic_manifest.json": {
+      "sha256": "041c36d1f428146b560272723686b96f12c0c8928ef7d3c6522b382d2319abb5",
+      "size_bytes": 2395
+    },
+    "tools/wakeword/evidence/v3/frontend_verification.json": {
+      "sha256": "eba0e99f65cf53f55fec2a0a4c8ae93cc0f445e75999218212d47a47a702758b",
+      "size_bytes": 462
+    },
+    "tools/wakeword/evidence/v3/frozen.json": {
+      "sha256": "9f6a28db58832b281b882ef28e7dca0c40259f160eb80db47ef944daa4ec5a2e",
+      "size_bytes": 1653
+    },
+    "tools/wakeword/evidence/v3/independent_acquisition_manifest.json": {
+      "sha256": "4078e8c2dce53e56afa4ca6188260741af5ecf61c096d110b5781acb7e640420",
+      "size_bytes": 4305
+    },
+    "tools/wakeword/evidence/v3/independent_features_manifest.json": {
+      "sha256": "cafc505c4f1e1fec2e6f5fc1c8cfc73d80f387c9dc5b8c79640cf02784e06449",
+      "size_bytes": 3987
+    },
+    "tools/wakeword/evidence/v3/independent_verification.json": {
+      "sha256": "29dd27f25da786f0a2cd515744173affe854a46aab784e9ec188f09d1c3826fc",
+      "size_bytes": 1182
+    },
+    "tools/wakeword/evidence/v3/model_metadata.json": {
+      "sha256": "7cbe3ba5e1bd7db4d832fc4e1ddda087b1f213554324f60956e5bbdf4456f3ea",
+      "size_bytes": 10922
+    },
+    "tools/wakeword/evidence/v3/negative_training_manifest.json": {
+      "sha256": "0486eefa4093f3ca0e73d0c1c54f98b0530c46793292fe591bc46d5bbc551546",
+      "size_bytes": 50056
+    },
+    "tools/wakeword/evidence/v3/negative_training_verification.json": {
+      "sha256": "75c5e19ed76b2b4e002743e2900aa1f4fbcbf29a225813e6c5c006f7960ec5b3",
+      "size_bytes": 568
+    },
+    "tools/wakeword/evidence/v3/streaming_refinement_data_manifest.json": {
+      "sha256": "bf5f810eaacd702836a03ae3d3aa25862886b2b79fd185518ad008c27234cbd0",
+      "size_bytes": 1991
+    },
+    "tools/wakeword/evidence/v3/synthetic_generation_manifest.json": {
+      "sha256": "b018d1ce674c75af548fb94ed6d83f1926136277aa5f8ebbcf6fe1342bdb6036",
+      "size_bytes": 2626
+    },
+    "tools/wakeword/evidence/v3/v1_fit_manifest.json": {
+      "sha256": "d3fc4ac6c5ef82407790c27e917ff578f7a353984656f3c13a75b948b14e389e",
+      "size_bytes": 1375
+    },
+    "tools/wakeword/evidence/v3/v1_training_history.json": {
+      "sha256": "69a6a5887af7665efc5581979b083610b1f229773cbbc794566855dc7d7813e3",
+      "size_bytes": 16121
+    },
+    "tools/wakeword/evidence/v3/v2_failed_evaluation.json": {
+      "sha256": "0d1669533d60cc3f3b40014404f2677ea6ad30af78b8ed7adbcb84e02fe598a2",
+      "size_bytes": 7694
+    },
+    "tools/wakeword/evidence/v3/v2_fit_manifest.json": {
+      "sha256": "7e6ecd0f243297d178d8fc0e7c87e4a4d760e2075ca5866b678d441d11450320",
+      "size_bytes": 1757
+    },
+    "tools/wakeword/evidence/v3/v2_recipe.json": {
+      "sha256": "0066785252d251445b12e6b5c434f9dae8fcccea134d1ab4fca5642ca11e8f4e",
+      "size_bytes": 826
+    },
+    "tools/wakeword/evidence/v3/v2_training_history.json": {
+      "sha256": "f261d56cab3941c58eec106e7fc1b3935e9711d351c7d0f49cc547d4a6c65e13",
+      "size_bytes": 10100
+    },
+    "tools/wakeword/evidence/v3/v3_fit_manifest.json": {
+      "sha256": "58e6ae63e456b2c57aaa5e2601d6ec661dd36ab68cc0ff21167797122e1d6fbb",
+      "size_bytes": 2957
+    },
+    "tools/wakeword/evidence/v3/v3_mining_history.json": {
+      "sha256": "2dbaf586d8d704f768d7d03f96c45c5c20175df1f37ebd3320b1b8f794b629f4",
+      "size_bytes": 2442
+    },
+    "tools/wakeword/evidence/v3/v3_recipe.json": {
+      "sha256": "9c428b94211ffdd38c952c9156194776604c477655d73e14c180c65508c2cd4d",
+      "size_bytes": 1209
+    },
+    "tools/wakeword/evidence/v3/v3_training_history.json": {
+      "sha256": "2950d08c83a9c9f32cff46835dccdc1bc5df511c4dcff59b850412d1653dfed2",
+      "size_bytes": 15076
+    },
+    "tools/wakeword/evidence/v3/voice_manifest.json": {
+      "sha256": "9152eed26862df65b74223160b3063cdbd0ea460a9e67efef4b51ee666ca7df9",
+      "size_bytes": 818
+    },
+    "tools/wakeword/fit_nimmy.py": {
+      "sha256": "48b076bd3e3345859d63ef7335c2f807e6ef941a90f8fcd5e9d6f23b345fef09",
+      "size_bytes": 29308
+    },
+    "tools/wakeword/frontend.py": {
+      "sha256": "9261ba221c7b2732db5dc4356276c36173b0ad908f016130d9ea27044ccbc214",
+      "size_bytes": 3556
+    },
+    "tools/wakeword/generate_training_stream.py": {
+      "sha256": "5096ed01f695809f7e8e05673f042e4a45c9d66e98aca8c1535aa08843703694",
+      "size_bytes": 6264
+    },
+    "tools/wakeword/prepare_fresh_holdout.py": {
+      "sha256": "9f4088cdb2405ec6c7d8ebfdbf41e205b99075bb5fd7d6de86713d29f26d9f1e",
+      "size_bytes": 1969
+    },
+    "tools/wakeword/refine_development_v3.py": {
+      "sha256": "bb0b7e8248f68b45107e7074ceabf376311e474ef2152b8bf98e55c47089c1bb",
+      "size_bytes": 12227
+    },
+    "tools/wakeword/refine_streaming.py": {
+      "sha256": "5150e461eeca855e67696724362f00218141c207277fea40f32d0fa30f1d53ec",
+      "size_bytes": 10990
+    },
+    "tools/wakeword/requirements.txt": {
+      "sha256": "69fdb2c8367897c6b6f40dc61c71a87aa75ebb0bfaca7545a1b44ef3191f1e0a",
+      "size_bytes": 222
+    },
+    "tools/wakeword/train_nimmy.py": {
+      "sha256": "63eff722f30bec4d2a7804dfefb1418f3e571a5e9305760f763e020068166fd9",
+      "size_bytes": 13483
+    },
+    "tools/wakeword/verify_training.py": {
+      "sha256": "89539bfd2ed4205f718a5ee610836340e324a3bf8eb18bd2377fabd89393bdd0",
+      "size_bytes": 3749
+    }
+  },
+  "manifest_self_excluded": true,
+  "scope": "Source and evidence slice; publisher update is a separate delivery commit"
+}

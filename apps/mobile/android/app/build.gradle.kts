@@ -60,9 +60,11 @@ android {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
-    // Local wake-word inference. The classifier is an app-owned ONNX asset;
-    // this dependency never receives network or database authority.
-    implementation("xyz.rementia:openwakeword:0.1.5")
+    // App-owned PCM16 frontend and cached ONNX sessions. The former wrapper
+    // normalized PCM amplitudes incorrectly and recreated feature sessions.
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.21.0")
+    implementation("androidx.core:core-ktx:1.13.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 }
 
 kotlin {

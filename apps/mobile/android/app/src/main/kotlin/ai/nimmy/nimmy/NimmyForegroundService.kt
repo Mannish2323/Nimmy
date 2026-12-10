@@ -16,11 +16,9 @@ import android.os.ResultReceiver
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
-import com.rementia.openwakeword.lib.WakeWordEngine
-import com.rementia.openwakeword.lib.model.DetectionMode
-import com.rementia.openwakeword.lib.model.WakeWordModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -46,10 +44,9 @@ class NimmyForegroundService : Service() {
     private val audioOwner = Any()
     private var captureGeneration = -1L
     @Volatile
-    private var wakeWordEngine: WakeWordEngine? = null
+    private var wakeWordEngine: NimmyWakeWordEngine? = null
     private var detectionJob: Job? = null
     private var startJob: Job? = null
-    private var threshold = DEFAULT_THRESHOLD
 
     override fun onCreate() {
         super.onCreate()
@@ -60,7 +57,13 @@ class NimmyForegroundService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val generation = intent?.getLongExtra(EXTRA_GENERATION, -1L) ?: -1L
         when (intent?.action) {
-            ACTION_STOP -> stopWakeDetection("user_stopped", WakeWordRuntime.requestPause(stopping = true))
+            ACTION_STOP -> {
+                val stoppedGeneration = WakeWordRuntime.requestPause(stopping = true)
+                // Publish the stop intent immediately, but no fabricated audio
+                // release: the final stopped state still waits for recorder join.
+                WakeWordRuntime.updateStatus(WakeWordRuntime.STATUS_PAUSED, reason = "notification_stopped")
+                stopWakeDetection("notification_stopped", stoppedGeneration)
+            }
             ACTION_PAUSE -> {
                 @Suppress("DEPRECATION")
                 val receiver = intent?.getParcelableExtra<ResultReceiver>(EXTRA_PAUSE_RECEIVER)
@@ -68,7 +71,6 @@ class NimmyForegroundService : Service() {
             }
             ACTION_RESUME -> resumeWakeDetection(generation)
             ACTION_START -> {
-                threshold = (intent?.getFloatExtra(EXTRA_THRESHOLD, DEFAULT_THRESHOLD) ?: DEFAULT_THRESHOLD).coerceIn(MIN_THRESHOLD, MAX_THRESHOLD)
                 startWakeDetection(generation)
             }
         }
@@ -90,7 +92,10 @@ class NimmyForegroundService : Service() {
             stopSelf()
             return
         }
-        if (!WakeWordRuntime.mayCapture(generation)) return
+        if (!WakeWordRuntime.mayCapture(generation)) {
+            if (!WakeWordRuntime.captureRequested) stopSelf()
+            return
+        }
         if (!hasMicrophonePermission()) {
             failAndStop("MIC_PERMISSION_DENIED", "Microphone permission is required for wake detection.",
                 "Enable microphone access before restarting wake detection.", generation); return
@@ -110,32 +115,59 @@ class NimmyForegroundService : Service() {
                 if (!isActive || !WakeWordRuntime.mayCapture(generation)) return@withLock
                 try {
                     if (wakeWordEngine != null) { resumeWakeDetection(generation); return@withLock }
-                    val engine = WakeWordEngine(context = applicationContext,
-                        models = listOf(WakeWordModel(name = WAKE_PHRASE_LABEL, modelPath = WakeWordAssets.NIMMY_MODEL, threshold = threshold)),
-                        detectionMode = DetectionMode.SINGLE_BEST, detectionCooldownMs = DETECTION_COOLDOWN_MS, scope = captureScope)
+                    val engine = try {
+                        NimmyWakeWordEngine(context = applicationContext, scope = captureScope)
+                    } catch (error: Throwable) {
+                        WakeWordAssets.invalid()
+                        throw error
+                    }
                     if (!isActive || !WakeWordRuntime.mayCapture(generation)) { engine.release(); return@withLock }
                     wakeWordEngine = engine
-                    detectionJob = scope.launch {
-                        engine.detections.collect { detection ->
-                            engineMutex.withLock {
-                                if (wakeWordEngine !== engine) return@withLock
-                                val detectedGeneration = captureGeneration
-                                releaseCapture()
-                                WakeWordRuntime.runCurrent(detectedGeneration) {
-                                    if (WakeWordRuntime.mayCapture(detectedGeneration)) {
-                                        WakeWordRuntime.publishDetection(phrase = detection.model.name, score = detection.score)
-                                        updateNotification("Wake detected — listening for your command")
+                    detectionJob = scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                        engine.events.collect { event ->
+                            try {
+                                engineMutex.withLock {
+                                    if (wakeWordEngine !== engine) return@withLock
+                                    val detectedGeneration = event.generation
+                                    if (detectedGeneration != captureGeneration) return@withLock
+                                    when (event) {
+                                        is NimmyWakeWordEngine.Event.Ready -> WakeWordRuntime.runCurrent(detectedGeneration) {
+                                            if (WakeWordRuntime.mayCapture(detectedGeneration)) {
+                                                WakeWordRuntime.updateStatus(WakeWordRuntime.STATUS_ACTIVE, running = true)
+                                                updateNotification("Wake detection active • Say “Hey Nimmy”")
+                                            }
+                                        }
+                                        is NimmyWakeWordEngine.Event.Detection -> {
+                                            releaseCapture()
+                                            WakeWordRuntime.runCurrent(detectedGeneration) {
+                                                if (WakeWordRuntime.mayCapture(detectedGeneration)) {
+                                                    WakeWordRuntime.publishDetection(phrase = event.phrase, score = event.score)
+                                                    updateNotification("Wake detected • Opening Voice Center")
+                                                }
+                                            }
+                                        }
+                                        is NimmyWakeWordEngine.Event.Failure -> {
+                                            releaseCapture()
+                                            failAndStop(event.code, "Local wake detection stopped because the microphone or model failed.",
+                                                "Return to Nimmy and retry, or use the microphone button.", detectedGeneration)
+                                        }
                                     }
                                 }
+                            } catch (cancelled: CancellationException) { throw cancelled }
+                            catch (_: Throwable) {
+                                failAndStop("WAKE_AUDIO_RELEASE_FAILED", "Wake microphone cleanup could not be confirmed.",
+                                    "Close and reopen Nimmy before using voice.", event.generation)
                             }
                         }
                     }
                     val started = WakeWordRuntime.runCurrent(generation) {
                         captureGeneration = generation
-                        WakeWordRuntime.holdAudio(audioOwner)
-                        engine.start()
-                        WakeWordRuntime.updateStatus(WakeWordRuntime.STATUS_ACTIVE, running = true)
-                        updateNotification("Wake detection active • Say “Hey Nimmy”")
+                        check(WakeWordRuntime.holdAudio(audioOwner, generation)) { "Wake audio ownership was revoked" }
+                        engine.start(generation) { WakeWordRuntime.mayCapture(generation) }
+                        // Ready comes only after actual recording + successful
+                        // full-context inference, not after launching a coroutine.
+                        WakeWordRuntime.updateStatus(WakeWordRuntime.STATUS_STARTING, running = true)
+                        updateNotification("Preparing local wake detection…")
                     }
                     if (!started) {
                         detectionJob?.cancel(); detectionJob = null
@@ -143,19 +175,25 @@ class NimmyForegroundService : Service() {
                     }
                 } catch (error: CancellationException) { throw error }
                 catch (_: Throwable) {
-                    failAndStop("WAKE_ENGINE_UNAVAILABLE", "Local wake detection could not start on this device.",
-                        "Return to Nimmy and retry or use the microphone button.", generation)
+                    if (WakeWordAssets.validationError != null) {
+                        failAndStop("WAKE_MODEL_INVALID", "The bundled wake model could not be validated.",
+                            "Use the microphone button or install a verified Nimmy build.", generation)
+                    } else {
+                        failAndStop("WAKE_ENGINE_UNAVAILABLE", "Local wake detection could not start on this device.",
+                            "Return to Nimmy and retry or use the microphone button.", generation)
+                    }
                 }
             }
         }
     }
 
-    // Dependency stop() requests cancellation only. Await owned recording jobs
+    // stop() requests cancellation only. Await owned recording jobs
     // before acknowledging the AudioRecord close/finally path.
     private suspend fun releaseCapture() {
         val jobs = captureJob.children.toList()
         wakeWordEngine?.stop()
         jobs.forEach { it.cancelAndJoin() }
+        check(wakeWordEngine?.audioReleased != false) { "Wake microphone release was not confirmed" }
         WakeWordRuntime.releaseAudio(audioOwner)
     }
 
@@ -190,16 +228,21 @@ class NimmyForegroundService : Service() {
             failAndStop("MIC_PERMISSION_DENIED", "Microphone permission was revoked.",
                 "Enable microphone access before restarting wake detection.", generation); return
         }
+        if (!hasVisibleNotificationPermission()) {
+            failAndStop("NOTIFICATION_PERMISSION_DENIED", "Wake detection needs a visible microphone notification.",
+                "Enable Nimmy notifications and retry.", generation); return
+        }
         scope.launch {
             engineMutex.withLock {
                 if (!isActive || !WakeWordRuntime.mayCapture(generation)) return@withLock
                 try {
+                    releaseCapture()
                     WakeWordRuntime.runCurrent(generation) {
                         captureGeneration = generation
-                        WakeWordRuntime.holdAudio(audioOwner)
-                        wakeWordEngine?.start()
-                        WakeWordRuntime.updateStatus(WakeWordRuntime.STATUS_ACTIVE, running = true)
-                        updateNotification("Wake detection active • Say “Hey Nimmy”")
+                        check(WakeWordRuntime.holdAudio(audioOwner, generation)) { "Wake audio ownership was revoked" }
+                        wakeWordEngine?.start(generation) { WakeWordRuntime.mayCapture(generation) }
+                        WakeWordRuntime.updateStatus(WakeWordRuntime.STATUS_STARTING, running = true)
+                        updateNotification("Preparing local wake detection…")
                     }
                 } catch (error: CancellationException) { throw error }
                 catch (_: Throwable) {
@@ -246,10 +289,14 @@ class NimmyForegroundService : Service() {
         ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) ==
             PackageManager.PERMISSION_GRANTED
 
-    private fun hasVisibleNotificationPermission(): Boolean =
-        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
-            PackageManager.PERMISSION_GRANTED
+    private fun hasVisibleNotificationPermission(): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return false
+        val manager = getSystemService(NotificationManager::class.java)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && !manager.areNotificationsEnabled()) return false
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
+            manager.getNotificationChannel(NOTIFICATION_CHANNEL_ID)?.importance != NotificationManager.IMPORTANCE_NONE
+    }
 
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -288,7 +335,7 @@ class NimmyForegroundService : Service() {
         )
         return NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_nimmy_mic)
-            .setContentTitle("Nimmy microphone active")
+            .setContentTitle("Nimmy wake detection")
             .setContentText(content)
             .setContentIntent(openApp)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
@@ -308,10 +355,16 @@ class NimmyForegroundService : Service() {
         val engine = wakeWordEngine
         WakeWordRuntime.foregroundDestroying(audioOwner)
         captureJob.invokeOnCompletion {
-            runCatching { engine?.release() }
-            WakeWordRuntime.releaseAudio(audioOwner)
-            WakeWordRuntime.foregroundStopped(audioOwner, "service_destroyed")
+            if (engine?.audioReleased != false) {
+                runCatching { engine?.release() }
+                WakeWordRuntime.releaseAudio(audioOwner)
+                WakeWordRuntime.foregroundStopped(audioOwner, "service_destroyed")
+            } else {
+                WakeWordRuntime.publishError("WAKE_AUDIO_RELEASE_FAILED", "Microphone cleanup could not be confirmed.",
+                    "Close and reopen Nimmy before using voice.")
+            }
         }
+        engine?.stop() // Also unblock any in-flight AudioRecord.read before joining.
         captureJob.cancel(); detectionJob?.cancel(); wakeWordEngine = null; scope.cancel()
         super.onDestroy()
     }
@@ -322,11 +375,6 @@ class NimmyForegroundService : Service() {
         private const val TAG = "NimmyWakeService"
         private const val NOTIFICATION_CHANNEL_ID = "nimmy_wake_detection"
         private const val NOTIFICATION_ID = 41021
-        private const val WAKE_PHRASE_LABEL = "Hey Nimmy / Nimmy"
-        private const val DETECTION_COOLDOWN_MS = 2_500L
-        private const val DEFAULT_THRESHOLD = 0.50f
-        private const val MIN_THRESHOLD = 0.05f
-        private const val MAX_THRESHOLD = 0.95f
 
         const val ACTION_START = "ai.nimmy.nimmy.action.START_WAKE_DETECTION"
         const val ACTION_STOP = "ai.nimmy.nimmy.action.STOP_WAKE_DETECTION"
@@ -334,7 +382,6 @@ class NimmyForegroundService : Service() {
         const val ACTION_RESUME = "ai.nimmy.nimmy.action.RESUME_WAKE_DETECTION"
         const val EXTRA_GENERATION = "request_generation"
         const val EXTRA_REASON = "reason"
-        const val EXTRA_THRESHOLD = "threshold"
         const val EXTRA_PAUSE_RECEIVER = "pause_receiver"
     }
 }

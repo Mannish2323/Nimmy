@@ -1,0 +1,21 @@
+{
+  "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+  "source": "https://huggingface.co/rhasspy/piper-voices/resolve/3aa81dc90fa03bbac332095ba85e1f705d495d13/en/en_US/libritts_r/medium/",
+  "files": {
+    "en_US-libritts_r-medium.onnx": {
+      "sha256": "10bb85e071d616fcf4071f369f1799d0491492ab3c5d552ec19fb548fac13195",
+      "bytes": 78580914
+    },
+    "en_US-libritts_r-medium.onnx.json": {
+      "sha256": "b471dc60d2d8335e819c393d196d6fbf792817f40051257b269878505bc9afb3",
+      "bytes": 20123
+    },
+    "MODEL_CARD": {
+      "sha256": "0ccde6927e5bb4d743f4ea39618a9387ba18cca3351220a8a9cfdbc68b30fcb9",
+      "bytes": 279
+    }
+  },
+  "model_card_dataset_license": "CC BY 4.0",
+  "model_card_dataset": "LibriTTS-R train-clean-360",
+  "voice": "Piper en_US-libritts_r-medium, 904 speakers, 22050Hz"
+}

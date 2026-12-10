@@ -1,0 +1,410 @@
+[
+  {
+    "step": 500,
+    "mean_loss": 0.271962306573987,
+    "elapsed_seconds": 14.517428275000384,
+    "learning_rate": 0.00019693332436601614,
+    "calibration": {
+      "operating_logit": 3.0912725789642335,
+      "exported_threshold": 0.5,
+      "unshifted_sigmoid_threshold": 0.956531286239624,
+      "phrase_recall": {
+        "Nimmy": {
+          "detected": 260,
+          "total": 300,
+          "recall": 0.8666666666666667
+        },
+        "Hey Nimmy": {
+          "detected": 287,
+          "total": 300,
+          "recall": 0.9566666666666667
+        }
+      },
+      "general_negative_false_windows": 0,
+      "general_negative_windows": 8000,
+      "near_miss_false_windows": 11,
+      "near_miss_windows": 1200,
+      "selection_quality": 0.9578333333333333,
+      "synthetic_scoring": "Maximum across32 real streaming windows per calibration clip",
+      "method": "Maximum of calibration near-miss99th percentile, calibrationACAVmax and v3developmentstreammax plus1e-5; all freshv3test data unopened",
+      "former_v2_benchmark_status": "DEVELOPMENT AND TRAINING; not independent forv3",
+      "development_negative_false_windows": 0,
+      "development_negative_windows": 481330,
+      "development_max_logit": -0.2873676121234894
+    }
+  },
+  {
+    "step": 1000,
+    "mean_loss": 0.19380330526828765,
+    "elapsed_seconds": 27.962240405000557,
+    "learning_rate": 0.0001879422863405995,
+    "calibration": {
+      "operating_logit": 4.8884796960449215,
+      "exported_threshold": 0.5,
+      "unshifted_sigmoid_threshold": 0.9925234913825989,
+      "phrase_recall": {
+        "Nimmy": {
+          "detected": 254,
+          "total": 300,
+          "recall": 0.8466666666666667
+        },
+        "Hey Nimmy": {
+          "detected": 290,
+          "total": 300,
+          "recall": 0.9666666666666667
+        }
+      },
+      "general_negative_false_windows": 0,
+      "general_negative_windows": 8000,
+      "near_miss_false_windows": 11,
+      "near_miss_windows": 1200,
+      "selection_quality": 0.9373333333333334,
+      "synthetic_scoring": "Maximum across32 real streaming windows per calibration clip",
+      "method": "Maximum of calibration near-miss99th percentile, calibrationACAVmax and v3developmentstreammax plus1e-5; all freshv3test data unopened",
+      "former_v2_benchmark_status": "DEVELOPMENT AND TRAINING; not independent forv3",
+      "development_negative_false_windows": 0,
+      "development_negative_windows": 481330,
+      "development_max_logit": -0.8430985808372498
+    }
+  },
+  {
+    "step": 1500,
+    "mean_loss": 0.17663429430127145,
+    "elapsed_seconds": 38.727473769000426,
+    "learning_rate": 0.00017363961030678927,
+    "calibration": {
+      "operating_logit": 5.187691198120117,
+      "exported_threshold": 0.5,
+      "unshifted_sigmoid_threshold": 0.9944461584091187,
+      "phrase_recall": {
+        "Nimmy": {
+          "detected": 250,
+          "total": 300,
+          "recall": 0.8333333333333334
+        },
+        "Hey Nimmy": {
+          "detected": 288,
+          "total": 300,
+          "recall": 0.96
+        }
+      },
+      "general_negative_false_windows": 0,
+      "general_negative_windows": 8000,
+      "near_miss_false_windows": 11,
+      "near_miss_windows": 1200,
+      "selection_quality": 0.923,
+      "synthetic_scoring": "Maximum across32 real streaming windows per calibration clip",
+      "method": "Maximum of calibration near-miss99th percentile, calibrationACAVmax and v3developmentstreammax plus1e-5; all freshv3test data unopened",
+      "former_v2_benchmark_status": "DEVELOPMENT AND TRAINING; not independent forv3",
+      "development_negative_false_windows": 0,
+      "development_negative_windows": 481330,
+      "development_max_logit": -0.6933149695396423
+    }
+  },
+  {
+    "step": 2000,
+    "mean_loss": 0.16498110669106245,
+    "elapsed_seconds": 49.658235165000406,
+    "learning_rate": 0.000155,
+    "calibration": {
+      "operating_logit": 4.445763097534179,
+      "exported_threshold": 0.5,
+      "unshifted_sigmoid_threshold": 0.9884077906608582,
+      "phrase_recall": {
+        "Nimmy": {
+          "detected": 262,
+          "total": 300,
+          "recall": 0.8733333333333333
+        },
+        "Hey Nimmy": {
+          "detected": 287,
+          "total": 300,
+          "recall": 0.9566666666666667
+        }
+      },
+      "general_negative_false_windows": 0,
+      "general_negative_windows": 8000,
+      "near_miss_false_windows": 11,
+      "near_miss_windows": 1200,
+      "selection_quality": 0.9648333333333333,
+      "synthetic_scoring": "Maximum across32 real streaming windows per calibration clip",
+      "method": "Maximum of calibration near-miss99th percentile, calibrationACAVmax and v3developmentstreammax plus1e-5; all freshv3test data unopened",
+      "former_v2_benchmark_status": "DEVELOPMENT AND TRAINING; not independent forv3",
+      "development_negative_false_windows": 0,
+      "development_negative_windows": 481330,
+      "development_max_logit": -2.2141737937927246
+    }
+  },
+  {
+    "step": 2500,
+    "mean_loss": 0.15238780944794417,
+    "elapsed_seconds": 60.393909989999884,
+    "learning_rate": 0.00013329371405922688,
+    "calibration": {
+      "operating_logit": 5.190273748168945,
+      "exported_threshold": 0.5,
+      "unshifted_sigmoid_threshold": 0.9944603443145752,
+      "phrase_recall": {
+        "Nimmy": {
+          "detected": 263,
+          "total": 300,
+          "recall": 0.8766666666666667
+        },
+        "Hey Nimmy": {
+          "detected": 290,
+          "total": 300,
+          "recall": 0.9666666666666667
+        }
+      },
+      "general_negative_false_windows": 0,
+      "general_negative_windows": 8000,
+      "near_miss_false_windows": 11,
+      "near_miss_windows": 1200,
+      "selection_quality": 0.9688333333333334,
+      "synthetic_scoring": "Maximum across32 real streaming windows per calibration clip",
+      "method": "Maximum of calibration near-miss99th percentile, calibrationACAVmax and v3developmentstreammax plus1e-5; all freshv3test data unopened",
+      "former_v2_benchmark_status": "DEVELOPMENT AND TRAINING; not independent forv3",
+      "development_negative_false_windows": 0,
+      "development_negative_windows": 481330,
+      "development_max_logit": -0.6665651798248291
+    }
+  },
+  {
+    "step": 3000,
+    "mean_loss": 0.14909453509747983,
+    "elapsed_seconds": 71.6574090009999,
+    "learning_rate": 0.00011000000000000002,
+    "calibration": {
+      "operating_logit": 5.197085843811035,
+      "exported_threshold": 0.5,
+      "unshifted_sigmoid_threshold": 0.9944978356361389,
+      "phrase_recall": {
+        "Nimmy": {
+          "detected": 264,
+          "total": 300,
+          "recall": 0.88
+        },
+        "Hey Nimmy": {
+          "detected": 289,
+          "total": 300,
+          "recall": 0.9633333333333334
+        }
+      },
+      "general_negative_false_windows": 0,
+      "general_negative_windows": 8000,
+      "near_miss_false_windows": 11,
+      "near_miss_windows": 1200,
+      "selection_quality": 0.9721666666666666,
+      "synthetic_scoring": "Maximum across32 real streaming windows per calibration clip",
+      "method": "Maximum of calibration near-miss99th percentile, calibrationACAVmax and v3developmentstreammax plus1e-5; all freshv3test data unopened",
+      "former_v2_benchmark_status": "DEVELOPMENT AND TRAINING; not independent forv3",
+      "development_negative_false_windows": 0,
+      "development_negative_windows": 481330,
+      "development_max_logit": -0.611929178237915
+    }
+  },
+  {
+    "step": 3500,
+    "mean_loss": 0.13591993534937502,
+    "elapsed_seconds": 83.04804242800037,
+    "learning_rate": 8.670628594077313e-05,
+    "calibration": {
+      "operating_logit": 5.701990113983154,
+      "exported_threshold": 0.5,
+      "unshifted_sigmoid_threshold": 0.9966717958450317,
+      "phrase_recall": {
+        "Nimmy": {
+          "detected": 257,
+          "total": 300,
+          "recall": 0.8566666666666667
+        },
+        "Hey Nimmy": {
+          "detected": 290,
+          "total": 300,
+          "recall": 0.9666666666666667
+        }
+      },
+      "general_negative_false_windows": 0,
+      "general_negative_windows": 8000,
+      "near_miss_false_windows": 11,
+      "near_miss_windows": 1200,
+      "selection_quality": 0.9478333333333333,
+      "synthetic_scoring": "Maximum across32 real streaming windows per calibration clip",
+      "method": "Maximum of calibration near-miss99th percentile, calibrationACAVmax and v3developmentstreammax plus1e-5; all freshv3test data unopened",
+      "former_v2_benchmark_status": "DEVELOPMENT AND TRAINING; not independent forv3",
+      "development_negative_false_windows": 0,
+      "development_negative_windows": 481330,
+      "development_max_logit": -1.3131177425384521
+    }
+  },
+  {
+    "step": 4000,
+    "mean_loss": 0.12957349511608482,
+    "elapsed_seconds": 93.75477458700061,
+    "learning_rate": 6.500000000000002e-05,
+    "calibration": {
+      "operating_logit": 5.754119382629394,
+      "exported_threshold": 0.5,
+      "unshifted_sigmoid_threshold": 0.9968403577804565,
+      "phrase_recall": {
+        "Nimmy": {
+          "detected": 264,
+          "total": 300,
+          "recall": 0.88
+        },
+        "Hey Nimmy": {
+          "detected": 289,
+          "total": 300,
+          "recall": 0.9633333333333334
+        }
+      },
+      "general_negative_false_windows": 0,
+      "general_negative_windows": 8000,
+      "near_miss_false_windows": 11,
+      "near_miss_windows": 1200,
+      "selection_quality": 0.9721666666666666,
+      "synthetic_scoring": "Maximum across32 real streaming windows per calibration clip",
+      "method": "Maximum of calibration near-miss99th percentile, calibrationACAVmax and v3developmentstreammax plus1e-5; all freshv3test data unopened",
+      "former_v2_benchmark_status": "DEVELOPMENT AND TRAINING; not independent forv3",
+      "development_negative_false_windows": 0,
+      "development_negative_windows": 481330,
+      "development_max_logit": -2.9349820613861084
+    }
+  },
+  {
+    "step": 4500,
+    "mean_loss": 0.12365138698741794,
+    "elapsed_seconds": 104.3855612010002,
+    "learning_rate": 4.6360389693210735e-05,
+    "calibration": {
+      "operating_logit": 5.040351854095459,
+      "exported_threshold": 0.5,
+      "unshifted_sigmoid_threshold": 0.99357008934021,
+      "phrase_recall": {
+        "Nimmy": {
+          "detected": 261,
+          "total": 300,
+          "recall": 0.87
+        },
+        "Hey Nimmy": {
+          "detected": 290,
+          "total": 300,
+          "recall": 0.9666666666666667
+        }
+      },
+      "general_negative_false_windows": 0,
+      "general_negative_windows": 8000,
+      "near_miss_false_windows": 11,
+      "near_miss_windows": 1200,
+      "selection_quality": 0.9618333333333333,
+      "synthetic_scoring": "Maximum across32 real streaming windows per calibration clip",
+      "method": "Maximum of calibration near-miss99th percentile, calibrationACAVmax and v3developmentstreammax plus1e-5; all freshv3test data unopened",
+      "former_v2_benchmark_status": "DEVELOPMENT AND TRAINING; not independent forv3",
+      "development_negative_false_windows": 0,
+      "development_negative_windows": 481330,
+      "development_max_logit": -3.013474702835083
+    }
+  },
+  {
+    "step": 5000,
+    "mean_loss": 0.12234866771474481,
+    "elapsed_seconds": 114.98209516099996,
+    "learning_rate": 3.205771365940052e-05,
+    "calibration": {
+      "operating_logit": 4.615426526794433,
+      "exported_threshold": 0.5,
+      "unshifted_sigmoid_threshold": 0.990199089050293,
+      "phrase_recall": {
+        "Nimmy": {
+          "detected": 262,
+          "total": 300,
+          "recall": 0.8733333333333333
+        },
+        "Hey Nimmy": {
+          "detected": 289,
+          "total": 300,
+          "recall": 0.9633333333333334
+        }
+      },
+      "general_negative_false_windows": 0,
+      "general_negative_windows": 8000,
+      "near_miss_false_windows": 11,
+      "near_miss_windows": 1200,
+      "selection_quality": 0.9651666666666666,
+      "synthetic_scoring": "Maximum across32 real streaming windows per calibration clip",
+      "method": "Maximum of calibration near-miss99th percentile, calibrationACAVmax and v3developmentstreammax plus1e-5; all freshv3test data unopened",
+      "former_v2_benchmark_status": "DEVELOPMENT AND TRAINING; not independent forv3",
+      "development_negative_false_windows": 0,
+      "development_negative_windows": 481330,
+      "development_max_logit": -1.755807638168335
+    }
+  },
+  {
+    "step": 5500,
+    "mean_loss": 0.11657196788489818,
+    "elapsed_seconds": 125.54939323200051,
+    "learning_rate": 2.3066675633983865e-05,
+    "calibration": {
+      "operating_logit": 4.469555364379882,
+      "exported_threshold": 0.5,
+      "unshifted_sigmoid_threshold": 0.9886772632598877,
+      "phrase_recall": {
+        "Nimmy": {
+          "detected": 261,
+          "total": 300,
+          "recall": 0.87
+        },
+        "Hey Nimmy": {
+          "detected": 289,
+          "total": 300,
+          "recall": 0.9633333333333334
+        }
+      },
+      "general_negative_false_windows": 0,
+      "general_negative_windows": 8000,
+      "near_miss_false_windows": 11,
+      "near_miss_windows": 1200,
+      "selection_quality": 0.9616666666666667,
+      "synthetic_scoring": "Maximum across32 real streaming windows per calibration clip",
+      "method": "Maximum of calibration near-miss99th percentile, calibrationACAVmax and v3developmentstreammax plus1e-5; all freshv3test data unopened",
+      "former_v2_benchmark_status": "DEVELOPMENT AND TRAINING; not independent forv3",
+      "development_negative_false_windows": 0,
+      "development_negative_windows": 481330,
+      "development_max_logit": -3.2326090335845947
+    }
+  },
+  {
+    "step": 6000,
+    "mean_loss": 0.11704774599522352,
+    "elapsed_seconds": 136.35715010200056,
+    "learning_rate": 2e-05,
+    "calibration": {
+      "operating_logit": 3.8229386670684815,
+      "exported_threshold": 0.5,
+      "unshifted_sigmoid_threshold": 0.9786043167114258,
+      "phrase_recall": {
+        "Nimmy": {
+          "detected": 265,
+          "total": 300,
+          "recall": 0.8833333333333333
+        },
+        "Hey Nimmy": {
+          "detected": 289,
+          "total": 300,
+          "recall": 0.9633333333333334
+        }
+      },
+      "general_negative_false_windows": 0,
+      "general_negative_windows": 8000,
+      "near_miss_false_windows": 11,
+      "near_miss_windows": 1200,
+      "selection_quality": 0.9756666666666667,
+      "synthetic_scoring": "Maximum across32 real streaming windows per calibration clip",
+      "method": "Maximum of calibration near-miss99th percentile, calibrationACAVmax and v3developmentstreammax plus1e-5; all freshv3test data unopened",
+      "former_v2_benchmark_status": "DEVELOPMENT AND TRAINING; not independent forv3",
+      "development_negative_false_windows": 0,
+      "development_negative_windows": 481330,
+      "development_max_logit": -3.129545211791992
+    }
+  }
+]

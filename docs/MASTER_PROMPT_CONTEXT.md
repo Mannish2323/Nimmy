@@ -24,6 +24,10 @@ Integration does not mark the complete master prompt or its product phases finis
   The preview preserves the APK built from `6b1d788`; the publishing commit has
   the same mobile source tree. Writing a requirement in a prompt does not
   implement it.
+- The subsequent [wake-model contract](WAKE_WORD_MODEL.md) and
+  [wake evidence](evidence/2026-12-10-wake-model/README.md) describe the experimental
+  v3 classifier and current owner/startup/voice work. The v1.1.0 preview provenance
+  above does not attest these later source or model changes.
 
 ## Implemented development slice
 
@@ -33,6 +37,15 @@ F16–F18 (explicit wake choice, audio ownership, cancellation, language/voice
 controls and reviewed spoken approval), and F40–F41 (microdroplet orb and
 effective settings). It also repairs F06 privacy-log paths, notification outcome
 wording, and local/backend duplicate execution.
+
+F15 now has a genuinely trained, frozen experimental classifier for Nimmy and Hey
+Nimmy, with synthetic speaker-disjoint evaluation and fresh real negative audio.
+It passed the documented experimental software gate; this does not satisfy the
+owner's physical-phone acceptance. Cached Java ONNX Runtime sessions implement
+the frozen PCM/mel/embedding contract. The app-wide coordinator admits one fresh
+activation only during an explicitly started, foreground, unlocked owner session,
+and waits for native microphone release before device command capture. Restored
+consent does not start listening; a wake phrase does not authenticate or approve.
 
 The local executor and AI mapper now validate fifteen actions. Backend proposals
 are bound to the authenticated owner, canonical arguments hash, expiry and
@@ -48,13 +61,16 @@ and receipts do not provide entity synchronization or a durable offline outbox.
 
 ## Remaining release gates
 
-The trained `nimmy.onnx` wake classifier, live configured AI/voice providers,
-physical Android acceptance, live RLS, safe cloud sync, background recording and
-audio transcription, durable automation, full research/import integrations, and
-owner release signing remain separate gates. Do not label the whole assistant,
-every feature, or a product phase COMPLETE from this source increment alone.
+The experimental classifier's owner pronunciation/noise acceptance, physical
+Android lifecycle/battery/latency, live configured AI/voice providers, live RLS,
+safe cloud sync, background recording and audio transcription, durable automation,
+full research/import integrations, and owner release signing remain separate
+gates. The original F15 target of 90/100 intended activations and at most one false
+activation in eight representative hours remains open. Do not label the whole
+assistant, every feature, or Phase 6 COMPLETE from this source increment alone.
 
 The APK defaults to the device voice transport, Asia/Kolkata, and no AI endpoint.
 Device speech recognition can use its platform provider's network service. A
 local parser supports limited commands; general questions need a configured,
 authenticated, supported backend model. Keys stay server-side.
+Automatic wake does not connect LiveKit or provide always-on/background listening.

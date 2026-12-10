@@ -1,0 +1,302 @@
+[
+  {
+    "step": 500,
+    "mean_loss": 0.43964546287059786,
+    "elapsed_seconds": 7.4642875149993415,
+    "learning_rate": 0.00019559508646656385,
+    "calibration": {
+      "operating_logit": 3.4263622624969483,
+      "exported_threshold": 0.5,
+      "unshifted_sigmoid_threshold": 0.9685183763504028,
+      "phrase_recall": {
+        "Nimmy": {
+          "detected": 254,
+          "total": 300,
+          "recall": 0.8466666666666667
+        },
+        "Hey Nimmy": {
+          "detected": 288,
+          "total": 300,
+          "recall": 0.96
+        }
+      },
+      "general_negative_false_windows": 0,
+      "general_negative_windows": 8000,
+      "near_miss_false_windows": 11,
+      "near_miss_windows": 1200,
+      "selection_quality": 0.937,
+      "synthetic_scoring": "Maximum across32 real streaming windows per calibration clip",
+      "method": "Max general-negative calibration logit and 99th-percentile near-miss calibration replay logit plus1e-5; no test data used"
+    }
+  },
+  {
+    "step": 1000,
+    "mean_loss": 0.2921967234611511,
+    "elapsed_seconds": 14.417583152999214,
+    "learning_rate": 0.00018281152949374527,
+    "calibration": {
+      "operating_logit": 3.6959767205810548,
+      "exported_threshold": 0.5,
+      "unshifted_sigmoid_threshold": 0.9757781028747559,
+      "phrase_recall": {
+        "Nimmy": {
+          "detected": 243,
+          "total": 300,
+          "recall": 0.81
+        },
+        "Hey Nimmy": {
+          "detected": 285,
+          "total": 300,
+          "recall": 0.95
+        }
+      },
+      "general_negative_false_windows": 0,
+      "general_negative_windows": 8000,
+      "near_miss_false_windows": 11,
+      "near_miss_windows": 1200,
+      "selection_quality": 0.898,
+      "synthetic_scoring": "Maximum across32 real streaming windows per calibration clip",
+      "method": "Max general-negative calibration logit and 99th-percentile near-miss calibration replay logit plus1e-5; no test data used"
+    }
+  },
+  {
+    "step": 1500,
+    "mean_loss": 0.24616276137530804,
+    "elapsed_seconds": 19.476589356999284,
+    "learning_rate": 0.0001629006727063226,
+    "calibration": {
+      "operating_logit": 3.3772861821746827,
+      "exported_threshold": 0.5,
+      "unshifted_sigmoid_threshold": 0.9669870734214783,
+      "phrase_recall": {
+        "Nimmy": {
+          "detected": 253,
+          "total": 300,
+          "recall": 0.8433333333333334
+        },
+        "Hey Nimmy": {
+          "detected": 286,
+          "total": 300,
+          "recall": 0.9533333333333334
+        }
+      },
+      "general_negative_false_windows": 0,
+      "general_negative_windows": 8000,
+      "near_miss_false_windows": 11,
+      "near_miss_windows": 1200,
+      "selection_quality": 0.9331666666666667,
+      "synthetic_scoring": "Maximum across32 real streaming windows per calibration clip",
+      "method": "Max general-negative calibration logit and 99th-percentile near-miss calibration replay logit plus1e-5; no test data used"
+    }
+  },
+  {
+    "step": 2000,
+    "mean_loss": 0.22606748093664647,
+    "elapsed_seconds": 26.009187216999635,
+    "learning_rate": 0.00013781152949374526,
+    "calibration": {
+      "operating_logit": 2.9303552968597413,
+      "exported_threshold": 0.5,
+      "unshifted_sigmoid_threshold": 0.949326753616333,
+      "phrase_recall": {
+        "Nimmy": {
+          "detected": 256,
+          "total": 300,
+          "recall": 0.8533333333333334
+        },
+        "Hey Nimmy": {
+          "detected": 289,
+          "total": 300,
+          "recall": 0.9633333333333334
+        }
+      },
+      "general_negative_false_windows": 0,
+      "general_negative_windows": 8000,
+      "near_miss_false_windows": 11,
+      "near_miss_windows": 1200,
+      "selection_quality": 0.9441666666666667,
+      "synthetic_scoring": "Maximum across32 real streaming windows per calibration clip",
+      "method": "Max general-negative calibration logit and 99th-percentile near-miss calibration replay logit plus1e-5; no test data used"
+    }
+  },
+  {
+    "step": 2500,
+    "mean_loss": 0.20902538311481475,
+    "elapsed_seconds": 32.298286439999174,
+    "learning_rate": 0.00011000000000000002,
+    "calibration": {
+      "operating_logit": 4.000491128692627,
+      "exported_threshold": 0.5,
+      "unshifted_sigmoid_threshold": 0.9820225238800049,
+      "phrase_recall": {
+        "Nimmy": {
+          "detected": 260,
+          "total": 300,
+          "recall": 0.8666666666666667
+        },
+        "Hey Nimmy": {
+          "detected": 290,
+          "total": 300,
+          "recall": 0.9666666666666667
+        }
+      },
+      "general_negative_false_windows": 0,
+      "general_negative_windows": 8000,
+      "near_miss_false_windows": 11,
+      "near_miss_windows": 1200,
+      "selection_quality": 0.9583333333333334,
+      "synthetic_scoring": "Maximum across32 real streaming windows per calibration clip",
+      "method": "Max general-negative calibration logit and 99th-percentile near-miss calibration replay logit plus1e-5; no test data used"
+    }
+  },
+  {
+    "step": 3000,
+    "mean_loss": 0.18291693494468927,
+    "elapsed_seconds": 39.1575538269999,
+    "learning_rate": 8.218847050625476e-05,
+    "calibration": {
+      "operating_logit": 3.003853069076538,
+      "exported_threshold": 0.5,
+      "unshifted_sigmoid_threshold": 0.9527478814125061,
+      "phrase_recall": {
+        "Nimmy": {
+          "detected": 264,
+          "total": 300,
+          "recall": 0.88
+        },
+        "Hey Nimmy": {
+          "detected": 292,
+          "total": 300,
+          "recall": 0.9733333333333334
+        }
+      },
+      "general_negative_false_windows": 0,
+      "general_negative_windows": 8000,
+      "near_miss_false_windows": 11,
+      "near_miss_windows": 1200,
+      "selection_quality": 0.9726666666666667,
+      "synthetic_scoring": "Maximum across32 real streaming windows per calibration clip",
+      "method": "Max general-negative calibration logit and 99th-percentile near-miss calibration replay logit plus1e-5; no test data used"
+    }
+  },
+  {
+    "step": 3500,
+    "mean_loss": 0.18031236800551415,
+    "elapsed_seconds": 44.87447295599941,
+    "learning_rate": 5.709932729367744e-05,
+    "calibration": {
+      "operating_logit": 3.2121338708496094,
+      "exported_threshold": 0.5,
+      "unshifted_sigmoid_threshold": 0.9612883925437927,
+      "phrase_recall": {
+        "Nimmy": {
+          "detected": 263,
+          "total": 300,
+          "recall": 0.8766666666666667
+        },
+        "Hey Nimmy": {
+          "detected": 290,
+          "total": 300,
+          "recall": 0.9666666666666667
+        }
+      },
+      "general_negative_false_windows": 0,
+      "general_negative_windows": 8000,
+      "near_miss_false_windows": 11,
+      "near_miss_windows": 1200,
+      "selection_quality": 0.9688333333333334,
+      "synthetic_scoring": "Maximum across32 real streaming windows per calibration clip",
+      "method": "Max general-negative calibration logit and 99th-percentile near-miss calibration replay logit plus1e-5; no test data used"
+    }
+  },
+  {
+    "step": 4000,
+    "mean_loss": 0.168360296651721,
+    "elapsed_seconds": 51.24557569099943,
+    "learning_rate": 3.718847050625475e-05,
+    "calibration": {
+      "operating_logit": 3.8970751626586915,
+      "exported_threshold": 0.5,
+      "unshifted_sigmoid_threshold": 0.9801027178764343,
+      "phrase_recall": {
+        "Nimmy": {
+          "detected": 260,
+          "total": 300,
+          "recall": 0.8666666666666667
+        },
+        "Hey Nimmy": {
+          "detected": 288,
+          "total": 300,
+          "recall": 0.96
+        }
+      },
+      "general_negative_false_windows": 0,
+      "general_negative_windows": 8000,
+      "near_miss_false_windows": 11,
+      "near_miss_windows": 1200,
+      "selection_quality": 0.9580000000000001,
+      "synthetic_scoring": "Maximum across32 real streaming windows per calibration clip",
+      "method": "Max general-negative calibration logit and 99th-percentile near-miss calibration replay logit plus1e-5; no test data used"
+    }
+  },
+  {
+    "step": 4500,
+    "mean_loss": 0.1658429838642478,
+    "elapsed_seconds": 57.27603351199923,
+    "learning_rate": 2.4404913533436186e-05,
+    "calibration": {
+      "operating_logit": 3.589679704437256,
+      "exported_threshold": 0.5,
+      "unshifted_sigmoid_threshold": 0.973134458065033,
+      "phrase_recall": {
+        "Nimmy": {
+          "detected": 265,
+          "total": 300,
+          "recall": 0.8833333333333333
+        },
+        "Hey Nimmy": {
+          "detected": 290,
+          "total": 300,
+          "recall": 0.9666666666666667
+        }
+      },
+      "general_negative_false_windows": 0,
+      "general_negative_windows": 8000,
+      "near_miss_false_windows": 11,
+      "near_miss_windows": 1200,
+      "selection_quality": 0.9758333333333333,
+      "synthetic_scoring": "Maximum across32 real streaming windows per calibration clip",
+      "method": "Max general-negative calibration logit and 99th-percentile near-miss calibration replay logit plus1e-5; no test data used"
+    }
+  },
+  {
+    "step": 5000,
+    "mean_loss": 0.1541471177637577,
+    "elapsed_seconds": 63.563903840999956,
+    "learning_rate": 2e-05,
+    "calibration": {
+      "operating_logit": 3.9694905145263673,
+      "exported_threshold": 0.5,
+      "unshifted_sigmoid_threshold": 0.9814668297767639,
+      "phrase_recall": {
+        "Nimmy": {
+          "detected": 262,
+          "total": 300,
+          "recall": 0.8733333333333333
+        },
+        "Hey Nimmy": {
+          "detected": 289,
+          "total": 300,
+          "recall": 0.9633333333333334
+        }
+      },
+      "general_negative_false_windows": 0,
+      "general_negative_windows": 8000,
+      "near_miss_false_windows": 11,
+      "near_miss_windows": 1200,
+      "selection_quality": 0.9651666666666666,
+      "synthetic_scoring": "Maximum across32 real streaming windows per calibration clip",
+      "method": "Max general-negative calibration logit and 99th-percentile near-miss calibration replay logit plus1e-5; no test data used"
+    }
+  }
+]

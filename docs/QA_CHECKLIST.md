@@ -15,13 +15,34 @@
 - [ ] Owner lock, protected local data and negative account-switch checks pass.
 - [ ] Server proposal approval, replay and atomic mutation/audit tests pass.
 - [ ] Live Supabase RLS negative tests pass in a disposable project.
-- [ ] Wake classifier manifest and held-out evaluation reviewed.
+- [x] Frozen v3 experimental classifier manifest and fresh held-out software
+  evaluation reviewed; see [model contract](WAKE_WORD_MODEL.md) and
+  [raw evidence](evidence/2026-12-10-wake-model/README.md).
+- [x] Approved bundled v3 assets passed the normal native host gate: 47 checks,
+  including real ONNX streaming parity; no inspection override.
+- [ ] APK verification and physical owner-phone acceptance reviewed. The original
+  90/100 activation and at-most-one-false-activation/eight-hours targets remain open.
 - [ ] Actual notification/recording/voice outcomes recorded for every applicable condition.
 - [ ] Signed release and seven-day personal-use evidence reviewed.
 
 Narrow software checks are recorded in [the evidence index](evidence/2026-12-10-foundation.md).
 These boxes include runtime or review gates and must not be checked from source
 presence or a workflow definition alone.
+
+### Current wake verification scope
+
+| Check | Recorded result | Remaining boundary |
+| --- | --- | --- |
+| Flutter analyzer and full tests | No issues found; 281 tests passed | Host tests use fake platform/gateway surfaces; no phone microphone proof |
+| Fresh synthetic speakers | Nimmy 350/400; Hey Nimmy 388/400; near-miss false clips 22/1,600 | Owner pronunciation/accent and natural positive speech untested |
+| Fresh real negatives | LibriSpeech 1 event/5.341547h; ESC-50 0/1.111111h; combined 0.1550 events/hour | Independently primed clips, not one continuous household recording; fresh music/TV absent |
+| Native numerical and activation checks | Approved bundled v3: 47 host checks, including real ONNX streaming parity | JVM/CPU result, not APK/device execution; rejected-v2 inspection remains historical |
+
+The app-wide coordinator's host regressions cover fresh/duplicate/stale events,
+locked/background/busy sessions, Home-to-Voice and already-open Voice activation,
+delayed release acknowledgment, revoked activation and notification Turn off.
+Physical verification must show wake stops when backgrounded or locked, never
+starts from restored consent alone, and never starts LiveKit automatically.
 
 ---
 
@@ -64,7 +85,7 @@ presence or a workflow definition alone.
 | 3 — Tasks | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
 | 4 — Calendar | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
 | 5 — AI Brain | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
-| 6 — Voice | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
+| 6 — Voice | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 (Experimental software evidence; physical acceptance open) |
 | 7 — Memory | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
 | 8 — Recording | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
 | 9 — Timeline | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |

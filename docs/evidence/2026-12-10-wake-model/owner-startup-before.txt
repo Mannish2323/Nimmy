@@ -1,0 +1,54 @@
+00:00 +0: loading /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/owner_startup_regression_test.dart
+00:00 +0: production app starts with a real owner lock and unlocks
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: null
+  Actual: FlutterError:<Tried to use Provider with a subtype of Listenable/Stream
+(OwnerLockService?).
+
+          This is likely a mistake, as Provider will not automatically update dependents
+          when OwnerLockService? is updated. Instead, consider changing Provider for more specific
+          implementation that handles the update mechanism, such as:
+
+          - ListenableProvider
+          - ChangeNotifierProvider
+          - ValueListenableProvider
+          - StreamProvider
+
+          Alternatively, if you are making your own provider, consider using InheritedProvider.
+
+          If you think that this is not an error, you can disable this check by setting
+          Provider.debugCheckInvalidValueType to `null` in your main file:
+
+          ```
+          void main() {
+            Provider.debugCheckInvalidValueType = null;
+
+            runApp(MyApp());
+          }
+          ```
+          >
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/owner_startup_regression_test.dart:90:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/owner_startup_regression_test.dart line 90
+The test description was:
+  production app starts with a real owner lock and unlocks
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:00 +0 -1: production app starts with a real owner lock and unlocks [E]
+  Test failed. See exception logs above.
+  The test description was: production app starts with a real owner lock and unlocks
+  
+00:00 +0 -1: Some tests failed.
+
+Failing tests:
+  /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/owner_startup_regression_test.dart: production app starts with a real owner lock and unlocks

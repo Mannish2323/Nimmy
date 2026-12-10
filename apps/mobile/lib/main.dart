@@ -19,6 +19,7 @@ import 'services/voice/livekit_voice_service.dart';
 import 'services/voice/voice_preference_store.dart';
 import 'services/voice/voice_service.dart';
 import 'services/voice/wake_word_service.dart';
+import 'services/voice/wake_activation_scope.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -215,7 +216,9 @@ class NimmyApp extends StatelessWidget {
       ChangeNotifierProvider<AuthService>.value(value: bootstrap.authService),
       Provider<VoiceGateway>.value(value: bootstrap.voiceService),
       Provider<PermissionService>.value(value: bootstrap.permissionService),
-      Provider<OwnerLockService?>.value(value: bootstrap.ownerLock),
+      ChangeNotifierProvider<OwnerLockService?>.value(
+        value: bootstrap.ownerLock,
+      ),
       Provider<VoicePreferenceStore?>.value(value: bootstrap.voicePreferences),
       ChangeNotifierProvider<WakeWordService>.value(
         value: bootstrap.wakeWordService,
@@ -231,13 +234,23 @@ class NimmyApp extends StatelessWidget {
       routerConfig: NimmyRouter.router,
       builder: (context, child) {
         final lock = bootstrap.ownerLock;
-        if (lock == null) return child ?? const SizedBox.shrink();
-        return OwnerLockGate(
-          service: lock,
-          onLock: () {
-            unawaited(_suspendPrivateInteraction(bootstrap));
-          },
-          child: child ?? const SizedBox.shrink(),
+        final routed = child ?? const SizedBox.shrink();
+        return WakeActivationScope(
+          key: ObjectKey(bootstrap.wakeWordService),
+          wake: bootstrap.wakeWordService,
+          controller: bootstrap.controller,
+          ownerLock: lock,
+          voice: bootstrap.voiceService,
+          router: NimmyRouter.router,
+          child: lock == null
+              ? routed
+              : OwnerLockGate(
+                  service: lock,
+                  onLock: () {
+                    unawaited(_suspendPrivateInteraction(bootstrap));
+                  },
+                  child: routed,
+                ),
         );
       },
     ),

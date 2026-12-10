@@ -122,13 +122,22 @@ conflict/version checks and deletion replay exist. Authentication does not turn
 it on. Configured AI calls, execution receipts, authentication and cloud voice
 can still use the network; this gate is not an all-traffic offline switch.
 
-Wake detection requires explicit Settings opt-in, persisted per owner. Restoring
-consent does not auto-start capture. The required
-`android/app/src/main/assets/wakeword/nimmy.onnx` classifier remains missing, so
-hands-free Nimmy detection is unavailable; manual mic/text remain usable. See
-the [model contract](android/app/src/main/assets/wakeword/README.md).
+Version **1.2.0 (build 3)** includes the experimental trained Nimmy/Hey Nimmy
+classifier and fixes the startup `OwnerLockService` provider assertion. Wake
+requires explicit Settings opt-in, persisted per owner. Restoring consent does
+not start capture. Keep the app open and unlocked, enable **Say “Nimmy”**, then
+say **Hey Nimmy**, wait for Voice to show **Listening**, and speak the command.
+The coordinator waits for actual wake-microphone release before command capture.
+Notification Stop revokes the run; lock/background events suspend it.
 
-After workspace recovery the reconstructed source needs fresh checks; earlier
-results are not carried forward. No physical wake, live login, microphone,
-notification-delivery, battery or production-release verification is claimed by
-this README. Consult current evidence before distributing a build.
+The [model contract](android/app/src/main/assets/wakeword/README.md) and
+[training/evaluation report](../../docs/WAKE_WORD_MODEL.md) document the model
+and limits. Wake inference is local; command speech may use the phone provider's
+internet service. Manual mic/text remain available. No wake-triggered cloud
+voice, boot/lock-screen activation or speaker authentication is claimed.
+
+Current host checks pass 281 Flutter tests and the analyzer. See the
+[evidence index](../../docs/evidence/2026-12-10-wake-model/README.md) for exact
+commands, the 47 native/model checks and CI/build records. These software checks
+do not establish physical wake, live login, microphone handoff, notification
+delivery, battery behavior or production release acceptance.

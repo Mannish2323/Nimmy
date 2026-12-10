@@ -1,0 +1,6 @@
+Model=nimmy-experimental-20261210-v3 threshold=0.5
+PARITY stream=deterministic_tones frames=40 maxScoreError=5.960464477539063E-8 maxEmbeddingError=0.0
+PARITY stream=deterministic_tones frames=40 maxScoreError=5.960464477539063E-8 maxEmbeddingError=0.0
+PARITY stream=calibration_nimmy_speech frames=57 maxScoreError=1.1920928955078125E-7 maxEmbeddingError=0.0
+PARITY stream=calibration_nimmy_speech frames=57 maxScoreError=1.1920928955078125E-7 maxEmbeddingError=0.0
+PASS 47 native host checks including real ONNX streaming parity.

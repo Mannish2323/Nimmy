@@ -307,16 +307,18 @@ class SettingsScreen extends StatelessWidget {
               _SettingsTile(
                 icon: Icons.record_voice_over_outlined,
                 title: 'Voice Transport & Wake Detection',
-                subtitle: 'Open Voice Center & audio controls',
+                subtitle: 'Your phone’s speech service may use the internet.',
                 onTap: () => context.push('/voice'),
               ),
               SwitchListTile(
                 secondary: const Icon(Icons.hearing_outlined),
-                title: const Text('Opt in to “Nimmy” wake detection'),
+                title: const Text('Say “Nimmy”'),
                 subtitle: Text(
-                  wake?.canEnable == true
-                      ? 'Local wake detection starts only after you enable it. Android shows a microphone notification.'
-                      : 'A trained Nimmy wake model is not installed. Use the microphone button.',
+                  wake?.capabilities.modelStatus == 'invalid'
+                      ? 'Model validation failed. Use the microphone button.'
+                      : wake?.canEnable == true
+                      ? 'Experimental. Works while Nimmy is open and unlocked.'
+                      : 'A usable Nimmy wake model is not installed. Use the microphone button.',
                 ),
                 value: wake?.optedIn ?? false,
                 onChanged: wake == null || (!wake.canEnable && !wake.optedIn)
@@ -347,6 +349,26 @@ class SettingsScreen extends StatelessWidget {
                         }
                       },
               ),
+              if (wake?.optedIn == true && !wake!.explicitlyStarted)
+                ListTile(
+                  title: const Text('Microphone off'),
+                  subtitle: const Text('Start for this session.'),
+                  trailing: TextButton(
+                    onPressed: !wake.canEnable || !wake.activationAllowed
+                        ? null
+                        : () async {
+                            final result = await wake.enable();
+                            if (!result.success && context.mounted) {
+                              NimmySnackbar.showError(
+                                context,
+                                result.message ??
+                                    'Wake detection could not start.',
+                              );
+                            }
+                          },
+                    child: const Text('Start'),
+                  ),
+                ),
               ListTile(
                 enabled: false,
                 leading: const Icon(Icons.psychology_outlined),
@@ -536,7 +558,7 @@ class SettingsScreen extends StatelessWidget {
               const _SettingsTile(
                 icon: Icons.info_outline_rounded,
                 title: 'About Nimmy Jadugar',
-                subtitle: 'Version 1.1.0 • Personal Android assistant',
+                subtitle: 'Version 1.2.0 • Personal Android assistant',
               ),
             ],
           ),

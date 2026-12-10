@@ -16,7 +16,11 @@ A checked software subtask does not complete its whole feature or phase.
 - [ ] F12–F13: bind approvals to stored owner/action records and make mutation,
   idempotency receipt and audit atomic/recoverable.
 - [ ] F14: exercise live Supabase RLS with disposable owner A/B accounts.
-- [ ] F15: supply and evaluate the actual Nimmy wake classifier and model manifest.
+- [ ] F15: verify experimental v3 on the owner's physical phone and accent.
+  Training, fresh held-out evaluation and 47 native host checks passed; APK and
+  device gates remain separately recorded in the wake evidence. Keep the original
+  90/100 intended-activation and at-most-one-false-activation/eight-hours targets
+  open. Add representative household/music/TV, interruption and battery trials.
 - [ ] F26: keep cloud sync paused until durable queue, revision, tombstone,
   retry, conflict and account-switch acceptance cases pass.
 - [ ] F31: migrate the deprecated default Gemini model through a validated API
@@ -27,8 +31,11 @@ A checked software subtask does not complete its whole feature or phase.
 
 - [ ] F02–F03/F09: device verification of voice cancellation, permission reads and
   truthful account/sync status, following the software regressions in this slice.
-- [ ] F16–F18: single microphone state machine, interruption, language controls,
-  partial transcript and measured voice responsiveness.
+- [ ] F16–F18: verify the implemented foreground, owner-unlocked activation
+  coordinator and acknowledged microphone handoff on hardware, including lock,
+  background, notification Turn off, denied permission and interruption. Restored
+  consent must not start listening. Measure language quality and responsiveness;
+  device speech may use the internet and wake never auto-starts LiveKit.
 - [ ] F19–F20: reboot/time-change reminder recovery and honest exact/inexact policy.
 - [ ] F21: app visibility/launcher and locked-device verification.
 - [ ] F22–F25: visible background recorder, actual transcription, reviewed outputs
@@ -68,6 +75,10 @@ A checked software subtask does not complete its whole feature or phase.
 
 ## Current development records
 
+- [Wake model contract and remaining acceptance](WAKE_WORD_MODEL.md).
+- [Wake model, native runtime and Flutter evidence](evidence/2026-12-10-wake-model/README.md):
+  approved experimental v3; 281 Flutter tests passed and analyzer clean. The
+  synthetic/primed-corpus gate is separate from physical-phone acceptance.
 - [Backend hardening](evidence/2026-12-10-backend-hardening.md).
 - [Mobile baseline](evidence/2026-12-10-mobile-baseline.md).
 - [Local sync safeguard](evidence/2026-12-10-sync-safeguards.md).
