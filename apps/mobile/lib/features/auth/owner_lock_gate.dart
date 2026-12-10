@@ -77,12 +77,12 @@ class _OwnerLockGateState extends State<OwnerLockGate>
                   const Icon(Icons.lock_outline, size: 48),
                   const SizedBox(height: 20),
                   const Text(
-                    'Your Nimmy. Your space.',
+                    'Nimmy is locked',
                     style: TextStyle(fontSize: 24),
                   ),
                   const SizedBox(height: 12),
                   const Text(
-                    'Verify the device owner to open private data.',
+                    'Use your fingerprint or phone PIN.',
                     textAlign: TextAlign.center,
                   ),
                   if (widget.service.error != null)
@@ -106,7 +106,7 @@ class _OwnerLockGateState extends State<OwnerLockGate>
                   ),
                   TextButton(
                     onPressed: widget.service.openSecuritySettings,
-                    child: const Text('Device security settings'),
+                    child: const Text('Phone security settings'),
                   ),
                 ],
               ),

@@ -1,0 +1,104 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nimmy/core/bootstrap/app_bootstrap.dart';
+import 'package:nimmy/core/config/app_config.dart';
+import 'package:nimmy/core/router/app_router.dart';
+import 'package:nimmy/core/state/nimmy_controller.dart';
+import 'package:nimmy/main.dart';
+import 'package:nimmy/models/wake_word.dart';
+import 'package:nimmy/services/ai/intent_parser.dart';
+import 'package:nimmy/services/auth/auth_service.dart';
+import 'package:nimmy/services/auth/owner_lock_service.dart';
+import 'package:nimmy/services/notifications/notification_service.dart';
+import 'package:nimmy/services/permissions/permission_service.dart';
+import 'package:nimmy/services/storage/in_memory_nimmy_repository.dart';
+import 'package:nimmy/services/tools/tool_registry.dart';
+import 'package:nimmy/services/voice/voice_service.dart';
+import 'package:nimmy/services/voice/wake_word_platform.dart';
+import 'package:nimmy/services/voice/wake_word_service.dart';
+
+class _OwnerPlatform implements OwnerUnlockPlatform {
+  final authentication = Completer<bool>();
+  @override
+  Future<bool> authenticate() => authentication.future;
+  @override
+  Future<void> lock() async {}
+  @override
+  Future<void> openSecuritySettings() async {}
+}
+
+class _UnavailableWakePlatform extends Fake implements WakeWordPlatform {
+  @override
+  Stream<WakeWordEvent> get events => const Stream.empty();
+  @override
+  Future<WakeWordCapabilities> capabilities() async =>
+      const WakeWordCapabilities.unavailable();
+  @override
+  Future<WakeWordOperationResult> stop() async =>
+      const WakeWordOperationResult(
+        success: true,
+        status: WakeWordStatus.stopped,
+        audioReleased: true,
+      );
+}
+
+void main() {
+  testWidgets('production app starts with a real owner lock and unlocks', (
+    tester,
+  ) async {
+    // Exercise NimmyApp's real provider composition. Older shell tests supplied
+    // a null ownerLock and therefore missed the debug APK startup assertion.
+    final platform = _OwnerPlatform();
+    final owner = OwnerLockService(platform: platform);
+    final repository = InMemoryNimmyRepository();
+    await repository.initialize();
+    final controller = NimmyController(
+      repository: repository,
+      intentParser: NimmyIntentParser(timezone: 'Asia/Kolkata'),
+      toolRegistry: ToolRegistry(
+        repository: repository,
+        reminderScheduler: NoopReminderScheduler(),
+      ),
+    );
+    await controller.initialize();
+    final wake = WakeWordService(platform: _UnavailableWakePlatform());
+    final bootstrap = AppBootstrap(
+      config: const AppConfig(
+        supabaseUrl: '',
+        supabaseAnonKey: '',
+        aiBaseUrl: '',
+        defaultTimezone: 'Asia/Kolkata',
+      ),
+      controller: controller,
+      authService: AuthService(client: null),
+      voiceService: VoiceService(),
+      permissionService: PermissionService(),
+      wakeWordService: wake,
+      ownerLock: owner,
+    );
+    addTearDown(owner.dispose);
+    addTearDown(wake.dispose);
+    addTearDown(controller.dispose);
+    addTearDown(bootstrap.authService.dispose);
+    addTearDown(bootstrap.companionSettings.dispose);
+    NimmyRouter.router.go('/home');
+    await tester.pumpWidget(NimmyApp(bootstrap: bootstrap));
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Unlock Nimmy'), findsOneWidget);
+    expect(find.text('Talk to Nimmy'), findsNothing);
+    await tester.tap(find.text('Unlock Nimmy'));
+    await tester.pump();
+    expect(find.text('Talk to Nimmy'), findsNothing);
+    platform.authentication.complete(true);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(tester.takeException(), isNull);
+    expect(owner.unlocked, isTrue);
+    expect(find.text('Talk to Nimmy'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+}

@@ -1,14 +1,32 @@
 # NIMMY Complete Master Prompt
 
-Version: 1.0
+Version: 1.1 (wake model and owner-startup update)
 Prepared: 10 December 2026
 Product: Nimmy, a personal Android assistant
 Repository: https://github.com/Mannish2323/Nimmy
 Reviewed branch: `codex/nimmy-foundation-roadmap`
-Reviewed commit: `93388452ceaa732f7ea7c925dc0b203982d68a14`
+Original reviewed snapshot: `93388452ceaa732f7ea7c925dc0b203982d68a14`
+Current wake/startup evidence: [model report](../WAKE_WORD_MODEL.md) and [software checks](../evidence/2026-12-10-wake-model/README.md). The original review is historical; current source and these newer records take precedence.
 Review pull request: https://github.com/Mannish2323/Nimmy/pull/3
 
 This is a complete development brief and a runtime behavior contract. It documents the reviewed implementation and specifies the remaining work. A requirement written here is not evidence that its code already exists.
+
+## Current implementation update
+
+The 1.2.0 source fixes the `OwnerLockService` debug-provider startup assertion with
+`ChangeNotifierProvider`, preserves the owner gate and shortens the lock UI. The
+wake model is real trained weights: fresh synthetic recall is 97.0% for Hey Nimmy
+and 87.5% for Nimmy, with one false event in 6.452658 hours of separate real
+speech/environmental trials. Host checks pass 281 Flutter tests, a clean analyzer
+and 47 native checks. These are experimental software results, not owner-phone
+acceptance. V2's failed benchmark is preserved and classified as development data
+for v3; do not recycle it as independent accuracy.
+
+For current voice approval, cancellation, orb and access details, read
+`docs/VOICE.md`, `docs/PRIVACY.md` and the current source. The original baseline
+statements below are a historical engineering brief where not explicitly updated.
+Do not restore an obsolete automatic wake-enable path, guessed pause delay,
+missing-model claim, unlocked bootstrap or debug-key release fallback from it.
 
 ## CONTENTS
 
@@ -344,11 +362,13 @@ The `sms` method opens an `ACTION_SENDTO` composer with a body. The user chooses
 
 **CURRENT BASELINE:** `VoiceService` uses platform speech recognition through `speech_to_text`, with `onDevice=false` by default, `en_IN`, a 15-second listening window, and a 2-second pause window. Native TTS selects `en-IN` and reports utterance completion. “Device transport” does not guarantee offline recognition or exclusively local audio processing. Optional LiveKit transport is a separate configured cloud path. Do not promise arbitrary-language recognition, offline voices, or remote playback acknowledgement from an unverified transport result.
 
-The wake service has a real native implementation and two feature assets, `melspectrogram.onnx` and `embedding_model.onnx`. The required trained classifier `wakeword/nimmy.onnx` is missing. The bridge reports `WAKE_ENGINE_UNAVAILABLE`; tap-to-talk and typing remain the supported fallback. Do not rename an unrelated classifier and claim it detects Nimmy.
+The wake service bundles the actual trained `nimmy-experimental-20261210-v3` classifier, its metadata/golden fixtures and the existing mel/embedding assets. App-owned Java/Kotlin caches ONNX Runtime sessions, processes raw PCM16 amplitudes and checks hashes, tensor contracts, numerical fixtures and the recorded quality gate before capture. An absent, corrupt or rejected model remains unavailable. Tap-to-talk and typing stay available. No owner recordings were used; a trained wake detector is not a general reasoning model or speaker authentication.
 
 `NimmyForegroundService` is non-exported, declares microphone foreground-service type, uses a visible notification with a stop action, and returns `START_NOT_STICKY`. It checks model availability and microphone/notification permissions. It is not boot-started. The optional floating overlay is a separate non-exported ordinary service; dragging and opening Nimmy are implemented, while persistence across device restrictions is unverified.
 
-**TARGET REQUIREMENT:** add explicit, revocable wake opt-in before distributing a trained model. Currently `VoiceScreen._initializeHandsFree()` automatically calls `wake.enable()` when capability checks pass; a separate persisted opt-in is not established. Require model provenance, license, checksum, held-out false-activation/recall measurements, and actual device evidence. Respect Android background-start and while-in-use microphone restrictions. Never promise activation after force stop, reboot, process termination, or every battery-saving mode. Coordinate microphone ownership across recognition, recording, and wake detection; release resources on interruption and show accurate states.
+**CURRENT CONTRACT:** Settings owns explicit, revocable, owner-scoped wake consent. Restoring consent alone does not start capture. The detector requires an unlocked owner session and resumed activity, suspends on lock/background, and has a visible notification Stop action that revokes the current run. A single app-wide coordinator validates fresh, unique native events and acknowledges microphone release before Voice acquires capture. Do not add automatic enabling on screen entry or bypass owner/session checks.
+
+**REMAINING ACCEPTANCE:** retain provenance, licensing and measured held-out evidence; validate owner speech and physical Android behavior separately. Do not promise screen-off, boot, force-stop or unrestricted background activation. Say “Hey Nimmy”, wait for Listening, then speak the command; the current handoff has no command pre-roll transfer.
 
 ### Recording and reminder contracts
 
@@ -364,9 +384,9 @@ The scheduler does not establish notification permission before reporting regist
 
 ### Reproducible configuration and deployment
 
-**CURRENT BASELINE:** follow `.github/workflows/android-primary.yml`, `apps/mobile/android/settings.gradle.kts`, and the Gradle wrapper. The pinned stack is Flutter 3.47.2 at `d3b14c876900e553bc736ca19295fc09e3853e8e`, Java 17, AGP 9.1.1, Kotlin 2.4.0, and Gradle 9.3.1 with distribution checksum. Compile SDK is 37.0; the previously packaged debug manifest reports minimum SDK 24 and target SDK 36. App ID is `ai.nimmy.nimmy`. Release configuration currently uses debug signing; production signing is unfinished.
+**CURRENT BASELINE:** follow `.github/workflows/android-primary.yml`, `apps/mobile/android/settings.gradle.kts`, and the Gradle wrapper. The pinned stack is Flutter 3.47.2 at `d3b14c876900e553bc736ca19295fc09e3853e8e`, Java 17, AGP 9.1.1, Kotlin 2.4.0, and Gradle 9.3.1 with distribution checksum. Compile SDK is 37.0; the previously packaged debug manifest reports minimum SDK 24 and target SDK 36. App ID is `ai.nimmy.nimmy`. Release builds require all four owner signing variables and never fall back to a debug key. Owner-controlled signing and production acceptance remain unfinished.
 
-Flutter's `apps/mobile/lib/core/config/app_config.dart` reads compile-time `--dart-define` values: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `NIMMY_AI_BASE_URL`, `NIMMY_TIMEZONE`, and `NIMMY_VOICE_TRANSPORT`. Defaults are empty Supabase configuration, `http://10.0.2.2:8000`, `UTC`, and `device`. Set `Asia/Kolkata` explicitly for this owner. An explicitly empty AI base URL disables the optional AI client. Backend `.env` and ordinary shell variables do not automatically configure Flutter.
+Flutter's `apps/mobile/lib/core/config/app_config.dart` reads compile-time `--dart-define` values: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `NIMMY_AI_BASE_URL`, `NIMMY_TIMEZONE`, and `NIMMY_VOICE_TRANSPORT`. Defaults are empty Supabase configuration, an empty AI URL, `Asia/Kolkata`, and `device`. An explicitly empty AI base URL disables the optional AI client. Backend `.env` and ordinary shell variables do not automatically configure Flutter.
 
 Keep provider secrets, LiveKit secrets, JWT secrets, and Supabase service-role credentials server-side. Use the public anon key only where intended. Backend local development is loopback-bound with authentication required by default; unauthenticated local mode is an explicit development exception, not secure identity. Treat `docker-compose.yml` as unverified development wiring: its ambiguous `SUPABASE_KEY` mapping into a public web variable must never receive a service-role secret. Use authenticated HTTPS for a deployed mobile service.
 
@@ -406,11 +426,11 @@ The local parser creates reminders, memories, notes, tasks, calendar events and 
 
 ### CURRENT BASELINE — wake and consent
 
-The custom `wakeword/nimmy.onnx` classifier is absent. The primary project uses an openWakeWord-compatible ONNX integration, not the separate Picovoice prototype. Required assets are checked and activation fails with `WAKE_ENGINE_UNAVAILABLE` when missing. Keep manual mic and typing available; never replace the classifier with a renamed unrelated model or simulate successful detection.
+The primary project bundles the trained v3 Nimmy classifier with versioned metadata and golden fixtures, using its own cached openWakeWord-compatible frontend. The separate Picovoice prototype does not supply this capability. Default native admission checks the actual model quality gate and numerical contract. Missing, corrupt or rejected assets remain unavailable, with manual mic/text fallback.
 
-Native scaffolding includes a microphone foreground service, visible notification, Turn off action, permission checks and `START_NOT_STICKY`. Detection stops the wake engine before publishing metadata. The Voice screen currently attempts automatic enabling on entry when capabilities permit. Change that target behavior to an explicit, informed user enable action. Show whether wake is disabled, unavailable, starting, active or failed. Require provenance, license, tensor contract, hash and held-out evaluation before packaging the classifier. A wake phrase is not owner authentication.
+Settings enables an explicit owner-scoped run; Voice screen entry never enables it. Saved consent is separate from an active request. Native capture requires owner unlock, resumed activity and microphone/notification permissions. The visible service is non-exported and non-sticky. Notification Stop revokes the run. States distinguish unavailable, disabled, starting, active, suspended and failed. A wake phrase is not owner authentication.
 
-Do not call the current microphone handoff verified: the Dart pause wrapper waits 180 milliseconds, and the screen does not require a successful pause result before capture. Replace timing guesses with an acknowledged release/acquisition contract. Never promise unrestricted screen-off activation or device unlocking. Respect Android lifecycle and foreground-start restrictions, and preserve a visible way to stop wake mode.
+`WakeActivationCoordinator` validates owner, foreground state, native generation, event age and unique ID, then issues one activation token. Voice consumes that token once, waits for a native `audioReleased=true` acknowledgement and rechecks authorization before capture. The shared lease rejects overlapping audio owners. Native stop unblocks the recorder and joins cleanup before acknowledging release. Software regressions and host model parity pass; actual-phone handoff timing remains unverified. Wake does not auto-start LiveKit. Device speech may use its provider’s internet service. Keep manual fallback and the two-step wake-then-command interaction.
 
 ### TARGET — one session, one audio owner, one pending proposal
 
@@ -450,9 +470,9 @@ Source anchors: `apps/mobile/lib/features/voice/voice_screen.dart`; `apps/mobile
 
 The existing `NimmyOrbState` values are exactly: `idle`, `wakeDetected`, `listening`, `transcribing`, `understanding`, `thinking`, `confirming`, `executing`, `success`, `speaking`, `error`, `cancelled`, `recording`, `offline`.
 
-The controller uses `understanding` for submitted-command processing, `confirming` for a staged proposal and `executing` for approved execution. Cancellation currently returns to `idle`. `transcribing`, `cancelled`, `recording` and `offline` are renderable enum values without production setters in the inspected paths. `thinking` is available in previews; do not confuse preview selection with real reasoning. Wake events select `wakeDetected`, subject to the missing-classifier limitation.
+The controller uses `understanding` for submitted-command processing, `confirming` for a staged proposal and `executing` for approved execution. Cancellation currently returns to `idle`. `transcribing`, `cancelled`, `recording` and `offline` are renderable enum values without production setters in the inspected paths. `thinking` is available in previews; do not confuse preview selection with real reasoning. Validated wake events select `wakeDetected`; listening follows successful authorized microphone acquisition. The trained classifier remains experimental and physical-device acceptance is pending.
 
-The painter maps idle/wake/listening to the selected theme, understanding/transcribing/thinking to purple, confirmation to amber, execution to indigo, success/speech to green, error to pink/red, recording to red and cancelled/offline to gray. It draws a translucent hydro body, optional membrane, procedural particles, eyes and optional hats. This is not yet the requested sphere made entirely of separate droplets.
+The shared renderer now defaults to a sphere of separate aqua microdroplets with transparent gaps, depth sorting, bounded touch deformation and reduced-motion handling. It has no mandatory membrane or face. Companion faces/hats are a separate opt-in style. Labels and relative input activity derive from actual supplied state; this visual renderer is not a scientific liquid simulator. Current implementation details are in `docs/VOICE.md`.
 
 The floating orb receives fixed amplitudes of 0.72 while listening/speaking and 0.30 otherwise; quick-sheet orbs use 0.72/0.28. Thinking and idle motion also use synthetic constants. The full Voice screen renders a static `orb.webp`; its separate stylized bars consume the device STT sound callback. LiveKit currently does not provide that callback. Never describe these visuals as measured speech amplitude or a real waveform.
 
@@ -510,7 +530,7 @@ The examples below are acceptance instructions for development and capability-aw
 | “What should I do?” / “Abhi kya karu?” | Suggest from stored priorities/next reminders, with the actual data basis | Existing limited local route |
 | “What happened?” / “Kal kya hua?” | Current local fallback returns aggregate counts; it does not filter yesterday's events. Never imply observed life recording or date-specific recall from these counts | Existing limited route |
 | “Mission banao…” | Open the existing draft mission flow where supported; do not claim a completed mission | Existing draft navigation |
-| “Nimmy.” while the app is not capturing | Activate only through a genuinely available, opted-in wake engine | Target; custom classifier missing |
+| “Nimmy.” while the app is open, unlocked and wake is enabled | Consume one fresh validated event, release wake audio, open Voice, then capture the command | Experimental v3 classifier and coordinator implemented; owner/device acceptance pending |
 | “Haan, kar do.” | Approve only the current read-back proposal and only through an implemented approval handler | Target; dictionaries alone are not wired approval |
 | “Nahi, cancel.” / “Stop.” | Apply context-specific capture, proposal or playback cancellation; invalidate late results | Target for universal spoken control |
 | “9 PM, not 9 AM.” | Revise the pending time, invalidate previous approval and show updated proposal | Target comprehensive correction flow |
@@ -567,7 +587,7 @@ These are traceability instructions, not new implementation claims. The reposito
 | F12 | Immutable bound approvals | Reject changed arguments, wrong owner, expiry, replay and canceled proposal |
 | F13 | Atomic action/audit and execution authority | Crash/retry recovery without duplicate local/backend business actions |
 | F14 | Live database RLS | Disposable owner A/B/anonymous/expired-token tests on every exposed table |
-| F15 | Real Nimmy wake classifier | Licensed trained model, manifest/hash and held-out/device evaluation |
+| F15 | Personal wake acceptance | V3 weights, license, manifest and fresh held-out/software checks implemented; real owner/device and representative eight-hour trial remain |
 | F16 | Microphone coordination and lifecycle | One owner, acknowledged handoff, explicit opt-in, interruption recovery |
 | F17 | Hindi/Hinglish/English settings | Actual STT/TTS controls and mixed-language device evidence |
 | F18 | Responsive conversation | Real partials, supported streaming, barge-in, cancellation and latency data |
@@ -600,7 +620,7 @@ These are traceability instructions, not new implementation claims. The reposito
 
 1. **Foundation acceptance:** retain F01–F09 fixes and complete their outstanding checks. Treat remaining privacy-log paths and unsafe mirror semantics as concrete defects.
 2. **Owner and action integrity:** F10–F14, F28 and the necessary F39 data controls. Fix account-context leakage, ambiguous task selection, local/backend identity mapping and proposal binding before enabling sensitive external automation.
-3. **Voice and dependable daily actions:** F15–F21 with F40–F41. Train or obtain the proper wake model, connect the coordinator, implement languages/stop/confirmation and verify reminders on the owner's device.
+3. **Voice and dependable daily actions:** F15–F21 with F40–F41. Validate the bundled v3 wake model and coordinator on the owner’s phone, improve real accent/noise performance, and verify languages/stop/confirmation and reminders on the device.
 4. **Recording and durable data:** F22–F27 after owner, migration and action prerequisites. Connect audio processing and reviewed outputs, then safely enable sync.
 5. **Grounded intelligence and workflows:** F29–F38 in dependency order. Migrate the deprecated model configuration under F31 **before any live Gemini release**, even if streaming and other intelligence work are scheduled later.
 6. **Private release:** F42 after applicable earlier gates. A signed APK and owner-use results are required; a debug build alone does not finish this milestone.

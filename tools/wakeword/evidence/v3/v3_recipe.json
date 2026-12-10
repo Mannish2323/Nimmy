@@ -1,0 +1,32 @@
+{
+  "version": "v3",
+  "parent": "v2 selected refinement4500",
+  "old_benchmark_status": "DEVELOPMENT AND TRAINING after v2 independent failure; not an independent evaluation forv3",
+  "old_benchmark_source_sha256": "a56a8a0f8e0efb91900acc6de4c0cdf4c564842e8475a7d49b36c039e17a690f",
+  "old_benchmark_original_v2_result": {
+    "hours": 10.696555555555555,
+    "false_events": 115,
+    "false_events_per_hour": 10.751124453354663
+  },
+  "fresh_positive_speaker_selection": "permutation(seed20261210,600)[520:600]",
+  "fresh_negative_sources": "separate official LibriSpeech test-other and environmental recordings, acquired without classifier predictions",
+  "steps": 6000,
+  "learning_rate": 0.0002,
+  "mining_interval": 500,
+  "final_test_not_scored_until_frozen": true,
+  "parent_checkpoint_sha256": "730057691d36f6d29eb9822c48db07a2e6dbe8a884e382bdcdb2184a66b9cfa9",
+  "loss_weights": {
+    "positive": 1,
+    "near_miss": 3,
+    "acav": 3,
+    "development": 3
+  },
+  "batch_sizes": {
+    "positive": 128,
+    "near_miss": 128,
+    "acav": 512,
+    "development": 256
+  },
+  "development_batch": "128mined diverse hard windows +64v2false-context windows +64random windows",
+  "training_seed": 20294210
+}

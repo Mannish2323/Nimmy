@@ -1,0 +1,14 @@
+{
+  "nimmy.onnx": {
+    "bytes": 436256,
+    "sha256": "bc7fa959aab12a19e6bf492a42338a5b47bca7b00b14a7c09f5832434ac86f74"
+  },
+  "nimmy.golden.json": {
+    "bytes": 555005,
+    "sha256": "c52a6a99d3fd5560df50e84c7ac6ef3719e5df309550a1a4c49e1540148490c2"
+  },
+  "nimmy.metadata.json": {
+    "bytes": 10922,
+    "sha256": "7cbe3ba5e1bd7db4d832fc4e1ddda087b1f213554324f60956e5bbdf4456f3ea"
+  }
+}

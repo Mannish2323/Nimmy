@@ -1,0 +1,6 @@
+EXIT 0
+
+EXIT 0
+
+EXIT 0
+PASS 16 authority/PCM checks; model parity NOT RUN (no assets argument).

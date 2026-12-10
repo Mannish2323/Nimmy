@@ -66,8 +66,11 @@ class NimmyBridgeChannel(private val context: Context) :
     }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
-        if (call.method in setOf("launchApp", "speak", "scheduleAlarm", "cancelAlarm", "startWakeWordDetection") && !OwnerAccessRuntime.unlocked) {
+        if (call.method in setOf("launchApp", "speak", "scheduleAlarm", "cancelAlarm", "startWakeWordDetection", "resumeWakeWordDetection") && !OwnerAccessRuntime.unlocked) {
             result.error("OWNER_LOCKED", "Unlock Nimmy before this action.", null); return
+        }
+        if (call.method in setOf("startWakeWordDetection", "resumeWakeWordDetection") && !WakeWordRuntime.captureAllowed) {
+            result.success(operationFailure("FOREGROUND_REQUIRED", "Open and unlock Nimmy to enable wake detection.", "Return to Nimmy and retry.")); return
         }
         when (call.method) {
             "getDeviceInfo" -> getDeviceInfo(result)
@@ -108,18 +111,27 @@ class NimmyBridgeChannel(private val context: Context) :
 
     private fun wakeWordCapabilities(): Map<String, Any?> {
         val missingAssets = WakeWordAssets.missing(context)
+        val validated = WakeWordAssets.validatedManifest
         return mapOf(
             "supported" to true,
             "local" to true,
             "serviceRunning" to WakeWordRuntime.serviceRunning,
             "status" to WakeWordRuntime.status,
+            "generation" to WakeWordRuntime.generation,
             "microphonePermission" to hasPermission(Manifest.permission.RECORD_AUDIO),
             "notificationPermission" to hasNotificationPermission(),
-            "modelInstalled" to !missingAssets.contains(WakeWordAssets.NIMMY_MODEL),
+            "modelInstalled" to listOf(WakeWordAssets.NIMMY_MODEL, WakeWordAssets.MANIFEST, WakeWordAssets.GOLDEN).none { it in missingAssets },
             "featureModelsInstalled" to
                 (!missingAssets.contains(WakeWordAssets.MEL_MODEL) &&
                  !missingAssets.contains(WakeWordAssets.EMBEDDING_MODEL)),
             "missingAssets" to missingAssets,
+            "modelValidated" to (validated != null),
+            "modelVersion" to validated?.version,
+            "modelStatus" to (if (validated != null) "validated" else if (WakeWordAssets.validationError != null) "invalid" else "unverified"),
+            "validationError" to WakeWordAssets.validationError,
+            "experimental" to (validated?.experimental ?: true),
+            "recommendedThreshold" to validated?.threshold,
+            "activationScope" to "foreground_owner_unlocked",
             "phrases" to listOf("Hey Nimmy", "Nimmy"),
             "requiresVisibleNotification" to true,
             "canAutoStartAfterBoot" to false,
@@ -162,12 +174,11 @@ class NimmyBridgeChannel(private val context: Context) :
             return
         }
 
-        val threshold = (call.argument<Number>("threshold")?.toFloat() ?: 0.50f)
-            .coerceIn(0.05f, 0.95f)
+        // The calibrated bundled manifest owns threshold. An arbitrary channel
+        // argument must not silently turn a tested model into a different detector.
         val generation = WakeWordRuntime.requestStart()
         val serviceIntent = Intent(context, NimmyForegroundService::class.java).apply {
             action = NimmyForegroundService.ACTION_START
-            putExtra(NimmyForegroundService.EXTRA_THRESHOLD, threshold)
             putExtra(NimmyForegroundService.EXTRA_GENERATION, generation)
         }
         try {
@@ -176,6 +187,7 @@ class NimmyBridgeChannel(private val context: Context) :
                 mapOf(
                     "success" to true,
                     "status" to WakeWordRuntime.STATUS_STARTING,
+                    "generation" to generation,
                     "local" to true
                 )
             )
@@ -219,7 +231,7 @@ class NimmyBridgeChannel(private val context: Context) :
         val generation = WakeWordRuntime.requestPause(stopping)
         var completed = false
         fun finish(value: Map<String, Any?>) {
-            if (!completed) { completed = true; result.success(value) }
+            if (!completed) { completed = true; result.success(value + mapOf("generation" to generation)) }
         }
         fun released() {
             if (completed) return
@@ -272,7 +284,7 @@ class NimmyBridgeChannel(private val context: Context) :
                 action = NimmyForegroundService.ACTION_RESUME
                 putExtra(NimmyForegroundService.EXTRA_GENERATION, generation)
             })
-            result.success(mapOf("success" to true, "status" to "resuming"))
+            result.success(mapOf("success" to true, "status" to "starting", "generation" to generation))
         } catch (_: Exception) {
             result.success(operationFailure("WAKE_RESUME_FAILED", "Wake detection could not resume.", "Retry from the app."))
         }
@@ -345,6 +357,16 @@ class NimmyBridgeChannel(private val context: Context) :
     }
     fun stopPrivateAudio() {
         ++speechGeneration; textToSpeech?.stop(); textToSpeech?.shutdown(); textToSpeech = null; finishPendingSpeech(false)
+        stopWakeForOwnerBoundary("owner_locked")
+    }
+    fun stopWakeForOwnerBoundary(reason: String) {
+        // Revocation is synchronous. onDestroy publishes stopped only after
+        // owned AudioRecord jobs join; this call never fabricates an audio ACK.
+        WakeWordRuntime.requestPause(stopping = true)
+        if (WakeWordRuntime.serviceRunning || !WakeWordRuntime.audioReleased) {
+            WakeWordRuntime.updateStatus(WakeWordRuntime.STATUS_PAUSED, reason = reason)
+        }
+        context.stopService(Intent(context, NimmyForegroundService::class.java))
     }
     fun dispose() { stopPrivateAudio(); WakeWordRuntime.unsubscribe(wakeEventListener); eventSink = null }
 

@@ -1,0 +1,127 @@
+{
+  "model_version": "nimmy-experimental-20261210-v3",
+  "model_sha256": "bc7fa959aab12a19e6bf492a42338a5b47bca7b00b14a7c09f5832434ac86f74",
+  "experimental": true,
+  "threshold": 0.5,
+  "comparison": "float32 ONNX score >0.5",
+  "cooldown_ms": 2500,
+  "synthetic_streaming_test": {
+    "phrase_recall": {
+      "Nimmy": {
+        "detected": 350,
+        "total": 400,
+        "recall": 0.875
+      },
+      "Hey Nimmy": {
+        "detected": 388,
+        "total": 400,
+        "recall": 0.97
+      }
+    },
+    "near_miss_false_clips": 22,
+    "near_miss_clips": 1600,
+    "near_miss_false_clip_rate": 0.01375,
+    "scored_windows_per_clip": 32,
+    "comparison": "float32 ONNX score >0.5",
+    "previously_unused_speakers": 80,
+    "owner_voice_tested": false
+  },
+  "fresh_negative_test": {
+    "by_source": {
+      "esc50_folds_4_5": {
+        "recordings": 800,
+        "source_seconds": 4000.0,
+        "false_events": 0,
+        "source_audio_events": 0,
+        "tail_events": 0,
+        "scored_windows": 55200,
+        "maximum_score": 0.1770109236240387,
+        "hours": 1.1111111111111112,
+        "false_events_per_hour": 0.0
+      },
+      "librispeech_test_other": {
+        "recordings": 2939,
+        "source_seconds": 19229.570125000042,
+        "false_events": 1,
+        "source_audio_events": 1,
+        "tail_events": 0,
+        "scored_windows": 259374,
+        "maximum_score": 0.9800779819488525,
+        "hours": 5.341547256944456,
+        "false_events_per_hour": 0.1872116733030709
+      }
+    },
+    "hours": 6.452658368055568,
+    "false_events": 1,
+    "false_events_per_hour": 0.15497488677698865,
+    "feature_manifest_sha256": "2f0d407b9cd314c6788059898dda94a6399cab7d22769bb234c72fde21d3523f",
+    "packed_features_sha256": "5a58e5650c6108af41a5ebc3b40a6e07f262543e03c51cf18bca7a54044f8b8d",
+    "protocol": "Independent source recordings streamed after2.08s silent priming, cooldown reset per recording. Count source and0.48s-tail events; denominator real sourceaudio only. Exclude priming-only window. Not an uninterrupted household/phone recording."
+  },
+  "onnx_parity": {
+    "cases": 130,
+    "maximum_absolute_difference": 1.7285346984863281e-06,
+    "tolerance": 0.0001,
+    "passed": true,
+    "ir_version": 7,
+    "opset": 13,
+    "input_shape": [
+      1,
+      16,
+      96
+    ],
+    "output_shape": [
+      1,
+      1
+    ]
+  },
+  "scoring_contract": {
+    "boundary_fixed_graph_rechecks": 0,
+    "boundary_decision_changes": 0
+  },
+  "calibration_exported": {
+    "phrase_recall": {
+      "Nimmy": {
+        "detected": 265,
+        "total": 300,
+        "recall": 0.8833333333333333
+      },
+      "Hey Nimmy": {
+        "detected": 289,
+        "total": 300,
+        "recall": 0.9633333333333334
+      }
+    },
+    "near_miss_false_clips": 11,
+    "near_miss_clips": 1200,
+    "near_miss_false_clip_rate": 0.009166666666666667,
+    "scored_windows_per_clip": 32,
+    "comparison": "float32 ONNX score >0.5",
+    "general_negative_false_windows": 0,
+    "general_negative_windows": 8000,
+    "fresh_final_test_outcomes_examined": false
+  },
+  "former_v2_benchmark": {
+    "status": "DEVELOPMENT AND TRAINING forv3",
+    "v2_independent_result": {
+      "hours": 10.696555555555555,
+      "false_events": 115,
+      "false_events_per_hour": 10.751124453354663
+    }
+  },
+  "experimental_integration_gate": {
+    "passed": true,
+    "definition": "each fresh phrase recall>=0.80; fresh near-miss cliprate<=0.02; both aggregate and each fresh negative corpus<=1false event/source-hour; independentnegativeaudio>=6hours; ONNXparitypass",
+    "production_validated": false
+  },
+  "real_owner_audio_tested": false,
+  "physical_android_tested": false,
+  "limitations": [
+    "All positive examples remain synthetic; real-owner pronunciation/accent unverified",
+    "Fresh negatives cover read speech and environmental clips, not a continuous household trial",
+    "No fresh independent music or television benchmark; music in the former v2 benchmark is development data",
+    "Formerv2test stream was reused forv3training and cannot validatev3independently",
+    "Wake detection is not speaker authentication; physicalAndroid lifecycle/battery testing remains"
+  ],
+  "elapsed_seconds": 1.5456482489989867
+}

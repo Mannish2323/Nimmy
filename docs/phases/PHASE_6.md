@@ -3,11 +3,82 @@
 > Current review (2026-12-10): **IN_PROGRESS**. The historical checkmarks and raw
 > results below apply to their original revisions, not this development branch.
 > Current changes, tests and limitations are in
-> [the foundation evidence](../evidence/2026-12-10-foundation.md) and
+> [the wake-model evidence](../evidence/2026-12-10-wake-model/README.md),
+> [the model contract](../WAKE_WORD_MODEL.md) and
 > [the feature checklist](../FEATURE_CHECKLIST.md).
 > Cloud repository synchronization is paused. API auth is required by default;
 > device IDs are not owner authentication. Applicable real-device gates remain open.
 
+## Current implementation and verification — 10 December 2026
+
+The bundled `nimmy-experimental-20261210-v3` classifier recognizes Nimmy and Hey
+Nimmy. The app-owned Java `WakeOnnxPipeline` caches its ONNX Runtime sessions and
+implements the frozen raw PCM16 → mel → embedding → classifier contract. Input is
+16 kHz mono PCM16; classifier tensors are `[1,16,96]` → `[1,1]`. Manifest hashes,
+shapes, golden fixtures and experimental activation approval are required before
+the microphone becomes active; streaming warmup precedes ready status. Invalid
+assets keep manual voice/text fallback available. The calibrated manifest owns
+the threshold, currently a strict score greater than 0.5.
+
+One `WakeActivationCoordinator` subscribes near the application root. It requires
+opt-in and an explicitly started run, a foreground unlocked owner, an active owner
+session, an idle controller and no competing audio owner. Event IDs, generations,
+timestamps and session checks reject duplicates and stale detections. It queues
+one token for Home-to-Voice or an already-open Voice screen; gateway readiness
+precedes token consumption. Native pause and acknowledged audio release precede
+device STT capture. Lock/background clear tokens and revoke generations;
+notification Turn off revokes run intent. Restored consent does not start capture.
+Wake does not authenticate the owner or approve an action. Automatic wake never
+connects LiveKit, and the phone's device speech provider may use the internet.
+
+### Fresh model evaluation
+
+| Held-out set | Result |
+| --- | --- |
+| Nimmy, fresh synthetic speakers | 350/400 detections (87.5%) |
+| Hey Nimmy, fresh synthetic speakers | 388/400 detections (97.0%) |
+| Synthetic near-miss phrases | 22/1,600 false clips (1.375%) |
+| LibriSpeech test-other | 1 false event / 5.341547 real-audio hours |
+| ESC-50 folds 4 and 5 | 0 false events / 1.111111 real-audio hours |
+| Combined fresh real negatives | 1 event / 6.452658 hours = 0.1550/hour |
+
+Real negatives were independently primed per-recording streams. Source exposure
+excludes inserted silence and tails; no tail events occurred. This is not one
+continuous household recording. The failed v2 benchmark (115 events/10.6966h)
+was reused for v3 development and is not its independent final test. No private
+owner recordings, physical phone, or fresh independent music/TV benchmark were
+used. The experimental integration gate passed; the original owner gate of
+90/100 intended activations and at most one false activation in eight
+representative hours remains open.
+
+### Current software results and remaining gates
+
+The [evidence bundle](../evidence/2026-12-10-wake-model/README.md) retains exact
+commands, raw outputs, asset hashes, source files and test scope. Current output:
+
+```text
+No issues found! (ran in 3.3s)
+00:13 +281: All tests passed!
+PASS 47 native host checks including real ONNX streaming parity.
+```
+
+The native result uses the actual approved bundled assets and ordinary activation
+gate, without an inspection override. It is a JVM/CPU host check, not an Android
+Gradle build or device trial. Flutter host regressions use fake platform/gateway
+boundaries. Physical recognition, microphone/TTS, interruption, permission denial,
+latency, battery and APK acceptance remain separate gates. Background, screen-off
+and locked-app wake are unsupported. Current source includes
+`WakeOnnxPipeline.java`, `WakeModelManifest.java`, `WakeCaptureGate.java`,
+`NimmyWakeWordEngine.kt`, `WakeWordRuntime.kt`, `wake_word_service.dart`,
+`wake_activation_coordinator.dart`, `wake_activation_scope.dart`, the Voice and
+Settings integrations, and their host/Dart regressions. Phase 6 stays `IN_PROGRESS`.
+
+## Historical transport implementation record
+
+The following implementation notes and raw outputs predate the wake-v3 slice.
+Their absent-classifier, unavailable-Flutter and old runner statements describe
+that earlier environment; the current results above supersede them. The earlier
+device/on-device terminology does not guarantee offline speech recognition.
 
 ## GOAL
 

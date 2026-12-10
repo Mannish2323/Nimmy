@@ -1,0 +1,41 @@
+{
+  "elapsed_seconds": 63.565106602000014,
+  "steps": 5000,
+  "learning_rate": 0.0002,
+  "parent_checkpoint_sha256": "d6bfe9623a8ac2da250c7bed3ac11106144dbc464b53748799f2c9443e230b79",
+  "streaming_manifest_sha256": "bf5f810eaacd702836a03ae3d3aa25862886b2b79fd185518ad008c27234cbd0",
+  "training_stream_clips": 10400,
+  "positive_stream_clips": 2400,
+  "negative_stream_clips": 8000,
+  "distinct_new_speakers": 0,
+  "model_selection_used_calibration_only": true,
+  "final_test_outcomes_examined": false,
+  "selected_calibration": {
+    "operating_logit": 3.589679704437256,
+    "exported_threshold": 0.5,
+    "unshifted_sigmoid_threshold": 0.973134458065033,
+    "phrase_recall": {
+      "Nimmy": {
+        "detected": 265,
+        "total": 300,
+        "recall": 0.8833333333333333
+      },
+      "Hey Nimmy": {
+        "detected": 290,
+        "total": 300,
+        "recall": 0.9666666666666667
+      }
+    },
+    "general_negative_false_windows": 0,
+    "general_negative_windows": 8000,
+    "near_miss_false_windows": 11,
+    "near_miss_windows": 1200,
+    "selection_quality": 0.9758333333333333,
+    "synthetic_scoring": "Maximum across32 real streaming windows per calibration clip",
+    "method": "Max general-negative calibration logit and 99th-percentile near-miss calibration replay logit plus1e-5; no test data used",
+    "selected_step": 4500,
+    "selection_source": "v2_streaming_refinement"
+  },
+  "checkpoint_sha256": "730057691d36f6d29eb9822c48db07a2e6dbe8a884e382bdcdb2184a66b9cfa9",
+  "recipe": "Warm start v1; mine max-logit streaming windows every500steps; batch64original+64stream positive,96hard+32random streaming negative,512generalnegative; BCE class weights1,3,4; AdamW weight_decay1e-4; gradient_clip5;250stepwarmup/cosineLR"
+}

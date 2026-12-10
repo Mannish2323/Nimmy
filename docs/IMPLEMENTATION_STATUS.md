@@ -1,6 +1,6 @@
 # NIMMY — Implementation Status
 
-> Last updated: 2026-12-10 (master-prompt build, recovered implementation and current verification gates)
+> Last updated: 2026-12-10 (experimental wake model, owner startup repair and current verification gates)
 > Rule: Use exact states only — `NOT_STARTED`, `IN_PROGRESS`, `BLOCKED`, `VERIFIED`, `COMPLETE`
 
 ## Current development review
@@ -15,6 +15,9 @@ open. See also the [feature checklist](FEATURE_CHECKLIST.md),
 [controlled tools](AI_TOOLS.md) and
 [fresh backend/web recovery evidence](evidence/2026-12-10-action-runtime.md).
 The [foundation report](evidence/2026-12-10-foundation.md) remains dated history.
+The [wake model contract](WAKE_WORD_MODEL.md) and
+[wake-model evidence](evidence/2026-12-10-wake-model/README.md) cover the subsequent
+classifier, native runtime, owner-startup regression and app-wide activation work.
 
 - API authentication fails closed by default. Local development namespaces
   require an explicit opt-in and are not owner identity. An optional server
@@ -42,11 +45,13 @@ The [foundation report](evidence/2026-12-10-foundation.md) remains dated history
   local changes and deletions are not synchronized. Configured AI calls can
   still transmit selected context, while web/backend-approved actions can create
   separate server records. Cloud goals/habits remain explicitly unsupported.
-- Voice and orb recovery includes owner-session cancellation, bounded proposal
-  review, explicit spoken approval handling, lifecycle cleanup and microdroplet
-  UI work. Their source and current host checks are tracked in the master-build
-  report. This does not establish live microphone/TTS behavior, wake detection,
-  sustained background execution or measured animation/battery performance.
+- Voice now includes an experimentally trained Nimmy/Hey Nimmy classifier,
+  cached Java ONNX Runtime sessions and one app-wide wake-to-Voice coordinator.
+  Wake requires an explicitly started run, a foreground unlocked owner session
+  and an idle device voice path. Command capture waits for acknowledged native
+  microphone release; stale/duplicate detections and revoked sessions are ignored.
+  Restoring consent does not start listening. This does not establish the owner's
+  physical-phone recognition, microphone/TTS, latency or battery results.
 - Notification results distinguish a saved record from native scheduling
   acceptance. Cancellation failures preserve the local record; audit failures
   retain the actual business result with a warning. Recurrence currently has
@@ -54,6 +59,26 @@ The [foundation report](evidence/2026-12-10-foundation.md) remains dated history
   the [notification evidence](evidence/2026-12-10-notification-outcomes.md).
 - No phase is `COMPLETE`. Historical counts below do not establish the current
   build, Android behavior, live provider integration or data security.
+
+### Current wake software evidence
+
+The frozen `nimmy-experimental-20261210-v3` classifier passed its documented
+experimental integration gate. Fresh synthetic speakers produced **350/400
+Nimmy detections (87.5%)**, **388/400 Hey Nimmy detections (97.0%)**, and **22/1,600
+near-miss false clips (1.375%)**. Fresh real negatives produced **one false event
+in 6.452658 hours (0.1550/hour)**: one in 5.341547 hours of LibriSpeech test-other
+and zero in 1.111111 hours of ESC-50 environmental clips. These were separately
+primed recordings; artificial context was excluded from exposure. They are not a
+continuous household test. No owner recordings or physical-phone results exist.
+
+Current Flutter output is **281 tests passed** and **No issues found**. The
+approved bundled v3 assets passed **47 native host checks**, including real ONNX
+streaming parity, using the normal activation gate without an inspection
+override. This is host evidence, not an Android APK/device result. The rejected
+v2 numerical inspection remains separate in the
+[wake evidence](evidence/2026-12-10-wake-model/README.md). The
+original 90/100 owner-activation and at-most-one-false-activation-in-eight-hours
+acceptance targets remain open. Phase 6 remains `IN_PROGRESS`.
 
 ## Historical evidence log
 
@@ -82,7 +107,7 @@ The [foundation report](evidence/2026-12-10-foundation.md) remains dated history
 | 3 | Tasks + Projects + Goals + Habits | IN_PROGRESS | Owner-local productivity source and typed action mapping exist. Cloud goals/habits are explicitly unsupported; safe cloud schema/sync and device workflows remain open. |
 | 4 | Calendar + Reminders + Scheduling | IN_PROGRESS | Registry outcomes distinguish local persistence, native acceptance and audit warnings. Recurrence schedules one occurrence; reboot reconciliation, exact/inexact policy and physical delivery/cancellation remain open. |
 | 5 | AI Brain + Tool System | IN_PROGRESS | Trusted runtime context, bound proposal lifecycle, target-version checks and atomic SQLite execution/result/audit are reconstructed and covered by fresh backend tests. Direct CRUD is not wholly approval-gated; live provider validation and deprecated-default migration remain open. |
-| 6 | Voice + STT + TTS + Nimmy Orb | IN_PROGRESS | Recovered voice/session/review controls and microdroplet interaction source exist; current host results are in master-build evidence. Custom `nimmy.onnx` is absent; real wake, microphone, interruption, TTS and background device matrix remain open. |
+| 6 | Voice + STT + TTS + Nimmy Orb | IN_PROGRESS | Experimental v3 classifier and foreground, owner-unlocked app-wide wake/ACK handoff are implemented. Fresh held-out evaluation and 281 Flutter tests are recorded in wake evidence. Owner pronunciation, physical microphone/TTS/lifecycle, latency and battery gates remain open; background wake is unsupported. |
 | 7 | Memory + Learning + Corrections | IN_PROGRESS | FTS5/RRF retrieval and corrections exist. Explicit tool saves no longer silently merge similar memories; retrieval evaluation, comprehensive provenance/conflict review and cloud vector parity remain open. |
 | 7B | Correction Engine | IN_PROGRESS | Pending action correction produces a new bound review. Committed/expired actions require clarification or a new targeted proposal. Existing feedback/candidate persistence has backend tests; end-to-end owner/device correction behavior remains open. |
 | 8 | Recording + Transcription + AI Summary | IN_PROGRESS | Foreground Android recorder source exists. Actual audio-to-text processing, reviewed outputs and supported screen-off/interruption lifecycle remain incomplete or unverified. |
@@ -108,8 +133,10 @@ The [foundation report](evidence/2026-12-10-foundation.md) remains dated history
    switch, encrypted-vault migration/key loss, wake, STT/TTS, interruption,
    notification delivery/cancellation, recorder lifecycle and accessibility.
    Measure frame timing and battery behavior before claiming performance.
-3. Supply and evaluate the custom `wakeword/nimmy.onnx` classifier with held-out
-   examples. Opt-in/foreground-service code does not prove wake detection.
+3. Verify APK packaging and evaluate the experimental
+   `wakeword/nimmy.onnx` on the owner's phone. Keep the original F15 owner/noise
+   acceptance targets open; synthetic recall and independently primed negative
+   clips do not establish household reliability or speaker authentication.
 4. Keep cloud sync disabled until durable outbox, revision/deletion/conflict
    handling, owner-isolation and actual offline-edit/reconnect evidence exist.
    A client success receipt neither synchronizes a record nor proves an OS effect.

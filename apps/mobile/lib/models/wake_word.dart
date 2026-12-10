@@ -34,6 +34,14 @@ class WakeWordCapabilities {
     required this.phrases,
     required this.requiresVisibleNotification,
     required this.canAutoStartAfterBoot,
+    this.modelValidated = false,
+    this.modelVersion,
+    this.modelStatus = 'unverified',
+    this.validationError,
+    this.experimental = true,
+    this.recommendedThreshold = 0.5,
+    this.activationScope = 'foreground_owner_unlocked',
+    this.generation,
   });
 
   const WakeWordCapabilities.unavailable()
@@ -48,7 +56,15 @@ class WakeWordCapabilities {
       missingAssets = const [],
       phrases = const ['Hey Nimmy', 'Nimmy'],
       requiresVisibleNotification = true,
-      canAutoStartAfterBoot = false;
+      canAutoStartAfterBoot = false,
+      modelValidated = false,
+      modelVersion = null,
+      modelStatus = 'unverified',
+      validationError = null,
+      experimental = true,
+      recommendedThreshold = 0.5,
+      activationScope = 'foreground_owner_unlocked',
+      generation = null;
 
   final bool supported;
   final bool local;
@@ -62,6 +78,14 @@ class WakeWordCapabilities {
   final List<String> phrases;
   final bool requiresVisibleNotification;
   final bool canAutoStartAfterBoot;
+  final bool modelValidated;
+  final String? modelVersion;
+  final String modelStatus;
+  final String? validationError;
+  final bool experimental;
+  final double recommendedThreshold;
+  final String activationScope;
+  final int? generation;
 
   bool get ready =>
       supported &&
@@ -69,7 +93,9 @@ class WakeWordCapabilities {
       microphonePermission &&
       notificationPermission &&
       modelInstalled &&
-      featureModelsInstalled;
+      featureModelsInstalled &&
+      modelValidated &&
+      modelStatus == 'validated';
 
   factory WakeWordCapabilities.fromMap(Map<Object?, Object?> map) {
     return WakeWordCapabilities(
@@ -89,6 +115,16 @@ class WakeWordCapabilities {
           .toList(growable: false),
       requiresVisibleNotification: map['requiresVisibleNotification'] != false,
       canAutoStartAfterBoot: map['canAutoStartAfterBoot'] == true,
+      modelValidated: map['modelValidated'] == true,
+      modelVersion: map['modelVersion']?.toString(),
+      modelStatus: map['modelStatus']?.toString() ?? 'unverified',
+      validationError: map['validationError']?.toString(),
+      experimental: map['experimental'] != false,
+      recommendedThreshold:
+          (map['recommendedThreshold'] as num?)?.toDouble() ?? 0.5,
+      activationScope:
+          map['activationScope']?.toString() ?? 'foreground_owner_unlocked',
+      generation: (map['generation'] as num?)?.toInt(),
     );
   }
 }
@@ -105,6 +141,9 @@ class WakeWordEvent {
     this.errorCode,
     this.message,
     this.recovery,
+    this.eventId,
+    this.generation,
+    this.audioReleased = false,
   });
 
   final String type;
@@ -117,6 +156,9 @@ class WakeWordEvent {
   final String? errorCode;
   final String? message;
   final String? recovery;
+  final String? eventId;
+  final int? generation;
+  final bool audioReleased;
 
   bool get isDetection => type == 'wake_detected';
   bool get isError => type == 'error';
@@ -125,7 +167,8 @@ class WakeWordEvent {
     final timestamp = switch (map['timestamp']) {
       int value => DateTime.fromMillisecondsSinceEpoch(value),
       num value => DateTime.fromMillisecondsSinceEpoch(value.toInt()),
-      _ => DateTime.now(),
+      // Missing timestamps must never turn an old/replayed detection fresh.
+      _ => DateTime.fromMillisecondsSinceEpoch(0),
     };
     return WakeWordEvent(
       type: map['type']?.toString() ?? 'status',
@@ -138,6 +181,9 @@ class WakeWordEvent {
       errorCode: map['errorCode']?.toString(),
       message: map['message']?.toString(),
       recovery: map['recovery']?.toString(),
+      eventId: map['eventId']?.toString(),
+      generation: (map['generation'] as num?)?.toInt(),
+      audioReleased: map['audioReleased'] == true,
     );
   }
 }
@@ -150,6 +196,7 @@ class WakeWordOperationResult {
     this.message,
     this.recovery,
     this.audioReleased = false,
+    this.generation,
   });
 
   final bool success;
@@ -158,6 +205,7 @@ class WakeWordOperationResult {
   final String? message;
   final String? recovery;
   final bool audioReleased;
+  final int? generation;
 
   factory WakeWordOperationResult.fromMap(Map<Object?, Object?> map) {
     return WakeWordOperationResult(
@@ -169,6 +217,7 @@ class WakeWordOperationResult {
       message: map['message']?.toString(),
       recovery: map['recovery']?.toString(),
       audioReleased: map['audioReleased'] == true,
+      generation: (map['generation'] as num?)?.toInt(),
     );
   }
 }

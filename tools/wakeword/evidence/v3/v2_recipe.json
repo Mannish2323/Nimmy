@@ -1,0 +1,20 @@
+{
+  "name": "v2_streaming_hard_negative_finetune",
+  "parent_checkpoint_sha256": "d6bfe9623a8ac2da250c7bed3ac11106144dbc464b53748799f2c9443e230b79",
+  "training_speaker_ids_unchanged": true,
+  "near_miss_clips": 8000,
+  "positive_streaming_clips": 2400,
+  "steps": 5000,
+  "learning_rate": 0.0002,
+  "mining_interval_steps": 500,
+  "warm_start": "experiments/v1/candidate/best.pt",
+  "positive_batch": "64original +64best streaming windows",
+  "negative_batch": "96hardest +32random streaming windows +512generalnegative",
+  "loss_weights": {
+    "positive": 1,
+    "near_miss": 3,
+    "general_negative": 4
+  },
+  "selection": "same calibration speakers and rule; strict score>threshold; final test untouched",
+  "reason": "V1 near-miss replay scores dominated operating threshold; train actual partial streaming contexts"
+}

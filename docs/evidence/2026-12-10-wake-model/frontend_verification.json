@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "speaker_splits_disjoint": true,
+  "unique_example_ids": 31600,
+  "unique_augmentation_seeds": 31600,
+  "both_wake_phrases_present": true,
+  "upstream_batch_cases": 4,
+  "upstream_batch_max_absolute_error": 0.0,
+  "upstream_stream_frames": 40,
+  "upstream_stream_max_absolute_error": 0.0,
+  "warmup_frames": 25,
+  "tolerance": 0.0001,
+  "note": "Real bundled ONNX frontend checked against upstream AudioFeatures; no mocked model outputs"
+}

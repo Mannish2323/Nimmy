@@ -32,6 +32,10 @@ contracts; the [foundation report](evidence/2026-12-10-foundation.md) is histori
 F10–F13, F16–F18, F28 and F40–F41 remain `IN_PROGRESS` despite the source work
 noted below. Applicable device, deployment and live-service gates are still open;
 no item is checked off from source presence or a historical test count.
+The later [wake-model evidence](evidence/2026-12-10-wake-model/README.md) records
+the experimental classifier, owner-startup fix, 281 passing Flutter tests and a
+clean analyzer. Its [model contract](WAKE_WORD_MODEL.md) keeps software approval,
+APK verification and personal-device acceptance separate.
 
 ## Before trusting personal data or external actions
 
@@ -75,21 +79,29 @@ no item is checked off from source presence or a historical test count.
 
 ## Voice and Android daily use
 
-- [ ] **F15 — FINISH / P1: Real “Nimmy” classifier.** Supply
-  `apps/mobile/android/app/src/main/assets/wakeword/nimmy.onnx`, provenance,
-  license, SHA-256, tensor contract and held-out evaluation. Test the owner's
-  accent, noise, similar words and recorded speech. Suggested initial gate:
+- [ ] **F15 — FINISH / P1: Real “Nimmy” classifier.** Experimental v3 is trained
+  for Nimmy and Hey Nimmy and approved for experimental integration, with model
+  provenance, licenses, SHA-256, tensor contract and fresh held-out evaluation in
+  [WAKE_WORD_MODEL.md](WAKE_WORD_MODEL.md). Fresh synthetic recall is 350/400
+  (87.5%) for Nimmy and 388/400 (97.0%) for Hey Nimmy; near-miss false clips are
+  22/1,600 (1.375%). Fresh real negatives produced one false event in 6.452658
+  hours (0.1550/hour), using independently primed speech/environment recordings.
+  No real-owner, physical-phone or fresh music/TV acceptance is established.
+  Test the owner's accent, noise, similar words and recorded speech. Initial gate:
   90/100 held-out intended activations and at most one false activation in eight
   hours of representative negative audio, then a larger evaluation. These are
-  initial targets, not current results or statistically universal guarantees.
-- [ ] **F16 — FINISH / P1: Microphone state/lifecycle.** Recovered voice surfaces
-  use shared wake/STT/TTS audio ownership, pending-start/cancel guards, capture
-  deadlines and owner-session invalidation. Cleanup failures must not release
-  ownership as if the native session stopped. Extend verification to recorder
-  interaction, phone interruption, revoked permission, background and screen-off.
-  Visible services remain subject to Android start restrictions; unlimited
-  background activation is not supported. Current host/device evidence is in the
-  master-build report, not inferred from the state-machine source.
+  still-open personal acceptance targets, not results of the experimental gate.
+- [ ] **F16 — FINISH / P1: Microphone state/lifecycle.** One app-wide coordinator
+  admits only fresh, deduplicated detections during an explicitly started run,
+  while Nimmy is foreground, owner-unlocked and idle. Home-to-Voice and an already
+  open Voice screen consume one activation token. Native pause and
+  `audioReleased=true` must acknowledge release before command STT acquires the
+  shared microphone lease. Lock/background changes revoke tokens and native
+  generations; notification Turn off revokes run intent. Restored consent does
+  not start capture, and wake does not auto-connect LiveKit. Host regressions
+  cover these paths; recorder interaction, phone interruption, denied/revoked
+  permissions and the supported physical lifecycle matrix remain to be verified.
+  Background and screen-off wake are unsupported.
 - [ ] **F17 — FINISH / P1: Hindi/Hinglish/English controls.** Device speech now
   receives the selected language (`en_IN` or `hi_IN`) and configured volume;
   those preferences do not reconfigure server-managed LiveKit voices. Wake opt-in
@@ -216,8 +228,8 @@ not label existing modules as missing or imply their acceptance gates have passe
 | Verify owner gate/key migration; finish recovery | OwnerAccess, owner session bootstrap, encrypted local repository | F10–F11/F28 before private release |
 | Extend write-path coverage and durable reporting | Implemented proposal ledger, atomic SQLite executor, nonexecuting receipt endpoint | F12–F13 before external automation |
 | Local outbox, revision API, conflict UI | Repository interfaces and migrations | F11–F14 before F26 rollout |
-| Wake model manifest/evaluation bundle | ONNX runtime and wake bridge | F15 before wake device tests |
-| Voice session state machine and locales | Device/LiveKit gateways and settings | F02–F03, F16–F18 |
+| Owner/device evaluation of the experimental model | Bundled v3 model, frozen frontend, manifest and held-out evidence | F15 personal acceptance still open |
+| Physical audio/lifecycle and locale verification | App-wide activation coordinator, ACK lease and Device/LiveKit gateways | F02–F03, F16–F18 |
 | Schedule reconciler and receivers | Reminder scheduler and saved reminders | F19–F20 |
 | Audio jobs and review screen | Recorder, recording processor, tools | F22–F25 |
 | Search/citation and file adapters | Knowledge router, models, memory vault | F29–F33 |

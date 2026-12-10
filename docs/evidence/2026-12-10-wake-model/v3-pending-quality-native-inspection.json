@@ -1,0 +1,58 @@
+{
+  "scope": "Offline JVM numeric parity of a frozen candidate awaiting independent evaluation; NOT APPROVED FOR LIVE ACTIVATION",
+  "assets": {
+    "melspectrogram.onnx": {
+      "sha256": "ba2b0e0f8b7b875369a2c89cb13360ff53bac436f2895cced9f479fa65eb176f",
+      "sizeBytes": 1087958
+    },
+    "embedding_model.onnx": {
+      "sha256": "70d164290c1d095d1d4ee149bc5e00543250a7316b59f31d056cff7bd3075c1f",
+      "sizeBytes": 1326578
+    },
+    "wakeword/nimmy.metadata.json": {
+      "sha256": "81f1d373df224fba78405114bce25cfe97145b10b529fe5a07fde6c3717eef2f",
+      "sizeBytes": 5542
+    },
+    "wakeword/nimmy.onnx": {
+      "sha256": "bc7fa959aab12a19e6bf492a42338a5b47bca7b00b14a7c09f5832434ac86f74",
+      "sizeBytes": 436256
+    },
+    "wakeword/nimmy.golden.json": {
+      "sha256": "c52a6a99d3fd5560df50e84c7ac6ef3719e5df309550a1a4c49e1540148490c2",
+      "sizeBytes": 555005
+    }
+  },
+  "runs": [
+    {
+      "label": "default-rejected",
+      "command": [
+        "python3",
+        "apps/mobile/android/tools/verify_wake_runtime.py",
+        "--cache",
+        "/workspace/scratch/b6f25eda1b28/wake-native-tools",
+        "--assets",
+        "/workspace/scratch/b6f25eda1b28/.nimmy-wake-training/staging-v3/assets"
+      ],
+      "exitCode": 1,
+      "durationSeconds": 1.729,
+      "stdout": "",
+      "stderr": "Exception in thread \"main\" java.lang.IllegalArgumentException: Wake model has not passed its experimental integration quality gate\n\tat ai.nimmy.nimmy.wake.WakeModelManifest.require(WakeModelManifest.java:106)\n\tat ai.nimmy.nimmy.wake.WakeModelManifest.requireActivationApproved(WakeModelManifest.java:75)\n\tat WakeRuntimeHostTest.main(WakeRuntimeHostTest.java:43)\nTraceback (most recent call last):\n  File \"/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/android/tools/verify_wake_runtime.py\", line 62, in <module>\n    main()\n  File \"/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/android/tools/verify_wake_runtime.py\", line 58, in main\n    subprocess.run(command, check=True, env=environment)\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py\", line 571, in run\n    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['java', '-cp', '/tmp/nimmy-wake-classes-46ww904_:/workspace/scratch/b6f25eda1b28/wake-native-tools/onnxruntime-1.21.0.jar:/workspace/scratch/b6f25eda1b28/wake-native-tools/json-20240303.jar', 'WakeRuntimeHostTest', '/workspace/scratch/b6f25eda1b28/.nimmy-wake-training/staging-v3/assets']' returned non-zero exit status 1.\n"
+    },
+    {
+      "label": "offline-numerical-only",
+      "command": [
+        "python3",
+        "apps/mobile/android/tools/verify_wake_runtime.py",
+        "--cache",
+        "/workspace/scratch/b6f25eda1b28/wake-native-tools",
+        "--assets",
+        "/workspace/scratch/b6f25eda1b28/.nimmy-wake-training/staging-v3/assets",
+        "--inspect-rejected-candidate"
+      ],
+      "exitCode": 0,
+      "durationSeconds": 2.829,
+      "stdout": "OFFLINE NUMERICAL INSPECTION ONLY; activationApproved=false; NOT an acceptance result.\nModel=nimmy-experimental-20261210-v3 threshold=0.5\nPARITY stream=deterministic_tones frames=40 maxScoreError=5.960464477539063E-8 maxEmbeddingError=0.0\nPARITY stream=deterministic_tones frames=40 maxScoreError=5.960464477539063E-8 maxEmbeddingError=0.0\nPARITY stream=calibration_nimmy_speech frames=57 maxScoreError=1.1920928955078125E-7 maxEmbeddingError=0.0\nPARITY stream=calibration_nimmy_speech frames=57 maxScoreError=1.1920928955078125E-7 maxEmbeddingError=0.0\nOFFLINE NUMERICAL CHECKS: 46 completed. NOT APPROVED FOR LIVE ACTIVATION.\n",
+      "stderr": ""
+    }
+  ]
+}

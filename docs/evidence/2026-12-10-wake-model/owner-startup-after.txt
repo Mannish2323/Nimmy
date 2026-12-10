@@ -1,0 +1,8 @@
+00:00 +0: loading /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/owner_startup_regression_test.dart
+00:00 +0: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/owner_startup_regression_test.dart: production app starts with a real owner lock and unlocks
+00:00 +1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/owner_startup_regression_test.dart: production app starts with a real owner lock and unlocks
+00:00 +2: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/owner_startup_regression_test.dart: production app starts with a real owner lock and unlocks
+00:00 +3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/owner_startup_regression_test.dart: production app starts with a real owner lock and unlocks
+00:00 +4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/owner_startup_regression_test.dart: production app starts with a real owner lock and unlocks
+00:00 +5: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/owner_startup_regression_test.dart: production app starts with a real owner lock and unlocks
+00:00 +6: All tests passed!

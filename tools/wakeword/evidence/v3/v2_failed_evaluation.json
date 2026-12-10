@@ -1,0 +1,340 @@
+{
+  "schema_version": 1,
+  "model_version": "nimmy-experimental-20261210-v2",
+  "experimental": true,
+  "model_sha256": "4777761dc060f1dc6183bd6c341029d53dc62444c906f9eb95aa4deac1033a82",
+  "threshold": 0.5,
+  "raw_operating_logit": 3.589679704437256,
+  "test_synthetic_speakers": 60,
+  "real_owner_audio_tested": false,
+  "physical_android_tested": false,
+  "synthetic_test": {
+    "phrase_recall": {
+      "Nimmy": {
+        "detected": 223,
+        "total": 300,
+        "recall": 0.7433333333333333
+      },
+      "Hey Nimmy": {
+        "detected": 276,
+        "total": 300,
+        "recall": 0.92
+      }
+    },
+    "near_miss_false_windows": 27,
+    "near_miss_windows": 1200,
+    "near_miss_false_window_rate": 0.0225,
+    "near_miss_by_phrase": {
+      "Jimmy": {
+        "false_windows": 1,
+        "total": 60
+      },
+      "Hey Jimmy": {
+        "false_windows": 0,
+        "total": 60
+      },
+      "Timmy": {
+        "false_windows": 3,
+        "total": 60
+      },
+      "Hey Timmy": {
+        "false_windows": 0,
+        "total": 60
+      },
+      "Kimmy": {
+        "false_windows": 2,
+        "total": 60
+      },
+      "Hey Kimmy": {
+        "false_windows": 0,
+        "total": 60
+      },
+      "Mimi": {
+        "false_windows": 2,
+        "total": 60
+      },
+      "Hey Mimi": {
+        "false_windows": 3,
+        "total": 60
+      },
+      "Nicky": {
+        "false_windows": 0,
+        "total": 60
+      },
+      "Hey Nicky": {
+        "false_windows": 0,
+        "total": 60
+      },
+      "Mini": {
+        "false_windows": 4,
+        "total": 60
+      },
+      "Hey Mini": {
+        "false_windows": 2,
+        "total": 60
+      },
+      "Nina": {
+        "false_windows": 0,
+        "total": 60
+      },
+      "Gimme": {
+        "false_windows": 4,
+        "total": 60
+      },
+      "Mummy": {
+        "false_windows": 5,
+        "total": 60
+      },
+      "Nemo": {
+        "false_windows": 0,
+        "total": 60
+      },
+      "Near me": {
+        "false_windows": 0,
+        "total": 60
+      },
+      "Hear me": {
+        "false_windows": 1,
+        "total": 60
+      },
+      "Remember this": {
+        "false_windows": 0,
+        "total": 60
+      },
+      "What time is it": {
+        "false_windows": 0,
+        "total": 60
+      }
+    }
+  },
+  "limitations": [
+    "All positive speech is synthetic English-US LibriTTS-R; personal accent and pronunciation remain unverified",
+    "No physical Android microphone, distance, screen-off or battery evaluation",
+    "Wake phrase recognition is not speaker authentication",
+    "A small public training-corpus subset was used, not all upstream training hours"
+  ],
+  "synthetic_streaming_test": {
+    "phrase_recall": {
+      "Nimmy": {
+        "detected": 265,
+        "total": 300,
+        "recall": 0.8833333333333333
+      },
+      "Hey Nimmy": {
+        "detected": 293,
+        "total": 300,
+        "recall": 0.9766666666666667
+      }
+    },
+    "near_miss_false_clips": 10,
+    "near_miss_clips": 1200,
+    "near_miss_false_clip_rate": 0.008333333333333333,
+    "scored_windows_per_clip": 32,
+    "prefix_seconds": 2.08,
+    "waveform_seconds": 2.0,
+    "suffix_seconds": 0.48,
+    "frontend_matches_android_streaming": true,
+    "note": "Any eligible frame crossing threshold counts once per known positive/negative synthetic clip"
+  },
+  "acav_heldout": {
+    "false_windows": 0,
+    "total_windows": 8000,
+    "window_frame_duration_hours": 2.8444444444444446,
+    "not_continuous_audio": true
+  },
+  "continuous_negative_test": {
+    "source_sha256": "a56a8a0f8e0efb91900acc6de4c0cdf4c564842e8475a7d49b36c039e17a690f",
+    "feature_frames": 481345,
+    "evaluated_windows": 481330,
+    "hours": 10.696555555555555,
+    "frame_hop_seconds": 0.08,
+    "cooldown_ms": 2500,
+    "effective_frame_cooldown": 32,
+    "false_events": 115,
+    "false_events_per_hour": 10.751124453354663,
+    "false_event_window_indices": [
+      29576,
+      30808,
+      39201,
+      45871,
+      46323,
+      76304,
+      95972,
+      97826,
+      102604,
+      133850,
+      134242,
+      157503,
+      161381,
+      172532,
+      185241,
+      205228,
+      206000,
+      207612,
+      220791,
+      221191,
+      222705,
+      223301,
+      224442,
+      224536,
+      224694,
+      225083,
+      230228,
+      230287,
+      235986,
+      236181,
+      236876,
+      243662,
+      256517,
+      256714,
+      256746,
+      284762,
+      285151,
+      287022,
+      293415,
+      293801,
+      305304,
+      308265,
+      321441,
+      321573,
+      325834,
+      329251,
+      350278,
+      353328,
+      372178,
+      379429,
+      385477,
+      386486,
+      387620,
+      389063,
+      392552,
+      395449,
+      396414,
+      412016,
+      412048,
+      412080,
+      412112,
+      412144,
+      412176,
+      412208,
+      415261,
+      415293,
+      415325,
+      415357,
+      421587,
+      421619,
+      429862,
+      432523,
+      437582,
+      437614,
+      437646,
+      437678,
+      437710,
+      439922,
+      439954,
+      439986,
+      442763,
+      442795,
+      445794,
+      445826,
+      445858,
+      445890,
+      445922,
+      445954,
+      448998,
+      461790,
+      461822,
+      461854,
+      461886,
+      461918,
+      465925,
+      465957,
+      465989,
+      466029,
+      470264,
+      472443,
+      475444,
+      475476,
+      475508,
+      477998,
+      478030,
+      478062,
+      478094,
+      478126,
+      478158,
+      478190,
+      481201,
+      481233,
+      481265,
+      481297,
+      481329
+    ],
+    "above_threshold_windows": 1649,
+    "maximum_score": 0.9802911281585693,
+    "note": "Untouched full upstream precomputed-feature negative benchmark, not phone microphone audio; float32 ONNX classifier applied at every80ms embedding step; strict score>0.5 and cooldown count events"
+  },
+  "onnx_parity": {
+    "cases": 130,
+    "maximum_absolute_difference": 2.9206275939941406e-06,
+    "tolerance": 0.0001,
+    "passed": true,
+    "ir_version": 7,
+    "opset": 13,
+    "input_shape": [
+      1,
+      16,
+      96
+    ],
+    "output_shape": [
+      1,
+      1
+    ]
+  },
+  "scoring_contract": {
+    "comparison": "float32 ONNX score > 0.5",
+    "batch_validation_model_sha256": "ef585700067f050aad55646b879ab143a651344ef8420f3f48f5cf3474fe40af",
+    "same_weights_as_fixed_app_graph": true,
+    "within_1e-4_of_threshold_fixed_graph_rechecks": 1,
+    "boundary_decision_changes": 0,
+    "exported_calibration": {
+      "model_sha256": "4777761dc060f1dc6183bd6c341029d53dc62444c906f9eb95aa4deac1033a82",
+      "threshold": 0.5,
+      "comparison": "score > threshold",
+      "phrase_recall": {
+        "Nimmy": {
+          "detected": 265,
+          "total": 300,
+          "recall": 0.8833333333333333
+        },
+        "Hey Nimmy": {
+          "detected": 290,
+          "total": 300,
+          "recall": 0.9666666666666667
+        }
+      },
+      "final_test_outcomes_examined": false,
+      "near_miss_false_clips": 11,
+      "near_miss_clips": 1200,
+      "general_negative_false_windows": 0,
+      "general_negative_windows": 8000
+    }
+  },
+  "golden_streaming": {
+    "deterministic_tones": {
+      "frames": 40,
+      "maximum_score": 3.2782554626464844e-07,
+      "first24frames_zero": true
+    },
+    "heldout_nimmy_speech": {
+      "frames": 57,
+      "maximum_score": 0.996811032295227,
+      "first24frames_zero": true
+    }
+  },
+  "experimental_integration_gate": {
+    "definition": "Both synthetic streaming phrase recalls>=0.80; near-miss replay rate<=0.02; continuous false events<=1/hour; ONNX parity passes; golden positive crosses0.5",
+    "passed": false,
+    "production_validated": false
+  },
+  "elapsed_seconds": 2.472296391999407
+}

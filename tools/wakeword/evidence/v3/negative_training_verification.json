@@ -1,0 +1,21 @@
+{
+  "checks": [
+    "source row ranges do not overlap within or across splits",
+    "destination rows are complete and contiguous",
+    "array shapes, float16 dtype, finite values and local hashes match",
+    "every assembled output row matches the downloaded source range",
+    "full continuous validation file matches upstream SHA-256"
+  ],
+  "continuous_validation_hours": 10.696555555555555,
+  "counts": {
+    "calibration": 8000,
+    "test": 8000,
+    "train": 64000
+  },
+  "splits_checked": [
+    "calibration",
+    "test",
+    "train"
+  ],
+  "status": "PASS"
+}

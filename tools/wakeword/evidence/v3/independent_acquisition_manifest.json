@@ -1,0 +1,121 @@
+{
+  "archives": {
+    "esc50-33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6.zip": {
+      "bytes": 645832161,
+      "download_seconds": 53.31014048199995,
+      "expected_md5": null,
+      "file": "esc50-33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6.zip",
+      "md5": "071b44018315e034b2c6e8064543d19c",
+      "sha256": "661183a6f53ef04f12c9bd618fed0ddc1713280d6c94a5a5431e844ba6f6a21f",
+      "source_url": "https://codeload.github.com/karolpiczak/ESC-50/zip/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6"
+    },
+    "librispeech-test-other.tar.gz": {
+      "bytes": 328757843,
+      "download_seconds": 160.65249428799962,
+      "expected_md5": "fb5a50374b501bb3bac4815ee91d3135",
+      "file": "librispeech-test-other.tar.gz",
+      "md5": "fb5a50374b501bb3bac4815ee91d3135",
+      "sha256": "d09c181bba5cf717b3dee7d4d592af11a3ee3a09e08ae025c5506f6ebe961c29",
+      "source_url": "https://www.openslr.org/resources/12/test-other.tar.gz"
+    }
+  },
+  "audio_index_sha256": "1d7070306c89e4a08eb927b4456a094ea0f09d3fed6c243de90d23434e4aa77b",
+  "classifier_used": false,
+  "esc50_attribution_aliases": [
+    {
+      "audio_file": "5-141683-A-35.wav",
+      "author_license_key": "5-141683-Ad.ogg",
+      "metadata_key": "5-141683-A.ogg",
+      "resolution": "Unique same fold and Freesound source ID; original license line retained"
+    }
+  ],
+  "esc50_commit": "33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6",
+  "esc50_selected_folds": [
+    4,
+    5
+  ],
+  "exact_target_transcript_scan": {
+    "expression": "\\bnimmy\\b",
+    "matches": [],
+    "official_transcripts": 2939,
+    "policy": "Exclude only literal target-word matches, selected before any model outputs"
+  },
+  "known_limits": [
+    "Separate read-speech and environmental recordings, not one natural continuous household recording",
+    "No broad independent music benchmark",
+    "Precomputed ACAV training features have no source IDs, so unknown source/pretraining overlap cannot be exhaustively audited",
+    "No owner/phone recordings or classifier scores used in data acquisition"
+  ],
+  "metadata_sha256": {
+    "source_metadata/ESC50_LICENSE": "f6aec3a3283a2efdcbb1feff334adad7ab17c097bdec0cbb4eebdb9e16886074",
+    "source_metadata/ESC50_README.md": "60a3ae8cecca8488f5381ef54f302396dbd1b0d82ae0d14afc92a4bfd6b34501",
+    "source_metadata/LibriSpeech_BOOKS.TXT": "2e5a277207aeecad9f85db53f97e46320419c3d80e330d6524193b283ff5edb0",
+    "source_metadata/LibriSpeech_CHAPTERS.TXT": "2e9db25c250a143b031ca003180acfce84b364e31fbc79250e306303e6f25306",
+    "source_metadata/LibriSpeech_LICENSE.TXT": "908b0b565ae9bf61b7b41447cb0b83564f320375723bcc884ec30e5537a0d5dc",
+    "source_metadata/LibriSpeech_README.TXT": "596ea41ecf75d10a0393f086d863d46d1a0b0afd6670717c352b8a46f42650bf",
+    "source_metadata/LibriSpeech_SPEAKERS.TXT": "3350f093382f8baa1d589c9f5a5cee8ec3705e656f521d6eafbaa31a5fcd8f76",
+    "source_metadata/esc50.csv": "ca660da60191a97de289983a05821c9382d852a38a2ba8428980816b68cf6246",
+    "source_metadata/openslr_md5sum.txt": "efe6522682d078fdcfd2c3b2d418a53a89683b342dd5147a769a41a7e021fe3f"
+  },
+  "prepare_seconds": 3.1295236910000312,
+  "source_pages": [
+    "https://www.openslr.org/12",
+    "https://github.com/karolpiczak/ESC-50/tree/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6"
+  ],
+  "sources": {
+    "esc50_folds_4_5": {
+      "duration_hours": 1.1111111111111112,
+      "duration_seconds": 4000.0,
+      "recordings": 800,
+      "source_samples": 176400000
+    },
+    "librispeech_test_other": {
+      "duration_hours": 5.341547256944444,
+      "duration_seconds": 19229.570125,
+      "recordings": 2939,
+      "source_samples": 307673122
+    }
+  },
+  "test_other_speaker_ids": [
+    "1688",
+    "1998",
+    "2033",
+    "2414",
+    "2609",
+    "3005",
+    "3080",
+    "3331",
+    "3528",
+    "3538",
+    "367",
+    "3764",
+    "3997",
+    "4198",
+    "4294",
+    "4350",
+    "4852",
+    "533",
+    "5442",
+    "5484",
+    "5764",
+    "6070",
+    "6128",
+    "6432",
+    "6938",
+    "7018",
+    "7105",
+    "7902",
+    "7975",
+    "8131",
+    "8188",
+    "8280",
+    "8461"
+  ],
+  "tts_source_speaker_overlap_check": {
+    "overlap": [],
+    "piper_config_sha256": "b471dc60d2d8335e819c393d196d6fbf792817f40051257b269878505bc9afb3",
+    "piper_source_speaker_count": 904,
+    "test_other_speaker_count": 33,
+    "tested": true
+  }
+}

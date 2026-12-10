@@ -87,6 +87,7 @@ void main() {
     platform = _FakeWakeWordPlatform();
     service = WakeWordService(platform: platform);
     await service.initialize();
+    await service.updateActivationScope(allowed: true);
   });
   tearDown(() async {
     service.dispose();

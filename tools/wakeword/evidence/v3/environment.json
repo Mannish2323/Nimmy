@@ -1,0 +1,16 @@
+{
+  "versions": {
+    "numpy": "1.26.4",
+    "scipy": "1.17.1",
+    "onnxruntime": "1.32.0",
+    "onnx": "1.23.2",
+    "piper-tts": "1.9.0",
+    "torch": "2.15.0+cpu",
+    "soundfile": "0.14.0",
+    "scikit-learn": "1.10.0"
+  },
+  "python": "3.12.16",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_count": 9,
+  "gpu_used": false
+}

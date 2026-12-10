@@ -1,0 +1,66 @@
+{
+  "modelApproved": false,
+  "scope": "V2 rejected model: default runtime admission rejection and offline numerical compatibility only. Not wake quality or Android device validation.",
+  "qualityGate": {
+    "definition": "Both synthetic streaming phrase recalls>=0.80; near-miss replay rate<=0.02; continuous false events<=1/hour; ONNX parity passes; golden positive crosses0.5",
+    "passed": false,
+    "production_validated": false
+  },
+  "results": [
+    {
+      "mode": "default_acceptance",
+      "argv": [
+        "python3",
+        "apps/mobile/android/tools/verify_wake_runtime.py",
+        "--cache",
+        "/workspace/scratch/b6f25eda1b28/wake-native-tools",
+        "--assets",
+        "/workspace/scratch/b6f25eda1b28/.nimmy-wake-training/staging/assets"
+      ],
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "Exception in thread \"main\" java.lang.IllegalArgumentException: Wake model has not passed its experimental integration quality gate\n\tat ai.nimmy.nimmy.wake.WakeModelManifest.require(WakeModelManifest.java:106)\n\tat ai.nimmy.nimmy.wake.WakeModelManifest.requireActivationApproved(WakeModelManifest.java:75)\n\tat WakeRuntimeHostTest.main(WakeRuntimeHostTest.java:43)\nTraceback (most recent call last):\n  File \"/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/android/tools/verify_wake_runtime.py\", line 62, in <module>\n    main()\n  File \"/workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/android/tools/verify_wake_runtime.py\", line 58, in main\n    subprocess.run(command, check=True, env=environment)\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py\", line 571, in run\n    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['java', '-cp', '/tmp/nimmy-wake-classes-sufsznt7:/workspace/scratch/b6f25eda1b28/wake-native-tools/onnxruntime-1.21.0.jar:/workspace/scratch/b6f25eda1b28/wake-native-tools/json-20240303.jar', 'WakeRuntimeHostTest', '/workspace/scratch/b6f25eda1b28/.nimmy-wake-training/staging/assets']' returned non-zero exit status 1.\n"
+    },
+    {
+      "mode": "offline_inspection",
+      "argv": [
+        "python3",
+        "apps/mobile/android/tools/verify_wake_runtime.py",
+        "--cache",
+        "/workspace/scratch/b6f25eda1b28/wake-native-tools",
+        "--assets",
+        "/workspace/scratch/b6f25eda1b28/.nimmy-wake-training/staging/assets",
+        "--inspect-rejected-candidate"
+      ],
+      "exitCode": 0,
+      "stdout": "OFFLINE NUMERICAL INSPECTION ONLY; activationApproved=false; NOT an acceptance result.\nModel=nimmy-experimental-20261210-v2 threshold=0.5\nPARITY stream=deterministic_tones frames=40 maxScoreError=8.940696716308594E-8 maxEmbeddingError=0.0\nPARITY stream=deterministic_tones frames=40 maxScoreError=8.940696716308594E-8 maxEmbeddingError=0.0\nPARITY stream=heldout_nimmy_speech frames=57 maxScoreError=1.1920928955078125E-7 maxEmbeddingError=0.0\nPARITY stream=heldout_nimmy_speech frames=57 maxScoreError=1.1920928955078125E-7 maxEmbeddingError=0.0\nOFFLINE NUMERICAL CHECKS: 46 completed. NOT APPROVED FOR LIVE ACTIVATION.\n",
+      "stderr": ""
+    }
+  ],
+  "assetSha256": {
+    "melspectrogram.onnx": "ba2b0e0f8b7b875369a2c89cb13360ff53bac436f2895cced9f479fa65eb176f",
+    "embedding_model.onnx": "70d164290c1d095d1d4ee149bc5e00543250a7316b59f31d056cff7bd3075c1f",
+    "wakeword/nimmy.metadata.json": "c1a705f2a50527bed3ccc7887fccdfa85448478e2d43d0152c6779e8c70133a1",
+    "wakeword/nimmy.onnx": "4777761dc060f1dc6183bd6c341029d53dc62444c906f9eb95aa4deac1033a82",
+    "wakeword/nimmy.golden.json": "779a8b9c30d175d00a71d324440c1e135e82c27be3a0791e9dadfe789aa6a453"
+  },
+  "sourceSha256": {
+    "apps/mobile/android/app/src/main/java/ai/nimmy/nimmy/wake/WakeModelManifest.java": "38f9ddd7c1d59b9daf40054c99a7586a9ee2327b889f204a0562cbfe89b162ef",
+    "apps/mobile/android/app/src/main/java/ai/nimmy/nimmy/wake/WakeOnnxPipeline.java": "5735693b50c09e0cadc3520867c0fbe0de14dc09e968d173dca3178f01e6480f",
+    "apps/mobile/android/app/src/main/java/ai/nimmy/nimmy/wake/WakeCaptureGate.java": "120868e1db85b50cc68dfff7c20bd944e01ef39c95443af924a51ec28275c144",
+    "apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/NimmyWakeWordEngine.kt": "c629786d8cb9369fd6189d34e1b621a08ad8ae6a81ac8a8d917374b66b794a30",
+    "apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/NimmyBridgeChannel.kt": "ba27964e017ddbe5bd682ea5d39196e4d8630b62a55495cf01b7e4f05fce4ead",
+    "apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/PersonalTools.kt": "c3d0ce6e55cfd7bdc9a931c48a6882078e1c74e50ce61a008b4a2587cb18f817",
+    "apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/OwnerAccess.kt": "b8a54da6eea3c39b831a33f3191768648cd72d870666d62f7c4cefc2f76c93d9",
+    "apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/NimmyAlarmReceiver.kt": "b26a47267e3553d1b445f4669e80ae6f04f06bae7be1447b479e582d17ea84ab",
+    "apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/AudioRecordingDaemon.kt": "70ae7bf957b7d8d2b9da8f6ce48255631d8fcd0337ffae67e41a11c7b275615c",
+    "apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/NimmyForegroundService.kt": "9366ae63cf03791a23f14c35bcf4c5bbc51645e3e1cb94b4332d7e4613e50eb6",
+    "apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/WakeWordRuntime.kt": "f92fd9a64c0f009b5bd98acac24a5b3600d61e817a3dfdb7c431a2d6f50a4097",
+    "apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/MainActivity.kt": "67f5fd885aa13f2eee55ea8c7eceffb2cc7fa50faab539bec13edf43111b7e7b",
+    "apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/NimmyFloatingBubbleService.kt": "b766abd725114ad8829245850d1286068f2b5e3299702a88e3ce4047acabfb5f",
+    "apps/mobile/android/host-tests/WakeRuntimeHostTest.java": "673161e2d5bee3a5d6b1615c3cf2b8699ad6a28d8a52ed0eb2825f9236467294",
+    "apps/mobile/android/tools/verify_wake_runtime.py": "4d910f16765c114e9b0df2c1edb4abed0e3913d75085d117bf08da35193415dd"
+  },
+  "expectedRejectionObserved": true,
+  "offlineNumericalChecksCompleted": true
+}

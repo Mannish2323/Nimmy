@@ -1,0 +1,74 @@
+[
+  {
+    "before_step": 1,
+    "development_max_logit": 7.496462821960449,
+    "hard_indices_sha256": "b6099d9f25808eeab9d838f4cab2edda02a75dd610ed761f71c2d78ff1dbe11a",
+    "hard_windows": 2048
+  },
+  {
+    "before_step": 501,
+    "development_max_logit": -0.2873676121234894,
+    "hard_indices_sha256": "06f213d53b15e5f36737d32b9d1b4d25f2c94f09b2be3a3b358c6cdf0825aee4",
+    "hard_windows": 2048
+  },
+  {
+    "before_step": 1001,
+    "development_max_logit": -0.8430985808372498,
+    "hard_indices_sha256": "e69e5b1495ddd02fc2b6b3e2fcd7b6ae42ca3a3034969621751b3ad7a8f0f33e",
+    "hard_windows": 2048
+  },
+  {
+    "before_step": 1501,
+    "development_max_logit": -0.6933149695396423,
+    "hard_indices_sha256": "2ca2d29b30ca1ef2762424631a132f5d965e2fd93703dbee4200b03b07e59ac9",
+    "hard_windows": 2048
+  },
+  {
+    "before_step": 2001,
+    "development_max_logit": -2.2141737937927246,
+    "hard_indices_sha256": "e72571ab6542f097e90387ceb5f2de88d7f9bad417cf882e5d02857a551e0758",
+    "hard_windows": 2048
+  },
+  {
+    "before_step": 2501,
+    "development_max_logit": -0.6665651798248291,
+    "hard_indices_sha256": "f567ecc15018d5fd95b73d5e56b6f1393e03b0a28a3bbfd803f10cf2c87bb0e9",
+    "hard_windows": 2048
+  },
+  {
+    "before_step": 3001,
+    "development_max_logit": -0.611929178237915,
+    "hard_indices_sha256": "095002f9009189ad1e6506f75f9baf45f28aecc93478ebcbd2ab5fc01521c9de",
+    "hard_windows": 2048
+  },
+  {
+    "before_step": 3501,
+    "development_max_logit": -1.3131177425384521,
+    "hard_indices_sha256": "5fabef4bcb4a11a712e3a8dd673a8bbd407b2e7a895ac0e9843598c644c48726",
+    "hard_windows": 2048
+  },
+  {
+    "before_step": 4001,
+    "development_max_logit": -2.9349820613861084,
+    "hard_indices_sha256": "ecc3773bfc7a223d77dedf7598b266aed478af8ded0e9a2333e8677366f306a1",
+    "hard_windows": 2048
+  },
+  {
+    "before_step": 4501,
+    "development_max_logit": -3.013474702835083,
+    "hard_indices_sha256": "bcdb8c8481bacbce66ee27fbe13d0bda8e806fa36ef6a7d3e96ff062f69ace85",
+    "hard_windows": 2048
+  },
+  {
+    "before_step": 5001,
+    "development_max_logit": -1.755807638168335,
+    "hard_indices_sha256": "412dc1a377635c54444c04583da4d2c80bcd45a256b955b52405467fe3524f42",
+    "hard_windows": 2048
+  },
+  {
+    "before_step": 5501,
+    "development_max_logit": -3.2326090335845947,
+    "hard_indices_sha256": "6441fea470a87e6b960482c075702f7509578bcfb2c431f12b65884e85a3b615",
+    "hard_windows": 2048
+  }
+]

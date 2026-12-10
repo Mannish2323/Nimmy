@@ -72,6 +72,24 @@ jobs:
           org.gradle.daemon=false
           EOF
 
+      - name: Record the source used by this build
+        run: |
+          python3 - <<'PY_SOURCE'
+          import json, os, pathlib, subprocess
+          read = lambda ref: subprocess.check_output(['git', 'rev-parse', ref], text=True).strip()
+          record = {
+              'checkout_commit': read('HEAD'),
+              'mobile_tree': read('HEAD:apps/mobile'),
+              'workflow_sha': os.environ['GITHUB_SHA'],
+              'event': os.environ['GITHUB_EVENT_NAME'],
+              'run_id': os.environ['GITHUB_RUN_ID'],
+              'run_attempt': os.environ['GITHUB_RUN_ATTEMPT'],
+          }
+          path = pathlib.Path(os.environ['NIMMY_LOG_DIR']) / 'build-source.json'
+          path.write_text(json.dumps(record, indent=2) + '\n')
+          print(path.read_text())
+          PY_SOURCE
+
       - name: Prepare the Android SDK
         timeout-minutes: 10
         run: |
@@ -100,6 +118,13 @@ jobs:
         run: |
           flutter --suppress-analytics analyze --no-pub \
             2>&1 | tee "$NIMMY_LOG_DIR/analyze.log"
+
+      - name: Verify the trained wake model and native audio frontend
+        timeout-minutes: 10
+        run: |
+          python3 android/tools/verify_wake_runtime.py \
+            --cache "$RUNNER_TEMP/nimmy-wake-host-tools" \
+            2>&1 | tee "$NIMMY_LOG_DIR/wake-native-tests.log"
 
       - name: Run primary mobile regression tests
         timeout-minutes: 10

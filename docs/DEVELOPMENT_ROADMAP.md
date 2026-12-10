@@ -19,7 +19,7 @@ shared API change requires compatibility work.
 
 | Existing source | Practical implication |
 | --- | --- |
-| Device voice/TTS, LiveKit transport, native wake service | Reuse these, but repair interface contracts and verify lifecycle. The Nimmy classifier is still missing. |
+| Device voice/TTS, LiveKit transport, native wake service | Experimental v3 classifier, cached Java ORT pipeline and app-wide release-ACK coordinator now exist. Complete physical owner/lifecycle acceptance; wake is foreground and owner-unlocked only. |
 | Local Hive repositories and Supabase adapter | Keep local data usable. The old remote-then-local merge is unsafe; pause sync until a real protocol exists. |
 | Tool proposals, confirmation UI and audits | Keep the flow, but bind approvals to immutable server records and make actions/audits recoverable. |
 | SQLite memory, FTS5/RRF retrieval, correction engine | Evaluate relevance and conflicts before promising that Nimmy “remembers everything.” |
@@ -115,6 +115,23 @@ Package the trained Nimmy classifier only with documented provenance, license,
 input/output shapes, sample-rate contract, hash and held-out evaluation. Report
 false activations per hour separately from recall. Training samples cannot double
 as the only evaluation set. A replayed voice should not bypass owner controls.
+
+The [v3 experimental model](WAKE_WORD_MODEL.md) now supplies those artifacts and
+passed fresh software evaluation: 87.5% Nimmy recall, 97.0% Hey Nimmy recall,
+1.375% near-miss false clips and one false event in 6.452658 hours of fresh speech
+and environmental recordings. Those negative trials were individually primed;
+they do not represent a continuous household recording. The previous v2 negative
+benchmark failed and became v3 development data; it cannot serve as v3's final
+test. Keep the original 90/100 owner-positive and at-most-one-false-event/eight-
+hours personal gate open, together with fresh music/TV and physical-phone tests.
+The [evidence bundle](evidence/2026-12-10-wake-model/README.md) records exact
+model/software results and their limits.
+
+The implemented coordinator admits fresh, deduplicated activations across app
+routes only after an explicit start, while foreground, owner-unlocked and idle.
+It waits for native microphone release before device STT. Lock/background revoke
+pending work; restored consent alone cannot start capture. Automatic wake never
+connects the LiveKit transport. Keep these controls in the physical test matrix.
 
 Run voice tests on a supported physical device with Hindi, English and mixed
 utterances, including “kal,” AM/PM ambiguity, names, cancel and corrections.

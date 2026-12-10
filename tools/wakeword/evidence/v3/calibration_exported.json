@@ -1,0 +1,22 @@
+{
+  "phrase_recall": {
+    "Nimmy": {
+      "detected": 265,
+      "total": 300,
+      "recall": 0.8833333333333333
+    },
+    "Hey Nimmy": {
+      "detected": 289,
+      "total": 300,
+      "recall": 0.9633333333333334
+    }
+  },
+  "near_miss_false_clips": 11,
+  "near_miss_clips": 1200,
+  "near_miss_false_clip_rate": 0.009166666666666667,
+  "scored_windows_per_clip": 32,
+  "comparison": "float32 ONNX score >0.5",
+  "general_negative_false_windows": 0,
+  "general_negative_windows": 8000,
+  "fresh_final_test_outcomes_examined": false
+}

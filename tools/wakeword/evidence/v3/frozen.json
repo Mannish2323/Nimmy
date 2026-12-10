@@ -1,0 +1,51 @@
+{
+  "modelVersion": "nimmy-experimental-20261210-v3",
+  "model_sha256": "bc7fa959aab12a19e6bf492a42338a5b47bca7b00b14a7c09f5832434ac86f74",
+  "checkpoint_sha256": "ed890f2294673574ff76573937877452e376e22c5a4cd0a4c6f568808cf91b4c",
+  "batch_model_sha256": "8a04154390220e2304ece0c9465f9927111ce89d053e9777ebc220b3853157e4",
+  "golden_sha256": "c52a6a99d3fd5560df50e84c7ac6ef3719e5df309550a1a4c49e1540148490c2",
+  "operating_logit": 3.8229386670684815,
+  "threshold": 0.5,
+  "comparison": "float32 ONNX score >0.5",
+  "calibration": {
+    "phrase_recall": {
+      "Nimmy": {
+        "detected": 265,
+        "total": 300,
+        "recall": 0.8833333333333333
+      },
+      "Hey Nimmy": {
+        "detected": 289,
+        "total": 300,
+        "recall": 0.9633333333333334
+      }
+    },
+    "near_miss_false_clips": 11,
+    "near_miss_clips": 1200,
+    "near_miss_false_clip_rate": 0.009166666666666667,
+    "scored_windows_per_clip": 32,
+    "comparison": "float32 ONNX score >0.5",
+    "general_negative_false_windows": 0,
+    "general_negative_windows": 8000,
+    "fresh_final_test_outcomes_examined": false
+  },
+  "onnx_parity": {
+    "cases": 130,
+    "maximum_absolute_difference": 1.7285346984863281e-06,
+    "tolerance": 0.0001,
+    "passed": true,
+    "ir_version": 7,
+    "opset": 13,
+    "input_shape": [
+      1,
+      16,
+      96
+    ],
+    "output_shape": [
+      1,
+      1
+    ]
+  },
+  "fresh_final_test_outcomes_examined": false,
+  "acceptance": "each fresh phrase recall>=0.80; fresh near-miss cliprate<=0.02; both aggregate and each fresh negative corpus<=1false event/source-hour; independentnegativeaudio>=6hours; ONNXparitypass"
+}

@@ -1,0 +1,59 @@
+00:00 +0: loading /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/wake_word_service_test.dart
+00:00 +0: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/wake_word_service_test.dart: forwards local detections only after explicit opt-in
+00:00 +1: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/wake_word_service_test.dart: restoring preference does not start the microphone
+00:00 +2: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/wake_word_service_test.dart: audio owner waits for native release acknowledgement
+00:00 +3: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/wake_word_service_test.dart: missing acknowledgement never grants competing microphone ownership
+00:00 +4: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/wake_word_service_test.dart: revoked opt-in stops wake and lease release cannot resume it
+00:00 +5: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/wake_word_service_test.dart: detections without consent or during another lease are ignored
+00:00 +6: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/wake_activation_coordinator_test.dart: fresh Home detection queues one token and opens device Voice
+00:00 +7: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/wake_activation_coordinator_test.dart: duplicate and concurrent detections never replace a pending token
+00:00 +8: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/wake_activation_coordinator_test.dart: stale, future, nonlocal and missing timestamp events are rejected
+00:00 +9: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/wake_activation_coordinator_test.dart: locked/background clears pending, retains consent and revokes old run
+00:00 +10: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/wake_activation_coordinator_test.dart: restored consent never starts recording after foreground/unlock
+00:00 +11: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/wake_activation_coordinator_test.dart: busy owner ignores detection and safely resumes the wake engine
+00:00 +12: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/wake_activation_coordinator_test.dart: ended owner session and cloud transport cannot activate Voice
+00:00 +13: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/wake_activation_coordinator_test.dart: session change or expiry cannot consume a queued activation
+00:00 +14: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/wake_activation_coordinator_test.dart: hidden Voice cannot steal a token from the current surface
+00:00 +15: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/wake_activation_coordinator_test.dart: handoff waits for native release and never grants a second microphone
+00:00 +16: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/wake_activation_coordinator_test.dart: model preflight permits unverified assets and uses metadata threshold
+00:00 +17: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/wake_activation_coordinator_test.dart: invalid model blocks native start and keeps the manual fallback
+00:00 +18: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/wake_activation_coordinator_test.dart: notification Turn off revokes pending/in-flight run and never auto-restarts
+00:00 +19: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/wake_activation_coordinator_test.dart: foreground return waits for the previous native stop acknowledgement
+00:00 +20: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/services/wake_activation_coordinator_test.dart: foreground return resumes after an old Voice surface releases its lease
+00:00 +21: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/wake_activation_flow_test.dart: Home wake opens Voice and waits for native microphone acknowledgement
+00:01 +21: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/voice_approval_control_test.dart: approval microphone is explicit and accepts one bound final yes
+[2026-12-10T09:58:11.222690Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":36}
+00:01 +22: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/wake_activation_flow_test.dart: Home wake opens Voice and waits for native microphone acknowledgement
+00:01 +23: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/owner_startup_regression_test.dart: production app starts with a real owner lock and unlocks
+00:01 +23: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/voice_approval_control_test.dart: new proposal during pending cleanup revokes old yes
+[2026-12-10T09:58:11.810960Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":36}
+[2026-12-10T09:58:11.876413Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":26}
+00:01 +24: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/owner_startup_regression_test.dart: production app starts with a real owner lock and unlocks
+00:01 +25: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/owner_startup_regression_test.dart: production app starts with a real owner lock and unlocks
+00:01 +25: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/voice_approval_control_test.dart: owner change while cleanup waits revokes approval
+[2026-12-10T09:58:11.939337Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":36}
+00:01 +26: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/owner_startup_regression_test.dart: production app starts with a real owner lock and unlocks
+00:01 +26: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/voice_approval_control_test.dart: startup timeout retains lease until late start is actually cancelled
+[2026-12-10T09:58:12.004057Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":36}
+00:02 +27: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/owner_startup_regression_test.dart: production app starts with a real owner lock and unlocks
+00:02 +28: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/owner_startup_regression_test.dart: production app starts with a real owner lock and unlocks
+00:02 +28: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/voice_approval_control_test.dart: permission failure leaves review buttons available
+[2026-12-10T09:58:12.071401Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":36}
+00:02 +29: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/owner_startup_regression_test.dart: production app starts with a real owner lock and unlocks
+00:02 +30: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/owner_startup_regression_test.dart: production app starts with a real owner lock and unlocks
+00:02 +31: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/owner_startup_regression_test.dart: production app starts with a real owner lock and unlocks
+00:02 +32: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/voice_approval_control_test.dart: full voice uses shared measured orb and ignores cancelled transcript
+00:02 +33: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/voice_approval_control_test.dart: revoked proposal cannot start capture after permission resolves
+[2026-12-10T09:58:12.447302Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":36}
+00:02 +34: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/voice_approval_control_test.dart: same owner cancellation invalidates full-screen permission request
+00:02 +35: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/voice_approval_control_test.dart: event review displays every consequential edit
+00:02 +36: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/voice_approval_control_test.dart: unconfirmed capture stop retains lease and retry releases it
+[2026-12-10T09:58:12.610546Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":36}
+00:02 +37: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/voice_approval_control_test.dart: failed speech stop keeps original lease across second typed action and retry
+[2026-12-10T09:58:12.872191Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":26}
+[2026-12-10T09:58:13.154030Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":29}
+00:03 +38: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/voice_approval_control_test.dart: opening date picker synchronously revokes bound voice approval
+[2026-12-10T09:58:13.374088Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":36}
+00:03 +39: /workspace/scratch/b6f25eda1b28/nimmy-development/apps/mobile/test/features/voice_approval_control_test.dart: same-owner lock during audio handoff prevents stale private speech
+[2026-12-10T09:58:13.753727Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":26}
+00:03 +40: All tests passed!

@@ -1,0 +1,7 @@
+{
+  "selected_run": "v2_streaming_refinement",
+  "checkpoint_sha256": "730057691d36f6d29eb9822c48db07a2e6dbe8a884e382bdcdb2184a66b9cfa9",
+  "selected_using": "calibration only",
+  "final_test_outcomes_examined": false,
+  "operating_logit_frozen": 3.589679704437256
+}

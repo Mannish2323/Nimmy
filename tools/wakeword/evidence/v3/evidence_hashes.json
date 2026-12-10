@@ -1,0 +1,122 @@
+{
+  "README.md": {
+    "bytes": 10306,
+    "sha256": "1eb5495a5c7b37eb9a30c7a8a799558ef617464346a0e4da3c6c3a814c9cbe67"
+  },
+  "artifact_hashes.json": {
+    "bytes": 393,
+    "sha256": "717bc2c9d177af542bbf8e1774a7c3af50b4fb527cb69b87900bf4181917d9cf"
+  },
+  "base_config.json": {
+    "bytes": 7982,
+    "sha256": "4a0cc441951d1614130c33d8cec2926c647639952c37a6686fbecea134006e0f"
+  },
+  "calibration_exported.json": {
+    "bytes": 541,
+    "sha256": "e12c7b6f30affa726f402a0163c5b43ac14cfc2a7997c5d68a5974aa83c22f16"
+  },
+  "environment.json": {
+    "bytes": 345,
+    "sha256": "04632a90f9f93f851a8cc9d87340dc0cba37311007e0ee2d81c19d0f8995634a"
+  },
+  "evaluation.json": {
+    "bytes": 4254,
+    "sha256": "ac9410aaf6e4dee57291a3d1d5a56ae87aa3deff21a06f1feb41af3a4b6e1522"
+  },
+  "fresh_negative_recording_results.jsonl.gz": {
+    "bytes": 19295,
+    "sha256": "e6e8b92cdae0d01e7f0eb220367af17a8e7b9fe566c3a59dfd9c2cef245d9253"
+  },
+  "fresh_synthetic_config.json": {
+    "bytes": 3294,
+    "sha256": "173c95afa710a2da945d10233e5ca60c99a84145516ebbdbe20d704c69ddd694"
+  },
+  "fresh_synthetic_manifest.json": {
+    "bytes": 2395,
+    "sha256": "041c36d1f428146b560272723686b96f12c0c8928ef7d3c6522b382d2319abb5"
+  },
+  "frontend_verification.json": {
+    "bytes": 462,
+    "sha256": "eba0e99f65cf53f55fec2a0a4c8ae93cc0f445e75999218212d47a47a702758b"
+  },
+  "frozen.json": {
+    "bytes": 1653,
+    "sha256": "9f6a28db58832b281b882ef28e7dca0c40259f160eb80db47ef944daa4ec5a2e"
+  },
+  "independent_acquisition_manifest.json": {
+    "bytes": 4305,
+    "sha256": "4078e8c2dce53e56afa4ca6188260741af5ecf61c096d110b5781acb7e640420"
+  },
+  "independent_features_manifest.json": {
+    "bytes": 3987,
+    "sha256": "cafc505c4f1e1fec2e6f5fc1c8cfc73d80f387c9dc5b8c79640cf02784e06449"
+  },
+  "independent_verification.json": {
+    "bytes": 1182,
+    "sha256": "29dd27f25da786f0a2cd515744173affe854a46aab784e9ec188f09d1c3826fc"
+  },
+  "model_metadata.json": {
+    "bytes": 10922,
+    "sha256": "7cbe3ba5e1bd7db4d832fc4e1ddda087b1f213554324f60956e5bbdf4456f3ea"
+  },
+  "negative_training_manifest.json": {
+    "bytes": 50056,
+    "sha256": "0486eefa4093f3ca0e73d0c1c54f98b0530c46793292fe591bc46d5bbc551546"
+  },
+  "negative_training_verification.json": {
+    "bytes": 568,
+    "sha256": "75c5e19ed76b2b4e002743e2900aa1f4fbcbf29a225813e6c5c006f7960ec5b3"
+  },
+  "streaming_refinement_data_manifest.json": {
+    "bytes": 1991,
+    "sha256": "bf5f810eaacd702836a03ae3d3aa25862886b2b79fd185518ad008c27234cbd0"
+  },
+  "synthetic_generation_manifest.json": {
+    "bytes": 2626,
+    "sha256": "b018d1ce674c75af548fb94ed6d83f1926136277aa5f8ebbcf6fe1342bdb6036"
+  },
+  "v1_fit_manifest.json": {
+    "bytes": 1375,
+    "sha256": "d3fc4ac6c5ef82407790c27e917ff578f7a353984656f3c13a75b948b14e389e"
+  },
+  "v1_training_history.json": {
+    "bytes": 16121,
+    "sha256": "69a6a5887af7665efc5581979b083610b1f229773cbbc794566855dc7d7813e3"
+  },
+  "v2_failed_evaluation.json": {
+    "bytes": 7694,
+    "sha256": "0d1669533d60cc3f3b40014404f2677ea6ad30af78b8ed7adbcb84e02fe598a2"
+  },
+  "v2_fit_manifest.json": {
+    "bytes": 1757,
+    "sha256": "7e6ecd0f243297d178d8fc0e7c87e4a4d760e2075ca5866b678d441d11450320"
+  },
+  "v2_recipe.json": {
+    "bytes": 826,
+    "sha256": "0066785252d251445b12e6b5c434f9dae8fcccea134d1ab4fca5642ca11e8f4e"
+  },
+  "v2_training_history.json": {
+    "bytes": 10100,
+    "sha256": "f261d56cab3941c58eec106e7fc1b3935e9711d351c7d0f49cc547d4a6c65e13"
+  },
+  "v3_fit_manifest.json": {
+    "bytes": 2957,
+    "sha256": "58e6ae63e456b2c57aaa5e2601d6ec661dd36ab68cc0ff21167797122e1d6fbb"
+  },
+  "v3_mining_history.json": {
+    "bytes": 2442,
+    "sha256": "2dbaf586d8d704f768d7d03f96c45c5c20175df1f37ebd3320b1b8f794b629f4"
+  },
+  "v3_recipe.json": {
+    "bytes": 1209,
+    "sha256": "9c428b94211ffdd38c952c9156194776604c477655d73e14c180c65508c2cd4d"
+  },
+  "v3_training_history.json": {
+    "bytes": 15076,
+    "sha256": "2950d08c83a9c9f32cff46835dccdc1bc5df511c4dcff59b850412d1653dfed2"
+  },
+  "voice_manifest.json": {
+    "bytes": 818,
+    "sha256": "9152eed26862df65b74223160b3063cdbd0ea460a9e67efef4b51ee666ca7df9"
+  }
+}

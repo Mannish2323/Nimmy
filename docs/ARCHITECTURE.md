@@ -111,7 +111,7 @@ Durable cross-service outbox/acknowledgment and physical effects remain gates.
 ## 4. Android and voice responsibilities
 
 The existing native bridge/services cover app launching, reminder scheduling,
-TTS, overlay state, foreground audio recording and wake-word runtime scaffolding.
+TTS, overlay state, foreground audio recording and a local wake-word runtime.
 Device STT uses `speech_to_text`; optional LiveKit code supplies a separate voice
 transport. Both implement the same `VoiceGateway` cancellation result contract.
 A remote stop result indicates request delivery, not remote playback acknowledgment.
@@ -119,11 +119,34 @@ A remote stop result indicates request delivery, not remote playback acknowledgm
 Permission status is a read-only operation; explicit user requests are the prompt
 boundary. Reading a permission screen must not ask for new microphone access.
 
-The custom `wakeword/nimmy.onnx` classifier is absent. The current onboarding
-therefore points to tap-to-talk and reports wake activation unavailable. Foreground
-recording code exists, but the background daemon, actual transcription and full
-recording lifecycle are incomplete. Reminder reboot reconciliation and exact-alarm
-policy also remain open. All applicable real-device behavior needs evidence.
+The experimental `nimmy-experimental-20261210-v3` classifier recognizes Nimmy
+and Hey Nimmy. `WakeOnnxPipeline` caches the mel, embedding and classifier ONNX
+Runtime sessions. Its fixed frontend consumes 16 kHz mono PCM16 amplitudes in
+1,280-sample frames without dividing by 32,768, applies the frozen mel transform,
+then scores `[1,16,96]` embedding history to `[1,1]`. Manifest hashes, tensor
+contracts, golden fixtures and experimental activation approval are checked before
+capture becomes active; the manifest owns the threshold. Startup also waits for
+real streaming warmup. Invalid assets fail closed with manual voice/text fallback.
+See the [model contract](WAKE_WORD_MODEL.md) and
+[native/evaluation evidence](evidence/2026-12-10-wake-model/README.md).
+
+`WakeActivationCoordinator` has one app-wide detection subscriber. It checks an
+explicitly started run, consent, foreground state, unlocked owner/session, idle
+controller and free audio ownership. Native detections carry a generation,
+timestamp and unique event ID; old or duplicate detections cannot activate Voice.
+One token navigates to Voice or is consumed by an already-open Voice screen after
+its gateway is ready. Command capture waits for native pause plus acknowledged
+`audioReleased` before taking the shared microphone lease. Lock/background changes
+clear tokens and revoke native generations. Notification Turn off revokes run
+intent; restoring consent does not start capture. A previously explicit run may
+resume only after foreground/unlocked checks. Automatic wake uses the device
+transport and does not connect LiveKit; the phone's speech service may still use
+the internet. Wake is neither owner authentication nor always-on background audio.
+
+Foreground recording code exists, but actual transcription and the supported
+recording lifecycle remain incomplete or unverified. Reminder reboot
+reconciliation and exact-alarm policy also remain open. All applicable
+real-device behavior needs evidence.
 
 The hydro bubble represents actual interaction states. Reduced-motion/battery
 settings must stop unnecessary animation work, and blink timers must be canceled

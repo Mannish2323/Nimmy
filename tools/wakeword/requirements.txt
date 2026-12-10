@@ -1,0 +1,10 @@
+# Install the CPU-only torch wheel separately, as documented in README.md.
+numpy==1.26.4
+scipy==1.17.1
+onnxruntime==1.32.0
+onnx==1.23.2
+piper-tts==1.9.0
+soundfile==0.14.0
+scikit-learn==1.10.0
+requests==2.34.2
+tqdm==4.70.1

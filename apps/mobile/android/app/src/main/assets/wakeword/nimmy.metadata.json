@@ -1,0 +1,273 @@
+{
+  "schemaVersion": 1,
+  "modelVersion": "nimmy-experimental-20261210-v3",
+  "experimental": true,
+  "phrases": [
+    "Hey Nimmy",
+    "Nimmy"
+  ],
+  "threshold": 0.5,
+  "cooldownMs": 2500,
+  "warmupFrames": 25,
+  "sampleRate": 16000,
+  "frameSamples": 1280,
+  "inputShape": [
+    1,
+    16,
+    96
+  ],
+  "outputShape": [
+    1,
+    1
+  ],
+  "assets": {
+    "melspectrogram.onnx": "ba2b0e0f8b7b875369a2c89cb13360ff53bac436f2895cced9f479fa65eb176f",
+    "embedding_model.onnx": "70d164290c1d095d1d4ee149bc5e00543250a7316b59f31d056cff7bd3075c1f",
+    "wakeword/nimmy.onnx": "bc7fa959aab12a19e6bf492a42338a5b47bca7b00b14a7c09f5832434ac86f74",
+    "wakeword/nimmy.golden.json": "c52a6a99d3fd5560df50e84c7ac6ef3719e5df309550a1a4c49e1540148490c2"
+  },
+  "provenance": {
+    "classifierLicense": "CC-BY-NC-SA-4.0",
+    "lineage": [
+      {
+        "version": "v1",
+        "checkpointSha256": "d6bfe9623a8ac2da250c7bed3ac11106144dbc464b53748799f2c9443e230b79",
+        "fitManifestSha256": "d3fc4ac6c5ef82407790c27e917ff578f7a353984656f3c13a75b948b14e389e",
+        "selectedStep": 7000
+      },
+      {
+        "version": "v2",
+        "checkpointSha256": "730057691d36f6d29eb9822c48db07a2e6dbe8a884e382bdcdb2184a66b9cfa9",
+        "fitManifestSha256": "7e6ecd0f243297d178d8fc0e7c87e4a4d760e2075ca5866b678d441d11450320",
+        "selectedStep": 4500
+      },
+      {
+        "version": "v3",
+        "checkpointSha256": "ed890f2294673574ff76573937877452e376e22c5a4cd0a4c6f568808cf91b4c",
+        "fitManifestSha256": "58e6ae63e456b2c57aaa5e2601d6ec661dd36ab68cc0ff21167797122e1d6fbb",
+        "selectedStep": 6000
+      }
+    ],
+    "trainingConfigSha256": "4a0cc441951d1614130c33d8cec2926c647639952c37a6686fbecea134006e0f",
+    "v2RecipeSha256": "0066785252d251445b12e6b5c434f9dae8fcccea134d1ab4fca5642ca11e8f4e",
+    "v3Recipe": {
+      "version": "v3",
+      "parent": "v2 selected refinement4500",
+      "old_benchmark_status": "DEVELOPMENT AND TRAINING after v2 independent failure; not an independent evaluation forv3",
+      "old_benchmark_source_sha256": "a56a8a0f8e0efb91900acc6de4c0cdf4c564842e8475a7d49b36c039e17a690f",
+      "old_benchmark_original_v2_result": {
+        "hours": 10.696555555555555,
+        "false_events": 115,
+        "false_events_per_hour": 10.751124453354663
+      },
+      "fresh_positive_speaker_selection": "permutation(seed20261210,600)[520:600]",
+      "fresh_negative_sources": "separate official LibriSpeech test-other and environmental recordings, acquired without classifier predictions",
+      "steps": 6000,
+      "learning_rate": 0.0002,
+      "mining_interval": 500,
+      "final_test_not_scored_until_frozen": true,
+      "parent_checkpoint_sha256": "730057691d36f6d29eb9822c48db07a2e6dbe8a884e382bdcdb2184a66b9cfa9",
+      "loss_weights": {
+        "positive": 1,
+        "near_miss": 3,
+        "acav": 3,
+        "development": 3
+      },
+      "batch_sizes": {
+        "positive": 128,
+        "near_miss": 128,
+        "acav": 512,
+        "development": 256
+      },
+      "development_batch": "128mined diverse hard windows +64v2false-context windows +64random windows",
+      "training_seed": 20294210
+    },
+    "voice": {
+      "filename": "en_US-libritts_r-medium.onnx",
+      "sha256": "10bb85e071d616fcf4071f369f1799d0491492ab3c5d552ec19fb548fac13195",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/libritts_r/medium/en_US-libritts_r-medium.onnx",
+      "model_card": "https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/libritts_r/medium/MODEL_CARD",
+      "dataset_license": "CC BY 4.0"
+    },
+    "ownerRecordingsUsed": false,
+    "negativeTrainingData": {
+      "source": "https://huggingface.co/datasets/davidscripka/openwakeword_features",
+      "license": "CC-BY-NC-SA-4.0",
+      "manifestSha256": "0486eefa4093f3ca0e73d0c1c54f98b0530c46793292fe591bc46d5bbc551546"
+    },
+    "benchmarkReuse": "The10.6966h benchmark failed v2 and was then used as DEVELOPMENT/TRAINING forv3; itsv2 result remains archived and is not a v3 independent result",
+    "freshPositiveConfigSha256": "173c95afa710a2da945d10233e5ca60c99a84145516ebbdbe20d704c69ddd694",
+    "evidencePath": "tools/wakeword/evidence/v3/README.md",
+    "scoreMeaning": "Sigmoid of trained logit minus calibration/development-selected operating logit;0.5 is the selected operating point, not a calibrated intent probability",
+    "freshNegativeAcquisitionManifestSha256": "4078e8c2dce53e56afa4ca6188260741af5ecf61c096d110b5781acb7e640420",
+    "freshNegativeSources": {
+      "sourcePages": [
+        "https://www.openslr.org/12",
+        "https://github.com/karolpiczak/ESC-50/tree/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6"
+      ],
+      "archiveChecksums": {
+        "esc50-33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6.zip": {
+          "url": "https://codeload.github.com/karolpiczak/ESC-50/zip/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6",
+          "sha256": "661183a6f53ef04f12c9bd618fed0ddc1713280d6c94a5a5431e844ba6f6a21f"
+        },
+        "librispeech-test-other.tar.gz": {
+          "url": "https://www.openslr.org/resources/12/test-other.tar.gz",
+          "sha256": "d09c181bba5cf717b3dee7d4d592af11a3ee3a09e08ae025c5506f6ebe961c29"
+        }
+      },
+      "summaries": {
+        "esc50_folds_4_5": {
+          "duration_hours": 1.1111111111111112,
+          "duration_seconds": 4000.0,
+          "recordings": 800,
+          "source_samples": 176400000
+        },
+        "librispeech_test_other": {
+          "duration_hours": 5.341547256944444,
+          "duration_seconds": 19229.570125,
+          "recordings": 2939,
+          "source_samples": 307673122
+        }
+      },
+      "licenses": {
+        "librispeech_test_other": "CC-BY-4.0",
+        "esc50_folds_4_5": "CC-BY-NC-3.0; individual clip credits in source LICENSE"
+      },
+      "esc50Revision": "33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6",
+      "knownLimits": [
+        "Separate read-speech and environmental recordings, not one natural continuous household recording",
+        "No broad independent music benchmark",
+        "Precomputed ACAV training features have no source IDs, so unknown source/pretraining overlap cannot be exhaustively audited",
+        "No owner/phone recordings or classifier scores used in data acquisition"
+      ]
+    },
+    "freshNegativeRecordsSha256": "2f0d407b9cd314c6788059898dda94a6399cab7d22769bb234c72fde21d3523f"
+  },
+  "evaluation": {
+    "model_version": "nimmy-experimental-20261210-v3",
+    "model_sha256": "bc7fa959aab12a19e6bf492a42338a5b47bca7b00b14a7c09f5832434ac86f74",
+    "experimental": true,
+    "threshold": 0.5,
+    "comparison": "float32 ONNX score >0.5",
+    "cooldown_ms": 2500,
+    "synthetic_streaming_test": {
+      "phrase_recall": {
+        "Nimmy": {
+          "detected": 350,
+          "total": 400,
+          "recall": 0.875
+        },
+        "Hey Nimmy": {
+          "detected": 388,
+          "total": 400,
+          "recall": 0.97
+        }
+      },
+      "near_miss_false_clips": 22,
+      "near_miss_clips": 1600,
+      "near_miss_false_clip_rate": 0.01375,
+      "scored_windows_per_clip": 32,
+      "comparison": "float32 ONNX score >0.5",
+      "previously_unused_speakers": 80,
+      "owner_voice_tested": false
+    },
+    "fresh_negative_test": {
+      "by_source": {
+        "esc50_folds_4_5": {
+          "recordings": 800,
+          "source_seconds": 4000.0,
+          "false_events": 0,
+          "source_audio_events": 0,
+          "tail_events": 0,
+          "scored_windows": 55200,
+          "maximum_score": 0.1770109236240387,
+          "hours": 1.1111111111111112,
+          "false_events_per_hour": 0.0
+        },
+        "librispeech_test_other": {
+          "recordings": 2939,
+          "source_seconds": 19229.570125000042,
+          "false_events": 1,
+          "source_audio_events": 1,
+          "tail_events": 0,
+          "scored_windows": 259374,
+          "maximum_score": 0.9800779819488525,
+          "hours": 5.341547256944456,
+          "false_events_per_hour": 0.1872116733030709
+        }
+      },
+      "hours": 6.452658368055568,
+      "false_events": 1,
+      "false_events_per_hour": 0.15497488677698865,
+      "feature_manifest_sha256": "2f0d407b9cd314c6788059898dda94a6399cab7d22769bb234c72fde21d3523f",
+      "packed_features_sha256": "5a58e5650c6108af41a5ebc3b40a6e07f262543e03c51cf18bca7a54044f8b8d",
+      "protocol": "Independent source recordings streamed after2.08s silent priming, cooldown reset per recording. Count source and0.48s-tail events; denominator real sourceaudio only. Exclude priming-only window. Not an uninterrupted household/phone recording."
+    },
+    "onnx_parity": {
+      "cases": 130,
+      "maximum_absolute_difference": 1.7285346984863281e-06,
+      "tolerance": 0.0001,
+      "passed": true,
+      "ir_version": 7,
+      "opset": 13,
+      "input_shape": [
+        1,
+        16,
+        96
+      ],
+      "output_shape": [
+        1,
+        1
+      ]
+    },
+    "scoring_contract": {
+      "boundary_fixed_graph_rechecks": 0,
+      "boundary_decision_changes": 0
+    },
+    "calibration_exported": {
+      "phrase_recall": {
+        "Nimmy": {
+          "detected": 265,
+          "total": 300,
+          "recall": 0.8833333333333333
+        },
+        "Hey Nimmy": {
+          "detected": 289,
+          "total": 300,
+          "recall": 0.9633333333333334
+        }
+      },
+      "near_miss_false_clips": 11,
+      "near_miss_clips": 1200,
+      "near_miss_false_clip_rate": 0.009166666666666667,
+      "scored_windows_per_clip": 32,
+      "comparison": "float32 ONNX score >0.5",
+      "general_negative_false_windows": 0,
+      "general_negative_windows": 8000,
+      "fresh_final_test_outcomes_examined": false
+    },
+    "former_v2_benchmark": {
+      "status": "DEVELOPMENT AND TRAINING forv3",
+      "v2_independent_result": {
+        "hours": 10.696555555555555,
+        "false_events": 115,
+        "false_events_per_hour": 10.751124453354663
+      }
+    },
+    "experimental_integration_gate": {
+      "passed": true,
+      "definition": "each fresh phrase recall>=0.80; fresh near-miss cliprate<=0.02; both aggregate and each fresh negative corpus<=1false event/source-hour; independentnegativeaudio>=6hours; ONNXparitypass",
+      "production_validated": false
+    },
+    "real_owner_audio_tested": false,
+    "physical_android_tested": false,
+    "limitations": [
+      "All positive examples remain synthetic; real-owner pronunciation/accent unverified",
+      "Fresh negatives cover read speech and environmental clips, not a continuous household trial",
+      "No fresh independent music or television benchmark; music in the former v2 benchmark is development data",
+      "Formerv2test stream was reused forv3training and cannot validatev3independently",
+      "Wake detection is not speaker authentication; physicalAndroid lifecycle/battery testing remains"
+    ],
+    "elapsed_seconds": 1.5456482489989867
+  }
+}

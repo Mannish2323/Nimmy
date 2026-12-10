@@ -1,0 +1,37 @@
+{
+  "scope": "Host JVM verification of the approved experimental candidate bundled in Android source. No phone installation, microphone, battery, or real-device acceptance claim.",
+  "modelVersion": "nimmy-experimental-20261210-v3",
+  "activationApproved": true,
+  "command": [
+    "python3",
+    "apps/mobile/android/tools/verify_wake_runtime.py",
+    "--cache",
+    "/workspace/scratch/b6f25eda1b28/wake-native-tools"
+  ],
+  "exitCode": 0,
+  "durationSeconds": 2.721,
+  "assets": {
+    "wakeword/nimmy.onnx": {
+      "sha256": "bc7fa959aab12a19e6bf492a42338a5b47bca7b00b14a7c09f5832434ac86f74",
+      "sizeBytes": 436256
+    },
+    "wakeword/nimmy.metadata.json": {
+      "sha256": "7cbe3ba5e1bd7db4d832fc4e1ddda087b1f213554324f60956e5bbdf4456f3ea",
+      "sizeBytes": 10922
+    },
+    "wakeword/nimmy.golden.json": {
+      "sha256": "c52a6a99d3fd5560df50e84c7ac6ef3719e5df309550a1a4c49e1540148490c2",
+      "sizeBytes": 555005
+    },
+    "melspectrogram.onnx": {
+      "sha256": "ba2b0e0f8b7b875369a2c89cb13360ff53bac436f2895cced9f479fa65eb176f",
+      "sizeBytes": 1087958
+    },
+    "embedding_model.onnx": {
+      "sha256": "70d164290c1d095d1d4ee149bc5e00543250a7316b59f31d056cff7bd3075c1f",
+      "sizeBytes": 1326578
+    }
+  },
+  "stdout": "Model=nimmy-experimental-20261210-v3 threshold=0.5\nPARITY stream=deterministic_tones frames=40 maxScoreError=5.960464477539063E-8 maxEmbeddingError=0.0\nPARITY stream=deterministic_tones frames=40 maxScoreError=5.960464477539063E-8 maxEmbeddingError=0.0\nPARITY stream=calibration_nimmy_speech frames=57 maxScoreError=1.1920928955078125E-7 maxEmbeddingError=0.0\nPARITY stream=calibration_nimmy_speech frames=57 maxScoreError=1.1920928955078125E-7 maxEmbeddingError=0.0\nPASS 47 native host checks including real ONNX streaming parity.\n",
+  "stderr": ""
+}

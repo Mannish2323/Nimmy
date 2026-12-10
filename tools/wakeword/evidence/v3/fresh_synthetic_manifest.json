@@ -1,0 +1,69 @@
+{
+  "elapsed_seconds": 33.18130986899996,
+  "counts": {
+    "test": {
+      "total": 2400,
+      "positive": 800,
+      "negative": 1600,
+      "speakers": 80
+    }
+  },
+  "shards": [
+    {
+      "shard": 0,
+      "count": 400,
+      "seconds": 28.794667711999864,
+      "tts_seconds": 18.971763431010004,
+      "feature_seconds": 8.754963802010934,
+      "features_sha256": "29507d018dc008e82e8f253464a40a2f02c14a2b29cf71c563ca539af423bf93",
+      "examples_sha256": "61bff429102e1397fd3e41f3ab5f85af347f6d82c27c1df539cf42f9d3e6084d"
+    },
+    {
+      "shard": 2,
+      "count": 400,
+      "seconds": 29.149240062999525,
+      "tts_seconds": 19.274758433981333,
+      "feature_seconds": 8.777214496001761,
+      "features_sha256": "46dcdf5b8a61d419771359b6c20ed4ec307169243bbcb0533de768c2ef983c55",
+      "examples_sha256": "c54ff40d31ef90efd28d5843050dee6ad38a8cbd730e8bba5fcbf890441075c8"
+    },
+    {
+      "shard": 4,
+      "count": 400,
+      "seconds": 30.17598244599958,
+      "tts_seconds": 20.418841011005497,
+      "feature_seconds": 8.652830123001877,
+      "features_sha256": "92b8f7cb99236e7326590ba2463198b35e0accfe8961c06d38568d098f68180e",
+      "examples_sha256": "e309a3db910947720d077e15a9d9898de2fdc0fef6f97e98d111583aaf7713ea"
+    },
+    {
+      "shard": 3,
+      "count": 400,
+      "seconds": 30.946019121000063,
+      "tts_seconds": 21.067390759002592,
+      "feature_seconds": 8.786407285989299,
+      "features_sha256": "d360dae7e9d815494d8203c822483fbf168249783091811d6763c5a86d5662d5",
+      "examples_sha256": "366ef4cf314d0d59333c02b256b59d1eb18636666e998353149d920dcfd4089f"
+    },
+    {
+      "shard": 1,
+      "count": 400,
+      "seconds": 31.408991127999798,
+      "tts_seconds": 21.582972746998166,
+      "feature_seconds": 8.725958656998955,
+      "features_sha256": "c97b671a102280d318658e2ca615fe9b49149b87bf574d6ce068b16dd79754d6",
+      "examples_sha256": "4246912711724a81d046b45971e6292b5991ed61551ad216c317718245879b35"
+    },
+    {
+      "shard": 5,
+      "count": 400,
+      "seconds": 32.39022834099978,
+      "tts_seconds": 22.568548275989997,
+      "feature_seconds": 8.738108917008503,
+      "features_sha256": "c2acfe1de78e345ac7374950284fbb327a72053e589f298d63c93df98998611b",
+      "examples_sha256": "eb12d2b89ee68034e7b3ad9543627e4e6454d1a02df4c0f89528dfcd41ce927d"
+    }
+  ],
+  "all_clips_synthetic": true,
+  "owner_audio_used": false
+}
