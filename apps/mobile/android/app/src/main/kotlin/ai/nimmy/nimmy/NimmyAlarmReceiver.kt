@@ -7,7 +7,9 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import android.util.Log
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.core.content.ContextCompat
 
 /**
  * 🟣 NIMMY — Native Alarm & Reminder Broadcast Receiver (Kotlin)
@@ -29,7 +31,10 @@ class NimmyAlarmReceiver : BroadcastReceiver() {
         val body = intent.getStringExtra(EXTRA_BODY) ?: "You have a scheduled reminder."
         val notificationId = intent.getIntExtra(EXTRA_ID, System.currentTimeMillis().toInt())
 
-        Log.i(TAG, "Alarm received: $title - $body (ID: $notificationId)")
+        if (!context.getSharedPreferences("nimmy_notification_preferences", Context.MODE_PRIVATE).getBoolean("alerts_enabled", true)) return
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
+        val currentManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (!currentManager.areNotificationsEnabled()) return
 
         createAlarmChannel(context)
         showNotification(context, title, body, notificationId)
@@ -64,6 +69,7 @@ class NimmyAlarmReceiver : BroadcastReceiver() {
                 .setContentTitle(title)
                 .setContentText(body)
                 .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+                .setVisibility(android.app.Notification.VISIBILITY_PRIVATE)
                 .setAutoCancel(true)
                 .setContentIntent(pendingIntent)
                 .build()
@@ -73,6 +79,7 @@ class NimmyAlarmReceiver : BroadcastReceiver() {
                 .setContentTitle(title)
                 .setContentText(body)
                 .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+                .setVisibility(android.app.Notification.VISIBILITY_PRIVATE)
                 .setAutoCancel(true)
                 .setContentIntent(pendingIntent)
                 .build()

@@ -4,6 +4,15 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val releaseStore = providers.environmentVariable("NIMMY_KEYSTORE_PATH").orNull
+val releasePassword = providers.environmentVariable("NIMMY_KEYSTORE_PASSWORD").orNull
+val releaseAlias = providers.environmentVariable("NIMMY_KEY_ALIAS").orNull
+val releaseKeyPassword = providers.environmentVariable("NIMMY_KEY_PASSWORD").orNull
+val releaseConfigured = listOf(releaseStore, releasePassword, releaseAlias, releaseKeyPassword).all { !it.isNullOrBlank() }
+if (gradle.startParameter.taskNames.any { it.contains("release", ignoreCase = true) }) {
+    check(releaseConfigured) { "Release signing requires NIMMY_KEYSTORE_PATH, NIMMY_KEYSTORE_PASSWORD, NIMMY_KEY_ALIAS and NIMMY_KEY_PASSWORD." }
+}
+
 android {
     namespace = "ai.nimmy.nimmy"
     compileSdk {
@@ -36,11 +45,16 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (releaseConfigured) {
+            create("ownerRelease") { storeFile = file(releaseStore!!); storePassword = releasePassword; keyAlias = releaseAlias; keyPassword = releaseKeyPassword }
+        }
+    }
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (releaseConfigured) signingConfigs.getByName("ownerRelease") else null
         }
     }
 }

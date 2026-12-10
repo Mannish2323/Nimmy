@@ -25,7 +25,10 @@ class _PermissionCenterScreenState extends State<PermissionCenterScreen> {
 
   Future<void> _load() async {
     final service = context.read<PermissionService>();
-    for (final permission in NimmyPermission.values) {
+    for (final permission in [
+      NimmyPermission.microphone,
+      NimmyPermission.notifications,
+    ]) {
       try {
         _statuses[permission] = await service.status(permission);
       } catch (_) {
@@ -75,7 +78,7 @@ class _PermissionCenterScreenState extends State<PermissionCenterScreen> {
                   icon: Icons.mic_none_rounded,
                   title: 'Microphone',
                   description:
-                      'Used only after you start a voice command. Nimmy does not use a hidden microphone.',
+                      'Used for a voice command or recording you start. Optional wake detection needs a local model and explicit opt-in.',
                   status: _statuses[NimmyPermission.microphone]!,
                   onPressed: () => _request(NimmyPermission.microphone),
                 ),
@@ -89,31 +92,10 @@ class _PermissionCenterScreenState extends State<PermissionCenterScreen> {
                   onPressed: () => _request(NimmyPermission.notifications),
                 ),
                 const SizedBox(height: NimmySpacing.sm),
-                _PermissionCard(
-                  icon: Icons.photo_library_outlined,
-                  title: 'Photos & Gallery',
-                  description:
-                      'Used to attach images to notes or memories. Requested only when you pick a photo.',
-                  status: _statuses[NimmyPermission.photos]!,
-                  onPressed: () => _request(NimmyPermission.photos),
-                ),
-                const SizedBox(height: NimmySpacing.sm),
-                _PermissionCard(
-                  icon: Icons.video_library_outlined,
-                  title: 'Videos',
-                  description:
-                      'Used to attach video recordings to notes. Requested only when you pick a video.',
-                  status: _statuses[NimmyPermission.videos]!,
-                  onPressed: () => _request(NimmyPermission.videos),
-                ),
-                const SizedBox(height: NimmySpacing.sm),
-                _PermissionCard(
-                  icon: Icons.audio_file_outlined,
-                  title: 'Audio Files',
-                  description:
-                      'Used to attach recorded audio to memories. Requested only when you pick an audio file.',
-                  status: _statuses[NimmyPermission.audio]!,
-                  onPressed: () => _request(NimmyPermission.audio),
+                const GlassCard(
+                  child: Text(
+                    'Owner access uses your Android device credential or supported strong biometric. Configure it in device security settings.',
+                  ),
                 ),
                 const SizedBox(height: NimmySpacing.xl),
                 Text(
@@ -142,10 +124,10 @@ class _PermissionCenterScreenState extends State<PermissionCenterScreen> {
                   reason: 'Camera capture is not implemented yet.',
                 ),
                 const _DeferredPermission(
-                  icon: Icons.fingerprint_rounded,
-                  title: 'Biometric',
+                  icon: Icons.photo_library_outlined,
+                  title: 'Photos, videos and shared audio',
                   reason:
-                      'App lock architecture is planned for a later milestone.',
+                      'Media attachments are not implemented. Broad media access is not requested.',
                 ),
               ],
             ),

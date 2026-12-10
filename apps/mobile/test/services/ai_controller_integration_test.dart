@@ -27,7 +27,19 @@ class _FakeApiClient extends NimmyApiClient {
   _FakeApiClient(this.handler) : super(baseUrl: 'http://localhost:8000');
 
   final Future<AiChatResponse> Function(List<Map<String, dynamic>> messages)
-      handler;
+  handler;
+
+  @override
+  Future<bool> recordLocalToolReceipt({
+    required String requestId,
+    required String toolName,
+    String? localRecordId,
+    bool wasDuplicate = false,
+    String? warning,
+    String source = 'text',
+    String? accessToken,
+    String? deviceId,
+  }) async => true;
 
   @override
   Future<AiChatResponse> sendChatConversation(
@@ -56,75 +68,88 @@ void main() {
     );
   });
 
-  test('NimmyController stages AI Brain tool proposal and requires confirmation', () async {
-    final futureIso = DateTime.now().toUtc().add(const Duration(hours: 2)).toIso8601String();
-    final fakeClient = _FakeApiClient((_) async {
-      return AiChatResponse(
-        reply: 'I prepared a reminder for you. Please confirm.',
-        intent: 'reminder_creation',
-        requiresConfirmation: true,
-        sessionId: 'sess-1',
-        toolProposals: [
-          AiToolProposalPayload(
-            requestId: 'req-ai-1',
-            toolName: 'create_reminder',
-            intent: 'reminder_creation',
-            arguments: {'title': 'Drink water', 'scheduled_at': futureIso},
-            requiresConfirmation: true,
-            summary: 'Remind Drink water',
-          ),
-        ],
+  test(
+    'NimmyController stages AI Brain tool proposal and requires confirmation',
+    () async {
+      final futureIso = DateTime.now()
+          .toUtc()
+          .add(const Duration(hours: 2))
+          .toIso8601String();
+      final fakeClient = _FakeApiClient((_) async {
+        return AiChatResponse(
+          reply: 'I prepared a reminder for you. Please confirm.',
+          intent: 'reminder_creation',
+          requiresConfirmation: true,
+          sessionId: 'sess-1',
+          toolProposals: [
+            AiToolProposalPayload(
+              requestId: 'req-ai-1',
+              toolName: 'create_reminder',
+              intent: 'reminder_creation',
+              arguments: {'title': 'Drink water', 'scheduled_at': futureIso},
+              requiresConfirmation: true,
+              summary: 'Remind Drink water',
+            ),
+          ],
+        );
+      });
+
+      final controller = NimmyController(
+        repository: repository,
+        intentParser: NimmyIntentParser(timezone: 'Asia/Kolkata'),
+        toolRegistry: registry,
+        apiClient: fakeClient,
       );
-    });
+      await controller.initialize();
 
-    final controller = NimmyController(
-      repository: repository,
-      intentParser: NimmyIntentParser(timezone: 'Asia/Kolkata'),
-      toolRegistry: registry,
-      apiClient: fakeClient,
-    );
-    await controller.initialize();
+      await controller.submitCommand('Paani peene ka reminder lagao');
+      expect(controller.pendingProposal, isNotNull);
+      expect(controller.pendingProposal!.toolName, 'create_reminder');
+      expect((await repository.listReminders()).isEmpty, isTrue);
 
-    await controller.submitCommand('Paani peene ka reminder lagao');
-    expect(controller.pendingProposal, isNotNull);
-    expect(controller.pendingProposal!.toolName, 'create_reminder');
-    expect((await repository.listReminders()).isEmpty, isTrue);
+      final pending = controller.pendingProposal!;
+      final revised = CreateReminderInput(
+        title: 'Refill bottle',
+        scheduledAt: DateTime.parse(futureIso).add(const Duration(minutes: 15)),
+        timezone: 'Asia/Kolkata',
+      );
+      final exec = await controller.confirmPending(
+        expectedProposal: pending,
+        reviewedReminder: revised,
+      );
+      expect(exec?.success, isTrue);
+      final saved = (await repository.listReminders()).single;
+      expect(saved.title, revised.title);
+      expect(saved.scheduledAt.isAtSameMomentAs(revised.scheduledAt), isTrue);
+    },
+  );
 
-    final pending = controller.pendingProposal!;
-    final revised = CreateReminderInput(title: 'Refill bottle',
-      scheduledAt: DateTime.parse(futureIso).add(const Duration(minutes: 15)),
-      timezone: 'Asia/Kolkata');
-    final exec = await controller.confirmPending(expectedProposal: pending,
-      reviewedReminder: revised);
-    expect(exec?.success, isTrue);
-    final saved = (await repository.listReminders()).single;
-    expect(saved.title, revised.title);
-    expect(saved.scheduledAt.isAtSameMomentAs(revised.scheduledAt), isTrue);
-  });
+  test(
+    'NimmyController falls back to Hinglish local parser when AI Brain throws',
+    () async {
+      final failingClient = _FakeApiClient((_) async {
+        throw const NimmyApiException('Offline');
+      });
 
-  test('NimmyController falls back to Hinglish local parser when AI Brain throws', () async {
-    final failingClient = _FakeApiClient((_) async {
-      throw const NimmyApiException('Offline');
-    });
+      final controller = NimmyController(
+        repository: repository,
+        intentParser: NimmyIntentParser(timezone: 'Asia/Kolkata'),
+        toolRegistry: registry,
+        apiClient: failingClient,
+      );
+      await controller.initialize();
 
-    final controller = NimmyController(
-      repository: repository,
-      intentParser: NimmyIntentParser(timezone: 'Asia/Kolkata'),
-      toolRegistry: registry,
-      apiClient: failingClient,
-    );
-    await controller.initialize();
+      await controller.submitCommand('Yaad rakhna: I prefer concise summaries');
+      expect(controller.aiBrainReachable, isFalse);
+      expect(controller.pendingProposal?.toolName, 'save_memory');
 
-    await controller.submitCommand('Yaad rakhna: I prefer concise summaries');
-    expect(controller.aiBrainReachable, isFalse);
-    expect(controller.pendingProposal?.toolName, 'save_memory');
-
-    final exec = await controller.confirmPending();
-    expect(exec?.success, isTrue);
-    final memories = await repository.listMemories();
-    expect(memories.length, 1);
-    expect(memories.first.category, MemoryCategory.preference);
-  });
+      final exec = await controller.confirmPending();
+      expect(exec?.success, isTrue);
+      final memories = await repository.listMemories();
+      expect(memories.length, 1);
+      expect(memories.first.category, MemoryCategory.preference);
+    },
+  );
 
   test('ToolRegistry executes CreateNoteInput after confirmation', () async {
     const proposal = ToolProposal(

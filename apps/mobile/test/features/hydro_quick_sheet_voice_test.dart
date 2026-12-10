@@ -100,8 +100,9 @@ class _FakeVoice implements VoiceGateway {
 
   @override
   Future<bool> stopSpeaking() async {
-    if (speechCompletion?.isCompleted == false)
+    if (speechCompletion?.isCompleted == false) {
       speechCompletion!.complete(false);
+    }
     return true;
   }
 

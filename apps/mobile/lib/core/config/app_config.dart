@@ -11,13 +11,10 @@ class AppConfig {
     return const AppConfig(
       supabaseUrl: String.fromEnvironment('SUPABASE_URL'),
       supabaseAnonKey: String.fromEnvironment('SUPABASE_ANON_KEY'),
-      aiBaseUrl: String.fromEnvironment(
-        'NIMMY_AI_BASE_URL',
-        defaultValue: 'http://10.0.2.2:8000',
-      ),
+      aiBaseUrl: String.fromEnvironment('NIMMY_AI_BASE_URL', defaultValue: ''),
       defaultTimezone: String.fromEnvironment(
         'NIMMY_TIMEZONE',
-        defaultValue: 'UTC',
+        defaultValue: 'Asia/Kolkata',
       ),
       voiceTransport: String.fromEnvironment(
         'NIMMY_VOICE_TRANSPORT',
@@ -35,6 +32,5 @@ class AppConfig {
   bool get hasSupabaseConfiguration =>
       supabaseUrl.trim().isNotEmpty && supabaseAnonKey.trim().isNotEmpty;
 
-  bool get usesLiveKitVoice =>
-      voiceTransport.trim().toLowerCase() == 'livekit';
+  bool get usesLiveKitVoice => voiceTransport.trim().toLowerCase() == 'livekit';
 }

@@ -44,8 +44,9 @@ Future<Uint8List> _pixels(WidgetTester tester, {String? preview}) async {
       if (directory != null && preview != null) {
         final png = await image.toByteData(format: ui.ImageByteFormat.png);
         await Directory(directory).create(recursive: true);
-        await File('$directory/$preview')
-            .writeAsBytes(png!.buffer.asUint8List());
+        await File(
+          '$directory/$preview',
+        ).writeAsBytes(png!.buffer.asUint8List());
       }
       return Uint8List.fromList(raw!.buffer.asUint8List());
     } finally {

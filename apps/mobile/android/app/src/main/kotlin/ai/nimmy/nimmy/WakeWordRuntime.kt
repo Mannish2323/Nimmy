@@ -9,6 +9,91 @@ import java.util.concurrent.CopyOnWriteArraySet
  * never retained or forwarded across the bridge.
  */
 object WakeWordRuntime {
+    @Volatile var audioReleased = true
+        private set
+    @Volatile var startPending = false
+        private set
+    private var requestGeneration = 0L
+    private var requestedState = STATUS_STOPPED
+    private var serviceOwner: Any? = null
+    private val audioOwners = mutableSetOf<Any>()
+
+    @Synchronized
+    fun requestStart(): Long {
+        requestedState = STATUS_ACTIVE
+        startPending = true
+        val generation = ++requestGeneration
+        updateStatus(STATUS_STARTING)
+        return generation
+    }
+
+    @Synchronized
+    fun requestPause(stopping: Boolean = false): Long {
+        requestedState = if (stopping) STATUS_STOPPED else STATUS_PAUSED
+        return ++requestGeneration
+    }
+
+    @Synchronized
+    fun requestResume(): Long {
+        requestedState = STATUS_ACTIVE
+        return ++requestGeneration
+    }
+
+    @Synchronized
+    fun isCurrent(generation: Long): Boolean = generation == requestGeneration
+
+    @Synchronized
+    fun mayCapture(generation: Long): Boolean =
+        generation == requestGeneration && requestedState == STATUS_ACTIVE
+
+    // Check and start are one short critical section. A pause cannot revoke a
+    // generation between its check and engine.start(); it then joins that work.
+    @Synchronized
+    fun runCurrent(generation: Long, action: () -> Unit): Boolean {
+        if (generation != requestGeneration) return false
+        action()
+        return true
+    }
+
+    @Synchronized
+    fun foregroundStarted(owner: Any) {
+        serviceOwner = owner
+        serviceRunning = true
+        startPending = false
+    }
+
+    @Synchronized
+    fun foregroundStopped(owner: Any, reason: String) {
+        if (serviceOwner !== owner) return
+        serviceOwner = null
+        updateStatus(if (startPending) STATUS_STARTING else STATUS_STOPPED, running = false, reason = reason)
+    }
+
+    @Synchronized
+    fun foregroundDestroying(owner: Any) {
+        if (serviceOwner !== owner) return
+        // A stopped event would let Dart assume there is no wake microphone.
+        // Publish stopped only after this instance's recording children joined.
+        updateStatus(STATUS_PAUSED, running = false, reason = "service_destroying")
+    }
+
+    @Synchronized
+    fun startDispatchFailed(generation: Long) {
+        if (generation == requestGeneration) startPending = false
+    }
+
+    @Synchronized
+    fun holdAudio(owner: Any) {
+        audioOwners.add(owner)
+        audioReleased = false
+    }
+
+    @Synchronized
+    fun releaseAudio(owner: Any) {
+        audioOwners.remove(owner)
+        audioReleased = audioOwners.isEmpty()
+    }
+
     @Volatile
     var status: String = STATUS_STOPPED
         private set

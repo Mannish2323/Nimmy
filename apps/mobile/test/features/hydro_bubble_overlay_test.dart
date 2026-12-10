@@ -248,8 +248,9 @@ void main() {
             builder: (context, child) => ValueListenableBuilder<bool>(
               valueListenable: reduced,
               builder: (context, disabled, _) => MediaQuery(
-                data: MediaQuery.of(context)
-                    .copyWith(disableAnimations: disabled),
+                data: MediaQuery.of(
+                  context,
+                ).copyWith(disableAnimations: disabled),
                 child: child!,
               ),
             ),

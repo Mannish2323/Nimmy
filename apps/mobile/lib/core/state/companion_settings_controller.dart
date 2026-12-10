@@ -44,7 +44,7 @@ class InMemoryCompanionConfigStore implements CompanionConfigStore {
 /// plus Android SYSTEM_ALERT_WINDOW overlay bridge state.
 class CompanionSettingsController extends ChangeNotifier {
   CompanionSettingsController({CompanionConfigStore? store})
-      : _store = store ?? HiveCompanionConfigStore();
+    : _store = store ?? HiveCompanionConfigStore();
 
   final CompanionConfigStore _store;
 
@@ -52,11 +52,13 @@ class CompanionSettingsController extends ChangeNotifier {
   bool _overlayPermissionGranted = false;
   bool _systemOverlayRunning = false;
   String? _overlayError;
+  String? _settingsError;
 
   NimmyCompanionConfig get config => _config;
   bool get overlayPermissionGranted => _overlayPermissionGranted;
   bool get systemOverlayRunning => _systemOverlayRunning;
   String? get overlayError => _overlayError;
+  String? get settingsError => _settingsError;
 
   Future<void> initialize() async {
     try {
@@ -81,13 +83,27 @@ class CompanionSettingsController extends ChangeNotifier {
   }
 
   Future<void> update(NimmyCompanionConfig next) async {
+    _settingsError = null;
+    if (next.reminderAlertsEnabled != _config.reminderAlertsEnabled) {
+      final accepted = await NimmyNativeBridge.setReminderAlertsEnabled(
+        next.reminderAlertsEnabled,
+      );
+      if (!accepted) {
+        _settingsError =
+            'Android did not accept the reminder notification setting.';
+        notifyListeners();
+        return;
+      }
+    }
     _config = next;
     _overlayError = null;
     notifyListeners();
     try {
       await _store.writeRaw(jsonEncode(next.toJson()));
     } catch (_) {
-      // Non-fatal in-memory session continuation
+      _settingsError =
+          'This setting could not be saved and may reset after restart.';
+      notifyListeners();
     }
     if (_systemOverlayRunning) {
       await NimmyNativeBridge.startFloatingBubbleOverlay(

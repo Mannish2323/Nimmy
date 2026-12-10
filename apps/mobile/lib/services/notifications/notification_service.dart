@@ -12,7 +12,12 @@ abstract interface class ReminderScheduler {
 }
 
 class NativeReminderScheduler implements ReminderScheduler {
-  NativeReminderScheduler({this.configuredTimezone = 'UTC'});
+  NativeReminderScheduler({
+    this.configuredTimezone = 'UTC',
+    this.alertsEnabled,
+  });
+
+  final bool Function()? alertsEnabled;
 
   final String configuredTimezone;
 
@@ -27,7 +32,10 @@ class NativeReminderScheduler implements ReminderScheduler {
 
   @override
   Future<bool> schedule(NimmyReminder reminder) async {
-    if (!reminder.scheduledAt.isAfter(DateTime.now().toUtc())) return false;
+    if (alertsEnabled?.call() == false ||
+        !reminder.scheduledAt.isAfter(DateTime.now().toUtc())) {
+      return false;
+    }
     final result = await NimmyNativeBridge.scheduleAlarm(
       title: 'Nimmy reminder',
       body: reminder.title,
@@ -39,7 +47,12 @@ class NativeReminderScheduler implements ReminderScheduler {
 
   @override
   Future<void> cancel(String reminderId) async {
-    await NimmyNativeBridge.cancelAlarm(_notificationId(reminderId));
+    final canceled = await NimmyNativeBridge.cancelAlarm(
+      _notificationId(reminderId),
+    );
+    if (!canceled) {
+      throw StateError('Android alarm cancellation was not confirmed.');
+    }
   }
 
   int _notificationId(String id) => id.hashCode & 0x7fffffff;

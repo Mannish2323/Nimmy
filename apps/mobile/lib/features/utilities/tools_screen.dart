@@ -5,8 +5,10 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/state/nimmy_controller.dart';
+import '../../models/nimmy_state.dart';
 import '../../services/auth/auth_service.dart';
 import '../../services/permissions/permission_service.dart';
+import '../../services/voice/wake_word_service.dart';
 
 enum UtilityTool { recordings, automations, messages, launcher, analytics }
 
@@ -24,6 +26,26 @@ class _ToolsScreenState extends State<ToolsScreen> with WidgetsBindingObserver {
   String? error, result;
   List<String> clips = [];
   List<Map<String, dynamic>> rules = [];
+  WakeWordService? _wake;
+  NimmyController? _controller;
+  final _audioOwner = Object();
+  final _elapsed = Stopwatch();
+  Timer? _clock;
+  Future<void>? _pendingStart;
+  Future<bool>? _closing;
+  int _generation = 0;
+  bool _playing = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _controller ??= context.read<NimmyController>();
+    try {
+      _wake ??= context.read<WakeWordService>();
+    } catch (_) {
+      /* unavailable */
+    }
+  }
 
   @override
   void initState() {
@@ -36,10 +58,15 @@ class _ToolsScreenState extends State<ToolsScreen> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if ((state == AppLifecycleState.paused ||
+            state == AppLifecycleState.detached) &&
+        widget.tool == UtilityTool.recordings) {
+      ++_generation;
+      unawaited(_closeAudio(resumeWake: false).catchError((Object _) => false));
+    }
     if (state == AppLifecycleState.resumed &&
         widget.tool == UtilityTool.recordings &&
         !busy) {
-      setState(() => recording = false);
       run(refresh);
     }
   }
@@ -48,18 +75,16 @@ class _ToolsScreenState extends State<ToolsScreen> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     if (widget.tool == UtilityTool.recordings) {
-      unawaited(
-        native
-            .invokeMethod<bool>('closeAudio')
-            .then<void>((_) {}, onError: (Object _) {}),
-      );
+      ++_generation;
+      _clock?.cancel();
+      unawaited(_closeAudio(resumeWake: false).catchError((Object _) => false));
     }
     draft.dispose();
     super.dispose();
   }
 
   Future<void> run(Future<void> Function() action) async {
-    if (busy) return;
+    if (busy || !mounted) return;
     setState(() {
       busy = true;
       error = null;
@@ -71,7 +96,8 @@ class _ToolsScreenState extends State<ToolsScreen> with WidgetsBindingObserver {
         error = switch (widget.tool) {
           UtilityTool.automations =>
             'Could not reach AI Brain. Check your connection, then retry.',
-          UtilityTool.recordings => 'Recording unavailable. Check microphone permission or try a longer clip.',
+          UtilityTool.recordings =>
+            'Recording unavailable. Check microphone permission or try a longer clip.',
           _ => 'Android could not open the requested app.',
         };
       }
@@ -87,16 +113,16 @@ class _ToolsScreenState extends State<ToolsScreen> with WidgetsBindingObserver {
       clips =
           await native.invokeListMethod<String>('list', {'owner': owner}) ?? [];
     } else if (widget.tool == UtilityTool.automations) {
-      rules = (await context.read<NimmyController>().automationRequest(
-        '',
-      ) as List).map((row) => Map<String, dynamic>.from(row as Map)).toList();
+      rules =
+          (await context.read<NimmyController>().automationRequest('') as List)
+              .map((row) => Map<String, dynamic>.from(row as Map))
+              .toList();
     }
   }
 
   Future<void> toggleRecording() async {
     if (recording) {
-      final saved = await native.invokeMethod<bool>('closeAudio');
-      recording = false;
+      final saved = await _closeAudio();
       if (saved != true) throw StateError('Clip too short');
       await refresh();
       return;
@@ -108,8 +134,95 @@ class _ToolsScreenState extends State<ToolsScreen> with WidgetsBindingObserver {
     if (permission != NimmyPermissionStatus.allowed) {
       throw StateError('Microphone permission needed');
     }
-    await native.invokeMethod<void>('record', {'owner': owner});
+    final generation = ++_generation;
+    final acquired = await _wake?.acquireAudio(_audioOwner) ?? false;
+    if (!acquired) throw StateError('Audio is already in use');
+    if (!mounted || generation != _generation) {
+      await _wake?.releaseAudio(_audioOwner, resumeWake: false);
+      return;
+    }
+    final start = native.invokeMethod<void>('record', {'owner': owner});
+    _pendingStart = start;
+    try {
+      await start;
+    } catch (_) {
+      _pendingStart = null;
+      await _closeAudio();
+      rethrow;
+    }
+    _pendingStart = null;
+    if (!mounted || generation != _generation) {
+      await _closeAudio(resumeWake: false);
+      return;
+    }
     recording = true;
+    _elapsed
+      ..reset()
+      ..start();
+    _clock = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() {});
+    });
+    _controller?.setOrbState(
+      NimmyOrbState.recording,
+      message: 'Recording audio on this device',
+    );
+  }
+
+  Future<bool> _closeAudio({bool resumeWake = true}) {
+    final active = _closing;
+    if (active != null) return active;
+    final close = () async {
+      final start = _pendingStart;
+      if (start != null) {
+        try {
+          await start;
+        } catch (_) {
+          /* confirm cleanup below */
+        }
+      }
+      // false means capture was released but the clip was too short to save.
+      // null or a channel failure cannot acknowledge release; retain the lease.
+      final saved = await native.invokeMethod<bool>('closeAudio');
+      if (saved == null) throw StateError('Audio release was not acknowledged');
+      _clock?.cancel();
+      _elapsed.stop();
+      recording = false;
+      _playing = false;
+      await _wake?.releaseAudio(_audioOwner, resumeWake: mounted && resumeWake);
+      if (mounted) {
+        if (_controller?.orbState == NimmyOrbState.recording) {
+          _controller?.setOrbState(
+            NimmyOrbState.idle,
+            message: saved
+                ? 'Recording saved on this device.'
+                : 'The clip was too short to save.',
+          );
+        }
+        setState(() {});
+      }
+      return saved;
+    }();
+    _closing = close;
+    return close.whenComplete(() {
+      if (identical(_closing, close)) _closing = null;
+    });
+  }
+
+  Future<void> _playClip(String name) async {
+    final generation = ++_generation;
+    final acquired = await _wake?.acquireAudio(_audioOwner) ?? false;
+    if (!acquired) throw StateError('Audio is already in use');
+    if (!mounted || generation != _generation) {
+      await _wake?.releaseAudio(_audioOwner, resumeWake: false);
+      return;
+    }
+    setState(() => _playing = true);
+    try {
+      // Native completion resolves when playback ends or is explicitly stopped.
+      await native.invokeMethod<void>('play', {'owner': owner, 'name': name});
+    } finally {
+      await _closeAudio(resumeWake: mounted && generation == _generation);
+    }
   }
 
   Future<void> deleteClip(String name) async {
@@ -174,11 +287,38 @@ class _ToolsScreenState extends State<ToolsScreen> with WidgetsBindingObserver {
             const Text(
               'Record a private audio note. Leaving this screen stops capture.',
             ),
+            if (recording)
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  'Recording • ${(_elapsed.elapsed.inSeconds ~/ 60).toString().padLeft(2, '0')}:${(_elapsed.elapsed.inSeconds % 60).toString().padLeft(2, '0')}',
+                  style: const TextStyle(
+                    color: Colors.red,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
             FilledButton.icon(
               onPressed: busy ? null : () => run(toggleRecording),
               icon: Icon(recording ? Icons.stop : Icons.mic),
               label: Text(recording ? 'Stop and save' : 'Start recording'),
             ),
+            if (_playing)
+              OutlinedButton.icon(
+                onPressed: () async {
+                  try {
+                    await _closeAudio();
+                  } catch (_) {
+                    if (mounted) {
+                      setState(
+                        () => error = 'Audio could not be stopped. Try again.',
+                      );
+                    }
+                  }
+                },
+                icon: const Icon(Icons.stop),
+                label: const Text('Stop playback'),
+              ),
             if (clips.isEmpty && !busy) const Text('No saved clips yet.'),
             for (final clip in clips)
               ListTile(
@@ -196,12 +336,9 @@ class _ToolsScreenState extends State<ToolsScreen> with WidgetsBindingObserver {
                       : () => run(() => deleteClip(clip)),
                 ),
                 enabled: !busy && !recording,
-                onTap: () => run(
-                  () => native.invokeMethod<void>('play', {
-                    'owner': owner,
-                    'name': clip,
-                  }),
-                ),
+                onTap: busy || recording
+                    ? null
+                    : () => run(() => _playClip(clip)),
               ),
           ],
           if (widget.tool == UtilityTool.messages) ...[
