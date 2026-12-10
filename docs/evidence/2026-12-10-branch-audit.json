@@ -1,0 +1,226 @@
+{
+  "observed_on": "2026-12-10",
+  "repository": "Mannish2323/Nimmy",
+  "main_before_docs": "b9f408229a46911f74b3b00ac0b9828dc0a28fa8",
+  "development_before_docs": "31201c21182c158afda25e8b160f5281b59f9e80",
+  "scope": "Repository refs and this workspace clone only; user device credentials or git client not inspected.",
+  "records": [
+    {
+      "command": [
+        "git",
+        "status",
+        "--short",
+        "--branch"
+      ],
+      "exit_code": 0,
+      "stdout": "## codex/nimmy-foundation-roadmap...origin/codex/nimmy-foundation-roadmap\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "branch",
+        "-vv"
+      ],
+      "exit_code": 0,
+      "stdout": "* codex/nimmy-foundation-roadmap 31201c2 [origin/codex/nimmy-foundation-roadmap] Document verified Nimmy Android APK and accurate cloud setup\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "for-each-ref",
+        "--format=%(refname:short) %(objectname)",
+        "refs/remotes/origin"
+      ],
+      "exit_code": 0,
+      "stdout": "origin/codex/nimmy-foundation-roadmap 31201c21182c158afda25e8b160f5281b59f9e80\norigin/design/android-paper-companion 7f7fced1aca1bd46df74d92f99686b3aa124e97e\norigin/fix/ci-python-tests 15e96b318b22a0f116f3a6315c0426a52ca43e32\norigin/main b9f408229a46911f74b3b00ac0b9828dc0a28fa8\norigin/nimmy-python-core b047d33d69621cfec5aca61ac041e184c735c9cc\norigin/revert-2-design/android-paper-companion b571ae157d63fbbeae21982a5afff84f7a08d60d\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "config",
+        "--get-all",
+        "remote.origin.fetch"
+      ],
+      "exit_code": 0,
+      "stdout": "+refs/heads/*:refs/remotes/origin/*\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "config",
+        "--get",
+        "push.default"
+      ],
+      "exit_code": 0,
+      "stdout": "simple\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "rev-list",
+        "--left-right",
+        "--count",
+        "origin/main...origin/codex/nimmy-foundation-roadmap"
+      ],
+      "exit_code": 0,
+      "stdout": "0\t10\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "merge-base",
+        "--is-ancestor",
+        "origin/design/android-paper-companion",
+        "origin/main"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "merge-base",
+        "--is-ancestor",
+        "origin/fix/ci-python-tests",
+        "origin/main"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "rev-list",
+        "--left-right",
+        "--count",
+        "origin/main...origin/nimmy-python-core"
+      ],
+      "exit_code": 0,
+      "stdout": "30\t1\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "rev-list",
+        "--left-right",
+        "--count",
+        "origin/main...origin/revert-2-design/android-paper-companion"
+      ],
+      "exit_code": 0,
+      "stdout": "0\t1\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--stat",
+        "origin/main..origin/revert-2-design/android-paper-companion"
+      ],
+      "exit_code": 0,
+      "stdout": " .../android/app/src/debug/AndroidManifest.xml      |   1 -\n .../app/src/debug/res/xml/nimmy_local_voice.xml    |   8 -\n .../src/main/kotlin/ai/nimmy/nimmy/MainActivity.kt |  10 -\n .../main/kotlin/ai/nimmy/nimmy/PersonalTools.kt    | 106 ----\n apps/mobile/assets/paper/envelope.webp             | Bin 22184 -> 0 bytes\n apps/mobile/assets/paper/orb.webp                  | Bin 14900 -> 0 bytes\n apps/mobile/lib/core/network/api_client.dart       |   9 -\n apps/mobile/lib/core/router/app_router.dart        |  10 +-\n apps/mobile/lib/core/state/nimmy_controller.dart   |  19 +-\n apps/mobile/lib/core/theme/app_theme.dart          |  38 +-\n apps/mobile/lib/core/theme/jadugar_theme.dart      |  19 +-\n .../lib/features/calendar/calendar_screen.dart     |  17 +-\n .../lib/features/dashboard/dashboard_screen.dart   | 455 ++++++++++----\n apps/mobile/lib/features/memory/memory_screen.dart |  10 +-\n .../lib/features/missions/missions_screen.dart     | 174 ------\n apps/mobile/lib/features/more/more_screen.dart     |  31 +-\n apps/mobile/lib/features/shell/app_shell.dart      |  57 +-\n apps/mobile/lib/features/tasks/tasks_screen.dart   |  23 +-\n .../lib/features/utilities/tools_screen.dart       | 296 ---------\n apps/mobile/lib/features/voice/voice_screen.dart   | 682 +++++++++++++--------\n apps/mobile/lib/main.dart                          |  11 +-\n .../lib/services/voice/livekit_voice_service.dart  | 102 +--\n .../lib/services/voice/voice_gateway_factory.dart  |   3 +-\n apps/mobile/lib/widgets/glass_card.dart            |  10 +-\n apps/mobile/lib/widgets/paper_heading.dart         |  25 -\n apps/mobile/lib/widgets/paper_surface.dart         |  31 -\n apps/mobile/lib/widgets/reminder_review.dart       | 137 -----\n apps/mobile/pubspec.yaml                           |   2 -\n apps/mobile/test/features/app_shell_test.dart      |   8 +-\n apps/mobile/test/features/auth_screen_test.dart    |   2 +-\n .../mobile/test/features/calendar_screen_test.dart |   2 +-\n apps/mobile/test/features/tasks_screen_test.dart   |   2 +-\n .../services/ai_controller_integration_test.dart   |  11 +-\n apps/mobile/test/widget_test.dart                  |   6 +-\n apps/mobile/test/widgets/design_system_test.dart   |   2 +-\n scripts/android_voice_dev.sh                       |  24 -\n services/ai-brain/requirements.txt                 |   2 +-\n 37 files changed, 957 insertions(+), 1388 deletions(-)\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "log",
+        "--oneline",
+        "origin/main..origin/design/android-paper-companion"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "log",
+        "--oneline",
+        "origin/main..origin/fix/ci-python-tests"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "cherry",
+        "-v",
+        "origin/main",
+        "origin/nimmy-python-core"
+      ],
+      "exit_code": 0,
+      "stdout": "+ b047d33d69621cfec5aca61ac041e184c735c9cc Rename project from Maya to Nimmy and add standalone Python + Android core\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "origin/main..origin/revert-2-design/android-paper-companion",
+        "--",
+        "services/ai-brain/requirements.txt"
+      ],
+      "exit_code": 0,
+      "stdout": "diff --git a/services/ai-brain/requirements.txt b/services/ai-brain/requirements.txt\nindex 167e6c5..7911f5f 100644\n--- a/services/ai-brain/requirements.txt\n+++ b/services/ai-brain/requirements.txt\n@@ -14,7 +14,7 @@ fastapi==0.115.0\n uvicorn[standard]==0.34.0\n pydantic==2.10.0\n python-dotenv==1.1.0\n-httpx==0.28.1\n+httpx==0.28.0\n google-genai==1.14.0\n numpy==2.2.0\n scikit-learn==1.6.0\n",
+      "stderr": ""
+    }
+  ],
+  "native_push_dry_run": {
+    "command": [
+      "git",
+      "push",
+      "--dry-run",
+      "origin",
+      "HEAD:refs/heads/codex/nimmy-foundation-roadmap"
+    ],
+    "environment": {
+      "GIT_TERMINAL_PROMPT": "0"
+    },
+    "exit_code": 128,
+    "stdout": "",
+    "stderr": "fatal: could not read Username for 'https://github.com': terminal prompts disabled\n",
+    "scope": "This workspace only. No remote mutation occurred; owner device Git credentials were not inspected."
+  },
+  "observed_github_state": {
+    "default_branch": "main",
+    "branches_reported_protected": false,
+    "open_prs": [
+      {
+        "number": 3,
+        "draft": true,
+        "head": "codex/nimmy-foundation-roadmap",
+        "base": "main"
+      },
+      {
+        "number": 4,
+        "draft": false,
+        "head": "revert-2-design/android-paper-companion",
+        "base": "main"
+      }
+    ],
+    "merged_prs": [
+      {
+        "number": 1,
+        "head": "fix/ci-python-tests",
+        "merge_commit": "b9f408229a46911f74b3b00ac0b9828dc0a28fa8"
+      },
+      {
+        "number": 2,
+        "head": "design/android-paper-companion",
+        "merge_commit": "94ebb26e77421819e2ac7efd1b7a8877ffdf3a00"
+      }
+    ]
+  }
+}

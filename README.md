@@ -1,102 +1,111 @@
 # Nimmy
 
-**A personal Android assistant for voice, memory, tasks, and controlled actions.**
+**A personal Android assistant for voice, memory and actions you approve.**
 
-The primary application is `apps/mobile` (Flutter with Kotlin Android services).
-`services/ai-brain` supplies an optional FastAPI reasoning and tool layer. This
-repository also contains a web control center. Development prioritizes Android,
-its data, and real device behavior.
+Nimmy brings spoken commands, daily planning and personal context into a focused
+Android interface. Its Hydro Bubble is a responsive sphere of individual water
+droplets, with interaction states connected to the assistant's actual activity.
 
-## Start here
+[Current Android source](https://github.com/Mannish2323/Nimmy/tree/codex/nimmy-foundation-roadmap)
+· [Development PR](https://github.com/Mannish2323/Nimmy/pull/3)
+· [Build evidence](https://github.com/Mannish2323/Nimmy/blob/codex/nimmy-foundation-roadmap/docs/evidence/2026-12-10-master-build.md)
+· [Feature checklist](https://github.com/Mannish2323/Nimmy/blob/codex/nimmy-foundation-roadmap/docs/FEATURE_CHECKLIST.md)
+· [Branch workflow](docs/BRANCH_WORKFLOW.md)
 
-- [Feature checklist](docs/FEATURE_CHECKLIST.md): fixes, unfinished capabilities,
-  new modules, and explicit acceptance criteria.
-- [Development roadmap](docs/DEVELOPMENT_ROADMAP.md): implementation order,
-  dependencies, and runnable milestones.
-- [Research decisions](docs/RESEARCH_NOTES.md): primary sources and design decisions.
-- [Current status](docs/IMPLEMENTATION_STATUS.md) and
-  [verification evidence](docs/evidence/2026-12-10-foundation.md).
-- [Product contract](PRODUCT_SPEC.md) and [agent rules](AGENTS.md).
+> **Development status — 10 December 2026:** The Android implementation described
+> here is on `codex/nimmy-foundation-roadmap`, in draft PR #3. It has not yet been
+> integrated into `main`. Use that branch for the current app and build commands.
+> The default APK supports local commands and device speech; a cloud AI endpoint
+> and the trained Nimmy wake classifier are not included.
 
-## Current boundaries
+## Current Android build
 
-Source exists for local tasks/projects/goals/habits, reminders, memory, controlled
-tool proposals, audit history, device speech/TTS, foreground recording, an app
-launcher, and the interactive hydro bubble. The backend includes persistent
-SQLite memory, model adapters, retrieval, and automation/MCP discovery. Source
-presence does not prove that every workflow has passed Android device testing.
-
-Important limits on this development branch:
-
-- Cloud repository synchronization is deliberately paused. The previous merge
-  could overwrite offline edits. Startup and sign-in keep using local storage;
-  signing in does not migrate or upload the local repository.
-- Local data is currently device-scoped. Account-scoped encrypted storage and
-  safe migration remain required work. Sign-out does not erase local data.
-- Account switching also needs context isolation: existing conversation/local
-  context can be sent using the next account's API token. This is a release
-  blocker; the current build is not suitable for multiple owners sharing a device.
-- Configured AI/voice services still receive their requests. Pausing repository
-  sync does not disable network inference or best-effort backend tool execution.
-  A locally successful tool can still create server records; the mobile client
-  currently ignores mirroring failures rather than confirming reconciliation.
-- The custom `wakeword/nimmy.onnx` classifier is missing. Tap-to-talk remains the
-  fallback; always-available wake activation has not been verified.
-- Opening another app is an Android launch action. Actions inside other apps
-  require separately supported integrations.
-- Live models, Supabase RLS, release signing, and physical Android behavior
-  require their own evidence. No whole product phase is marked complete.
-- The default Gemini model needs migration. Review the
-  [model-lifecycle finding](docs/RESEARCH_NOTES.md#9-model-lifecycle) and validate
-  the provider adapter before enabling live Gemini.
-
-## Repository
-
-| Path | Purpose |
+| Item | Recorded result |
 | --- | --- |
-| `apps/mobile/` | Primary Flutter app and Kotlin bridge/services |
-| `services/ai-brain/` | FastAPI, model adapters, controlled tools, SQLite |
-| `services/voice-agent/` | Optional LiveKit voice-agent protocol |
-| `apps/web/` | Existing Next.js control center |
-| `database/migrations/` | Supabase schema/RLS; live verification pending |
-| `docs/` | Feature status, research, development plan, and test evidence |
+| App | Nimmy **1.1.0**, build **2** |
+| Android | Minimum API **24**; target API **36** |
+| Package | `ai.nimmy.nimmy` |
+| Distribution | Debug APK; approximately **258 MB** |
+| Integrity | Android v2 signature and package metadata verified |
+| Acceptance | Physical-device and live-provider testing pending |
 
-Existing Go/Rust/C++ experiments are not required for this Android slice.
-No second native Android application is imported on this branch.
+[Download the CI artifact](https://github.com/Mannish2323/Nimmy/actions/runs/48503124693/artifacts/16380884635)
+or review its [inspection report and SHA-256](https://github.com/Mannish2323/Nimmy/blob/codex/nimmy-foundation-roadmap/docs/evidence/2026-12-10-apk/README.md).
+This GitHub artifact expires on **17 December 2026**. It is a development build;
+owner-controlled release signing and release acceptance remain open.
 
-## Mobile development
+### Interface preview
 
-Use the Flutter and Android versions pinned in
-[the primary Android workflow](.github/workflows/android-primary.yml).
-From `apps/mobile`:
+<img src="https://raw.githubusercontent.com/Mannish2323/Nimmy/31201c21182c158afda25e8b160f5281b59f9e80/docs/evidence/2026-12-10-preview/nimmy-voice-idle-actual.png" alt="Nimmy Voice screen with its aqua microdroplet orb and manual voice controls" width="300">
+
+Actual Flutter widgets rendered in an isolated test fixture. This is a UI
+capture, not a physical-device test.
+[Capture conditions](https://github.com/Mannish2323/Nimmy/blob/codex/nimmy-foundation-roadmap/docs/evidence/2026-12-10-preview/README.md).
+
+## What the development branch contains
+
+| Area | Implemented behavior |
+| --- | --- |
+| Voice and Hydro Bubble | Explicit tap-to-talk, text fallback, spoken replies, cancellation, touch deformation, relative speech-input activity and reduced motion. |
+| Personal workspace | Local tasks, projects, goals, habits, notes, memories, reminders and activity records. |
+| Owner access | Android credential/strong-biometric gate, separate encrypted owner vaults and invalidation of old account sessions. |
+| Reviewed actions | Fifteen typed mobile action contracts, argument-bound approvals and backend checks for stale, changed or repeated requests. |
+| Daily utilities | Distinct reminder-save and scheduling outcomes; foreground recording with an elapsed timer and playback controls. |
+| Optional AI backend | FastAPI model adapters, authenticated context, controlled proposals, transactional backend execution and nonexecuting receipts for local actions. |
+
+The [implementation report](https://github.com/Mannish2323/Nimmy/blob/codex/nimmy-foundation-roadmap/docs/evidence/2026-12-10-master-build.md)
+links source, tests and known boundaries. Software checks do not establish phone
+microphone behavior, notification delivery or completion of a whole product phase.
+
+## Build and run
+
+### 1. Check out the active Android source
 
 ```bash
-flutter pub get --enforce-lockfile
-flutter analyze
-flutter test
-flutter build apk --debug
+git clone --branch codex/nimmy-foundation-roadmap https://github.com/Mannish2323/Nimmy.git
+cd Nimmy/apps/mobile
 ```
 
-Build configuration uses `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
-`NIMMY_AI_BASE_URL`, `NIMMY_TIMEZONE`, and `NIMMY_VOICE_TRANSPORT`.
-Service-role keys and model-provider keys belong only on a secured backend.
-The Supabase anon key is a public client identifier, not a service-role secret.
-For an Indian device, configure `NIMMY_TIMEZONE=Asia/Kolkata` explicitly when
-checking date/time parsing.
+Use **Flutter 3.47.2 / Dart 3.13.2**, **Java 17**, and the Android SDK components
+pinned in the [primary Android workflow](https://github.com/Mannish2323/Nimmy/blob/codex/nimmy-foundation-roadmap/.github/workflows/android-primary.yml).
+A device or emulator must have a PIN, pattern or password configured for owner
+unlock. Detailed platform setup is in the
+[mobile guide](https://github.com/Mannish2323/Nimmy/blob/codex/nimmy-foundation-roadmap/apps/mobile/README.md).
 
-Flutter reads these values through `--dart-define`, not the backend `.env` or
-ordinary exported shell variables. For local development with the optional AI
-client disabled:
+### 2. Resolve, verify and build
 
 ```bash
-flutter run --dart-define=NIMMY_TIMEZONE=Asia/Kolkata --dart-define=NIMMY_AI_BASE_URL=
+flutter --suppress-analytics pub get --enforce-lockfile
+flutter --suppress-analytics analyze --no-pub
+flutter --suppress-analytics test --no-pub
+flutter --suppress-analytics build apk --debug --no-pub
+flutter run
 ```
 
-`NIMMY_AI_BASE_URL` defaults to empty. The standard debug APK therefore uses the
-supported local command path and has no general cloud-answer service configured.
-There is no in-app backend URL editor: changing a server `.env` does not configure
-an installed APK. Enabling the backend requires rebuilding with the public client
-configuration, for example from `apps/mobile`:
+The APK is written to `build/app/outputs/flutter-apk/app-debug.apk` inside
+`apps/mobile`. Release builds require the owner's signing configuration; they do
+not fall back to the debug key.
+
+### 3. Try a local command
+
+Unlock Nimmy, open **Voice**, then type or explicitly start the microphone:
+
+- “Remind me in 30 minutes to call Rahul.”
+- “Nimmy, remember this: I prefer a minimal dashboard.”
+
+Review the interpreted action and confirm, edit or cancel. Device speech can use
+the installed Android recognizer's network service; offline recognition depends
+on the device and language. Saving a reminder and scheduling its notification
+are separate outcomes, so inspect any scheduling warning.
+
+## Connect an AI backend
+
+The standard build has an **empty `NIMMY_AI_BASE_URL`**. General cloud answers
+require a supported model service, an authenticated backend and a rebuilt app.
+There is no backend-URL editor in Settings, and a server `.env` does not configure
+an installed APK.
+
+From `apps/mobile`, supply public client configuration at build time:
 
 ```bash
 flutter build apk --debug \
@@ -105,37 +114,94 @@ flutter build apk --debug \
   --dart-define=SUPABASE_ANON_KEY=YOUR_PUBLIC_ANON_KEY
 ```
 
-Use your reachable HTTPS backend origin without `/api/v1`. For the implemented
-mobile authentication flow, configure the backend for the same Supabase project,
-then open Settings → account card → Sign In in the rebuilt app. Its access token
-supplies Bearer authentication; a backend URL or device ID alone does not satisfy
-the default server policy. If `NIMMY_OWNER_SUBJECTS` is set, the signed-in subject
-must be allowed. Signing in does not enable cloud record sync. See the
-[API setup and authentication contract](docs/API.md#setup-and-authentication) and
-[mobile setup](apps/mobile/README.md#voice-and-network-configuration); live model,
-login and device behavior still require the documented verification gates.
+Use the reachable HTTPS backend origin without `/api/v1`. For the implemented
+mobile sign-in flow, configure the backend for the same Supabase project and open
+**Settings → account card → Sign In**. Its access token supplies Bearer
+authentication. If `NIMMY_OWNER_SUBJECTS` is configured, that subject must be
+allowed. Signing in does not enable cloud record synchronization.
 
-## Backend development
+| Client define | Default |
+| --- | --- |
+| `NIMMY_AI_BASE_URL` | Empty; optional AI client disabled |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | Empty; optional account authentication |
+| `NIMMY_TIMEZONE` | `Asia/Kolkata` |
+| `NIMMY_VOICE_TRANSPORT` | `device`; `livekit` requires deployed services |
 
-From `services/ai-brain`, use a Python virtual environment:
+Keep model-provider, service-role, JWT signing and LiveKit secrets on the server.
+The Supabase anon key is public client configuration. Follow the
+[API setup and authentication contract](https://github.com/Mannish2323/Nimmy/blob/codex/nimmy-foundation-roadmap/docs/API.md#setup-and-authentication)
+and [environment template](https://github.com/Mannish2323/Nimmy/blob/codex/nimmy-foundation-roadmap/.env.example).
+Provider configuration still needs a live verification pass; review the recorded
+[model lifecycle finding](https://github.com/Mannish2323/Nimmy/blob/codex/nimmy-foundation-roadmap/docs/RESEARCH_NOTES.md#9-model-lifecycle)
+before enabling the legacy Gemini default.
 
-```bash
-python -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt pytest
-.venv/bin/python -m pytest -q
-.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
-```
+## Verification record
 
-Bearer authentication is required by default. `NIMMY_ALLOW_LOCAL_BRAIN=true`
-explicitly enables unauthenticated development mode; a device ID in that mode
-is a namespace, not an identity credential. Use a trusted local connection and
-configure real authentication before exposing the API. See
-[.env.example](.env.example) and
-[backend migration notes](docs/evidence/2026-12-10-backend-hardening.md).
+The delivered APK was built from
+[`6b1d788`](https://github.com/Mannish2323/Nimmy/commit/6b1d788fc61dfadbe6552ec74fdee4aa8afbe8f0).
+The recorded application, backend and web trees are listed in the
+[source manifest](https://github.com/Mannish2323/Nimmy/blob/codex/nimmy-foundation-roadmap/docs/evidence/2026-12-10-build-source-manifest.json).
 
-## Verification
+| Check | Observed result |
+| --- | --- |
+| Flutter analyzer | No issues |
+| Mobile regression suite | **260 passed** |
+| Backend suite | **157 passed**; existing warnings documented |
+| Web Node suite | **13 passed** |
+| Android Gradle packaging | Debug APK produced |
+| Downloaded artifact inspection | Manifest, version and signature passed |
 
-Current raw test/build output belongs in `docs/evidence/`. Historical pass counts
-are not proof for a new revision. CI configuration is not a completed CI run, an
-APK build is not a device test, and sign-in is not proof of synchronization.
-Use the [QA checklist](docs/QA_CHECKLIST.md) before changing a feature status.
+[Raw evidence and scope](https://github.com/Mannish2323/Nimmy/blob/codex/nimmy-foundation-roadmap/docs/evidence/2026-12-10-master-build.md)
+· [Successful Android run](https://github.com/Mannish2323/Nimmy/actions/runs/48503124693)
+· [Successful repository CI](https://github.com/Mannish2323/Nimmy/actions/runs/48503124697)
+
+Backend provider tests use mocks. Physical Android, live model/login and Supabase
+RLS checks are not established by these results. An old successful run is not
+proof for a later source revision.
+
+## Repository structure
+
+| Path | Responsibility |
+| --- | --- |
+| `apps/mobile/` | Primary Flutter app and Kotlin Android services |
+| `services/ai-brain/` | FastAPI reasoning, action contracts and SQLite persistence |
+| `services/voice-agent/` | Optional LiveKit voice-agent integration |
+| `apps/web/` | Next.js control center |
+| `database/migrations/` | Supabase schema and RLS definitions |
+| `docs/` | Product contracts, roadmap, privacy, status and evidence |
+
+The primary Android runtime is `apps/mobile`; separate native experiments and
+Go/Rust/C++ services do not supply its default functionality. See the
+[architecture guide](https://github.com/Mannish2323/Nimmy/blob/codex/nimmy-foundation-roadmap/docs/ARCHITECTURE.md).
+
+## Remaining work and privacy
+
+- **Wake activation:** the trained `wakeword/nimmy.onnx` classifier is missing.
+  Use manual mic or text; always-available “Nimmy” detection is not enabled.
+- **Safe sync:** cloud repository synchronization remains paused until durable
+  queued writes, conflict handling and deletion replay are verified. Receipts do
+  not upload business records or provide an offline outbox.
+- **Recordings and data controls:** raw audio is outside the encrypted Hive
+  vaults. Background transcription, retention and complete export/restore/delete
+  workflows remain open. The UI lock does not claim biometric-bound encryption.
+- **Real-device acceptance:** permissions, audio interruptions, reminders,
+  overlays, battery behavior and release updates need physical testing.
+- **Advanced workflows:** durable automation execution, supported external
+  integrations and the remaining master-prompt modules need their own evidence.
+
+The [42-item checklist](https://github.com/Mannish2323/Nimmy/blob/codex/nimmy-foundation-roadmap/docs/FEATURE_CHECKLIST.md)
+and [implementation status](https://github.com/Mannish2323/Nimmy/blob/codex/nimmy-foundation-roadmap/docs/IMPLEMENTATION_STATUS.md)
+track the remaining work. Read the
+[privacy boundaries](https://github.com/Mannish2323/Nimmy/blob/codex/nimmy-foundation-roadmap/docs/PRIVACY.md)
+before using personal data.
+
+## Development workflow
+
+Use the existing active development branch for related work, verify the intended
+remote and upstream, and merge reviewed changes through a pull request. Pushing
+a feature branch does not update `main` automatically.
+
+The [branch and push guide](docs/BRANCH_WORKFLOW.md) records the branch inventory,
+merge status and commands for checking where updates are going. Project-wide
+implementation rules are maintained in
+[AGENTS.md](https://github.com/Mannish2323/Nimmy/blob/codex/nimmy-foundation-roadmap/AGENTS.md).
