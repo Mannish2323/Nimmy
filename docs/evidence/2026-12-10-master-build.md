@@ -12,9 +12,12 @@ prompt. The complete source checkpoint is
 `6b1d788fc61dfadbe6552ec74fdee4aa8afbe8f0`. This is a development build; no whole
 product phase is marked COMPLETE.
 
-Hosted Android packaging and artifact inspection are pending at this checkpoint.
-This section will be updated with the observed workflow and artifact, not an
-assumed result. No physical device or live provider was used for the host tests.
+Hosted Android packaging succeeded on attempt 2 using that unchanged source.
+The downloaded **Nimmy 1.1.0 (2) debug APK** passed independent Android signature
+and manifest inspection. Final documentation commits preserve the application,
+backend and web trees recorded in the [source manifest](2026-12-10-build-source-manifest.json).
+No physical device or live provider was used for the host tests. The default APK
+has no cloud AI endpoint; it starts with local commands and device speech.
 
 ## Fresh software verification
 
@@ -27,7 +30,8 @@ assumed result. No physical device or live provider was used for the host tests.
 | Web Node contract/physics suite | PASS; **13 tests**, exit 0 | [full output](raw/2026-12-10-recovery-web-tests.txt) |
 | Actual Flutter still rendering | PASS; one separate capture harness, two PNGs inspected | [preview and fixture](2026-12-10-preview/README.md) |
 | Backend compileall / changed-file whitespace | PASS | [action evidence](2026-12-10-action-runtime.md) |
-| Fresh Android native compilation/APK | PENDING hosted workflow | See final hosted results below |
+| Fresh Android native compilation/APK | PASS; hosted attempt 2, debug APK produced | [accepted job excerpt](raw/2026-12-10-hosted-android-attempt2-success.txt) |
+| Downloaded APK manifest and signature | PASS; version 1.1.0 (2), min API 24, target API 36, v2 debug signature | [artifact inspection](2026-12-10-apk/README.md) |
 | Physical Android, provider and live RLS checks | NOT RUN | Release gates below |
 
 Focused cases are subsets of these suites; counts are not added. A temporary
@@ -199,8 +203,36 @@ Source: `6b1d788fc61dfadbe6552ec74fdee4aa8afbe8f0`.
   stopped before app compilation because Maven Central returned HTTP 429 while
   downloading the Kotlin Gradle BOM. Flutter's automatic retry saw the same
   network result. [Observed log excerpt](raw/2026-12-10-hosted-android-attempt1-network-failure.txt).
-- A bounded retry of the failed Android job was requested after inspecting that
-  dependency-service failure; source and dependency versions are unchanged.
+- A single bounded retry of the failed Android job succeeded: locked resolution,
+  strict analysis, all 260 tests, Gradle debug packaging and artifact uploads.
+  Source and dependency versions were unchanged. Gradle packaging took 224.0
+  seconds. [Accepted attempt 2 excerpt](raw/2026-12-10-hosted-android-attempt2-success.txt).
+- [APK artifact](https://github.com/Mannish2323/Nimmy/actions/runs/48503124693/artifacts/16380884635):
+  `nimmy-primary-debug-48503124693-2`, ZIP SHA-256
+  `4ccb2b587979d0674688c2ee8e0b74cb58e1b6e6c4cc8d36a0059854fd5bc10d`.
+  The hosted artifact expires on 17 December 2026; a separately delivered copy
+  contains the same inspected APK bytes.
 
-No download artifact is claimed until the successful packaging result and actual
-APK bytes are inspected. The first failed attempt did not produce a new APK.
+### Inspected Android artifact
+
+| Field | Observed value |
+| --- | --- |
+| File | `NIMMY-1.1.0-Android-debug.apk` |
+| Package / label | `ai.nimmy.nimmy` / Nimmy |
+| Version | `1.1.0`, version code `2` |
+| APK size | 258,221,818 bytes (about 258.2 MB / 246.3 MiB) |
+| Minimum / target API | 24 / 36 |
+| Native architectures | `armeabi-v7a`, `arm64-v8a`, `x86_64` |
+| Debuggable | Yes |
+| Signature | Verified, APK Signature Scheme v2; Android Debug certificate |
+| APK SHA-256 | `22bfb0f7cab64b5ec25c385f04f5ba51b69ed93b92eda1acce31b71d8ebc92cc` |
+
+Official Android Build Tools 37.0.0 AAPT2 and apksigner were verified against the
+publisher's archive checksum before inspecting the actual downloaded artifact.
+The inspection reader was corrected for the tools' `minSdkVersion` and `V2 Signer`
+output labels; neither the APK nor any validation requirement changed.
+[Manifest, permissions, signer output and tool provenance](2026-12-10-apk/README.md)
+are committed separately from the build output. These checks establish artifact
+metadata and signature integrity; they do not establish a successful phone
+installation, runtime permission behavior or microphone/notification operation.
+This is a debug-signed development artifact, not an owner-signed release.

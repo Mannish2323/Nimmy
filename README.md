@@ -92,8 +92,28 @@ client disabled:
 flutter run --dart-define=NIMMY_TIMEZONE=Asia/Kolkata --dart-define=NIMMY_AI_BASE_URL=
 ```
 
-Set `NIMMY_AI_BASE_URL` to your authenticated endpoint when enabling the backend.
-If omitted, the source defaults to the Android-emulator host `http://10.0.2.2:8000`.
+`NIMMY_AI_BASE_URL` defaults to empty. The standard debug APK therefore uses the
+supported local command path and has no general cloud-answer service configured.
+There is no in-app backend URL editor: changing a server `.env` does not configure
+an installed APK. Enabling the backend requires rebuilding with the public client
+configuration, for example from `apps/mobile`:
+
+```bash
+flutter build apk --debug \
+  --dart-define=NIMMY_AI_BASE_URL=https://nimmy.example.com \
+  --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co \
+  --dart-define=SUPABASE_ANON_KEY=YOUR_PUBLIC_ANON_KEY
+```
+
+Use your reachable HTTPS backend origin without `/api/v1`. For the implemented
+mobile authentication flow, configure the backend for the same Supabase project,
+then open Settings → account card → Sign In in the rebuilt app. Its access token
+supplies Bearer authentication; a backend URL or device ID alone does not satisfy
+the default server policy. If `NIMMY_OWNER_SUBJECTS` is set, the signed-in subject
+must be allowed. Signing in does not enable cloud record sync. See the
+[API setup and authentication contract](docs/API.md#setup-and-authentication) and
+[mobile setup](apps/mobile/README.md#voice-and-network-configuration); live model,
+login and device behavior still require the documented verification gates.
 
 ## Backend development
 

@@ -1,0 +1,19 @@
+{
+  "source_commit": "6b1d788fc61dfadbe6552ec74fdee4aa8afbe8f0",
+  "workflow_run": 48503124693,
+  "run_attempt": 2,
+  "job_id": 149003971214,
+  "artifact_id": 16380884635,
+  "artifact_name": "nimmy-primary-debug-48503124693-2",
+  "artifact_url": "https://github.com/Mannish2323/Nimmy/actions/runs/48503124693/artifacts/16380884635",
+  "zip_size_bytes": 258221958,
+  "zip_sha256": "4ccb2b587979d0674688c2ee8e0b74cb58e1b6e6c4cc8d36a0059854fd5bc10d",
+  "artifact_expires_at": "2026-12-17T08:26:05Z",
+  "apk_file_name": "NIMMY-1.1.0-Android-debug.apk",
+  "apk_size_bytes": 258221818,
+  "apk_sha256": "22bfb0f7cab64b5ec25c385f04f5ba51b69ed93b92eda1acce31b71d8ebc92cc",
+  "signature_inspection": "apk-inspection.json",
+  "source_tree_manifest": "../2026-12-10-build-source-manifest.json",
+  "physical_install_tested": false,
+  "live_provider_tested": false
+}
