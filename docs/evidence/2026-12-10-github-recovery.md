@@ -196,3 +196,48 @@ OK
 supersedes the initial eight-test publisher count. Repository CI for `cf0e3a0`
 passed all six jobs in [run 48511977477](https://github.com/Mannish2323/Nimmy/actions/runs/48511977477).
 Actual release availability is verified separately after the repaired hosted run.
+
+
+## Final hosted result and integration
+
+All required workflows at `b0cb088316d8f4abb34bd9a71fdcac940dea1ac1` completed
+successfully before PR #3 was merged:
+
+| Gate | Result | Evidence |
+| --- | --- | --- |
+| Repository CI | All six jobs succeeded | [48512700519](https://github.com/Mannish2323/Nimmy/actions/runs/48512700519) |
+| Primary Android | Analyzer clean; 260 mobile tests and 10 retry tests passed; Gradle APK build succeeded | [48512700394](https://github.com/Mannish2323/Nimmy/actions/runs/48512700394) |
+| APK publication | Existing draft resumed; all three assets verified and published | [48512688312](https://github.com/Mannish2323/Nimmy/actions/runs/48512688312) |
+
+The final Android build used one outer attempt and took 215.8 seconds in Gradle.
+It did not encounter HTTP 429. The focused tests separately prove bounded retry
+behavior and rejection of mixed compiler errors. [Exact final Android lines](raw/2026-12-10-android-final-gate.log)
+are retained; the resulting CI archive is a separate build artifact and does not
+replace the inspected APK selected for the release.
+
+The hosted publisher ran nine tests with the optional local-archive case skipped;
+its subsequent publishing step downloaded the actual source artifact, checked
+its APK, uploaded assets, and downloaded all assets to verify their SHA-256
+before publication. [Successful publication output](raw/2026-12-10-release-success.log)
+and the [release receipt](2026-12-10-release.json) identify the public APK and its
+metadata. All nine publisher tests had separately passed locally with the real
+archive supplied.
+
+[PR #3](https://github.com/Mannish2323/Nimmy/pull/3) was merged normally as
+`97e11ee153ea73d08dc2e78b4025471eb2a86b0e`. The merge has both expected parents:
+main `571a61cbf30234c2bd3ecbc2af631a870b856b68` and reviewed development
+`b0cb088316d8f4abb34bd9a71fdcac940dea1ac1`. Its complete Git tree is exactly the
+reviewed development tree, `02461833af0aafaffa77807f17987b901e30afe5`.
+No force push or application rollback was used.
+
+The follow-up documentation change updates `README.md`,
+`docs/BRANCH_WORKFLOW.md` and `docs/MASTER_PROMPT_CONTEXT.md` for the integrated
+main branch and direct release download, adds the release receipt and final raw
+logs, and extends this report. The retained development branch is aligned by a
+normal fast-forward after this documentation update. The application, backend
+and web runtime source remains identical to the inspected build's recorded trees.
+
+The public preview is [v1.1.0-preview.1](https://github.com/Mannish2323/Nimmy/releases/tag/v1.1.0-preview.1).
+It contains the original inspected APK, `PROVENANCE.json` and `SHA256SUMS`.
+The remaining physical-device, live-provider, wake-word, sync, signing and
+production acceptance limits above still apply.

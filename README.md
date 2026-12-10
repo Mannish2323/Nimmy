@@ -6,17 +6,18 @@ Nimmy brings spoken commands, daily planning and personal context into a focused
 Android interface. Its Hydro Bubble is a responsive sphere of individual water
 droplets, with interaction states connected to the assistant's actual activity.
 
-[Current Android source](https://github.com/Mannish2323/Nimmy/tree/codex/nimmy-foundation-roadmap)
-· [Development PR](https://github.com/Mannish2323/Nimmy/pull/3)
-· [Build evidence](https://github.com/Mannish2323/Nimmy/blob/codex/nimmy-foundation-roadmap/docs/evidence/2026-12-10-master-build.md)
-· [Feature checklist](https://github.com/Mannish2323/Nimmy/blob/codex/nimmy-foundation-roadmap/docs/FEATURE_CHECKLIST.md)
+[Current Android source](https://github.com/Mannish2323/Nimmy/tree/main)
+· [Android preview](https://github.com/Mannish2323/Nimmy/releases/tag/v1.1.0-preview.1)
+· [Merged foundation PR](https://github.com/Mannish2323/Nimmy/pull/3)
+· [Build evidence](https://github.com/Mannish2323/Nimmy/blob/main/docs/evidence/2026-12-10-master-build.md)
+· [Feature checklist](https://github.com/Mannish2323/Nimmy/blob/main/docs/FEATURE_CHECKLIST.md)
 · [Branch workflow](docs/BRANCH_WORKFLOW.md)
 
-> **Development status — 10 December 2026:** The Android implementation described
-> here is on `codex/nimmy-foundation-roadmap`, in draft PR #3. It has not yet been
-> integrated into `main`. Use that branch for the current app and build commands.
-> The default APK supports local commands and device speech; a cloud AI endpoint
-> and the trained Nimmy wake classifier are not included.
+> **Development status — 10 December 2026:** The Android foundation from PR #3
+> is integrated into `main`, and a verified debug APK is available as an Android
+> preview. Use `main` for the current source and build commands. The default APK
+> supports local commands and device speech; a cloud AI endpoint and the trained
+> Nimmy wake classifier are not included. Physical-device acceptance is pending.
 
 ## Current Android build
 
@@ -29,10 +30,26 @@ droplets, with interaction states connected to the assistant's actual activity.
 | Integrity | Android v2 signature and package metadata verified |
 | Acceptance | Physical-device and live-provider testing pending |
 
-[Download the CI artifact](https://github.com/Mannish2323/Nimmy/actions/runs/48503124693/artifacts/16380884635)
-or review its [inspection report and SHA-256](https://github.com/Mannish2323/Nimmy/blob/codex/nimmy-foundation-roadmap/docs/evidence/2026-12-10-apk/README.md).
-This GitHub artifact expires on **17 December 2026**. It is a development build;
-owner-controlled release signing and release acceptance remain open.
+**[Download NIMMY-1.1.0-Android-debug.apk](https://github.com/Mannish2323/Nimmy/releases/download/v1.1.0-preview.1/NIMMY-1.1.0-Android-debug.apk)**
+
+The [Android preview release](https://github.com/Mannish2323/Nimmy/releases/tag/v1.1.0-preview.1)
+contains the inspected APK, [checksums](https://github.com/Mannish2323/Nimmy/releases/download/v1.1.0-preview.1/SHA256SUMS)
+and [build provenance](https://github.com/Mannish2323/Nimmy/releases/download/v1.1.0-preview.1/PROVENANCE.json).
+This download is a release asset and does not depend on the original Actions
+artifact's seven-day retention. See the
+[inspection report](https://github.com/Mannish2323/Nimmy/blob/main/docs/evidence/2026-12-10-apk/README.md)
+for package and signature evidence.
+
+APK SHA-256:
+
+```text
+22bfb0f7cab64b5ec25c385f04f5ba51b69ed93b92eda1acce31b71d8ebc92cc
+```
+
+This is a debug-signed development preview. Owner-controlled release signing and
+release acceptance remain open. Android requires the same signing key for an
+in-place update; preserve personal data before changing installations if a future
+build uses a different key.
 
 ### Interface preview
 
@@ -40,9 +57,9 @@ owner-controlled release signing and release acceptance remain open.
 
 Actual Flutter widgets rendered in an isolated test fixture. This is a UI
 capture, not a physical-device test.
-[Capture conditions](https://github.com/Mannish2323/Nimmy/blob/codex/nimmy-foundation-roadmap/docs/evidence/2026-12-10-preview/README.md).
+[Capture conditions](https://github.com/Mannish2323/Nimmy/blob/main/docs/evidence/2026-12-10-preview/README.md).
 
-## What the development branch contains
+## What is included
 
 | Area | Implemented behavior |
 | --- | --- |
@@ -53,7 +70,7 @@ capture, not a physical-device test.
 | Daily utilities | Distinct reminder-save and scheduling outcomes; foreground recording with an elapsed timer and playback controls. |
 | Optional AI backend | FastAPI model adapters, authenticated context, controlled proposals, transactional backend execution and nonexecuting receipts for local actions. |
 
-The [implementation report](https://github.com/Mannish2323/Nimmy/blob/codex/nimmy-foundation-roadmap/docs/evidence/2026-12-10-master-build.md)
+The [implementation report](https://github.com/Mannish2323/Nimmy/blob/main/docs/evidence/2026-12-10-master-build.md)
 links source, tests and known boundaries. Software checks do not establish phone
 microphone behavior, notification delivery or completion of a whole product phase.
 
@@ -62,15 +79,15 @@ microphone behavior, notification delivery or completion of a whole product phas
 ### 1. Check out the active Android source
 
 ```bash
-git clone --branch codex/nimmy-foundation-roadmap https://github.com/Mannish2323/Nimmy.git
+git clone --branch main https://github.com/Mannish2323/Nimmy.git
 cd Nimmy/apps/mobile
 ```
 
 Use **Flutter 3.47.2 / Dart 3.13.2**, **Java 17**, and the Android SDK components
-pinned in the [primary Android workflow](https://github.com/Mannish2323/Nimmy/blob/codex/nimmy-foundation-roadmap/.github/workflows/android-primary.yml).
+pinned in the [primary Android workflow](https://github.com/Mannish2323/Nimmy/blob/main/.github/workflows/android-primary.yml).
 A device or emulator must have a PIN, pattern or password configured for owner
 unlock. Detailed platform setup is in the
-[mobile guide](https://github.com/Mannish2323/Nimmy/blob/codex/nimmy-foundation-roadmap/apps/mobile/README.md).
+[mobile guide](https://github.com/Mannish2323/Nimmy/blob/main/apps/mobile/README.md).
 
 ### 2. Resolve, verify and build
 
@@ -129,18 +146,23 @@ allowed. Signing in does not enable cloud record synchronization.
 
 Keep model-provider, service-role, JWT signing and LiveKit secrets on the server.
 The Supabase anon key is public client configuration. Follow the
-[API setup and authentication contract](https://github.com/Mannish2323/Nimmy/blob/codex/nimmy-foundation-roadmap/docs/API.md#setup-and-authentication)
-and [environment template](https://github.com/Mannish2323/Nimmy/blob/codex/nimmy-foundation-roadmap/.env.example).
+[API setup and authentication contract](https://github.com/Mannish2323/Nimmy/blob/main/docs/API.md#setup-and-authentication)
+and [environment template](https://github.com/Mannish2323/Nimmy/blob/main/.env.example).
 Provider configuration still needs a live verification pass; review the recorded
-[model lifecycle finding](https://github.com/Mannish2323/Nimmy/blob/codex/nimmy-foundation-roadmap/docs/RESEARCH_NOTES.md#9-model-lifecycle)
+[model lifecycle finding](https://github.com/Mannish2323/Nimmy/blob/main/docs/RESEARCH_NOTES.md#9-model-lifecycle)
 before enabling the legacy Gemini default.
 
 ## Verification record
 
-The delivered APK was built from
+The preview APK was built from
 [`6b1d788`](https://github.com/Mannish2323/Nimmy/commit/6b1d788fc61dfadbe6552ec74fdee4aa8afbe8f0).
-The recorded application, backend and web trees are listed in the
-[source manifest](https://github.com/Mannish2323/Nimmy/blob/codex/nimmy-foundation-roadmap/docs/evidence/2026-12-10-build-source-manifest.json).
+The checks below describe that inspected build and its source. The recorded
+application, backend and web trees are listed in the
+[source manifest](https://github.com/Mannish2323/Nimmy/blob/main/docs/evidence/2026-12-10-build-source-manifest.json).
+Subsequent CI, delivery and documentation changes preserve those runtime trees;
+the [release provenance](https://github.com/Mannish2323/Nimmy/releases/download/v1.1.0-preview.1/PROVENANCE.json)
+records the original build and the separate publishing commit. The publisher
+requires their mobile source trees to match before releasing the APK.
 
 | Check | Observed result |
 | --- | --- |
@@ -151,13 +173,23 @@ The recorded application, backend and web trees are listed in the
 | Android Gradle packaging | Debug APK produced |
 | Downloaded artifact inspection | Manifest, version and signature passed |
 
-[Raw evidence and scope](https://github.com/Mannish2323/Nimmy/blob/codex/nimmy-foundation-roadmap/docs/evidence/2026-12-10-master-build.md)
+[Raw evidence and scope](https://github.com/Mannish2323/Nimmy/blob/main/docs/evidence/2026-12-10-master-build.md)
 · [Successful Android run](https://github.com/Mannish2323/Nimmy/actions/runs/48503124693)
 · [Successful repository CI](https://github.com/Mannish2323/Nimmy/actions/runs/48503124697)
 
 Backend provider tests use mocks. Physical Android, live model/login and Supabase
 RLS checks are not established by these results. An old successful run is not
-proof for a later source revision.
+proof for a later source revision; use the
+[current Actions results](https://github.com/Mannish2323/Nimmy/actions)
+to inspect subsequent commits. The [GitHub recovery report](docs/evidence/2026-12-10-github-recovery.md)
+and [release receipt](docs/evidence/2026-12-10-release.json) record the CI fixes
+and verified release assets.
+
+Android packaging previously hit Maven Central HTTP 429 while downloading
+Kotlin dependencies. CI now preserves each attempt and applies a bounded retry
+only to that dependency-download failure. Analyzer, test and compiler failures
+continue to fail the job. Historical failed runs remain available alongside the
+successful verification record.
 
 ## Repository structure
 
@@ -169,10 +201,11 @@ proof for a later source revision.
 | `apps/web/` | Next.js control center |
 | `database/migrations/` | Supabase schema and RLS definitions |
 | `docs/` | Product contracts, roadmap, privacy, status and evidence |
+| `releases/` | Reviewed APK selection and preview distribution |
 
 The primary Android runtime is `apps/mobile`; separate native experiments and
 Go/Rust/C++ services do not supply its default functionality. See the
-[architecture guide](https://github.com/Mannish2323/Nimmy/blob/codex/nimmy-foundation-roadmap/docs/ARCHITECTURE.md).
+[architecture guide](https://github.com/Mannish2323/Nimmy/blob/main/docs/ARCHITECTURE.md).
 
 ## Remaining work and privacy
 
@@ -189,19 +222,27 @@ Go/Rust/C++ services do not supply its default functionality. See the
 - **Advanced workflows:** durable automation execution, supported external
   integrations and the remaining master-prompt modules need their own evidence.
 
-The [42-item checklist](https://github.com/Mannish2323/Nimmy/blob/codex/nimmy-foundation-roadmap/docs/FEATURE_CHECKLIST.md)
-and [implementation status](https://github.com/Mannish2323/Nimmy/blob/codex/nimmy-foundation-roadmap/docs/IMPLEMENTATION_STATUS.md)
+The [42-item checklist](https://github.com/Mannish2323/Nimmy/blob/main/docs/FEATURE_CHECKLIST.md)
+and [implementation status](https://github.com/Mannish2323/Nimmy/blob/main/docs/IMPLEMENTATION_STATUS.md)
 track the remaining work. Read the
-[privacy boundaries](https://github.com/Mannish2323/Nimmy/blob/codex/nimmy-foundation-roadmap/docs/PRIVACY.md)
+[privacy boundaries](https://github.com/Mannish2323/Nimmy/blob/main/docs/PRIVACY.md)
 before using personal data.
 
 ## Development workflow
 
-Use the existing active development branch for related work, verify the intended
-remote and upstream, and merge reviewed changes through a pull request. Pushing
-a feature branch does not update `main` automatically.
+`main` is the source for the integrated Android preview. The existing
+`codex/nimmy-foundation-roadmap` branch is retained for continued development;
+keep it aligned with `main` before starting another change and publish reviewed
+work through a pull request. Pushing a development branch does not update the
+repository's default branch automatically.
+
+PRs [#1](https://github.com/Mannish2323/Nimmy/pull/1),
+[#2](https://github.com/Mannish2323/Nimmy/pull/2) and
+[#3](https://github.com/Mannish2323/Nimmy/pull/3) are merged.
+The rollback [PR #4](https://github.com/Mannish2323/Nimmy/pull/4) is closed without
+merging; its branch and history are preserved.
 
 The [branch and push guide](docs/BRANCH_WORKFLOW.md) records the branch inventory,
 merge status and commands for checking where updates are going. Project-wide
 implementation rules are maintained in
-[AGENTS.md](https://github.com/Mannish2323/Nimmy/blob/codex/nimmy-foundation-roadmap/AGENTS.md).
+[AGENTS.md](https://github.com/Mannish2323/Nimmy/blob/main/AGENTS.md).

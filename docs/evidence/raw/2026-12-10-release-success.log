@@ -1,0 +1,14 @@
+2026-12-10T09:15:47.5639315Z test_create_response_id_works_before_collection_is_visible_and_resumes_existing_draft (__main__.ReleaseValidation.test_create_response_id_works_before_collection_is_visible_and_resumes_existing_draft) ... ok
+2026-12-10T09:15:47.5640906Z test_missing_creation_response_fails_explicitly (__main__.ReleaseValidation.test_missing_creation_response_fails_explicitly) ... ok
+2026-12-10T09:15:47.5646106Z test_pr_event_is_rejected_before_network_or_mutation (__main__.ReleaseValidation.test_pr_event_is_rejected_before_network_or_mutation) ... ok
+2026-12-10T09:15:47.5647602Z test_real_manifest_and_archive (__main__.ReleaseValidation.test_real_manifest_and_archive) ... skipped 'Set NIMMY_APK_ARTIFACT_ZIP to verify the real downloaded artifact'
+2026-12-10T09:15:47.5653387Z test_rejects_corrupt_archive_and_unexpected_member (__main__.ReleaseValidation.test_rejects_corrupt_archive_and_unexpected_member) ... ok
+2026-12-10T09:15:47.5655234Z test_rejects_expired_wrong_artifact_and_digest (__main__.ReleaseValidation.test_rejects_expired_wrong_artifact_and_digest) ... ok
+2026-12-10T09:15:47.5656250Z test_rejects_failed_run_wrong_source_and_foreign_repository (__main__.ReleaseValidation.test_rejects_failed_run_wrong_source_and_foreign_repository) ... ok
+2026-12-10T09:15:47.5657172Z test_rejects_metadata_that_does_not_match_inspected_apk (__main__.ReleaseValidation.test_rejects_metadata_that_does_not_match_inspected_apk) ... ok
+2026-12-10T09:15:47.5660011Z test_rejects_wrong_apk_digest (__main__.ReleaseValidation.test_rejects_wrong_apk_digest) ... ok
+2026-12-10T09:15:47.5661395Z Ran 9 tests in 0.008s
+2026-12-10T09:15:47.5661719Z OK (skipped=1)
+2026-12-10T09:16:10.4924227Z Published verified preview: https://github.com/Mannish2323/Nimmy/releases/tag/v1.1.0-preview.1
+2026-12-10T09:16:10.4926209Z [Download APK](https://github.com/Mannish2323/Nimmy/releases/download/v1.1.0-preview.1/NIMMY-1.1.0-Android-debug.apk)
+2026-12-10T09:16:10.4926802Z SHA-256: `22bfb0f7cab64b5ec25c385f04f5ba51b69ed93b92eda1acce31b71d8ebc92cc`

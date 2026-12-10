@@ -1,53 +1,76 @@
 # Branches and Git updates
 
-This repository uses `main` as its GitHub landing page and integration branch.
-The current Android development build is on
-[`codex/nimmy-foundation-roadmap`](https://github.com/Mannish2323/Nimmy/tree/codex/nimmy-foundation-roadmap),
-with [PR #3](https://github.com/Mannish2323/Nimmy/pull/3) open as a draft.
-The documentation refresh is published to both existing branches; it does not
-merge the application changes into `main`.
+`main` contains the integrated Android foundation from
+[PR #3](https://github.com/Mannish2323/Nimmy/pull/3) and is the source to use for
+the current app. The existing `codex/nimmy-foundation-roadmap` branch is retained
+for continued development and aligned with `main` after this integration.
+
+The [Android preview release](https://github.com/Mannish2323/Nimmy/releases/tag/v1.1.0-preview.1)
+provides the verified debug APK as a downloadable release asset. Its
+[provenance](https://github.com/Mannish2323/Nimmy/releases/download/v1.1.0-preview.1/PROVENANCE.json)
+records both the original APK build and the publishing commit. This is a
+development preview; physical-device acceptance and the remaining product
+features retain their documented status.
+
+## Pull-request status
+
+| Pull request | Outcome | Meaning |
+| --- | --- | --- |
+| [#1 — Python CI fixes](https://github.com/Mannish2323/Nimmy/pull/1) | Merged | Corrected test execution and the HTTPX dependency conflict |
+| [#2 — Android design](https://github.com/Mannish2323/Nimmy/pull/2) | Merged | Incorporated the approved Android interface |
+| [#3 — Android foundation](https://github.com/Mannish2323/Nimmy/pull/3) | Merged | Integrated owner protection, reviewed actions, voice controls and the microdroplet orb |
+| [#4 — Design rollback](https://github.com/Mannish2323/Nimmy/pull/4) | Closed without merging | Preserved the current implementation and dependency fix; retained the rollback branch and history |
+
+A merged pull request also appears under GitHub's **Closed** tab. That is the
+normal record of completed integration. A closed, unmerged pull request means
+its proposed changes were not applied.
+
+PR #4 reversed 37 files from the earlier design work, including native personal
+tools and reminder review. It also changed `httpx==0.28.1` back to `0.28.0` while
+retaining `google-genai==1.14.0`, which requires HTTPX 0.28.1 or newer. Its
+[failed dependency-install job](https://github.com/Mannish2323/Nimmy/actions/runs/48505192640)
+records that conflict. Closing the rollback keeps the corrected dependency and
+current Android work in `main`; it does not erase the historical failure.
+
+## Branch inventory
+
+This is a snapshot of the integration on **10 December 2026**. Fetch the remote
+again before relying on branch positions for a later change.
+
+| Branch | State after integration | Treatment |
+| --- | --- | --- |
+| `main` | Default branch; contains merged PRs #1, #2 and #3 | Use for the current source and new development baseline |
+| `codex/nimmy-foundation-roadmap` | Retained development branch, aligned with `main` | Reuse for related work and open a new PR for subsequent changes |
+| `design/android-paper-companion` | Its head is contained in `main`; PR #2 merged | Retained; has no unique work beyond the integrated history |
+| `fix/ci-python-tests` | Its head is contained in `main`; PR #1 merged | Retained; has no unique work beyond the integrated history |
+| `nimmy-python-core` | Separate history with no common ancestor with `main` | Preserve and review independently before considering any integration |
+| `revert-2-design/android-paper-companion` | Contains the unmerged rollback; PR #4 closed | Preserve as historical work; do not merge it to synchronize branches |
+
+The [earlier audit record](evidence/2026-12-10-branch-audit.json) retains its original
+command output and pre-integration PR state. One earlier interpretation needs a
+correction: `nimmy-python-core` must not be described using an ordinary
+ahead/behind count. A subsequent local merge-base check and GitHub comparison
+both reported no common ancestor with `main`. Its files and commits remain
+preserved.
 
 ## Why an update may not appear on GitHub
 
 `git push` updates the remote branch selected by the command or its upstream.
-GitHub's repository home displays the default branch, currently `main`. A
-successful push to the development branch does not change files shown on `main`.
-Select the matching branch in GitHub or open its direct link to inspect the update.
+GitHub's repository home displays the default branch, `main`. A successful push
+to the development branch appears on that branch immediately, while updating
+`main` requires integration of the change.
 
-On 10 December 2026, before this documentation refresh, `main` was at
-`b9f408229a46911f74b3b00ac0b9828dc0a28fa8` and the development branch was at
-`31201c21182c158afda25e8b160f5281b59f9e80`, **10 commits ahead** of `main`.
-The published source was present on GitHub; PR #3 had not been merged.
+Before PR #3 was merged, the current Android implementation existed on
+`codex/nimmy-foundation-roadmap` while the default branch still showed the older
+application. The earlier documentation refresh reached both branches, but it
+did not itself merge the application code. PR #3 now supplies that integration.
 
-## Branch audit
+A failed check is also separate from a failed push: GitHub can receive a commit
+successfully and then report a workflow error for that commit.
 
-This is a dated snapshot, not a claim that branch references never change.
-Commit containment was checked against the fetched remote refs. Detailed command
-output is in the [audit record](evidence/2026-12-10-branch-audit.json).
+## Continue development without duplicating branches
 
-| Branch | Observed state | Recommended treatment |
-| --- | --- | --- |
-| `main` | Default integration branch; contains merged PRs #1 and #2 | Keep as the integration branch |
-| `codex/nimmy-foundation-roadmap` | Current Android implementation; open draft PR #3 | Continue current Android development here |
-| `design/android-paper-companion` | Its head commit is an ancestor of `main`; PR #2 merged | Eligible for later branch cleanup; no unique commits beyond `main` |
-| `fix/ci-python-tests` | Its head commit is an ancestor of `main`; PR #1 merged | Eligible for later branch cleanup; no unique commits beyond `main` |
-| `nimmy-python-core` | One commit outside `main`; separate historical implementation | Preserve until its unique work is reviewed |
-| `revert-2-design/android-paper-companion` | One unmerged revert commit; open PR #4 | Review the intended design rollback before deciding its future |
-
-[PR #4](https://github.com/Mannish2323/Nimmy/pull/4) reverses design changes from
-PR #2 across 37 files. Its patch also removes native personal tools and reminder
-review, and changes `httpx==0.28.1` back to `httpx==0.28.0` while retaining
-`google-genai==1.14.0`. That is the dependency pin corrected by merged
-[PR #1](https://github.com/Mannish2323/Nimmy/pull/1). Review this regression along
-with the intended UI rollback before merging. A revert is not a way to
-synchronize branches or fix Git authentication. Branch names alone are not
-evidence that work is safe to discard. This documentation update does not delete
-branches or merge either open application PR.
-
-## Recommended development flow
-
-For the current Android work, use the existing development branch. First inspect
-your working tree and preserve any unfinished changes before switching branches:
+Inspect your working tree and preserve unfinished changes before switching:
 
 ```sh
 git status --short --branch
@@ -56,39 +79,45 @@ git fetch --prune origin
 git branch -vv
 ```
 
-If this is a clone made with `--single-branch`, inspect its fetch configuration:
+If a clone was made with `--single-branch`, inspect its fetch configuration:
 
 ```sh
 git config --get-all remote.origin.fetch
 ```
 
-For this repository, a clone intended to inspect every branch can use:
+To inspect all existing branches in this repository:
 
 ```sh
 git config --local --replace-all remote.origin.fetch '+refs/heads/*:refs/remotes/origin/*'
 git fetch --prune origin
 ```
 
-If the development branch exists locally, switch to it. Otherwise, create a local
-tracking branch from its already existing remote branch:
+For a new checkout, use the integrated source directly:
+
+```sh
+git clone --branch main https://github.com/Mannish2323/Nimmy.git
+```
+
+For continued work in an existing clone, switch to the retained development
+branch and bring in the current integration baseline:
 
 ```sh
 git switch codex/nimmy-foundation-roadmap
+git pull --ff-only origin codex/nimmy-foundation-roadmap
+git merge --ff-only origin/main
 ```
 
-Or, only when the local branch does not yet exist:
+If that branch does not exist locally, create its local tracking branch first:
 
 ```sh
 git switch --track origin/codex/nimmy-foundation-roadmap
 ```
 
-With a clean working tree, obtain changes without creating an unexpected merge:
+These commands deliberately stop if the histories have diverged. Inspect and
+reconcile the local and remote work before proceeding; do not reset or force
+push to make the error disappear.
 
-```sh
-git pull --ff-only
-```
-
-Stage the files you actually intend to publish. For a README edit:
+Stage the files intended for publication. For a README edit:
 
 ```sh
 git diff -- README.md
@@ -97,50 +126,57 @@ git commit -m "docs: update project README"
 git push -u origin codex/nimmy-foundation-roadmap
 ```
 
-The explicit branch name makes the push target clear. `git push` does not upload
-uncommitted working-tree edits. After the push, compare local and remote heads:
+`git push` does not upload uncommitted edits. After the push, compare the local
+and remote heads:
 
 ```sh
 git rev-parse codex/nimmy-foundation-roadmap
 git ls-remote --heads origin refs/heads/codex/nimmy-foundation-roadmap
 ```
 
-Matching commit hashes prove that branch was published. A failed CI job is a
-separate result from a failed push: the commit can be present while its checks
-need attention. Promote application changes to `main` through the matching PR
-after reviewing its code, checks and remaining acceptance gates. Publishing the
-same documentation to both existing branches gives them separate documentation
-commits; use the ordinary PR merge path when integrating the Android work.
+Matching hashes establish that the selected branch was published. Open a new
+pull request into `main` for the new change, review its diff and checks, and merge
+when its applicable gates pass. PR #3 remains the record of the earlier
+foundation integration.
 
-## Push troubleshooting
+## Push and CI troubleshooting
 
-| Observed message or behavior | Meaning | Next step |
+| Message or behavior | Meaning | Next step |
 | --- | --- | --- |
-| `Everything up-to-date` while files still look edited | There may be no new commit on the selected branch | Check `git status`, inspect the diff, commit the intended files, then push |
-| New commit appears on a feature branch but not the repository home | GitHub is displaying `main` | Select the pushed branch; merge the appropriate PR when ready |
-| No upstream branch | Git does not have a default remote tracking branch | Use the explicit `git push -u origin codex/nimmy-foundation-roadmap` command |
-| `non-fast-forward` or rejected because the remote contains work | Local and remote histories need reconciliation | Fetch and inspect both histories; preserve work and resolve the divergence before retrying |
-| `could not read Username`, authentication failed or permission denied | This Git client lacks accepted credentials or access | Sign in using the client's supported GitHub authentication, or configure an approved credential manager/SSH key |
-| Checks are failing after a successful push | GitHub received the commit; a workflow failed | Open the failed job and address its reported cause |
+| `Everything up-to-date` while files look edited | No new commit may exist on the selected branch | Inspect `git status` and the diff, commit the intended files, then push |
+| New commit appears on a development branch but not the repository home | GitHub is displaying `main` | Select the pushed branch; integrate the appropriate PR after review |
+| No upstream branch | Git has no default tracking branch for the push | Use `git push -u origin codex/nimmy-foundation-roadmap` |
+| `non-fast-forward` or a rejected push | Local and remote histories need reconciliation | Fetch, inspect both histories and preserve all work before retrying |
+| `could not read Username`, authentication failed or permission denied | This Git client lacks accepted credentials or access | Use the client's supported GitHub authentication or an approved credential manager/SSH key |
+| A check fails after a successful push | The commit is present; its workflow failed | Inspect the failing step and fix its specific cause |
+| An old workflow run remains red after a later fix | Historical results remain attached to their original commits | Check the latest intended commit and successful rerun; retain the old diagnostic record |
 
-Do not embed access tokens in remote URLs or commit credentials. Avoid force
-pushes as a routine update fix; they can discard someone else's remote commits.
+The Android packaging failure on
+[run 48506767718](https://github.com/Mannish2323/Nimmy/actions/runs/48506767718)
+occurred after analysis and all 260 tests passed. Maven Central returned HTTP 429
+while Gradle downloaded Kotlin dependencies. The packaging wrapper now keeps
+individual attempt logs and applies a bounded retry to this specific download
+failure. Compiler, analyzer and test failures remain failures. A retry is not
+evidence that an application defect was fixed.
 
-The assistant's workspace used a single-branch fetch configuration; it was
-expanded to all remote branches and set to repository-local `push.default=simple`.
-Its native HTTPS `git push --dry-run` could not authenticate because that shell
-has no GitHub credentials. The connected GitHub integration is a separate
-authenticated path and is used to publish the documentation. This observation
-does not diagnose the credentials on the owner's phone or computer; that needs
-the exact message from that client.
+Do not embed access tokens in remote URLs or commit credentials. The assistant's
+workspace originally fetched only one branch; it now fetches all branches and
+uses repository-local `push.default=simple`. Native HTTPS `git push --dry-run`
+could not authenticate in that shell because it had no GitHub credentials. The
+connected GitHub integration provides the separate authenticated publishing
+path used for this work. This does not establish whether the owner's phone or
+computer has a credential problem; that requires the exact error from that
+client.
 
-## Scope of the documentation refresh
+## Integration and delivery scope
 
-- Updated the project landing page on `main` and the active development branch.
-- Added this branch guide and the dated command-level audit record.
-- Retained all six remote branches and both open application PRs.
-- Kept the verified application/backend/web source unchanged.
+- Integrated PR #3 and closed PR #4 without applying its rollback.
+- Retained all six existing branches and their history.
+- Aligned the retained development branch with the integration baseline.
+- Published the inspected APK with checksums and provenance as an Android preview.
+- Kept the application, backend and web source unchanged from the verified build;
+  CI and delivery changes improve how that build is checked and distributed.
 
-No branch protection was added or bypassed. The audit's GitHub branch listing
-reported these branches as unprotected; repository administration is a separate
-setting from the branch-selection and credential issues described here.
+Historical Actions errors and dated evidence remain available. Branch protection
+was not added or bypassed as part of this work; repository administration is
+separate from branch selection, authentication and the CI fixes described here.

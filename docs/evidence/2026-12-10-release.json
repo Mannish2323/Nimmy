@@ -1,0 +1,45 @@
+{
+  "recorded_date": "2026-12-10",
+  "repository": "Mannish2323/Nimmy",
+  "release_id": 476411297,
+  "tag": "v1.1.0-preview.1",
+  "url": "https://github.com/Mannish2323/Nimmy/releases/tag/v1.1.0-preview.1",
+  "draft": false,
+  "prerelease": true,
+  "release_commit": "cf0e3a0d6223bead41c4971d738ba157e3383568",
+  "apk_build_source": "6b1d788fc61dfadbe6552ec74fdee4aa8afbe8f0",
+  "publishing_workflow_head": "b0cb088316d8f4abb34bd9a71fdcac940dea1ac1",
+  "publishing_run": 48512688312,
+  "publishing_run_url": "https://github.com/Mannish2323/Nimmy/actions/runs/48512688312",
+  "publishing_result": "success",
+  "assets": [
+    {
+      "id": 859575641,
+      "name": "NIMMY-1.1.0-Android-debug.apk",
+      "size_bytes": 258221818,
+      "sha256": "sha256:22bfb0f7cab64b5ec25c385f04f5ba51b69ed93b92eda1acce31b71d8ebc92cc",
+      "state": "uploaded",
+      "download_url": "https://github.com/Mannish2323/Nimmy/releases/download/v1.1.0-preview.1/NIMMY-1.1.0-Android-debug.apk"
+    },
+    {
+      "id": 859576226,
+      "name": "PROVENANCE.json",
+      "size_bytes": 1241,
+      "sha256": "sha256:a448babf24719066567c81fca9dc2b77df57ab85f1139e4bad3ae1d40543383c",
+      "state": "uploaded",
+      "download_url": "https://github.com/Mannish2323/Nimmy/releases/download/v1.1.0-preview.1/PROVENANCE.json"
+    },
+    {
+      "id": 859576281,
+      "name": "SHA256SUMS",
+      "size_bytes": 178,
+      "sha256": "sha256:af3360e8c46b38f7c8c5f82bc1630309ad662ac7366120295be80d064149d1b1",
+      "state": "uploaded",
+      "download_url": "https://github.com/Mannish2323/Nimmy/releases/download/v1.1.0-preview.1/SHA256SUMS"
+    }
+  ],
+  "validation": "Published workflow downloaded all uploaded assets and verified exact SHA-256 before publishing.",
+  "physical_device_tested": false,
+  "cloud_ai_configured": false,
+  "trained_wake_word_included": false
+}

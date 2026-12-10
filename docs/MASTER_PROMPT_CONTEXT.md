@@ -1,9 +1,11 @@
 # Master-prompt implementation context
 
 The owner requested that the saved complete master prompt be used to build the
-existing personal Android assistant. This development continues the existing
-Flutter/Dart/Kotlin application and FastAPI backend on
-`codex/nimmy-foundation-roadmap`, reviewed in draft PR #3.
+existing personal Android assistant. The resulting development slice extends the
+Flutter/Dart/Kotlin application and FastAPI backend and is integrated into `main`
+through [PR #3](https://github.com/Mannish2323/Nimmy/pull/3). The existing
+`codex/nimmy-foundation-roadmap` branch is retained for continued development.
+Integration does not mark the complete master prompt or its product phases finished.
 
 ## Inputs and current authority
 
@@ -16,9 +18,12 @@ Flutter/Dart/Kotlin application and FastAPI backend on
   `services/ai-brain/app/services/runtime_policy.py`, called by the authenticated
   chat/model path. Tool schemas come from `action_contracts.py`. User messages,
   model output, memories and transcripts cannot grant host capabilities.
-- [Current build evidence](evidence/2026-12-10-master-build.md) and
-  [implementation status](IMPLEMENTATION_STATUS.md) determine verification.
-  Writing a requirement in a prompt does not implement it.
+- [Recorded build evidence](evidence/2026-12-10-master-build.md),
+  [release provenance](https://github.com/Mannish2323/Nimmy/releases/download/v1.1.0-preview.1/PROVENANCE.json)
+  and [implementation status](IMPLEMENTATION_STATUS.md) determine verification.
+  The preview preserves the APK built from `6b1d788`; the publishing commit has
+  the same mobile source tree. Writing a requirement in a prompt does not
+  implement it.
 
 ## Implemented development slice
 

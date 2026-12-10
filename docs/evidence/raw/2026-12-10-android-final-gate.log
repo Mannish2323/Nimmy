@@ -1,0 +1,25 @@
+Source head: b0cb088316d8f4abb34bd9a71fdcac940dea1ac1
+Run: https://github.com/Mannish2323/Nimmy/actions/runs/48512700394
+Job: https://github.com/Mannish2323/Nimmy/actions/runs/48512700394/job/149034903616
+Conclusion: success; run_attempt: 1
+Exact excerpts from completed job log:
+
+2026-12-10T09:17:17.4537434Z No issues found! (ran in 10.2s)
+2026-12-10T09:17:49.1039880Z 00:21 +260: All tests passed!
+2026-12-10T09:17:49.3914333Z Ran 10 tests in 0.123s
+2026-12-10T09:17:49.3914505Z OK
+2026-12-10T09:17:49.4001567Z Android debug build attempt 1/3
+2026-12-10T09:19:36.3314562Z Running Gradle task 'assembleDebug'...                          
+2026-12-10T09:21:26.1086263Z Running Gradle task 'assembleDebug'...                            215.8s
+2026-12-10T09:21:27.7137068Z ✓ Built build/app/outputs/flutter-apk/app-debug.apk
+2026-12-10T09:21:32.8688117Z SHA256 digest of uploaded artifact is 2ae51be667c6995a55ecfc5ec703d234dd057ce1ade31291e6324eb4b48e391b
+2026-12-10T09:21:33.5131242Z Artifact nimmy-primary-debug-48512700394-1 successfully finalized. Artifact ID 16387766430
+2026-12-10T09:21:33.5132043Z Artifact nimmy-primary-debug-48512700394-1 has been successfully uploaded! Final size is 258221958 bytes. Artifact ID is 16387766430
+2026-12-10T09:21:33.5136290Z Artifact download URL: https://github.com/Mannish2323/Nimmy/actions/runs/48512700394/artifacts/16387766430
+2026-12-10T09:21:34.5694399Z SHA256 digest of uploaded artifact is 1415aea23f46edfc2397630e19c1627808c1c6c9c267708984751e9e01c2cdd8
+2026-12-10T09:21:35.1762272Z Artifact nimmy-primary-checks-48512700394-1 successfully finalized. Artifact ID 16386972767
+2026-12-10T09:21:35.1763556Z Artifact nimmy-primary-checks-48512700394-1 has been successfully uploaded! Final size is 15789 bytes. Artifact ID is 16386972767
+2026-12-10T09:21:35.1765164Z Artifact download URL: https://github.com/Mannish2323/Nimmy/actions/runs/48512700394/artifacts/16386972767
+
+This hosted build completed on outer build attempt1, with no HTTP429 or internal retry logged. The ten helper tests verify retry/error-classification branches separately. Uploaded artifact digests above are ZIP archive digests, not raw APK digests.
+
