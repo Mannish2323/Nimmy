@@ -12,6 +12,7 @@ import '../../models/reminder.dart';
 import '../../models/task.dart';
 import '../../models/tool_action.dart';
 import '../../services/ai/intent_parser.dart';
+import '../../services/ai/personal_ai_connection.dart';
 import '../../services/storage/nimmy_repository.dart';
 import '../../services/tools/tool_registry.dart';
 import '../logging/nimmy_logger.dart';
@@ -48,6 +49,7 @@ class NimmyController extends ChangeNotifier {
     String timezone = 'Asia/Kolkata',
     bool cloudConfigured = false,
     bool chatOnlyGateway = false,
+    this.personalAi,
     Clock? clock,
     Uuid? uuid,
   }) : _repository = repository,
@@ -75,6 +77,7 @@ class NimmyController extends ChangeNotifier {
   String _sessionId;
   bool _cloudConfigured;
   final bool _chatOnlyGateway;
+  final PersonalAiConnection? personalAi;
 
   bool get cloudConfigured => _cloudConfigured;
 
@@ -110,6 +113,7 @@ class NimmyController extends ChangeNotifier {
   bool _current(int request) => sessionActive && request == _requestGeneration;
 
   void invalidateOwnerSession() {
+    personalAi?.cancel();
     _sessionGeneration++;
     _requestGeneration++;
     _sessionInvalidated = true;
@@ -152,6 +156,7 @@ class NimmyController extends ChangeNotifier {
             expectedGeneration != _requestGeneration)) {
       return;
     }
+    personalAi?.cancel();
     _requestGeneration++;
     _pendingProposal = null;
     _pendingExpiresAt = null;
@@ -317,7 +322,7 @@ class NimmyController extends ChangeNotifier {
       notifyListeners();
       // A chat-only gateway cannot mutate device data. Route recognized
       // actions through the local, confirmed tool registry first.
-      if (_chatOnlyGateway) {
+      if (_chatOnlyGateway || personalAi != null) {
         final localAction = _intentParser.parse(trimmed, source: source);
         if (localAction.hasProposal) {
           return await _stageProposal(
@@ -327,6 +332,27 @@ class NimmyController extends ChangeNotifier {
             customResult: localAction,
             request: request,
           );
+        }
+      }
+      final personal = personalAi;
+      if (personal != null) {
+        try {
+          final reply = await personal.answer(trimmed, requestCurrent: () => _current(request));
+          if (!_current(request)) return const IntentParseResult.error('Request cancelled.');
+          if (reply != null) {
+            _orbState = NimmyOrbState.idle;
+            _assistantMessage = reply;
+            _appendTurn(role: 'assistant', text: reply, intent: 'personal_ai_conversation');
+            notifyListeners();
+            return const IntentParseResult.error('');
+          }
+        } on PersonalAiException catch (error) {
+          if (!_current(request)) return const IntentParseResult.error('Request cancelled.');
+          _orbState = NimmyOrbState.error;
+          _assistantMessage = error.message;
+          _appendTurn(role: 'assistant', text: error.message, isError: true);
+          notifyListeners();
+          return IntentParseResult.error(error.message);
         }
       }
       if (_apiClient != null && (!_chatOnlyGateway || (_accessTokenProvider?.call()?.trim().isNotEmpty ?? false))) {

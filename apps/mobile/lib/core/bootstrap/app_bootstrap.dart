@@ -3,6 +3,7 @@ import 'package:supabase/supabase.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../services/ai/intent_parser.dart';
+import '../../services/ai/personal_ai_connection.dart';
 import '../../services/auth/auth_service.dart';
 import '../../services/auth/owner_lock_service.dart';
 import '../../services/notifications/notification_service.dart';
@@ -112,6 +113,8 @@ class AppBootstrap {
         timezone: timezone,
         cloudConfigured: false,
         chatOnlyGateway: config.usesChatOnlyGateway,
+        personalAi: PersonalAiConnection(ownerId: owner,
+          ownerActive: () => auth.currentUser.id == owner, storage: secure),
       );
       await controller.initialize();
       final wake = WakeWordService(platform: NimmyNativeWakeWordPlatform());

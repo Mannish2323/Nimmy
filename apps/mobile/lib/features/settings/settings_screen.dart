@@ -14,6 +14,8 @@ import '../../widgets/glass_card.dart';
 import '../../widgets/nimmy_dialog.dart';
 import '../../widgets/nimmy_snackbar.dart';
 import '../../widgets/status_badge.dart';
+import '../../services/ai/personal_ai_connection.dart';
+import 'personal_ai_dialog.dart';
 
 /// Complete 10-section Settings screen backed by persisted Hive companion config,
 /// live permission/overlay bridges, and cloud account controls.
@@ -304,6 +306,36 @@ class SettingsScreen extends StatelessWidget {
           _Section(
             title: '5. AI & Controlled Tools',
             children: [
+              if (controller.personalAi != null)
+                _SettingsTile(
+                  icon: Icons.key_rounded,
+                  title: 'AI connections & learning',
+                  subtitle: 'Choose provider, personal API key and response preferences',
+                  onTap: () async {
+                    final connection = controller.personalAi!;
+                    final generation = controller.interactionGeneration;
+                    bool current() => controller.sessionActive &&
+                        controller.interactionGeneration == generation &&
+                        !controller.isBusy && !controller.isExecuting;
+                    if (!current()) return;
+                    PersonalAiSettings? initial;
+                    try {
+                      initial = await connection.readSettings();
+                    } on PersonalAiException catch (e) {
+                      if (context.mounted) NimmySnackbar.showError(context, e.message);
+                    }
+                    if (!context.mounted || !current()) return;
+                    final saved = await showDialog<bool>(
+                      context: context,
+                      builder: (_) => PersonalAiDialog(connection: connection,
+                        initial: initial, sessionCurrent: current),
+                    );
+                    if (saved == true && context.mounted && current()) {
+                      NimmySnackbar.showSuccess(context,
+                        'AI settings updated. A live response is needed to verify the connection.');
+                    }
+                  },
+                ),
               _SettingsTile(
                 icon: Icons.record_voice_over_outlined,
                 title: 'Voice Transport & Wake Detection',
