@@ -72,8 +72,8 @@ class _OwnerPlatform implements OwnerUnlockPlatform {
 }
 
 class _PendingApi extends NimmyApiClient {
-  _PendingApi({required bool chatOnly})
-    : super(baseUrl: 'https://gateway.invalid', chatOnly: chatOnly);
+  _PendingApi({required super.chatOnly})
+    : super(baseUrl: 'https://gateway.invalid');
   final response = Completer<AiChatResponse>();
   int requests = 0;
   int cancellations = 0;

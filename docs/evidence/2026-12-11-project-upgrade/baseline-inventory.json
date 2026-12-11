@@ -1,0 +1,3769 @@
+{
+  "baseline_commit": "c3ec53de41df5e2045b5a9a50aab2e6f02e9c4f3",
+  "baseline_tree": "ab3bbee9a062a82f4472c09bd524fa448900b67a",
+  "tracked_file_count": 627,
+  "files": [
+    {
+      "path": ".agent/rules/nimmy-phases.md",
+      "blob": "d97fb1d986b6a3b11c2b4426b4dd535ba404a8eb",
+      "bytes": 5228,
+      "mode": "100644"
+    },
+    {
+      "path": ".env.example",
+      "blob": "bf9b7ad99e6620b736b22a8b0ce536f423732f5f",
+      "bytes": 2878,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/workflows/android-preview-release.yml",
+      "blob": "fcbe16a4306e28305725a72706ba052d44f0b875",
+      "bytes": 1392,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/workflows/android-primary.yml",
+      "blob": "e3578a13d880b8075b147e6d1f01d56ca8436a76",
+      "bytes": 6175,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "blob": "aa4c36b0b94fdcd4991080c43a836d7140f229cc",
+      "bytes": 2552,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/workflows/nimmy-cloud-gateway.yml",
+      "blob": "8bd6623ad629a32f953ec7256d20a711facc9a35",
+      "bytes": 1506,
+      "mode": "100644"
+    },
+    {
+      "path": ".gitignore",
+      "blob": "d69a66627786778d530ab1032510b5e3ddf9885b",
+      "bytes": 1518,
+      "mode": "100644"
+    },
+    {
+      "path": "ACCEPTANCE_CRITERIA.md",
+      "blob": "4727da4afafa5a97c4f4700af67540c599ee9267",
+      "bytes": 2535,
+      "mode": "100644"
+    },
+    {
+      "path": "AGENTS.md",
+      "blob": "e546bb62d5785b05ef64bf1fc32862b529ab3bdb",
+      "bytes": 20451,
+      "mode": "100644"
+    },
+    {
+      "path": "AI_TOOL_CONTRACTS.md",
+      "blob": "55d9b80e8d7edeed87ff82b6b18b459626994beb",
+      "bytes": 2811,
+      "mode": "100644"
+    },
+    {
+      "path": "DATABASE_SCHEMA.md",
+      "blob": "b81c08c300d8f2dfaee226e93c7a906781c0e8ee",
+      "bytes": 3575,
+      "mode": "100644"
+    },
+    {
+      "path": "DOWNLOAD_APK.md",
+      "blob": "78f4e69c756522ee53a34bc89a45dcf165754953",
+      "bytes": 5006,
+      "mode": "100644"
+    },
+    {
+      "path": "MVP_FUTURE_BOUNDARY.md",
+      "blob": "6c7339ff2878882ce07c5c5451b5b99e54b9840f",
+      "bytes": 1878,
+      "mode": "100644"
+    },
+    {
+      "path": "NIMMY_AI_API_TOOL_REGISTRY.md",
+      "blob": "417d7b71dcebf74fb928ed40ad623f9231800d21",
+      "bytes": 7419,
+      "mode": "100644"
+    },
+    {
+      "path": "NIMMY_CHECKLIST.md",
+      "blob": "c564f4c1a66dbd6f7be37a522fc30b094a7c370a",
+      "bytes": 19695,
+      "mode": "100644"
+    },
+    {
+      "path": "PERMISSION_CONFIRMATION_MATRIX.md",
+      "blob": "6e86ba887362ed9fcd0d2e19b088148cf4f387cc",
+      "bytes": 2359,
+      "mode": "100644"
+    },
+    {
+      "path": "PHASE_BACKLOG.md",
+      "blob": "147e5abe261a4848b298f8a2f4623ac30995202f",
+      "bytes": 2490,
+      "mode": "100644"
+    },
+    {
+      "path": "PRODUCT_SPEC.md",
+      "blob": "780f489168c4fb8a1468368095d6638ff2c157de",
+      "bytes": 27859,
+      "mode": "100644"
+    },
+    {
+      "path": "README.md",
+      "blob": "127ef26a3a85109563157163b300be3afc6b4cb5",
+      "bytes": 9814,
+      "mode": "100644"
+    },
+    {
+      "path": "SCREEN_NAVIGATION_MAP.md",
+      "blob": "18b2a308b139f60e1fda915b3f9cb4c401456b80",
+      "bytes": 1935,
+      "mode": "100644"
+    },
+    {
+      "path": "SYSTEM_ARCHITECTURE.md",
+      "blob": "c7725e6137ec4c7f6dac0ae5e1e783461eb43617",
+      "bytes": 4417,
+      "mode": "100644"
+    },
+    {
+      "path": "analysis_options.yaml",
+      "blob": "48e508579fa8b154756fce3bb69f6d8ec3767885",
+      "bytes": 240,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/.gitignore",
+      "blob": "79f7ecabd5c79ed432e463c2304a605523961083",
+      "bytes": 746,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/.metadata",
+      "blob": "c143d6275712cf3e2c0bc57c165d766b02782342",
+      "bytes": 968,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/README.md",
+      "blob": "ddb942cdae33d4fb247b4ecbdc637f85c396d90d",
+      "bytes": 7591,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/analysis_options.yaml",
+      "blob": "ae2e3eaac1e1c4b05b5be0a9efc77dc49481848b",
+      "bytes": 1474,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/.gitignore",
+      "blob": "be3943c96d8eed92e2a329ce8327616d5e7dc440",
+      "bytes": 253,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/app/build.gradle.kts",
+      "blob": "f4ac7e6a630b70733e6ee1eb5f8521ecd3cfad1d",
+      "bytes": 3283,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/app/src/debug/AndroidManifest.xml",
+      "blob": "a4f640a221f5811c0d803926ef76d8fbf9c90a0d",
+      "bytes": 452,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/app/src/debug/res/xml/nimmy_local_voice.xml",
+      "blob": "d631d2d27f9b603f7d4c078f3b9a7a342f069deb",
+      "bytes": 284,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/app/src/main/AndroidManifest.xml",
+      "blob": "302101bcf559adaa2386096f50d4727afba73176",
+      "bytes": 3613,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/app/src/main/assets/NIMMY_MODEL_CC_BY_NC_SA_4_0_LICENSE.txt",
+      "blob": "7cdbe0b482f604a06a0988dad8877ae8d9257f7d",
+      "bytes": 20850,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/app/src/main/assets/WAKEWORD_APACHE_2_0_LICENSE.txt",
+      "blob": "acf2c459dca1bd5bae2cc93d062383c0138c2b93",
+      "bytes": 11315,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/app/src/main/assets/WAKEWORD_MODEL_NOTICES.txt",
+      "blob": "ea7cd100429a22a460385f14544b3c814f31f279",
+      "bytes": 1886,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/app/src/main/assets/embedding_model.onnx",
+      "blob": "afde53ef5268857a7d6fa07a36bfc7292b0b4605",
+      "bytes": 1326578,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/app/src/main/assets/melspectrogram.onnx",
+      "blob": "a3a60354eebe5fa4c7c9534851e4cb0bd7b0d06c",
+      "bytes": 1087958,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/app/src/main/assets/wakeword/README.md",
+      "blob": "eb05271d31ae3412231bde80d21554be3130fb9f",
+      "bytes": 2547,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/app/src/main/assets/wakeword/nimmy.golden.json",
+      "blob": "4a3c6adeae25ff87ec47aeec15e712ded5e9d467",
+      "bytes": 555005,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/app/src/main/assets/wakeword/nimmy.metadata.json",
+      "blob": "9284745b309d142662d9baf529c4ac24ccafcb43",
+      "bytes": 10922,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/app/src/main/assets/wakeword/nimmy.onnx",
+      "blob": "d59ef9dd2749ec1764511e8e1b06204e77bb7060",
+      "bytes": 436256,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/app/src/main/java/ai/nimmy/nimmy/wake/WakeCaptureGate.java",
+      "blob": "520d3af8a7def75504ac532e364bd9162c95d962",
+      "bytes": 2185,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/app/src/main/java/ai/nimmy/nimmy/wake/WakeModelManifest.java",
+      "blob": "35330b5979949e8f02f7eb08827e84cd88e0db2d",
+      "bytes": 5397,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/app/src/main/java/ai/nimmy/nimmy/wake/WakeOnnxPipeline.java",
+      "blob": "a674489f8b38bc78e05635de20985e5adb960d78",
+      "bytes": 11960,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/AudioRecordingDaemon.kt",
+      "blob": "aa76a69fc60292c56bb700bdbf15e7c5e1d641e7",
+      "bytes": 353,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/MainActivity.kt",
+      "blob": "c1ec1f8b6d66d755c829c9908a59c8737c020770",
+      "bytes": 2354,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/NimmyAlarmReceiver.kt",
+      "blob": "fb5204b4af9fa7034645d78ec0256d88e246a94a",
+      "bytes": 4000,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/NimmyBridgeChannel.kt",
+      "blob": "d54fbf938e46c6b1419d375b1304a118d0818365",
+      "bytes": 24995,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/NimmyFloatingBubbleService.kt",
+      "blob": "af677c3e18cef96111592d9cfe4ed871ad273c4f",
+      "bytes": 7106,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/NimmyForegroundService.kt",
+      "blob": "18eb86e2309f1c52622ab0d45386daf689cfd363",
+      "bytes": 19760,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/NimmyWakeWordEngine.kt",
+      "blob": "3e55808eeb8f6272eb12a3d49ff1e2303d050008",
+      "bytes": 6907,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/OwnerAccess.kt",
+      "blob": "9d5f58a9e330138d9a57589ad866b00bea33388d",
+      "bytes": 4700,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/PersonalTools.kt",
+      "blob": "45aeba487057515e5dd1a3c73274e9d18f0e3556",
+      "bytes": 5361,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/WakeWordRuntime.kt",
+      "blob": "9d811ca73d2c22c745b447067502a299ee072093",
+      "bytes": 6987,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/app/src/main/res/drawable-v21/launch_background.xml",
+      "blob": "f74085f3f6a2b995f8ad1f9ff7b2c46dc118a9e0",
+      "bytes": 438,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/app/src/main/res/drawable/ic_nimmy_mic.xml",
+      "blob": "0377ed75390bc99c11cd5157f5aa3750640dacc8",
+      "bytes": 452,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/app/src/main/res/drawable/launch_background.xml",
+      "blob": "304732f8842013497e14bd02f67a55f2614fb8f7",
+      "bytes": 434,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/app/src/main/res/mipmap-hdpi/ic_launcher.png",
+      "blob": "db77bb4b7b0906d62b1847e87f15cdcacf6a4f29",
+      "bytes": 544,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/app/src/main/res/mipmap-mdpi/ic_launcher.png",
+      "blob": "17987b79bb8a35cc66c3c1fd44f5a5526c1b78be",
+      "bytes": 442,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png",
+      "blob": "09d4391482be68e9e4a07fab769b5de337d16eb1",
+      "bytes": 721,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png",
+      "blob": "d5f1c8d34e7a88e3f88bea192c3a370d44689c3c",
+      "bytes": 1031,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "blob": "4d6372eebdb28e45604e46eeda8dd24651419bc0",
+      "bytes": 1443,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/app/src/main/res/values-night/styles.xml",
+      "blob": "06952be745f9fa6fa75196e830d9578eb2ee631d",
+      "bytes": 995,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/app/src/main/res/values/styles.xml",
+      "blob": "cb1ef88056edd1caf99a935e434e7ff6943a0ef6",
+      "bytes": 996,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/app/src/profile/AndroidManifest.xml",
+      "blob": "399f6981d5d35475eb18e6068ae67cdd7c731978",
+      "bytes": 378,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/build.gradle.kts",
+      "blob": "dbee657bb5b9158516486b3a1b47ef8b6fc72a2a",
+      "bytes": 537,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/gradle.properties",
+      "blob": "615a4e0ae85259ca7e127802b8553cde957c2c83",
+      "bytes": 307,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/gradle/wrapper/gradle-wrapper.properties",
+      "blob": "7abf6a8e0d5f523f1d91948a7ff8aadf0cb6c305",
+      "bytes": 289,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/host-tests/README.md",
+      "blob": "3bfae93be809e4498ce5269366b3fd97b5cb6147",
+      "bytes": 3230,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/host-tests/WakeRuntimeHostTest.java",
+      "blob": "c62c7ac1664ff3f270a86434d21d1bcc7d7a6234",
+      "bytes": 10476,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/settings.gradle.kts",
+      "blob": "79503e2191ceb8ae8018f27c5aadf562d77ef315",
+      "bytes": 912,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/android/tools/verify_wake_runtime.py",
+      "blob": "0be0f80ab732169cae7785c5bae4ad1c2d28e3d5",
+      "bytes": 3207,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/assets/paper/envelope.webp",
+      "blob": "2ed33b05475989a3d3395afda76b9af37a0432fe",
+      "bytes": 22184,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/assets/paper/orb.webp",
+      "blob": "32b7ba546c2fa3cee66d87253967bc14439fd263",
+      "bytes": 14900,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/core/bootstrap/app_bootstrap.dart",
+      "blob": "4cc498b2465d2a8e29d8e7cc17ffa8f8e8ac1814",
+      "bytes": 7185,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/core/config/app_config.dart",
+      "blob": "e67598f3cd137ba8731d1e44735e5e15f0a75fbc",
+      "bytes": 1421,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/core/logging/nimmy_logger.dart",
+      "blob": "bd472405482daf1fcb1edd8139dfbc32bd8aa26a",
+      "bytes": 6299,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/core/native/nimmy_bridge.dart",
+      "blob": "f5b4748c6d9d5226e778b3988f503161126f0e15",
+      "bytes": 7313,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/core/native/nimmy_wake_word_platform.dart",
+      "blob": "05e99a3d1edf06397d6e8c0695c77769d6072ab4",
+      "bytes": 2898,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/core/network/api_client.dart",
+      "blob": "3a4a53c71a9209fdf920c99713aefb2c51742c60",
+      "bytes": 16935,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/core/router/app_router.dart",
+      "blob": "2e67ca10f88101f09e3b4b1cfae05386a15fa6c0",
+      "bytes": 5479,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/core/state/companion_settings_controller.dart",
+      "blob": "82c808ef9ca3a798e1d215b76418a279e92281bb",
+      "bytes": 4594,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/core/state/nimmy_controller.dart",
+      "blob": "66247263c17c66300803c1168b9a2148620c8fb1",
+      "bytes": 59106,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/core/theme/app_theme.dart",
+      "blob": "d3c9fa43cb83bab1b4a690b1fef52ae9d2f1dee8",
+      "bytes": 7386,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/core/theme/jadugar_theme.dart",
+      "blob": "f615295f00b5bf4a75ece28c1049b7f53abb1d8a",
+      "bytes": 37014,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/features/audit/audit_screen.dart",
+      "blob": "6e6df755bae4a43fc27b6ff91c6ba49a96d5f483",
+      "bytes": 4850,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/features/auth/auth_screen.dart",
+      "blob": "1295e28f5d94bb7ded5e1829b5d87d84ad9395c6",
+      "bytes": 13477,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/features/auth/owner_lock_gate.dart",
+      "blob": "4f22ea50b614ba3cca3f8bf43509875c6ed136b5",
+      "bytes": 3581,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/features/bubble_studio/bubble_studio_screen.dart",
+      "blob": "0415fa27c1b99ce7fa51b9f211f92813912cead8",
+      "bytes": 9359,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/features/calendar/calendar_screen.dart",
+      "blob": "146302bafc1c72ee3dee9e22c1dd3ee600f8d16b",
+      "bytes": 33760,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/features/control/control_catalog.dart",
+      "blob": "8d7d3938d0058372fb5b9ef500d000b8f465f7e3",
+      "bytes": 8755,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/features/control/master_control_screen.dart",
+      "blob": "4bac574d43bc6d22875a318c14caf39f5bdc0fb0",
+      "bytes": 26318,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/features/dashboard/dashboard_screen.dart",
+      "blob": "ab58769f03a7e5d08a86227e6b76ec58dc6c70b1",
+      "bytes": 10491,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/features/memory/memory_screen.dart",
+      "blob": "8172df1018edf6c3e01145920a0944ea4aefc648",
+      "bytes": 10894,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/features/missions/missions_screen.dart",
+      "blob": "576e71309d8dec29f4b0c7884b5ed5e6f78e8cce",
+      "bytes": 5805,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/features/more/more_screen.dart",
+      "blob": "d9a2b805dea206332321d07ac129bc0d5b8ff3f4",
+      "bytes": 6642,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/features/nimmy_orb/companion_orb_widget.dart",
+      "blob": "b9ce4dc267e303447c164eb1746cd1055c26e562",
+      "bytes": 34504,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/features/nimmy_orb/hydro_bubble_physics.dart",
+      "blob": "3b6e704f55afda1c22011841f64dc4ec484d645e",
+      "bytes": 5863,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/features/nimmy_orb/hydro_droplet_motion.dart",
+      "blob": "f89d52dedd0e8cc04494cc2479aed102676f736e",
+      "bytes": 1686,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/features/nimmy_orb/hydro_droplet_orb.dart",
+      "blob": "9000f66af75dccbf87921efd892e1131540acd89",
+      "bytes": 12922,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/features/nimmy_orb/nimmy_hydro_bubble_overlay.dart",
+      "blob": "e2cfb224e7b6631dfb84adbc5752068223931b35",
+      "bytes": 52465,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/features/nimmy_orb/nimmy_orb_widget.dart",
+      "blob": "d40c7da400ed6b57fd8f970a27af730eb174a96e",
+      "bytes": 2265,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/features/notes/notes_screen.dart",
+      "blob": "482acbabc7548bc4015392b284b7d034fc962ad6",
+      "bytes": 14367,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/features/onboarding/splash_screen.dart",
+      "blob": "7322e1df7bea63755b4789c3d24fba5f2a9c1532",
+      "bytes": 16092,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/features/permissions/permission_center_screen.dart",
+      "blob": "de1900a992691b911e3a9d60c0a01a6e9ea1bea7",
+      "bytes": 8743,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/features/reminders/reminders_screen.dart",
+      "blob": "f54ecd3a20329a0365f4077db3632652a7fd07e5",
+      "bytes": 11965,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/features/settings/personal_ai_dialog.dart",
+      "blob": "81a620d277ba3223a7537cdf36eac405321ee675",
+      "bytes": 5381,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/features/settings/settings_screen.dart",
+      "blob": "6fb4eff6094e9c5e32bfe2d52a51de10f79191f8",
+      "bytes": 26512,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/features/shell/app_shell.dart",
+      "blob": "e201481beddc4a672366120e89bea66025ade496",
+      "bytes": 4726,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/features/tasks/tasks_screen.dart",
+      "blob": "c9c2a5c0b7d7ab3f6c6ede7e88c68935c7ae817a",
+      "bytes": 45921,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/features/utilities/tools_screen.dart",
+      "blob": "e54d8138f63cfb2abb7c3dcc859465c53abdb257",
+      "bytes": 14848,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/features/voice/voice_approval_control.dart",
+      "blob": "3d3cb6f0293fcd42c593965827cacd8bb36cbf59",
+      "bytes": 9283,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/features/voice/voice_screen.dart",
+      "blob": "f926a8804351bc425f956ca1b21b9da156fb03f7",
+      "bytes": 34060,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/main.dart",
+      "blob": "a4914985d2b641bea5062c9b7475a19dc932cd85",
+      "bytes": 7859,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/models/audit_event.dart",
+      "blob": "b74826c5ed2bc81f477fc64a73d0cc520a96504d",
+      "bytes": 1923,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/models/calendar_event.dart",
+      "blob": "b025a8b6429e36eb171c51a5bc16b67a5ce9cd46",
+      "bytes": 4162,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/models/companion_config.dart",
+      "blob": "cbf186010005b12da789d0a65465c0381c24cb1b",
+      "bytes": 8658,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/models/goal.dart",
+      "blob": "a660a143717d542046f05780900da3a96371aa46",
+      "bytes": 2355,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/models/habit.dart",
+      "blob": "3888e53059b710f006c3071a43c5e76ef55f3dc9",
+      "bytes": 2654,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/models/memory.dart",
+      "blob": "4cefd9aa23cd947c6a3c700cd4501ea7c477ed18",
+      "bytes": 2609,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/models/nimmy_state.dart",
+      "blob": "bedc1aef991c41119a99b3f28832b92946f13a42",
+      "bytes": 201,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/models/project.dart",
+      "blob": "56b0d5394f52230e3f138dc2af59d107dd5af97e",
+      "bytes": 2299,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/models/reminder.dart",
+      "blob": "ce156d397f69b2620f58b45a3879aef5b71d4fca",
+      "bytes": 2926,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/models/task.dart",
+      "blob": "35bb14c188a42ff6d39bfb3a14a54fc0092a36c3",
+      "bytes": 5440,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/models/tool_action.dart",
+      "blob": "61c0d0327658d9a9d6130ba4da73da9c9c214ef2",
+      "bytes": 9120,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/models/voice_interaction_state.dart",
+      "blob": "aae27da545ad0c2373e6c4fd0420481895ecb04e",
+      "bytes": 2748,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/models/wake_word.dart",
+      "blob": "94dbcfb46a1c0ba6c2092cc884755a5f19f158f0",
+      "bytes": 7031,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/services/ai/intent_parser.dart",
+      "blob": "73abef1bd9bbb0ebbfda03459f3e5ee93503674b",
+      "bytes": 20339,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/services/ai/personal_ai_connection.dart",
+      "blob": "fa3d17e1d710dad44eda8896a34c63503841da02",
+      "bytes": 10368,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/services/auth/auth_service.dart",
+      "blob": "8296d192ea859b431131004c522dbc3033727e80",
+      "bytes": 8373,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/services/auth/owner_lock_service.dart",
+      "blob": "463b84ea11bd83dcee916a388307dcd36e736400",
+      "bytes": 2299,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/services/notifications/notification_service.dart",
+      "blob": "94a79729aa24d70c94af9f21ee163c910b3b29c2",
+      "bytes": 1853,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/services/permissions/permission_service.dart",
+      "blob": "cc721c4d382df4ccdb67dcd7d9ee1aae9c4f69f6",
+      "bytes": 4609,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/services/storage/cloud_sync_unavailable_exception.dart",
+      "blob": "272e8dcb2d10001e5daca578535fee290afee2bb",
+      "bytes": 550,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/services/storage/hive_nimmy_repository.dart",
+      "blob": "bf4a441a7267cd240ce8949a27ba44ddffe1996c",
+      "bytes": 13943,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/services/storage/in_memory_nimmy_repository.dart",
+      "blob": "b2818ef3ab918dee3a5e613065e9ac1052033241",
+      "bytes": 6342,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/services/storage/nimmy_repository.dart",
+      "blob": "10e9265db6ecccc331c6600bd5482325871c0f3a",
+      "bytes": 2057,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/services/storage/offline_first_nimmy_repository.dart",
+      "blob": "aae353b3b1a2962312f37b791695279c3c7beb57",
+      "bytes": 4466,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/services/storage/owner_key_store.dart",
+      "blob": "f60d5cfcd8c88a5bbe9a82cc133c8d67e511ce37",
+      "bytes": 2235,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/services/storage/supabase_nimmy_repository.dart",
+      "blob": "fd145ec9b47913526fa0aae1727fa7c48a594a18",
+      "bytes": 19235,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/services/tools/confirmation_policy.dart",
+      "blob": "4630dda54ee381a60e4c523c46efc49eeb77b8bf",
+      "bytes": 961,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/services/tools/tool_registry.dart",
+      "blob": "3bd409b82e854313508cf9666fb3757f35d0baba",
+      "bytes": 23554,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/services/voice/livekit_voice_service.dart",
+      "blob": "f1c2e499004c9590ff50318baa8cc12c49571d98",
+      "bytes": 18838,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/services/voice/speech_level_normalizer.dart",
+      "blob": "7d304fd8ea4ad08fefb6abd4b794b1853218c4dd",
+      "bytes": 549,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/services/voice/voice_approval_session.dart",
+      "blob": "c9f6bb1a3d057b0a0e35a23711fa6590d3877303",
+      "bytes": 1197,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/services/voice/voice_gateway_factory.dart",
+      "blob": "4cb67c7e07807ebdedbb1d170b3e4a268b2bb713",
+      "bytes": 1602,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/services/voice/voice_preference_store.dart",
+      "blob": "2b70f694870d1283f91ff5c64ab2e28285a314a5",
+      "bytes": 536,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/services/voice/voice_protocol.dart",
+      "blob": "07f042f4318e78ea1d75206f57cfd88f953b40fb",
+      "bytes": 2208,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/services/voice/voice_service.dart",
+      "blob": "f9d4de1e8f548719df0be393c134bee3f8048ffb",
+      "bytes": 6602,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/services/voice/voice_token_client.dart",
+      "blob": "5486de8973a90dbda70011af0f2615e8ab16688f",
+      "bytes": 4971,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/services/voice/wake_activation_coordinator.dart",
+      "blob": "9ac8287d98ffc004687b8520b2e15ba9c05d31f9",
+      "bytes": 7402,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/services/voice/wake_activation_scope.dart",
+      "blob": "cf36f8f475af5409cdce82f1495d167dcd473844",
+      "bytes": 3476,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/services/voice/wake_phrase_parser.dart",
+      "blob": "1a17c2ab8e587bd3478e6fe7e821ddf889d99f03",
+      "bytes": 1636,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/services/voice/wake_word_platform.dart",
+      "blob": "e32e29f260492e03f157ef99c7422289e11fcc65",
+      "bytes": 394,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/services/voice/wake_word_service.dart",
+      "blob": "b7d4de1b2f2ab3c54060ea930e58673f59008cff",
+      "bytes": 15807,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/widgets/confirmation_sheet.dart",
+      "blob": "cf9fbf06f1855a2b09c5b6e99c0155d5e36093d0",
+      "bytes": 12088,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/widgets/empty_state.dart",
+      "blob": "99f0196d5d3f81db9e0f750aac31d9ed99e800ab",
+      "bytes": 1908,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/widgets/error_view.dart",
+      "blob": "32146bb1079ac2c71c517127be55393767e4908f",
+      "bytes": 5563,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/widgets/glass_card.dart",
+      "blob": "c83d48a086eb6a005a64e41cf71a7121b59cd5cd",
+      "bytes": 1437,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/widgets/glow_button.dart",
+      "blob": "dbdee681a2b1edcb3a01ca7caa7f0352a4b899cf",
+      "bytes": 1272,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/widgets/loading_shimmer.dart",
+      "blob": "1183bdf99453f258505f3e821302278d76ff2d57",
+      "bytes": 3857,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/widgets/nimmy_dialog.dart",
+      "blob": "9e9142614c80bfaf1c7e30fd7c726fd25cee0cff",
+      "bytes": 6389,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/widgets/nimmy_snackbar.dart",
+      "blob": "0e5ff7d88226eea6c7ed27bd1570970082fb5c3a",
+      "bytes": 4761,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/widgets/paper_heading.dart",
+      "blob": "a0b3b34aac9751d995922190a3fb478d2f6e94b8",
+      "bytes": 587,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/widgets/paper_surface.dart",
+      "blob": "e2b6974c4e31826d2aa00e8feba29443056237dc",
+      "bytes": 1065,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/widgets/reminder_review.dart",
+      "blob": "f8817707a50c87ba57ca53dd4b8a76419e0b35f2",
+      "bytes": 5666,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/lib/widgets/status_badge.dart",
+      "blob": "c47d7bec251e980d85da1e58b29eec15b4cabf1f",
+      "bytes": 1110,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/pubspec.lock",
+      "blob": "b293b0f9459294f1c9fe6bd9e300aa9d38220ac5",
+      "bytes": 31208,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/pubspec.yaml",
+      "blob": "b5a9a0ec41eeb158d1af859cc2d81558447cb6e4",
+      "bytes": 1065,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/core/nimmy_logger_test.dart",
+      "blob": "538608338b71025fb6083eb0f3c1ff823bb5cd87",
+      "bytes": 4975,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/features/app_shell_test.dart",
+      "blob": "761eb3b900e303e8ae1a6d30d08d0c759d644b60",
+      "bytes": 7341,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/features/auth_screen_test.dart",
+      "blob": "3fad7a8cfe11834492a2863e1f25478847d32a9d",
+      "bytes": 2854,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/features/calendar_screen_test.dart",
+      "blob": "e8d67212f0667f06aa1cb6fa17b9581534349e45",
+      "bytes": 5394,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/features/companion_studio_settings_test.dart",
+      "blob": "c364e93ec3597e9ff7869297ed7a0de9d0e21a9c",
+      "bytes": 7778,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/features/hydro_bubble_overlay_test.dart",
+      "blob": "1ce93f848a0ec092adca4eece673ff0a1880f100",
+      "bytes": 12323,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/features/hydro_droplet_orb_test.dart",
+      "blob": "5a49204e6ed9a554addbec7e525f2923cd22fdc6",
+      "bytes": 6139,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/features/hydro_quick_sheet_voice_test.dart",
+      "blob": "31c73e553d9a0727ccc1da5c7c460791756d08f6",
+      "bytes": 14674,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/features/master_control_navigation_test.dart",
+      "blob": "3592f3693b7df56e833814dd852c0baa74dc5524",
+      "bytes": 13767,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/features/master_control_screen_test.dart",
+      "blob": "bc1bc495fc28cf6337e6b807794deab9b645d4ff",
+      "bytes": 22963,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/features/owner_access_regression_test.dart",
+      "blob": "fbe8288a36457169e0a41ad0d1d9fd16538b00e4",
+      "bytes": 7427,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/features/owner_startup_regression_test.dart",
+      "blob": "723fdec6427c55783438c8d09fca0053d5d2f996",
+      "bytes": 3947,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/features/tasks_screen_test.dart",
+      "blob": "97b38fa58199592e992f2823d3bff7bf314d01dd",
+      "bytes": 4210,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/features/voice_approval_control_test.dart",
+      "blob": "f8c36ccadb05bf29c1c9c4517980d360e51bbe07",
+      "bytes": 18623,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/features/wake_activation_flow_test.dart",
+      "blob": "f66dce0a2eb800e3e1f6e06dfa2645fb15c2ebf3",
+      "bytes": 9988,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/helpers/fake_wake_word_platform.dart",
+      "blob": "e79dda36d79cf6a1435f9c35ee0fa776f38814da",
+      "bytes": 3050,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/models/calendar_event_test.dart",
+      "blob": "674e6b831c98b36d6452a994b56f04f7c78079bf",
+      "bytes": 2949,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/models/task_model_test.dart",
+      "blob": "f091fc7523d92d6a21fa669d6aa92212732bf081",
+      "bytes": 3528,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/personal_ai_connection_test.dart",
+      "blob": "cac84389c00baa920fb599e160b31c482bf246d1",
+      "bytes": 4300,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/services/ai_controller_integration_test.dart",
+      "blob": "319a57f5518c287a237369bd2750d272d2eb0505",
+      "bytes": 5736,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/services/auth_service_test.dart",
+      "blob": "687585fe97092bb4d66305b9c47c4b007be9d01f",
+      "bytes": 7751,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/services/calendar_intent_parser_test.dart",
+      "blob": "b915e014ddff02b06f9a57990bca78235aa2c790",
+      "bytes": 3288,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/services/calendar_repository_test.dart",
+      "blob": "592762caaac289787ff155ba06b956d165f5576e",
+      "bytes": 3236,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/services/calendar_tool_registry_test.dart",
+      "blob": "b2d856fd18fc71aa56ac9682f7ae9c25889ab5c6",
+      "bytes": 8860,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/services/chat_only_gateway_test.dart",
+      "blob": "ca2714531b39823260b1da27d777b43c7c1b1cca",
+      "bytes": 14753,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/services/controller_action_safety_test.dart",
+      "blob": "53559736b64d62b4b6151642e3f5f1b0e989ed76",
+      "bytes": 17104,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/services/intent_parser_test.dart",
+      "blob": "c6129348e83203ee9864c25c3fe69c43f1ae8a5a",
+      "bytes": 2038,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/services/livekit_cancellation_test.dart",
+      "blob": "e6f8a06e6a21cbbaa49edaa6e865771f785545ce",
+      "bytes": 3028,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/services/local_receipt_api_test.dart",
+      "blob": "b57bd982514b38b0721b3b85248fc85a0236c4d7",
+      "bytes": 2508,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/services/notification_outcomes_test.dart",
+      "blob": "7d23246b3347658ff43a516de89d97139b7f68a8",
+      "bytes": 11175,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/services/owner_vault_regression_test.dart",
+      "blob": "2ca32a7f6acfdc46cc81c4f5fa43af1e5364f0b7",
+      "bytes": 18144,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/services/permission_service_test.dart",
+      "blob": "de6bf756b8377ea8dc5aa298e54b907cc9c607a0",
+      "bytes": 3256,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/services/supabase_repository_contract_test.dart",
+      "blob": "0640b0b798065b32588edb67b1e74640ee0efc41",
+      "bytes": 1891,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/services/sync_safeguards_test.dart",
+      "blob": "9e05cf2dc1b1a45db3520d77d59f326f32783771",
+      "bytes": 17508,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/services/task_intent_parser_test.dart",
+      "blob": "c9462e90402e4ce1781fd9b54ab4b6eeaebe1072",
+      "bytes": 2130,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/services/task_repository_test.dart",
+      "blob": "b7333b339290391361b4e04ad4df5c1edf78c695",
+      "bytes": 3376,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/services/task_tool_registry_test.dart",
+      "blob": "2b3c5df822cb9e54eb0417a949ac27c2b2c252ca",
+      "bytes": 5380,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/services/tool_registry_test.dart",
+      "blob": "f4b949a5819ab3a9479bc3404e2da6b0dd3bf354",
+      "bytes": 2997,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/services/voice_approval_session_test.dart",
+      "blob": "d62ed14cbcf96e5ff3ca7752259465d589f5bf10",
+      "bytes": 3554,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/services/voice_protocol_test.dart",
+      "blob": "c0888ce9e24a432f7fefc85a26dd0cbd8761ea7c",
+      "bytes": 1818,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/services/voice_stop_contract_test.dart",
+      "blob": "26253e2f3baa7ecb95b48ca91a81aca3bd8734e6",
+      "bytes": 2556,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/services/voice_token_client_test.dart",
+      "blob": "50130462186b0de0fd8fec1cdb139828911c140a",
+      "bytes": 2947,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/services/wake_activation_coordinator_test.dart",
+      "blob": "bf218d9369f82fe9e4fec7941284edfbf0df2ce9",
+      "bytes": 11303,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/services/wake_word_service_test.dart",
+      "blob": "ef544271481267bfd3b5e3276ef7d9375e250270",
+      "bytes": 5928,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/widget_test.dart",
+      "blob": "35f3196cb0b3ee429d057e711e530dd3b880c67b",
+      "bytes": 3276,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/mobile/test/widgets/design_system_test.dart",
+      "blob": "50360c65478528dc7222f8908dcfb922c8967540",
+      "bytes": 6352,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/.gitignore",
+      "blob": "5ef6a520780202a1d6addd833d800ccb1ecac0bb",
+      "bytes": 480,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/AGENTS.md",
+      "blob": "643577dfaef36ee8032915ef80a0f0638f7beda0",
+      "bytes": 678,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/CLAUDE.md",
+      "blob": "43c994c2d3617f947bcb5adf1933e21dabe46bb5",
+      "bytes": 11,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/README.md",
+      "blob": "e215bc4ccf138bbc38ad58ad57e92135484b3c0f",
+      "bytes": 1450,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/eslint.config.mjs",
+      "blob": "05e726d1b4201bc8c7716d2b058279676582e8c0",
+      "bytes": 465,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/next.config.ts",
+      "blob": "ca6c9392a185c6957510115ad4ddda4194ced8e2",
+      "bytes": 129,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/package-lock.json",
+      "blob": "534863426c1b5a12c23a9db58580480162e12952",
+      "bytes": 241996,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/package.json",
+      "blob": "a8f31ec0950d74ba66e0fcc56a84d48d5eeddb9f",
+      "bytes": 738,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/postcss.config.mjs",
+      "blob": "61e36849cf7cfa9f1f71b4a3964a4953e3e243d3",
+      "bytes": 94,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/public/file.svg",
+      "blob": "004145cddf3f9db91b57b9cb596683c8eb420862",
+      "bytes": 391,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/public/globe.svg",
+      "blob": "567f17b0d7c7fb662c16d4357dd74830caf2dccb",
+      "bytes": 1035,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/public/next.svg",
+      "blob": "5174b28c565c285e3e312ec5178be64fbeca8398",
+      "bytes": 1375,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/public/vercel.svg",
+      "blob": "77053960334e2e34dc584dea8019925c3b4ccca9",
+      "bytes": 128,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/public/window.svg",
+      "blob": "b2b2a44f6ebc70c450043c05a002e7a93ba5d651",
+      "bytes": 385,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/src/app/api/brain/[...path]/route.ts",
+      "blob": "c39c27ab74d1173b2f47a832bd6db592b41ea98c",
+      "bytes": 2483,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/src/app/chat/page.tsx",
+      "blob": "8934699f789d53dcd6a327aa55858fa91e9f05e2",
+      "bytes": 21067,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/src/app/dashboard/page.tsx",
+      "blob": "70e587e236e8b4043c84a0a6e3b3e2c1c7859b5c",
+      "bytes": 144,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/src/app/favicon.ico",
+      "blob": "718d6fea4835ec2d246af9800eddb7ffb276240c",
+      "bytes": 25931,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/src/app/globals.css",
+      "blob": "15504d4e057ba77a760f62ccb3bb17578df2355a",
+      "bytes": 11439,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/src/app/layout.tsx",
+      "blob": "cf920930658089927f1a9a2cde88a0b20eec2b50",
+      "bytes": 1673,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/src/app/library/page.tsx",
+      "blob": "bedd4b48bc8cf5059720659370ba6fdb5a7d6e23",
+      "bytes": 9800,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/src/app/page.tsx",
+      "blob": "02f23d5be6d38971816378067651884f23a8b31b",
+      "bytes": 135,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/src/app/paper/page.tsx",
+      "blob": "aa487f073413b4b45f9ce6141acef543e1a13842",
+      "bytes": 10938,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/src/app/studio/page.tsx",
+      "blob": "e3fe6d6805311056bcf344aadc38439bfc902959",
+      "bytes": 13711,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/src/app/tools/page.tsx",
+      "blob": "f865afbea595d34b00fe26446a433c2d60fa095d",
+      "bytes": 15891,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/src/components/AudioVisualizerHUD.tsx",
+      "blob": "40ef162230491fbd11ba3c6ea3241acee1e18c5d",
+      "bytes": 6013,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/src/components/AutomationsHudPanel.tsx",
+      "blob": "854960d549da47a756826bbefb38bf676979ea1a",
+      "bytes": 19817,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/src/components/FeatureGrid.tsx",
+      "blob": "4c818aecd972035aa10fe299dc7f26fcf366a523",
+      "bytes": 5698,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/src/components/HudControlsBar.tsx",
+      "blob": "1a816c87edfbb2addc294a3de1da72eafdae8a23",
+      "bytes": 6733,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/src/components/HydroAssistantBubble.tsx",
+      "blob": "a9492a645caba51ace6ae13e53b763777ad8c499",
+      "bytes": 42589,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/src/components/HydroSlimeMascot.tsx",
+      "blob": "c6fcf07d722e5809e7daced6f6b283bc4633ac5b",
+      "bytes": 20968,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/src/components/JadugarComponents.tsx",
+      "blob": "9bbafa384f0ff992ec2b9005c1c93ab1675b6f66",
+      "bytes": 11258,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/src/components/JarvisHudWorkspace.tsx",
+      "blob": "53046d1ef3f2269500db216817bfe25c826e6a8b",
+      "bytes": 58278,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/src/components/Navbar.tsx",
+      "blob": "8bd714b9724d282ea21421273537a6ab01ddc656",
+      "bytes": 4204,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/src/components/NimmyFeedbackModal.tsx",
+      "blob": "6be96a93745fdab569a027ae846ec56ccbb92a04",
+      "bytes": 6343,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/src/components/NimmyOrb3D.tsx",
+      "blob": "7c775e974d03134a8c7f3e5c55872774dc012b4d",
+      "bytes": 26991,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/src/components/TechStackShowcase.tsx",
+      "blob": "659c3ba534816eb404cd96b947c19abd87408e19",
+      "bytes": 13537,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/src/lib/api.ts",
+      "blob": "eb373482f822f80b49c3ddf297b1c9aa0b81f3b1",
+      "bytes": 21203,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/src/lib/hudTheme.ts",
+      "blob": "d066dc2f1b94af152f8ed63e471236ba8c897bde",
+      "bytes": 4724,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/src/lib/hydroBubblePhysics.ts",
+      "blob": "fc60bc5da3c90264d0c13ecec9c7edfa4ebaa240",
+      "bytes": 4847,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/src/lib/hydroStudioConfig.ts",
+      "blob": "b71fbcf6835f2c44b971ab121ba71af16e8bbda9",
+      "bytes": 5687,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/tests/apiToolApproval.test.ts",
+      "blob": "64623735caaffce4d8cfeb193902efc74e58ddfc",
+      "bytes": 3851,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/tests/hudTheme.test.ts",
+      "blob": "7531a1b423ea3e013c74241e1886cecd5a229f8a",
+      "bytes": 1234,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/tests/hydroBubblePhysics.test.ts",
+      "blob": "2cba9375a71b78b7be368545bca2f16778c085bd",
+      "bytes": 2374,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/tests/hydroStudioConfig.test.ts",
+      "blob": "a89488be6398eef3161e7fc3a1de660d63a42db0",
+      "bytes": 1413,
+      "mode": "100644"
+    },
+    {
+      "path": "apps/web/tsconfig.json",
+      "blob": "f88b45b66a84da4aeb2baf74e946e6d993394e9a",
+      "bytes": 710,
+      "mode": "100644"
+    },
+    {
+      "path": "database/migrations/001_users.sql",
+      "blob": "50f49547dadb69e6f989b5a4c272ea7c90aff228",
+      "bytes": 1297,
+      "mode": "100644"
+    },
+    {
+      "path": "database/migrations/002_projects.sql",
+      "blob": "0f7fd8e481ef227f225cbe6c8c5774f517816b9b",
+      "bytes": 810,
+      "mode": "100644"
+    },
+    {
+      "path": "database/migrations/003_tasks.sql",
+      "blob": "0d1fdbf5c53199a284c554715f5e3afed67a9910",
+      "bytes": 1587,
+      "mode": "100644"
+    },
+    {
+      "path": "database/migrations/004_calendar_events.sql",
+      "blob": "71928297043365e3ec2177025a66d07e4638a531",
+      "bytes": 1330,
+      "mode": "100644"
+    },
+    {
+      "path": "database/migrations/005_notes.sql",
+      "blob": "e16314b272d226737be5c86ed3c899fea11c3838",
+      "bytes": 1105,
+      "mode": "100644"
+    },
+    {
+      "path": "database/migrations/006_memories.sql",
+      "blob": "4f0869e0077e0eb2dc4c050628d53a30d0828eec",
+      "bytes": 1517,
+      "mode": "100644"
+    },
+    {
+      "path": "database/migrations/007_recordings.sql",
+      "blob": "598c80df7b903a545994fa702f89ba8c8f5e4540",
+      "bytes": 1032,
+      "mode": "100644"
+    },
+    {
+      "path": "database/migrations/008_transcripts.sql",
+      "blob": "c8e7ced2f7a53cecd8a37b6fe556aab6e05d5ea8",
+      "bytes": 1164,
+      "mode": "100644"
+    },
+    {
+      "path": "database/migrations/009_messages.sql",
+      "blob": "82e8164685b43eb1a9e6b6c593a4637c3dba5956",
+      "bytes": 1025,
+      "mode": "100644"
+    },
+    {
+      "path": "database/migrations/010_ai_conversations.sql",
+      "blob": "ecada62ef832a27890dc7be11d85b389e03b81e4",
+      "bytes": 1138,
+      "mode": "100644"
+    },
+    {
+      "path": "database/migrations/011_reminders.sql",
+      "blob": "722f4f0bf98b947e9c4dd6f710956273758eeb12",
+      "bytes": 1294,
+      "mode": "100644"
+    },
+    {
+      "path": "database/migrations/012_automations.sql",
+      "blob": "033a8989a42cd32e63225a30978531de1bc0fdaa",
+      "bytes": 1322,
+      "mode": "100644"
+    },
+    {
+      "path": "database/migrations/013_device_sessions.sql",
+      "blob": "1990c57c6aa49f614a1bdbb4f63a1396f670d106",
+      "bytes": 1048,
+      "mode": "100644"
+    },
+    {
+      "path": "database/migrations/014_intelligence_engine.sql",
+      "blob": "f91aef6055e11cc0fed12920969329abae253353",
+      "bytes": 4949,
+      "mode": "100644"
+    },
+    {
+      "path": "database/migrations/015_mvp_action_foundation.sql",
+      "blob": "d4c7e39d848b27f0f7e9577972418b25d2a76521",
+      "bytes": 7767,
+      "mode": "100644"
+    },
+    {
+      "path": "docker-compose.yml",
+      "blob": "fef35f7da8d93d97ffa17e2702d3d91776bc2946",
+      "bytes": 2274,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/AI_TOOLS.md",
+      "blob": "84d6ede2e4afa8252d7f3fdfa762cd8ca38ee73d",
+      "bytes": 15202,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/API.md",
+      "blob": "9abe4325905b661c826f997f9ee209c661c936f9",
+      "bytes": 20511,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "blob": "6ff7f2aa4e1c39ecbb7441139a7fb39d499dba79",
+      "bytes": 11884,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/BRANCH_WORKFLOW.md",
+      "blob": "899fa6d891bb341327aa70b5c2e12046d0890ce3",
+      "bytes": 9497,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/DATABASE.md",
+      "blob": "8a8839851e65e7e848c798fdfc4efa2208dae930",
+      "bytes": 4960,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/DEVELOPMENT_ROADMAP.md",
+      "blob": "e33258502a7402da99ed595f3288a76157b82011",
+      "bytes": 13313,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/FEATURE_CHECKLIST.md",
+      "blob": "741b6e2e1f32cd42845bf162d56aa896314e6af2",
+      "bytes": 18238,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/FEATURE_MATRIX.md",
+      "blob": "80d43d9eb732a3f19770f5eca65ff472ddb4b444",
+      "bytes": 24550,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/IMPLEMENTATION_STATUS.md",
+      "blob": "b28887eac07b5275a84339e4dd7e27887a65a240",
+      "bytes": 19524,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/MASTER_CONTROL.md",
+      "blob": "2a6522af9934efb128c6263a2226dfea9cc2dd9f",
+      "bytes": 7355,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/MASTER_PROMPT_CONTEXT.md",
+      "blob": "11faff528564b97936e483b3553328afc64c4c18",
+      "bytes": 4823,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/NIMMY_AI_COMPLETE_SPEC.md",
+      "blob": "58b8b81ef8fba5db2b4615310a8419bc0f14bf5e",
+      "bytes": 60711,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/OPENJARVIS_INTEGRATION_MAP.md",
+      "blob": "7e665f21708300b9605806b59acf726b3a0c1ee9",
+      "bytes": 8069,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/PERSONAL_AI_CONNECTIONS.md",
+      "blob": "dabfac7c1518db5f718c25ab8807867810435d11",
+      "bytes": 2033,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/PRIVACY.md",
+      "blob": "a0ec6d7a199d7245496d5df4130dc4a14941e324",
+      "bytes": 7854,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/PRODUCT_SPEC.md",
+      "blob": "69e1e10c19338a1f24d6bd9943c8e51bd1a4ed73",
+      "bytes": 30483,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/QA_CHECKLIST.md",
+      "blob": "5a3909f7f062cada9905ebdd75fd13dc0b9ce412",
+      "bytes": 10556,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/REPOSITORY_AUDIT.md",
+      "blob": "51accfcf5c7cefe891ad82c89b571795f2752530",
+      "bytes": 9558,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/RESEARCH_NOTES.md",
+      "blob": "1440850a3f7bc1e0e20c21ec7e6772e225d44372",
+      "bytes": 6196,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/TODO.md",
+      "blob": "6df27558f4eb57ea3f5c2362340e4c630e8f9b85",
+      "bytes": 6923,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/VOICE.md",
+      "blob": "271c6e96b8202805200687746db971af59ec3422",
+      "bytes": 15541,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/WAKE_WORD_MODEL.md",
+      "blob": "c8c5fc1d86022149971a5b494238d217dc02a91a",
+      "bytes": 10954,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-account-deletion-tests.txt",
+      "blob": "de1b33bd2b90a0b281493e38451d90192331779a",
+      "bytes": 2145,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-account-deletion.md",
+      "blob": "b17b50c8d11df756749850ab4ca16ad93df88c10",
+      "bytes": 2694,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-action-runtime.md",
+      "blob": "3cf510beae12d540d9964c937bc16a47b2b2b44b",
+      "bytes": 11906,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-apk-1.2.0/README.md",
+      "blob": "358af40f9f535d072db6cfcf1461240c116b89e0",
+      "bytes": 8786,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-apk-1.2.0/aapt2-badging.txt",
+      "blob": "a3219e30b87376b35b186b0af6ce93bb0b6b52b8",
+      "bytes": 5518,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-apk-1.2.0/aapt2-permissions.txt",
+      "blob": "f12819e6703a7aac87c8f27c4d544f1fc03f6c76",
+      "bytes": 1067,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-apk-1.2.0/analyze.txt",
+      "blob": "e508c7b27181bdc7abccdac5962100d597badf83",
+      "bytes": 97,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-apk-1.2.0/android-sdk.txt",
+      "blob": "289e4ba7620d7a33fb3980833ced2c17d66225c9",
+      "bytes": 9965,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-apk-1.2.0/apk-inspection.json",
+      "blob": "9d970594d885c41fe5f3ba7d3e0f5e337dc2b475",
+      "bytes": 3159,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-apk-1.2.0/apk-signature-inspection.json",
+      "blob": "735a54425f53870583a12f1568b1bc74a5b08f0d",
+      "bytes": 1613,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-apk-1.2.0/apksigner-verify.txt",
+      "blob": "0924c3be712e5987e50823099929b38cd67ef1b6",
+      "bytes": 1283,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-apk-1.2.0/artifact.json",
+      "blob": "2075e070dcfe43f57825554c87f9815999b8a867",
+      "bytes": 1997,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-apk-1.2.0/build-debug-attempt-1.txt",
+      "blob": "99401f50a14fe9720fbd26263f6cf4a2da22dc5c",
+      "bytes": 1674,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-apk-1.2.0/build-debug.txt",
+      "blob": "130e4d4dc0930b52a4585ae11071dbcfee82f123",
+      "bytes": 1706,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-apk-1.2.0/build-retry-tests.txt",
+      "blob": "54e7a43ac84fb9a7ea92f45a1d4937b59bb73fac",
+      "bytes": 1499,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-apk-1.2.0/build-source.json",
+      "blob": "1c0d3679898ae3e37b7c0a562c2f90875781d10b",
+      "bytes": 259,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-apk-1.2.0/flutter-version.txt",
+      "blob": "8f78ad0339b932181158e47d6570c258711b5201",
+      "bytes": 4356,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-apk-1.2.0/inspect_apk.py",
+      "blob": "50331cfefa633512c8900ff5c5d016679cb0d8e5",
+      "bytes": 5897,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-apk-1.2.0/inspect_apk_wake.py",
+      "blob": "fd6cb691702962817f8866a40dd41454b00d14dd",
+      "bytes": 13579,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-apk-1.2.0/main-primary-attempt1-maven-rate-limit.json",
+      "blob": "90b59bb60a5da97d94cd97b293453f5f18f6ea45",
+      "bytes": 1880,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-apk-1.2.0/main-primary-attempt2-verification.json",
+      "blob": "4c618df9f7609803ac7c6140a13cd190b3c18c16",
+      "bytes": 2297,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-apk-1.2.0/pr5-primary-android-verification.json",
+      "blob": "bad0c6e18db275ed5c55aa635eb38abd8a5a738e",
+      "bytes": 1122,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-apk-1.2.0/pub-get.txt",
+      "blob": "78a28a4c1d19f29264f2b609e67135f5354ffc39",
+      "bytes": 3233,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-apk-1.2.0/public-download-verification.json",
+      "blob": "d8590663e6d28d921f563ee64e8dedbfbe85d503",
+      "bytes": 575,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-apk-1.2.0/publisher-tests.txt",
+      "blob": "305812097e4a68f6957e12bc2ee22a9d2e1e2f21",
+      "bytes": 2132,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-apk-1.2.0/release-publication.json",
+      "blob": "c073c8cbae140a44a783fa86fff54d3b22659d3f",
+      "bytes": 2227,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-apk-1.2.0/test_inspect_apk_wake.py",
+      "blob": "0099d0e23361a64585e310a19803954fe84cd804",
+      "bytes": 7457,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-apk-1.2.0/tests.txt",
+      "blob": "a04e0b1eb717a46685505f1c3e9da4e0f0547387",
+      "bytes": 71151,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-apk-1.2.0/verified-tools.json",
+      "blob": "c115ca0b733a9acbf30f4930a6ee4abfb38ecbe0",
+      "bytes": 1430,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-apk-1.2.0/wake-apk-inspection.json",
+      "blob": "9aaa9cec61b88c2538c71d162b374acd135852b7",
+      "bytes": 5947,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-apk-1.2.0/wake-native-tests.txt",
+      "blob": "5fc9396ac60574fdaedeb0a6ad736618fc047f4a",
+      "bytes": 534,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-apk/README.md",
+      "blob": "bce99232cbcf3abbfddec4d38301961aeba1a1c8",
+      "bytes": 3944,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-apk/aapt2-badging.txt",
+      "blob": "e1276c33196e54de3af3f192cfd03a292ba395b1",
+      "bytes": 5518,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-apk/aapt2-permissions.txt",
+      "blob": "bf15bc6d99d0ebb8891a7a26420702dff346abec",
+      "bytes": 1067,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-apk/apk-inspection.json",
+      "blob": "2771ac8c5c34c46217f1ffbc261339ec82737de8",
+      "bytes": 1613,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-apk/apksigner-verify.txt",
+      "blob": "10f5c4cd70c2f135271bc9eb43d38571d360e8e7",
+      "bytes": 1283,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-apk/artifact.json",
+      "blob": "c822e01f8abddb1dc1528a85d4f11bc91ced0ab2",
+      "bytes": 853,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-apk/inspect_apk.py",
+      "blob": "50331cfefa633512c8900ff5c5d016679cb0d8e5",
+      "bytes": 5897,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-apk/verified-tools.json",
+      "blob": "c115ca0b733a9acbf30f4930a6ee4abfb38ecbe0",
+      "bytes": 1430,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-backend-hardening-tests.txt",
+      "blob": "58b1d13ec1b0b31837a96781b266288dbb4438ca",
+      "bytes": 4597,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-backend-hardening.md",
+      "blob": "3af44932495650448d331ff72fdfcbfc3fdf8553",
+      "bytes": 13095,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-backend-process-smoke.txt",
+      "blob": "18d4ac197f03ccd5055afd74a20f5d84fc3006db",
+      "bytes": 541,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-branch-audit.json",
+      "blob": "4618865f8d0f1213d9e5a087d5fe696426e239b9",
+      "bytes": 8418,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-build-source-manifest.json",
+      "blob": "0f49d540492c4ada16f1b2714580cc942f2250a7",
+      "bytes": 914,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-calendar-tests.txt",
+      "blob": "8ffadfb5ea435c626bb43e89aca883608bf232f7",
+      "bytes": 580,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-cloud-chat-readiness/README.md",
+      "blob": "90c55a4dba9ba58ce97440354f302bfcd675cf79",
+      "bytes": 9530,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-cloud-chat-readiness/build-config-tests.txt",
+      "blob": "cf1da1c84250832e3db800c0450f8fc9823bfe5a",
+      "bytes": 945,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-cloud-chat-readiness/changed-files.txt",
+      "blob": "1b8232cdc73be1b7ac7f201d1180213efee98694",
+      "bytes": 1542,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-cloud-chat-readiness/diff-check.txt",
+      "blob": "91343c12ec2107f69b88346c71e99e88b6e620fe",
+      "bytes": 41,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-cloud-chat-readiness/gateway-tests.txt",
+      "blob": "77ac24b219a182c4f8421b3d3237f7f0a5c8576b",
+      "bytes": 859,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-cloud-chat-readiness/hosted-ci.json",
+      "blob": "7d30f957e41cb186fe7ff9d28143da960cdf170b",
+      "bytes": 2222,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-cloud-chat-readiness/hosted-ci.txt",
+      "blob": "9582261cb7bd5b6443e9ab198738f13e01c4c23c",
+      "bytes": 5764,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-cloud-chat-readiness/implementation-locations.txt",
+      "blob": "ca88e0ec0b0edee31c2bbb879abfa4ae6cafe402",
+      "bytes": 4339,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-cloud-chat-readiness/mobile-format.txt",
+      "blob": "2b6be79d9815bf8ad7b396fa150265237ef9fbc9",
+      "bytes": 1909,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-cloud-chat-readiness/public-endpoint.json",
+      "blob": "599b596a93745a9b8553b37dc3f523faa17734a9",
+      "bytes": 704,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-cloud-chat-readiness/smoke-script-tests.txt",
+      "blob": "bf2fb5c214a38bd5c83b7a8b39d22aebb35c57e8",
+      "bytes": 1407,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-files-changed.txt",
+      "blob": "01093e00dbb904884e9ee2b1aa0c3491c2abb6b6",
+      "bytes": 5973,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-foundation.md",
+      "blob": "1a65a630edf8bb99fd42a1533876879ec1a190ed",
+      "bytes": 7739,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-github-ci.md",
+      "blob": "f6666effff38bafade24257f6a1068ca9a610ce5",
+      "bytes": 2926,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-github-recovery.md",
+      "blob": "e4028f789f396e7a6344c253a92df84ef80d2a26",
+      "bytes": 12473,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-master-build-secret-patterns.json",
+      "blob": "88022364d1df50029f1c8102a91c1c8025152755",
+      "bytes": 209,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-master-build.md",
+      "blob": "038820a2f2d79627e44988af94f03856e73204fb",
+      "bytes": 14528,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-microdroplet-orb.md",
+      "blob": "68c12e8f51d14d77fb638714e8617df8799b945f",
+      "bytes": 9296,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-mobile-baseline.md",
+      "blob": "79c05fabf4715bc4ea4cc0211420259db24f047a",
+      "bytes": 13767,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-mobile-logs/analyze-final.txt",
+      "blob": "96a9970da7cc0d4a2c5cec09648e5808e1f2e24d",
+      "bytes": 257,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-mobile-logs/analyze-initial.txt",
+      "blob": "a9e04f15b0ff2aa41c29b57a58f23b04c4e64149",
+      "bytes": 9026,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-mobile-logs/analyze-intermediate.txt",
+      "blob": "6e30c0e3f5407b20dea72f79e9374648f5abbb2a",
+      "bytes": 642,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-mobile-logs/analyze-orb-api-deprecation.txt",
+      "blob": "09071f4e2e6b2861b139bc9597bc28c370367698",
+      "bytes": 573,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-mobile-logs/apk-artifact.txt",
+      "blob": "7dc85eadb843e1bad116ea6a93c78e1bf68ea453",
+      "bytes": 386,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-mobile-logs/build-debug-final.txt",
+      "blob": "d5fb39f146aa44d6e10b5af5fb7d5859bd9cc0ad",
+      "bytes": 3153,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-mobile-logs/build-debug-initial.txt",
+      "blob": "5c79c9dc91b86d70179dfff0b11d7214e28bf716",
+      "bytes": 3370,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-mobile-logs/build-debug-jdk17.txt",
+      "blob": "4771861dfca51d7853c3d2fc091c78763a35391d",
+      "bytes": 4645,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-mobile-logs/build-debug-proxy.txt",
+      "blob": "9b40150c3d46bef4685cc17b3d7a24ce27623f78",
+      "bytes": 554,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-mobile-logs/build-runtime.txt",
+      "blob": "369a7962262a9feceb977178a7181a64ae26e4c6",
+      "bytes": 174,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-mobile-logs/dependency-metadata.txt",
+      "blob": "b56a0cb8dfe34018580fdb3a0f6f9029823a0e67",
+      "bytes": 2631,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-mobile-logs/flutter-version.txt",
+      "blob": "b17488c09fd490ea182308fd23c89ab4269e8f6b",
+      "bytes": 5549,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-mobile-logs/format-voice-final.txt",
+      "blob": "d76d65c318a199e07faa25c4345adaf29f78515d",
+      "bytes": 610,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-mobile-logs/java-version.txt",
+      "blob": "c2a925f88eb8a469beea6adc793def4620572e14",
+      "bytes": 295,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-mobile-logs/jdk17-setup.txt",
+      "blob": "13d66a918a8ebd3f764a36ae90a5ac98d81ca745",
+      "bytes": 749,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-mobile-logs/lock-delta.txt",
+      "blob": "0fbbbe4eb2a54cb6d7a8c017a6f571fdfdee21f4",
+      "bytes": 1165,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-mobile-logs/pub-get-compatible-summary.txt",
+      "blob": "7811ece5a0d1b696deb78d84937bdb7730514dde",
+      "bytes": 3698,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-mobile-logs/pub-get-enforced-final.txt",
+      "blob": "8bd0f4ae9148eb5deb47b016f2e2de6f9e670c4a",
+      "bytes": 2826,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-mobile-logs/pub-get-locked.txt",
+      "blob": "ca16d526dc07954f670788685a10771927093510",
+      "bytes": 1143,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-mobile-logs/pub-get-repaired.txt",
+      "blob": "1970f3e2f96cc8b7e89e44c0e33ad42dc12c1088",
+      "bytes": 651,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-mobile-logs/tests-full-final.txt",
+      "blob": "1f4e6f39a02a17a4b9c42a2dcdfee9c6613d6770",
+      "bytes": 46183,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-mobile-logs/tests-full-initial-aborted.txt",
+      "blob": "756aa20142158fd914eab15c46b630c291b19ec7",
+      "bytes": 65466,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-mobile-logs/voice-permission-tests.txt",
+      "blob": "41cc142a4810ab3b0908b2ea2593b8c110fd85e7",
+      "bytes": 2637,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-mobile-logs/workflow-context-actionlint-after.txt",
+      "blob": "e0b64f9e28356a8849062803a3fc1d7c4fda86bb",
+      "bytes": 247,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-mobile-logs/workflow-context-actionlint-before.txt",
+      "blob": "21ba21c72956f43c072702205fd3e05c9ec13e23",
+      "bytes": 1118,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-mobile-logs/workflow-context-tool.txt",
+      "blob": "e59ed5288413d80f953fa60daf0e405f4edad495",
+      "bytes": 936,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-mobile-logs/workflow-context-validation.txt",
+      "blob": "e8ca3256f24232ceef58d6e1e2f562fc7fb3c284",
+      "bytes": 2316,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-mobile-logs/workflow-validation.txt",
+      "blob": "4ccd53c4f2d9492b79b820d9e3f08ac12226c0df",
+      "bytes": 423,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-notification-outcomes.md",
+      "blob": "3c8edb5ba542af736f4422c5aa05bc6d565cb68f",
+      "bytes": 2704,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-orb-lifecycle.md",
+      "blob": "f96f2c6bfa30f392828b3a2654c0f2b7ce60f008",
+      "bytes": 9995,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-orb-reconstruction/dart-format.txt",
+      "blob": "e796474ac0105723898d3ae52b4ba7d8d0397bd3",
+      "bytes": 2155,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-orb-reconstruction/diff-check.txt",
+      "blob": "0ef7cc88d4b0d4e2f8f5c3d44c9e3ebf1c24ca93",
+      "bytes": 841,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-orb-reconstruction/source-sha256.txt",
+      "blob": "b9c4a5ea1b15cef244582dfbd963d1e0a02c63f7",
+      "bytes": 1500,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-paper-surface-tests.txt",
+      "blob": "d1d49ab9dd32d5dd8c66bb71d461fdad8de36740",
+      "bytes": 1735,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-paper-surface.md",
+      "blob": "105f261deb1d1be203a33409f5cc40b4da9c59a5",
+      "bytes": 2299,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-preview/README.md",
+      "blob": "5e05db27aeb3b7a62519169e4bd43c7243ccd929",
+      "bytes": 1580,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-preview/capture-context.json",
+      "blob": "14f9aabe34ec3598a9419a28ca1173df31d8e61a",
+      "bytes": 703,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-preview/nimmy-droplet-idle-actual.png",
+      "blob": "3efec28adcc391879d44d04e48346f2f27c9c6ac",
+      "bytes": 98035,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-preview/nimmy-voice-idle-actual.png",
+      "blob": "353f12b0a5da59958c7ab64859ab027f041785bc",
+      "bytes": 121564,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-preview/render_reconstructed_voice_test.dart",
+      "blob": "e8679ce39c2bce3dacd9a3a18728c5143216bfda",
+      "bytes": 9682,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-primary-workflow-context-fix.md",
+      "blob": "e14320ac599a18e032c698e758e33feae6415341",
+      "bytes": 4455,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-recovery-native-races.md",
+      "blob": "3145070dc139cfa78652c3e5e5ec5b928ebea5fe",
+      "bytes": 4098,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-recovery-voice.md",
+      "blob": "646f5006f3c764d6b5872549418b99da95668feb",
+      "bytes": 6320,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-release.json",
+      "blob": "8e596a4e84923d938049e298f8867abd381d82c0",
+      "bytes": 1844,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-secret-pattern-review.json",
+      "blob": "0bbd51b6cd23c1b3560e4709c5308624faab63b5",
+      "bytes": 512,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-sync-safeguards.md",
+      "blob": "99fc19ab3bf0b3e34368c46f366d99435654be00",
+      "bytes": 14045,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-theme-compile.txt",
+      "blob": "eb3af23be51dc42bc27019ff4f73e6d75fca696f",
+      "bytes": 537,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-wake-model/README.md",
+      "blob": "9109271590f6266f57dd4b0fbe3d2f5d6072dff8",
+      "bytes": 6631,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-wake-model/changed-files.txt",
+      "blob": "a86bbd68dae84692cfc82017f0fc12f492adf2cb",
+      "bytes": 5985,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-wake-model/frontend_verification.json",
+      "blob": "ca177907361fd7808d045b21c03bfd7eb73ea44c",
+      "bytes": 462,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-wake-model/mobile-analyze.txt",
+      "blob": "d596bf5f073f59b351e4d11ecbe0277a315b3d6a",
+      "bytes": 96,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-wake-model/mobile-tests.txt",
+      "blob": "085aba45261d225ac2426b04c34e68b00e781b3f",
+      "bytes": 78916,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-wake-model/native-source-verification.json",
+      "blob": "94d9c7f3f4a2a42caf776bd2d8b1006b14e4d966",
+      "bytes": 9762,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-wake-model/native-source-verification.txt",
+      "blob": "a79a49465572bec785fa8dec941612b7574895ac",
+      "bytes": 96,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-wake-model/owner-startup-after.txt",
+      "blob": "d26de0220cdfb9e203fbe9f140cb10bc5114e012",
+      "bytes": 1231,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-wake-model/owner-startup-before.txt",
+      "blob": "95ce27cb39f81cf938490fb236e505252c5fb5da",
+      "bytes": 2957,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-wake-model/rejected-v2-calibration_exported.json",
+      "blob": "5b194e85eb7ff214cadf920f1338ab46c6760c0e",
+      "bytes": 549,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-wake-model/rejected-v2-evaluation.json",
+      "blob": "ed6e874558f9a1d943e47d60b9d33e42ec982668",
+      "bytes": 7694,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-wake-model/rejected-v2-fit_manifest.json",
+      "blob": "d28c49a8857cc21d7c09696a947bf02600de073d",
+      "bytes": 1757,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-wake-model/rejected-v2-selection.json",
+      "blob": "7490ca8dbd874cb70f3dee694dee8aae708a6cf4",
+      "bytes": 267,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-wake-model/source-manifest.json",
+      "blob": "3781c4abce245e8fc2a6111b335b1954122c9745",
+      "bytes": 20775,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-wake-model/v2-native-rejection-and-parity.json",
+      "blob": "6e2c45da727a2ba6e36fc777a83be5c757f79961",
+      "bytes": 6039,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-wake-model/v2-native-rejection-and-parity.txt",
+      "blob": "861858e3d5df68408a2bf6160149c22f40e62845",
+      "bytes": 1925,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-wake-model/v3-approved-bundled-native-acceptance.json",
+      "blob": "8e4f28e63c36378b6a3cab6199e4a14fa9b8243d",
+      "bytes": 1807,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-wake-model/v3-approved-bundled-native-acceptance.txt",
+      "blob": "cea8c5dc41af23fb71d9393db2d75b2472f110f0",
+      "bytes": 532,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-wake-model/v3-evaluation.json",
+      "blob": "bbcd23ba6c37c1a81cf6dd53b1865eb3425f27b4",
+      "bytes": 4254,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-wake-model/v3-pending-quality-native-inspection.json",
+      "blob": "16632b209533427f9bc57d8de2e959d6cacbc397",
+      "bytes": 3728,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-wake-model/v3-pending-quality-native-inspection.txt",
+      "blob": "11d54a692ce78e17f09544096eedb8edaa73e113",
+      "bytes": 1938,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-wake-model/wake_flutter_analyze.txt",
+      "blob": "eb01c31c2b2cc9eaa14a9fc47c303d303d16dbd2",
+      "bytes": 96,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-10-wake-model/wake_flutter_focused.txt",
+      "blob": "a0faa374bc88c3556f59a667aaa8d756f1217dc2",
+      "bytes": 9785,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-11-master-control/README.md",
+      "blob": "126ca9712c4abe431e1a7d1bd35b101640f2bb9e",
+      "bytes": 4861,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-11-master-control/changed-files.txt",
+      "blob": "a7c37cacfa7a2c3f8cb06429837f801834b98a37",
+      "bytes": 964,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-11-master-control/dart-parse.txt",
+      "blob": "1b63379fddb4c701a46e0d99b0f9d33dc21ae613",
+      "bytes": 2795,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-11-master-control/diff-check.txt",
+      "blob": "51099e56fbd632d67fb282794536c35a8d82eb4e",
+      "bytes": 39,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-11-master-control/implementation-locations.txt",
+      "blob": "7f7285671727a5be48d944ad469a0906a04de4cc",
+      "bytes": 9341,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/2026-12-11-master-control/publication-review.json",
+      "blob": "9db8dd01048dea28a4ef2a7f37940fc2be343b13",
+      "bytes": 1236,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/raw/2026-12-10-android-final-gate.log",
+      "blob": "0abaffbe9bde4381c5a242a1979b094b3ebaad2b",
+      "bytes": 2174,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/raw/2026-12-10-android-retry-tests.txt",
+      "blob": "4338da4308572ac7f931b22cb94aff1225fc91bd",
+      "bytes": 5885,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/raw/2026-12-10-hosted-android-attempt1-network-failure.txt",
+      "blob": "d15a1961d4e5ce7ee565837a5c9515d2eafbe124",
+      "bytes": 11382,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/raw/2026-12-10-hosted-android-attempt2-success.txt",
+      "blob": "d03197eaa795c5e3597030629e123904f555d3de",
+      "bytes": 12027,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/raw/2026-12-10-orb-diff-check.txt",
+      "blob": "c8562b6c65359f9b313025ce5f5395700a2aff91",
+      "bytes": 279,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/raw/2026-12-10-orb-lifecycle-api-tests.txt",
+      "blob": "ceb959708ede1a959ed3a887571e75c3269158d8",
+      "bytes": 343,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/raw/2026-12-10-orb-tests-fifth.txt",
+      "blob": "b13d09fcbe7adfc5102b9bc52715d8e0f545075b",
+      "bytes": 5587,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/raw/2026-12-10-orb-tests-final.txt",
+      "blob": "4896feb303e2e37f9e49e3e09f39e8c9f8d373cf",
+      "bytes": 3310,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/raw/2026-12-10-orb-tests-first.txt",
+      "blob": "38e2d6897feec9e0efcbe0dcffe3ec1d9608e390",
+      "bytes": 7186,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/raw/2026-12-10-orb-tests-fourth.txt",
+      "blob": "21525a68d9aaef1063ce7ffe6157c1a831cc2356",
+      "bytes": 5751,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/raw/2026-12-10-orb-tests-second.txt",
+      "blob": "aea5201335aa6afe6f932e1d9b9b4c471d8c7b6a",
+      "bytes": 5559,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/raw/2026-12-10-orb-tests-third.txt",
+      "blob": "4ff785e6ae2b8256d8087a8a2ed2baf316961ea2",
+      "bytes": 8172,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/raw/2026-12-10-recovery-analyze-accepted.txt",
+      "blob": "48c46697df59ae1f62562e9f531c5a8b143be560",
+      "bytes": 316,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/raw/2026-12-10-recovery-analyze-final.txt",
+      "blob": "05db969eb4e6feb1b2ad5c29aa5222ded5972617",
+      "bytes": 316,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/raw/2026-12-10-recovery-analyze-initial.txt",
+      "blob": "8a08401fc4f1184c25039fc200eca58acad43eb9",
+      "bytes": 18348,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/raw/2026-12-10-recovery-backend-actions.txt",
+      "blob": "9fed9f11453dc6bc4258eca142af27de4483d2b9",
+      "bytes": 1781,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/raw/2026-12-10-recovery-backend-final.txt",
+      "blob": "09a385323309400bcc2eeff40f05c4b938c4c338",
+      "bytes": 1861,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/raw/2026-12-10-recovery-backend-initial.txt",
+      "blob": "b0ad55c26a399cfae3e0e76186030feaa0e279db",
+      "bytes": 4078,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/raw/2026-12-10-recovery-mobile-final.txt",
+      "blob": "6309d6b238746188bd60099ee13e611f3e658c8b",
+      "bytes": 79128,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/raw/2026-12-10-recovery-mobile-initial.txt",
+      "blob": "f1161c7c5ed592282badb83939c561dd632d8bef",
+      "bytes": 84523,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/raw/2026-12-10-recovery-pub-get.txt",
+      "blob": "7283a30086d11f0c877a0c21c882d68018e029d5",
+      "bytes": 3463,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/raw/2026-12-10-recovery-render.txt",
+      "blob": "bd08dc255e17c22470681b91db3e76b01434bcde",
+      "bytes": 862,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/raw/2026-12-10-recovery-voice-format.txt",
+      "blob": "104b6b2a610e73a22402cd7fb36f63e7fab4aff3",
+      "bytes": 5334,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/raw/2026-12-10-recovery-web-tests.txt",
+      "blob": "e3844092880f6a5179b79a1042d11652369c9cb1",
+      "bytes": 3433,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/raw/2026-12-10-release-stable-id-tests.txt",
+      "blob": "c8712ece259a8de9b30152b9e08e70cfa94d0e05",
+      "bytes": 1346,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/raw/2026-12-10-release-success.log",
+      "blob": "23149d3f4d8deadd4dde7f2f2b1682c5a6d891c7",
+      "bytes": 2053,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/raw/2026-12-10-release-validator-tests.txt",
+      "blob": "50f1e65dc0722991e8fe82ab289125f92c45bfd8",
+      "bytes": 1570,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/raw/2026-12-10-sync-diff-check.txt",
+      "blob": "013760ef5822baedd0f3476015ef294271f7d43d",
+      "bytes": 185,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/raw/2026-12-10-sync-format-check-final.txt",
+      "blob": "03494ff47e5709305bf8ae90a126fd2d277ae9a2",
+      "bytes": 47,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/raw/2026-12-10-sync-format-check.txt",
+      "blob": "a3ebfc2b66014ae431991093871ce1bcb4017982",
+      "bytes": 107,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/raw/2026-12-10-sync-format-final.txt",
+      "blob": "cf848b44bb92d65691fbb4d9e71262c9e3cc3c24",
+      "bytes": 349,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/raw/2026-12-10-sync-format-resolved.txt",
+      "blob": "dfd9ff7ba0b18a5ed21a8f6a62a0ee2364ade546",
+      "bytes": 108,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/raw/2026-12-10-sync-format.txt",
+      "blob": "3ada94687be07a802fd4830a2d802176ff618fe5",
+      "bytes": 883,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/raw/2026-12-10-sync-tests.txt",
+      "blob": "0911dd0ac43f6511cd57389698d8b6dedd39be3e",
+      "bytes": 6164,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/phases/PHASE_0.md",
+      "blob": "c943ca8ec476998f8ed9930c6e34669e1b26a2c2",
+      "bytes": 7781,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/phases/PHASE_1.md",
+      "blob": "60da0b3b7276c02b6b696331987de4e395e193e6",
+      "bytes": 14535,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/phases/PHASE_12.md",
+      "blob": "6ebde8af149cc88a125892f23209052bece312a1",
+      "bytes": 3634,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/phases/PHASE_15.md",
+      "blob": "333a12d4acb965c8759980eeec4fd4b040883bd3",
+      "bytes": 4022,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/phases/PHASE_2.md",
+      "blob": "a292492de837dcdc415cadd63330698141f56bc6",
+      "bytes": 9115,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/phases/PHASE_3.md",
+      "blob": "0f54e5951bdc8548cb660cdab945e64be28910cd",
+      "bytes": 12535,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/phases/PHASE_4.md",
+      "blob": "24ecf1d0e4ea4554763f521b713f258ead1b05d7",
+      "bytes": 14091,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/phases/PHASE_5.md",
+      "blob": "d340836c9f63b5367c3f80d0d39def27c63ed0ff",
+      "bytes": 6594,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/phases/PHASE_6.md",
+      "blob": "71312d0869973353fcecf9d99f815588da7279b9",
+      "bytes": 15228,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/prompts/NIMMY-Complete-Master-Prompt.md",
+      "blob": "ce23de5ef00b559ed015230faf0a72046ee9906e",
+      "bytes": 99028,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/prompts/NIMMY-Runtime-Prompt-Reference.txt",
+      "blob": "931410f7b203cf1a7cf1bb84bdcedc240edd558a",
+      "bytes": 10018,
+      "mode": "100644"
+    },
+    {
+      "path": "releases/README.md",
+      "blob": "0d1161c89d439bb77099214fbec44373f897e1cd",
+      "bytes": 2565,
+      "mode": "100644"
+    },
+    {
+      "path": "releases/android-preview.json",
+      "blob": "00912ffb9543370e224de75794f874993c4a4ecd",
+      "bytes": 1684,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/android_voice_dev.sh",
+      "blob": "ef18346d6840c36499087228dbe1c14f50835e5f",
+      "bytes": 1073,
+      "mode": "100755"
+    },
+    {
+      "path": "scripts/build_cloud_apk.py",
+      "blob": "d28e5701777283c8937811ee4b704c598ef90411",
+      "bytes": 4393,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/check_cloud_gateway.py",
+      "blob": "da88da8ca4c50a64da85d8d89f40641028194885",
+      "bytes": 5604,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/ci/build_android_debug.sh",
+      "blob": "205c5a2cad84634ae2b667894daafcb59317d421",
+      "bytes": 2689,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/ci/publish_android_preview.py",
+      "blob": "25125b791de68c827ff385e3b22b6951616cf087",
+      "bytes": 22992,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/ci/test_build_android_debug.py",
+      "blob": "ccb9396b878e20dc3a6ce64ab9071d0be24befcd",
+      "bytes": 6602,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/ci/test_publish_android_preview.py",
+      "blob": "13c003c8ef515a8f0428d07a4d82103aedd45ab6",
+      "bytes": 17511,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/nimmy_tools.sh",
+      "blob": "297676819b825c0d469378ba8c478ef969c26b3f",
+      "bytes": 4885,
+      "mode": "100755"
+    },
+    {
+      "path": "scripts/setup.sh",
+      "blob": "2d2187ec2f6ab0e9b1dc9b80ea0eaf37c673c4be",
+      "bytes": 2091,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/test_build_cloud_apk.py",
+      "blob": "9e5e8a4db8e938fd9a0b1b36eb8e5cfcdf48db5f",
+      "bytes": 3648,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/test_check_cloud_gateway.py",
+      "blob": "1d5d6a841fcc51419f7f83f1ed2607e73cd125ca",
+      "bytes": 6121,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/config.py",
+      "blob": "5a3358e5f6500bc98254771d4d6dd6145aac7f1f",
+      "bytes": 4354,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/main.py",
+      "blob": "fcdde836e0f400b65ef05198c03080f98f418d26",
+      "bytes": 5574,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/routers/automations.py",
+      "blob": "064b022f349ef1fc3210ed8698388caf35090b35",
+      "bytes": 6143,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/routers/chat.py",
+      "blob": "0c3414b2b883b628159da9719ff7a3e031dd3eca",
+      "bytes": 1016,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/routers/intelligence.py",
+      "blob": "b257ccf009179543f4712cb60166c90f5409e29c",
+      "bytes": 5772,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/routers/memory.py",
+      "blob": "12246dec47936ee5e1bb52704a950860dd5bd291",
+      "bytes": 2463,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/routers/skills.py",
+      "blob": "3e768f46c2787642e8815d23570e161cf5e9c18a",
+      "bytes": 16107,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/routers/summarize.py",
+      "blob": "467a991c008add0e22d45caffa8482ca002e17f1",
+      "bytes": 1471,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/routers/tasks.py",
+      "blob": "83dfef85c1394d7892bed1dfe264363958e71afe",
+      "bytes": 5741,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/routers/tools.py",
+      "blob": "acc88ee8bb4fa611a5ad30e0742a710d5fa08207",
+      "bytes": 4753,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/routers/voice.py",
+      "blob": "2bfbfd83f9b57b13dd0705f1a71b2259f2041f7e",
+      "bytes": 5650,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/schemas.py",
+      "blob": "d1eafaa9cd8e46916a862fda35582ea393dd19d1",
+      "bytes": 13939,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/services/action_contracts.py",
+      "blob": "75dee7082d5a3a06537df71a779f41d03798b63a",
+      "bytes": 7856,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/services/action_ledger.py",
+      "blob": "acf0e7edb8d88281052e5e9f9130914224b3c430",
+      "bytes": 11448,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/services/auth_guard.py",
+      "blob": "de1f42c81d9902d188202dba59865cb59bca17d9",
+      "bytes": 6277,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/services/automation/__init__.py",
+      "blob": "a1893b1234a29cc6bab58b4f85aa2218ee24a2ed",
+      "bytes": 593,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/services/automation/mcp_adapter.py",
+      "blob": "0568b4dcb84690f616510409cba96531f30f4981",
+      "bytes": 3334,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/services/automation/scheduler.py",
+      "blob": "720f1966fcdbf763dd70367cb8a8c8c97fe16946",
+      "bytes": 9371,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/services/automation/skills_loader.py",
+      "blob": "60911ff07715e2e027d15a1e5e043b695b42ca8f",
+      "bytes": 4606,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/services/inference/__init__.py",
+      "blob": "9476b9ef9c74dc095e4d2360d7688915ed9367f7",
+      "bytes": 342,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/services/inference/base.py",
+      "blob": "82ab308bed45a64bc3535633ff93aa6ad6a1f8b6",
+      "bytes": 3827,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/services/inference/ollama_engine.py",
+      "blob": "09e5d2f7fddee2b28c51e441b1bc1680fe9d7d24",
+      "bytes": 3527,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/services/inference/openai_compat_engine.py",
+      "blob": "912af8365933819f32ce9f7bd7e5d76e60a07b75",
+      "bytes": 4189,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/services/intelligence/__init__.py",
+      "blob": "5ac46e74f2c0e1ffe254452f2af2f94157b65a58",
+      "bytes": 861,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/services/intelligence/chunking.py",
+      "blob": "c0fe4bf586f5fc59b928a28b74c71d95b58596f8",
+      "bytes": 3429,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/services/intelligence/confidence_engine.py",
+      "blob": "e79b4a88fbf7aa7c259967d6c069084fc1a1ade1",
+      "bytes": 2682,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/services/intelligence/conflict_resolver.py",
+      "blob": "4079f1fc99ff8762ea4a2cebe62789f29f53b2c1",
+      "bytes": 4239,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/services/intelligence/correction_engine.py",
+      "blob": "72870a71e4b95996b67bac83697ed0b433493737",
+      "bytes": 5437,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/services/intelligence/knowledge_router.py",
+      "blob": "34b0ecd7576c5ef444c95b25d8d7fe4c5a552b55",
+      "bytes": 2552,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/services/intelligence/recording_processor.py",
+      "blob": "335ed318bf852822ca5786b5eb851e02a14054de",
+      "bytes": 5786,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/services/intelligence/what_happened_engine.py",
+      "blob": "5dcdcbd990e7c25b3b3bce23d661eae574da84a5",
+      "bytes": 9875,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/services/livekit_tokens.py",
+      "blob": "a3adfab7ab64cb094b6099894d17ecc9f6260fa3",
+      "bytes": 6097,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/services/llm_engine.py",
+      "blob": "5ef9b3a9c544ba1cd5bc0c63717076b06d73630a",
+      "bytes": 59676,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/services/memory_vault.py",
+      "blob": "0d997c977fe120265a932c36f4959f2ecec8f879",
+      "bytes": 14306,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/services/nlp_datetime.py",
+      "blob": "58ce86eb1ab5b6647269f09482669b645b898550",
+      "bytes": 8427,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/services/runtime_policy.py",
+      "blob": "5d112d674cffd8e9e7be1aaf958e979641756973",
+      "bytes": 7626,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/services/security/__init__.py",
+      "blob": "74b0c5f42ba62093b2d731b7c4bbe72b800bcb13",
+      "bytes": 741,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/services/security/rate_limiter.py",
+      "blob": "e41b65bc61598c018f2b9be55146754fa7c15cde",
+      "bytes": 2620,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/services/security/scanners.py",
+      "blob": "c1b8d4ed83fc1b2b36352be35b6609d84e9bc4c5",
+      "bytes": 8762,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/services/security/ssrf.py",
+      "blob": "2233cd8dcf5be26ad6fe153512393f344919863d",
+      "bytes": 5878,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/services/security/types.py",
+      "blob": "65fd3f23ce4fdbcaac88396df2b6a8db15ce75e1",
+      "bytes": 1381,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/services/storage_store.py",
+      "blob": "27d369daed681bedf74240e386490c0f3dd608e3",
+      "bytes": 62026,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/services/tool_engine.py",
+      "blob": "2a707063e831ae5daa6b8d286e34a3bc5c1d846c",
+      "bytes": 36295,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/services/traces/__init__.py",
+      "blob": "b3a4c916db83d5553f083c67eded82412d09daae",
+      "bytes": 229,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/app/services/traces/complexity.py",
+      "blob": "0893f8e9a093d0955bb1f48bf744b3d04246c2f4",
+      "bytes": 3530,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/requirements.txt",
+      "blob": "167e6c5b02d3aa068911a42dd63984d8882b9164",
+      "bytes": 679,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/tests/conftest.py",
+      "blob": "9c5ed94c29e2fd38153d359aeca8874faf82fdb4",
+      "bytes": 2475,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/tests/test_ai_brain.py",
+      "blob": "c6298f7014f7c45d5ddc0870a82a020d0b818e12",
+      "bytes": 9243,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/tests/test_automation_skills_mcp.py",
+      "blob": "0ad9b1a135aee4ff0d382e2a97183954d5586e2f",
+      "bytes": 7191,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/tests/test_backend_hardening.py",
+      "blob": "4e8379a8e029efb7d4706a3d8985e30871a43fee",
+      "bytes": 12384,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/tests/test_bound_actions.py",
+      "blob": "f6409e3bd0c32c2ac5da4c2660f8f8d942bcd8a7",
+      "bytes": 15373,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/tests/test_cognitive_os.py",
+      "blob": "97cfdf2c6ecd756126a9b6c27b87090018c37f9d",
+      "bytes": 14017,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/tests/test_local_inference.py",
+      "blob": "949f5e3da15ae9c60e33e5b573e9188ddea20d2d",
+      "bytes": 6989,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/tests/test_memory_fts_hybrid.py",
+      "blob": "8f0884ed15c6fd6caa9cf9fc1123b6ae75a29960",
+      "bytes": 3453,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/tests/test_runtime_policy_and_tutor.py",
+      "blob": "50965c95bdd0dd6f3bc3467b3ae65517c6412024",
+      "bytes": 10547,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/tests/test_security_guardrails.py",
+      "blob": "4c28c946722136e0cb4277ef7a6469d6a2b76ffc",
+      "bytes": 5449,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/tests/test_traces_and_routing.py",
+      "blob": "9f36af9681c2cb7706e11de83ead30d09055b034",
+      "bytes": 2215,
+      "mode": "100644"
+    },
+    {
+      "path": "services/ai-brain/tests/test_voice_tokens.py",
+      "blob": "e8ac2cb70733610c32a63ca2cb79b32a1d8cec08",
+      "bytes": 2856,
+      "mode": "100644"
+    },
+    {
+      "path": "services/gateway/cmd/server/main.go",
+      "blob": "3f4bda7e3fee6b1439b9346728490ff191bb6299",
+      "bytes": 3794,
+      "mode": "100644"
+    },
+    {
+      "path": "services/gateway/go.mod",
+      "blob": "c5fe60b20d00efa32dfd3304d2f55b95c130b759",
+      "bytes": 62,
+      "mode": "100644"
+    },
+    {
+      "path": "services/gateway/internal/middleware/cors.go",
+      "blob": "9bbd654317bd45b7703ebdc2405aa82560225636",
+      "bytes": 693,
+      "mode": "100644"
+    },
+    {
+      "path": "services/gateway/internal/middleware/logger.go",
+      "blob": "c731f9285a94cef63b96bf8cd219bc914d25c078",
+      "bytes": 730,
+      "mode": "100644"
+    },
+    {
+      "path": "services/gateway/internal/middleware/ratelimit.go",
+      "blob": "3fe4a7a10cd8c4790c7edb9c3eb582868cee8ee4",
+      "bytes": 1992,
+      "mode": "100644"
+    },
+    {
+      "path": "services/gateway/internal/proxy/reverse_proxy.go",
+      "blob": "43299e595b4aa97cfa7109415c23d94a9fee0984",
+      "bytes": 1596,
+      "mode": "100644"
+    },
+    {
+      "path": "services/gateway/internal/websocket/hub.go",
+      "blob": "a6b3ea027ef6ae201af53dcd0b385290764a17b7",
+      "bytes": 4801,
+      "mode": "100644"
+    },
+    {
+      "path": "services/nimmy-cloud-gateway/.python-version",
+      "blob": "e4fba2183587225f216eeada4c78dfab6b2e65f5",
+      "bytes": 5,
+      "mode": "100644"
+    },
+    {
+      "path": "services/nimmy-cloud-gateway/README.md",
+      "blob": "7be3d532ab181079fc411c5a4615421b6b6fed5a",
+      "bytes": 7826,
+      "mode": "100644"
+    },
+    {
+      "path": "services/nimmy-cloud-gateway/app.py",
+      "blob": "f369fbce45dd4421e22daa4a24e85093a6797e2b",
+      "bytes": 13776,
+      "mode": "100644"
+    },
+    {
+      "path": "services/nimmy-cloud-gateway/requirements-dev.txt",
+      "blob": "34f9f1e0402b11fd29b77ba7ec058d8d3063b34f",
+      "bytes": 34,
+      "mode": "100644"
+    },
+    {
+      "path": "services/nimmy-cloud-gateway/requirements.txt",
+      "blob": "c8ec61420e1a5f149fb1497eed3332dbc171eceb",
+      "bytes": 48,
+      "mode": "100644"
+    },
+    {
+      "path": "services/nimmy-cloud-gateway/tests/test_app.py",
+      "blob": "4b317f54d7bc55ca40aab7dfd5d0a747b82104a4",
+      "bytes": 19656,
+      "mode": "100644"
+    },
+    {
+      "path": "services/performance/Cargo.toml",
+      "blob": "4f94e7290f7a39f2a4a0d3b30d9d802a12a06301",
+      "bytes": 425,
+      "mode": "100644"
+    },
+    {
+      "path": "services/performance/src/dsp.rs",
+      "blob": "6789be1bb07f2eb6b47bc398d61381f69fefbc98",
+      "bytes": 3058,
+      "mode": "100644"
+    },
+    {
+      "path": "services/performance/src/ffi.rs",
+      "blob": "ddb8f916580d68b61d655967bc18541eda4addeb",
+      "bytes": 3498,
+      "mode": "100644"
+    },
+    {
+      "path": "services/performance/src/lib.rs",
+      "blob": "1e80dffb4e40a3f39dbc7131860735eff9c7524a",
+      "bytes": 1232,
+      "mode": "100644"
+    },
+    {
+      "path": "services/performance/src/vector.rs",
+      "blob": "eb344218b2a3c1a28cbf09a630f1d321db469f92",
+      "bytes": 3432,
+      "mode": "100644"
+    },
+    {
+      "path": "services/voice-agent/Dockerfile",
+      "blob": "612ac9cbca5c09c3c5ec85fc4183f5ad3d0a6582",
+      "bytes": 325,
+      "mode": "100644"
+    },
+    {
+      "path": "services/voice-agent/README.md",
+      "blob": "0dc48247d0f642e2564ff8fd44f2cf94f1ce7470",
+      "bytes": 2915,
+      "mode": "100644"
+    },
+    {
+      "path": "services/voice-agent/app/__init__.py",
+      "blob": "e3c2f93211818e90e2e2c4de2cf9743f36aaa242",
+      "bytes": 41,
+      "mode": "100644"
+    },
+    {
+      "path": "services/voice-agent/app/agent.py",
+      "blob": "13fd0d111fc02435fdb9beddffa9d8db6f65b075",
+      "bytes": 10080,
+      "mode": "100644"
+    },
+    {
+      "path": "services/voice-agent/app/config.py",
+      "blob": "212266ae48cb5c10d99143c9f75c41438aa971f3",
+      "bytes": 2077,
+      "mode": "100644"
+    },
+    {
+      "path": "services/voice-agent/app/protocol.py",
+      "blob": "807b227eefcbdde6dee76948e7ba2e63d762143e",
+      "bytes": 6563,
+      "mode": "100644"
+    },
+    {
+      "path": "services/voice-agent/requirements.txt",
+      "blob": "b63b14250722f0079502777d4665de5681bfe3ef",
+      "bytes": 171,
+      "mode": "100644"
+    },
+    {
+      "path": "services/voice-agent/tests/test_protocol.py",
+      "blob": "c6edb020be38cf1a8933d40808027456d62913ef",
+      "bytes": 4437,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/.gitignore",
+      "blob": "67fe0b60834caa5e2cc5fde402294d69d047e515",
+      "bytes": 32,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/README.md",
+      "blob": "77e1531cd305de750d54e9bf7e1979269110a37f",
+      "bytes": 14488,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/acquire_independent_eval.py",
+      "blob": "785e21614f86b08c3782312aa04576efd2e8706a",
+      "bytes": 31625,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/cache_streaming.py",
+      "blob": "9257c70485ed4301286971abdb0de5c5dcfac124",
+      "bytes": 4245,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/data_sources.py",
+      "blob": "70f19f2c9231e3b8c8580bb7138fc9a64df523d3",
+      "bytes": 16788,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/download_voice.py",
+      "blob": "e7999da2a2739d9c3166288b1b103d765fe57f94",
+      "bytes": 2571,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/evaluate_v3.py",
+      "blob": "72f9d529b786c5b057c045d2e570abc31dfe1304",
+      "bytes": 19257,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/evidence/v3/README.md",
+      "blob": "04cc5eb74211af90c77ad2f4b9fb24aa6dc0b184",
+      "bytes": 10306,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/evidence/v3/artifact_hashes.json",
+      "blob": "91c9c563165911e0ac1c90193d5b1c06b753dbab",
+      "bytes": 393,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/evidence/v3/base_config.json",
+      "blob": "81905f1f2bc49c9bef621a22a1d06b5f71615e47",
+      "bytes": 7982,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/evidence/v3/calibration_exported.json",
+      "blob": "0c0c1ed6207816f0ade55a2cd82e2274c30ad33e",
+      "bytes": 541,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/evidence/v3/environment.json",
+      "blob": "7ede37b3c6ee96f5aa7986d8548999c4364dbd1c",
+      "bytes": 345,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/evidence/v3/evaluation.json",
+      "blob": "bbcd23ba6c37c1a81cf6dd53b1865eb3425f27b4",
+      "bytes": 4254,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/evidence/v3/evidence_hashes.json",
+      "blob": "4907b613c6edd9e1bf2f20e2def7a2ce5be017c8",
+      "bytes": 4112,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/evidence/v3/fresh_negative_recording_results.jsonl.gz",
+      "blob": "b85239bbb0ef71038bffd0647f48d9df6b1b1fe8",
+      "bytes": 19295,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/evidence/v3/fresh_synthetic_config.json",
+      "blob": "161291e6440e0f39cbe9e92703653906e8de287e",
+      "bytes": 3294,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/evidence/v3/fresh_synthetic_manifest.json",
+      "blob": "ccf0750de9295e4cf753a9b9926fcdcda8c62d8a",
+      "bytes": 2395,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/evidence/v3/frontend_verification.json",
+      "blob": "ca177907361fd7808d045b21c03bfd7eb73ea44c",
+      "bytes": 462,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/evidence/v3/frozen.json",
+      "blob": "b97a7f881cf3fd868bf6c141e573efe4ac10a8e9",
+      "bytes": 1653,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/evidence/v3/independent_acquisition_manifest.json",
+      "blob": "735f157e6e47e40a6ada0e483b41e7c1128b9f1f",
+      "bytes": 4305,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/evidence/v3/independent_features_manifest.json",
+      "blob": "eb32ce9f9a9bbe51d00e551d057c9108028b963b",
+      "bytes": 3987,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/evidence/v3/independent_verification.json",
+      "blob": "41adfbefe7865303f7237d6ec1629f910bdab5ab",
+      "bytes": 1182,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/evidence/v3/model_metadata.json",
+      "blob": "9284745b309d142662d9baf529c4ac24ccafcb43",
+      "bytes": 10922,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/evidence/v3/negative_training_manifest.json",
+      "blob": "99fef381b7f353ddbd97639b71e07868564917a3",
+      "bytes": 50056,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/evidence/v3/negative_training_verification.json",
+      "blob": "d02d8704f705c92570ffa173e498cba63029cc99",
+      "bytes": 568,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/evidence/v3/streaming_refinement_data_manifest.json",
+      "blob": "299c9d90081c2fb9f42f2480de09107939f3b3b2",
+      "bytes": 1991,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/evidence/v3/synthetic_generation_manifest.json",
+      "blob": "6d25e32faca469d7aa273a1a37bfba17a3fbc351",
+      "bytes": 2626,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/evidence/v3/v1_fit_manifest.json",
+      "blob": "b6c16e8a18a2244b2584b034a9fb177924027a3e",
+      "bytes": 1375,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/evidence/v3/v1_training_history.json",
+      "blob": "b8f0cdbd74aa53d0d33a8448d3612c15baca1f4a",
+      "bytes": 16121,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/evidence/v3/v2_failed_evaluation.json",
+      "blob": "ed6e874558f9a1d943e47d60b9d33e42ec982668",
+      "bytes": 7694,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/evidence/v3/v2_fit_manifest.json",
+      "blob": "d28c49a8857cc21d7c09696a947bf02600de073d",
+      "bytes": 1757,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/evidence/v3/v2_recipe.json",
+      "blob": "b9407b1ecf33287c1898255b942afc9513235f99",
+      "bytes": 826,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/evidence/v3/v2_training_history.json",
+      "blob": "8b3b94a48607ffe65e78392970cf737828c97516",
+      "bytes": 10100,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/evidence/v3/v3_fit_manifest.json",
+      "blob": "0ca262509d6b28cf9a5ba65b3507983781220d12",
+      "bytes": 2957,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/evidence/v3/v3_mining_history.json",
+      "blob": "c4232e703d82bdd2705eb5077cc86ee421c27f1e",
+      "bytes": 2442,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/evidence/v3/v3_recipe.json",
+      "blob": "b7c329e0403bc18965dab167fccb4df7192fd051",
+      "bytes": 1209,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/evidence/v3/v3_training_history.json",
+      "blob": "b2b8e82070f0aeebbb0489e89e8a751d2feb5bf5",
+      "bytes": 15076,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/evidence/v3/voice_manifest.json",
+      "blob": "747f7615e6de0262c73cc5794d5f5452ef86cc4a",
+      "bytes": 818,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/fit_nimmy.py",
+      "blob": "bfc9e810674ce9076c16abd534023d421607f455",
+      "bytes": 29308,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/frontend.py",
+      "blob": "850ceccedc534d180af6eaf7a7fc3b0456f00d8c",
+      "bytes": 3556,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/generate_training_stream.py",
+      "blob": "0635d7eda4d201ff6708eedffb2aa8513d389e78",
+      "bytes": 6264,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/prepare_fresh_holdout.py",
+      "blob": "6ef79651f3181604380c47afd096b43796feb3bb",
+      "bytes": 1969,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/refine_development_v3.py",
+      "blob": "56af165a0815bfaa9b0ac218f0dad793e8c06bf1",
+      "bytes": 12227,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/refine_streaming.py",
+      "blob": "d47f49f9f0f9a4e8c2d59a0bc86136ad30cc6868",
+      "bytes": 10990,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/requirements.txt",
+      "blob": "6b0e35eb9b36f66685ebf36c1e709b8676df3a61",
+      "bytes": 222,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/train_nimmy.py",
+      "blob": "9fdbde52d4bc1e5f864f5c00693b871febf8aa57",
+      "bytes": 13483,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/wakeword/verify_training.py",
+      "blob": "822ec696e01855c3952c8b543abcdbfcdeb3d6ca",
+      "bytes": 3749,
+      "mode": "100644"
+    }
+  ]
+}

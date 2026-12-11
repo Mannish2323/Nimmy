@@ -2,6 +2,15 @@
 
 **A personal Android assistant with voice commands, a private workspace and actions you review.**
 
+## Current development review — 11 December 2026
+
+The [project guide and function dictionary](docs/PROJECT_GUIDE.md) maps the
+existing applications, data flow and controls. The [project audit](docs/PROJECT_AUDIT_2026-12-11.md)
+records the upgrade work, verification and remaining integration gates on
+[PR #8](https://github.com/Mannish2323/Nimmy/pull/8), including the new
+[Master Control](docs/MASTER_CONTROL.md). The downloaded 1.2.0 preview below is
+an earlier build; it does not automatically include PR changes.
+
 ## [Download Nimmy 1.2.0 for Android](https://github.com/Mannish2323/Nimmy/releases/download/v1.2.0-preview.1/NIMMY-1.2.0-Android-debug.apk)
 
 [Installation guide](DOWNLOAD_APK.md) · [Release and assets](https://github.com/Mannish2323/Nimmy/releases/tag/v1.2.0-preview.1) · [APK inspection](docs/evidence/2026-12-10-apk-1.2.0/README.md) · [Model report](docs/WAKE_WORD_MODEL.md)

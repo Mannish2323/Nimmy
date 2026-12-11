@@ -52,6 +52,30 @@ def test_missing_host_context_does_not_authorize_private_actions():
     assert '"private_actions_allowed": false' in text
     assert '"context_available": false' in text
 
+
+@pytest.mark.anyio
+async def test_gemini_thought_parts_never_enter_reply_or_history(monkeypatch):
+    monkeypatch.setattr(settings, 'NIMMY_LLM_PROVIDER', 'gemini')
+    monkeypatch.setattr(settings, 'GEMINI_API_KEY', 'fixture-provider-key')
+    private_thought = 'fixture-private-thought-never-for-user'
+
+    async def post(_client, url, **_kwargs):
+        return httpx.Response(200, request=httpx.Request('POST', url), json={
+            'candidates': [{'content': {'parts': [
+                {'text': private_thought, 'thought': True},
+                {'text': 'Visible answer.'},
+            ]}}],
+        })
+
+    monkeypatch.setattr(httpx.AsyncClient, 'post', post)
+    response = await llm_engine.generate_response(
+        [ChatMessage(role='user', content='Say hello')],
+        session_id='thought-filter', user_id=OWNER,
+    )
+    assert response.reply == 'Visible answer.'
+    assert private_thought not in json.dumps(response.model_dump(), default=str)
+    assert private_thought not in json.dumps(nimmy_store.list_turns(OWNER, 'thought-filter'), default=str)
+
 @pytest.mark.parametrize('name,args',[('approve',{}),('create_task',{'title':'x','confirmed':True})])
 def test_unknown_tool_or_injected_authority_rejected(name,args):
     with pytest.raises(ValueError):

@@ -1,5 +1,7 @@
 # NIMMY — Master QA Checklist
 
+> Current development update (11 December 2026): see [the project audit](PROJECT_AUDIT_2026-12-11.md), [function guide](PROJECT_GUIDE.md), and [fresh upgrade evidence](evidence/2026-12-11-project-upgrade/README.md). Earlier phase/test records below apply to their stated revisions.
+
 > Every page, workflow, and phase must be tracked here.
 > Status: ⬜ Not Tested | 🟡 Partial | ✅ Pass | ❌ Fail | 🚫 N/A
 > 2026-12-10: legacy per-page/workflow marks below are historical component

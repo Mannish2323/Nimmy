@@ -1,0 +1,9 @@
+Initial invocation from repository root could not import the app package.
+Corrected invocation runs from the service working directory; no code or environment was changed to obtain this result.
+
+Command: /workspace/scratch/7d6c49325954/nimmy-gateway-venv/bin/python -m pytest --noconftest tests/test_supabase_auth.py tests/test_rate_limiter_bounds.py -q -p no:cacheprovider --tb=short
+Working directory: /workspace/scratch/7d6c49325954/Nimmy/services/ai-brain
+Exit code: 0
+
+...............................................                          [100%]
+47 passed in 0.42s

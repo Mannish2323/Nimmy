@@ -2,10 +2,13 @@
 import base64
 import json
 import os
+from pathlib import Path
+import stat
+import tempfile
 import unittest
 from unittest.mock import patch
 
-from build_cloud_apk import https_url, public_key, public_configuration
+from build_cloud_apk import https_url, public_key, public_configuration, write_public_configuration, main
 
 
 def sample_token(role):
@@ -69,6 +72,51 @@ class CloudBuildConfigTests(unittest.TestCase):
         for name in ["GEMINI_API_KEY", "SUPABASE_SERVICE_ROLE_KEY", "NIMMY_SMOKE_ACCESS_TOKEN"]:
             self.assertNotIn(name, config)
             self.assertNotIn(env[name], json.dumps(config))
+
+    def test_ci_writer_creates_private_file_without_running_build_or_requests(self):
+        env = {
+            "SUPABASE_URL": "https://owner.supabase.co",
+            "SUPABASE_ANON_KEY": "sb_publishable_test_only",
+            "NIMMY_AI_BASE_URL": "https://nimmy.example.invalid",
+            "GEMINI_API_KEY": "must-never-enter-dart",
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "public configuration.json"
+            with patch.dict(os.environ, env), patch("sys.argv", ["build_cloud_apk.py", "--write-config", str(path)]), \
+                    patch("build_cloud_apk.subprocess.run") as run, \
+                    patch("build_cloud_apk.subprocess.check_output") as output:
+                main()
+                run.assert_not_called()
+                output.assert_not_called()
+            config = json.loads(path.read_text())
+            self.assertEqual(config["NIMMY_AI_GATEWAY_MODE"], "chat_only")
+            self.assertEqual(config["NIMMY_VOICE_TRANSPORT"], "device")
+            self.assertNotIn("must-never-enter-dart", path.read_text())
+            self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
+
+    def test_ci_writer_does_not_replace_existing_file_or_follow_symlink(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            existing = Path(tmp) / "existing.json"
+            existing.write_text("keep this file")
+            link = Path(tmp) / "linked.json"
+            link.symlink_to(existing)
+            for path in (existing, link):
+                with self.subTest(path=path), self.assertRaises(FileExistsError):
+                    write_public_configuration(path, {"public": "value"})
+            self.assertEqual(existing.read_text(), "keep this file")
+
+    def test_ci_writer_rejects_server_key_before_creating_file(self):
+        env = {
+            "SUPABASE_URL": "https://owner.supabase.co",
+            "SUPABASE_ANON_KEY": sample_token("service_role"),
+            "NIMMY_AI_BASE_URL": "https://nimmy.example.invalid",
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "public.json"
+            with patch.dict(os.environ, env), patch("sys.argv", ["build_cloud_apk.py", "--write-config", str(path)]):
+                with self.assertRaises(SystemExit):
+                    main()
+            self.assertFalse(path.exists())
 
 
 if __name__ == "__main__":

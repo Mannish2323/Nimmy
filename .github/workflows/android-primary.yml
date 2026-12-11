@@ -2,12 +2,23 @@ name: Primary Android checks
 
 "on":
   workflow_dispatch:
+    inputs:
+      build_mode:
+        description: 'APK configuration (cloud requires the three NIMMY_PUBLIC_* repository variables)'
+        type: choice
+        required: true
+        default: local
+        options:
+          - local
+          - cloud
   pull_request:
     paths:
       - 'apps/mobile/**'
       - '.github/workflows/android-primary.yml'
       - 'scripts/ci/build_android_debug.sh'
       - 'scripts/ci/test_build_android_debug.py'
+      - 'scripts/build_cloud_apk.py'
+      - 'scripts/test_build_cloud_apk.py'
   push:
     branches: [main, develop]
     paths:
@@ -15,6 +26,8 @@ name: Primary Android checks
       - '.github/workflows/android-primary.yml'
       - 'scripts/ci/build_android_debug.sh'
       - 'scripts/ci/test_build_android_debug.py'
+      - 'scripts/build_cloud_apk.py'
+      - 'scripts/test_build_cloud_apk.py'
 
 permissions:
   contents: read
@@ -36,6 +49,7 @@ jobs:
       CI: 'true'
       NIMMY_FLUTTER_VERSION: '3.47.2'
       NIMMY_FLUTTER_COMMIT: 'd3b14c876900e553bc736ca19295fc09e3853e8e'
+      NIMMY_BUILD_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.build_mode || 'local' }}
 
     steps:
       - name: Check out source
@@ -47,6 +61,26 @@ jobs:
         run: |
           echo "NIMMY_LOG_DIR=$RUNNER_TEMP/nimmy-primary-logs" >> "$GITHUB_ENV"
           echo "GRADLE_USER_HOME=$RUNNER_TEMP/nimmy-gradle" >> "$GITHUB_ENV"
+
+      - name: Validate and prepare the requested APK configuration
+        env:
+          SUPABASE_URL: ${{ github.event_name == 'workflow_dispatch' && inputs.build_mode == 'cloud' && vars.NIMMY_PUBLIC_SUPABASE_URL || '' }}
+          SUPABASE_ANON_KEY: ${{ github.event_name == 'workflow_dispatch' && inputs.build_mode == 'cloud' && vars.NIMMY_PUBLIC_SUPABASE_ANON_KEY || '' }}
+          NIMMY_AI_BASE_URL: ${{ github.event_name == 'workflow_dispatch' && inputs.build_mode == 'cloud' && vars.NIMMY_PUBLIC_AI_BASE_URL || '' }}
+        run: |
+          python3 ../../scripts/test_build_cloud_apk.py -v
+          case "$NIMMY_BUILD_MODE" in
+            local)
+              echo "NIMMY_APK_ARTIFACT=nimmy-primary-debug-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_ENV"
+              ;;
+            cloud)
+              nimmy_public_config="$RUNNER_TEMP/nimmy-public-dart-config.json"
+              python3 ../../scripts/build_cloud_apk.py --write-config "$nimmy_public_config"
+              echo "NIMMY_PUBLIC_CONFIG_FILE=$nimmy_public_config" >> "$GITHUB_ENV"
+              echo "NIMMY_APK_ARTIFACT=nimmy-primary-cloud-debug-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_ENV"
+              ;;
+            *) exit 2 ;;
+          esac
 
       - name: Set up JDK 17
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -84,6 +118,10 @@ jobs:
               'event': os.environ['GITHUB_EVENT_NAME'],
               'run_id': os.environ['GITHUB_RUN_ID'],
               'run_attempt': os.environ['GITHUB_RUN_ATTEMPT'],
+              'build_mode': os.environ['NIMMY_BUILD_MODE'],
+              'cloud_ai_configured': os.environ['NIMMY_BUILD_MODE'] == 'cloud',
+              'gateway_mode': 'chat_only' if os.environ['NIMMY_BUILD_MODE'] == 'cloud' else None,
+              'live_provider_tested': False,
           }
           path = pathlib.Path(os.environ['NIMMY_LOG_DIR']) / 'build-source.json'
           path.write_text(json.dumps(record, indent=2) + '\n')
@@ -139,15 +177,20 @@ jobs:
             2>&1 | tee "$NIMMY_LOG_DIR/build-retry-tests.log"
           bash ../../scripts/ci/build_android_debug.sh
           test -s build/app/outputs/flutter-apk/app-debug.apk
+          sha256sum build/app/outputs/flutter-apk/app-debug.apk > "$NIMMY_LOG_DIR/apk-sha256.txt"
 
       - name: Upload primary debug APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: nimmy-primary-debug-${{ github.run_id }}-${{ github.run_attempt }}
+          name: ${{ env.NIMMY_APK_ARTIFACT }}
           path: apps/mobile/build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
           retention-days: 7
           compression-level: 0
+
+      - name: Remove temporary public configuration
+        if: ${{ always() }}
+        run: rm -f -- "$RUNNER_TEMP/nimmy-public-dart-config.json"
 
       - name: Preserve verification logs
         if: ${{ always() && !cancelled() }}
