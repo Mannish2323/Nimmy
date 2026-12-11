@@ -13,7 +13,6 @@ import '../../features/dashboard/dashboard_screen.dart';
 import '../../features/memory/memory_screen.dart';
 import '../../features/more/more_screen.dart';
 import '../../features/notes/notes_screen.dart';
-import '../../features/onboarding/splash_screen.dart';
 import '../../features/permissions/permission_center_screen.dart';
 import '../../features/reminders/reminders_screen.dart';
 import '../../features/settings/settings_screen.dart';
@@ -27,19 +26,11 @@ class NimmyRouter {
 
   static final router = GoRouter(
     navigatorKey: _rootNavigatorKey,
-    initialLocation: '/splash',
+    initialLocation: '/home',
     routes: [
-      // Splash & onboarding (full-screen, outside shell)
-      GoRoute(
-        path: '/splash',
-        pageBuilder: (context, state) =>
-            NoTransitionPage(child: const SplashScreen()),
-      ),
-      GoRoute(
-        path: '/onboarding',
-        pageBuilder: (context, state) =>
-            NoTransitionPage(child: const OnboardingScreen()),
-      ),
+      // Old deep links enter the real workspace, never a repeated intro.
+      GoRoute(path: '/splash', redirect: (_, _) => '/home'),
+      GoRoute(path: '/onboarding', redirect: (_, _) => '/home'),
 
       // Shell routes with bottom navigation
       ShellRoute(
@@ -75,37 +66,16 @@ class NimmyRouter {
         ],
       ),
 
-      // Magic tools (modal for now, can be promoted to shell later)
-      GoRoute(
-        path: '/magic-tools',
-        pageBuilder: (context, state) => CustomTransitionPage(
-          child: const MagicToolsScreen(),
-          transitionDuration: const Duration(milliseconds: 280),
-          reverseTransitionDuration: const Duration(milliseconds: 220),
-          transitionsBuilder: (context, animation, secondaryAnimation, child) {
-            final curved = CurvedAnimation(
-              parent: animation,
-              curve: Curves.easeOutCubic,
-            );
-            return FadeTransition(
-              opacity: curved,
-              child: SlideTransition(
-                position: Tween<Offset>(
-                  begin: const Offset(0, 0.035),
-                  end: Offset.zero,
-                ).animate(curved),
-                child: child,
-              ),
-            );
-          },
-        ),
-      ),
+      // Redirect the obsolete demo-only tools grid to actual modules.
+      GoRoute(path: '/magic-tools', redirect: (_, _) => '/control'),
 
       GoRoute(
         path: '/voice',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (_, state) => VoiceScreen(
           compose: state.uri.queryParameters['compose'],
+          launchRequest: state.extra is VoiceLaunchRequest
+              ? state.extra as VoiceLaunchRequest : null,
           cloudVoice: state.uri.queryParameters['transport'] == 'livekit',
         ),
       ),

@@ -96,21 +96,9 @@ class _NimmyBottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
-        color: JadugarColors.creamPaper.withValues(alpha: 0.95),
-        border: Border(
-          top: BorderSide(
-            color: JadugarColors.magicalPurple.withValues(alpha: 0.3),
-            width: 1.5,
-          ),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: JadugarColors.purpleGlow.withValues(alpha: 0.2),
-            blurRadius: 20,
-            spreadRadius: -4,
-          ),
-        ],
+      decoration: const BoxDecoration(
+        color: Color(0xFF10252D),
+        border: Border(top: BorderSide(color: Color(0xFF29434B))),
       ),
       child: SafeArea(
         top: false,
@@ -137,8 +125,8 @@ class _NimmyBottomBar extends StatelessWidget {
                             active ? item.$2 : item.$3,
                             key: ValueKey(active),
                             color: active
-                                ? JadugarColors.parchmentInk
-                                : JadugarColors.parchmentMuted,
+                                ? const Color(0xFF87E9DF)
+                                : const Color(0xFFA7BEC5),
                             size: 22,
                           ),
                         ),
@@ -152,8 +140,8 @@ class _NimmyBottomBar extends StatelessWidget {
                                 ? FontWeight.w800
                                 : FontWeight.w600,
                             color: active
-                                ? JadugarColors.parchmentInk
-                                : JadugarColors.parchmentMuted,
+                                ? const Color(0xFF87E9DF)
+                                : const Color(0xFFA7BEC5),
                             letterSpacing: 0.3,
                           ),
                         ),

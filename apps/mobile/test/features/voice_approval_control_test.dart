@@ -243,6 +243,12 @@ Future<void> _typedMemory(WidgetTester tester, String preference) async {
 }
 
 void main() {
+  test('a Talk tap cannot be reused after route reconstruction', () {
+    final launch = VoiceLaunchRequest();
+    expect(launch.consume(), isTrue);
+    expect(launch.consume(), isFalse);
+  });
+
   testWidgets(
     'approval microphone is explicit and accepts one bound final yes',
     (tester) async {

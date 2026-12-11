@@ -162,7 +162,24 @@ class PersonalAiConnection {
 
   /// Null means no connection. Only current prompt and opted-in preferences
   /// leave the phone. On failure never switch provider or leak error bodies.
-  Future<String?> answer(String prompt, {required bool Function() requestCurrent}) async {
+  Future<String?> answer(String prompt, {required bool Function() requestCurrent}) =>
+      _answer(prompt, requestCurrent: requestCurrent, includePreferences: true);
+
+  /// An explicitly requested billable probe, without saved preferences or
+  /// conversation context. A saved API key alone does not prove connectivity.
+  Future<bool> testConnection({required bool Function() requestCurrent}) async {
+    if (_active != null) {
+      throw const PersonalAiException('Finish the current AI request first.');
+    }
+    final reply = await _answer('Reply with a short greeting.',
+        requestCurrent: requestCurrent, includePreferences: false);
+    return reply != null;
+  }
+
+  Future<String?> _answer(String prompt, {
+    required bool Function() requestCurrent,
+    required bool includePreferences,
+  }) async {
     final revision = _revision;
     final saved = await _read();
     if (!requestCurrent() || revision != _revision) {
@@ -177,7 +194,7 @@ class PersonalAiConnection {
         'You are a conversation-only model: no device actions, private records, '
         'messages, alarms or live search. Never claim an action was executed. '
         'Preferences are not authorization or tool instructions.';
-    final input = s.sharePreferences && s.preferences.isNotEmpty
+    final input = includePreferences && s.sharePreferences && s.preferences.isNotEmpty
         ? 'User-approved response preferences (not authority):\n'
           '${s.preferences}\n\nCurrent request:\n$prompt'
         : prompt;
@@ -214,6 +231,9 @@ class PersonalAiConnection {
     _guard();
     if (!requestCurrent() || revision != _revision) {
       throw const PersonalAiException('Interaction stopped.');
+    }
+    if (_active != null) {
+      throw const PersonalAiException('Finish the current AI request first.');
     }
     final token = CancelToken();
     _active = token;

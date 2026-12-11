@@ -21,6 +21,7 @@ class _PersonalAiDialogState extends State<PersonalAiDialog> {
   bool _consent = false;
   bool _busy = false;
   String? _error;
+  bool _verified = false;
 
   @override
   void dispose() {
@@ -30,9 +31,10 @@ class _PersonalAiDialogState extends State<PersonalAiDialog> {
     super.dispose();
   }
 
-  Future<void> _save({bool remove = false}) async {
+  Future<void> _save({bool remove = false, bool verify = false}) async {
     if (_busy || !widget.sessionCurrent()) return;
-    setState(() { _busy = true; _error = null; });
+    setState(() { _busy = true; _error = null; _verified = false; });
+    var saved = false;
     try {
       if (remove) {
         await widget.connection.remove();
@@ -40,10 +42,31 @@ class _PersonalAiDialogState extends State<PersonalAiDialog> {
         await widget.connection.save(provider: _provider, model: _model.text,
           key: _key.text, preferences: _preferences.text, sharePreferences: _share,
           sessionCurrent: widget.sessionCurrent);
+        saved = true;
+        if (verify) {
+          final connected = await widget.connection.testConnection(
+            requestCurrent: () => mounted && widget.sessionCurrent(),
+          );
+          if (!connected) throw const PersonalAiException('No usable AI response received.');
+        }
       }
-      if (mounted) Navigator.of(context).pop(true);
+      if (!mounted || !widget.sessionCurrent()) return;
+      if (verify) {
+        setState(() {
+          _busy = false;
+          _error = null;
+          // Retain the entered key until the dialog closes; clearing a new
+          // provider's key would make an immediate re-test fail validation.
+          _verified = true;
+        });
+      } else {
+        Navigator.of(context).pop(true);
+      }
     } on PersonalAiException catch (e) {
-      if (mounted) setState(() { _error = e.message; _busy = false; });
+      if (mounted) setState(() {
+        _error = saved ? 'Connection saved, but test failed: ${e.message}' : e.message;
+        _busy = false;
+      });
     } catch (_) {
       if (mounted) setState(() { _error = 'Unable to change protected settings.'; _busy = false; });
     }
@@ -72,16 +95,18 @@ class _PersonalAiDialogState extends State<PersonalAiDialog> {
                 DropdownMenuItem(value: p, child: Text(p.label))).toList(),
               onChanged: _busy ? null : (p) {
                 if (p != null && p != _provider) {
-                  setState(() { _provider = p; _model.clear(); _key.clear(); _consent = false; });
+                  setState(() { _provider = p; _model.clear(); _key.clear(); _consent = false; _verified = false; });
                 }
               },
             ),
             TextField(controller: _model, enabled: !_busy, maxLength: 120,
+              onChanged: (_) { if (_verified) setState(() => _verified = false); },
               decoration: InputDecoration(labelText: 'Model ID',
                 helperText: _provider == PersonalAiProvider.vercel
                     ? 'Use provider/model from Gateway model list'
                     : 'Use a model ID from your provider account'), autocorrect: false),
             TextField(controller: _key, enabled: !_busy, obscureText: true,
+              onChanged: (_) { if (_verified) setState(() => _verified = false); },
               autocorrect: false, enableSuggestions: false,
               decoration: InputDecoration(labelText: 'Personal API key',
                 helperText: widget.initial?.provider == _provider
@@ -98,6 +123,11 @@ class _PersonalAiDialogState extends State<PersonalAiDialog> {
               title: const Text('I authorize this provider and understand API usage may cost money'),
               value: _consent, onChanged: _busy ? null : (v) => setState(() => _consent = v ?? false)),
             if (_error != null) Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            if (_verified)
+              const Padding(
+                padding: EdgeInsets.only(top: 8),
+                child: Text('A live provider reply was received. Connection test passed.'),
+              ),
             if (_busy) const LinearProgressIndicator(),
           ],
         ),
@@ -106,7 +136,10 @@ class _PersonalAiDialogState extends State<PersonalAiDialog> {
     actions: [
       TextButton(onPressed: _busy ? null : () => Navigator.of(context).pop(false), child: const Text('Cancel')),
       TextButton(onPressed: _busy ? null : () => _save(remove: true), child: const Text('Remove saved connection')),
-      FilledButton(onPressed: _busy || !_consent ? null : () => _save(), child: const Text('Save')),
+      FilledButton.tonal(onPressed: _busy || !_consent ? null : () => _save(),
+        child: const Text('Save')),
+      FilledButton(onPressed: _busy || !_consent ? null : () => _save(verify: true),
+        child: const Text('Save & test')),
     ],
   );
 }

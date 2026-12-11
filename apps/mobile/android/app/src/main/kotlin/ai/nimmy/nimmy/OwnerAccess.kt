@@ -23,11 +23,24 @@ class OwnerAccess(private val activity: Activity, private val onLocked: () -> Un
     private var signal: CancellationSignal? = null
     private var nextRequestCode = REQUEST_CODE
     private val issuedRequestCodes = mutableSetOf<Int>()
+    private var foreground = false
     val authenticating: Boolean get() = pending != null
+
+    // This is device-session admission, not biometric identity verification.
+    fun setForeground(value: Boolean) { foreground = value }
+
+    private fun openDeviceSession(result: MethodChannel.Result) {
+        val keyguard = activity.getSystemService(KeyguardManager::class.java)
+        val admitted = foreground && !activity.isFinishing && !activity.isDestroyed &&
+            keyguard != null && !keyguard.isDeviceLocked && !keyguard.isKeyguardLocked && pending == null
+        if (admitted) OwnerAccessRuntime.unlocked = true
+        result.success(admitted)
+    }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             "authenticate" -> authenticate(result)
+            "openDeviceSession" -> openDeviceSession(result)
             "lock" -> { lock(); result.success(null) }
             "openSecuritySettings" -> { activity.startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS)); result.success(null) }
             else -> result.notImplemented()

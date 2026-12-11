@@ -8,10 +8,14 @@ abstract interface class OwnerUnlockPlatform {
 }
 
 class AndroidOwnerUnlockPlatform implements OwnerUnlockPlatform {
+  const AndroidOwnerUnlockPlatform({this.useDeviceSession = false});
+  final bool useDeviceSession;
   static const _channel = MethodChannel('ai.nimmy.nimmy/owner_access');
   @override
   Future<bool> authenticate() async =>
-      await _channel.invokeMethod<bool>('authenticate') == true;
+      await _channel.invokeMethod<bool>(
+        useDeviceSession ? 'openDeviceSession' : 'authenticate',
+      ) == true;
   @override
   Future<void> lock() => _channel.invokeMethod<void>('lock');
   @override
@@ -20,8 +24,14 @@ class AndroidOwnerUnlockPlatform implements OwnerUnlockPlatform {
 }
 
 class OwnerLockService extends ChangeNotifier {
-  OwnerLockService({OwnerUnlockPlatform? platform})
-    : _platform = platform ?? AndroidOwnerUnlockPlatform();
+  OwnerLockService({
+    OwnerUnlockPlatform? platform,
+    this.useDeviceSession = false,
+  }) : _platform =
+           platform ?? AndroidOwnerUnlockPlatform(useDeviceSession: useDeviceSession);
+  /// A foreground, already-unlocked phone is the normal app entry boundary.
+  /// This is not biometric or speaker verification.
+  final bool useDeviceSession;
   final OwnerUnlockPlatform _platform;
   bool _unlocked = false, _authenticating = false, _disposed = false;
   int _generation = 0;
@@ -40,12 +50,16 @@ class OwnerLockService extends ChangeNotifier {
       if (_disposed || generation != _generation) return false;
       _unlocked = accepted;
       if (!accepted) {
-        _error = 'Owner verification was not completed. Try again.';
+        _error = useDeviceSession
+            ? 'Open Nimmy on an unlocked phone, then retry.'
+            : 'Owner verification was not completed. Try again.';
       }
       return accepted;
     } catch (_) {
       if (!_disposed && generation == _generation) {
-        _error = 'Set a device PIN, pattern or password, then unlock Nimmy.';
+        _error = useDeviceSession
+            ? 'Could not open the device session. Unlock the phone and retry.'
+            : 'Set a device PIN, pattern or password, then unlock Nimmy.';
       }
       return false;
     } finally {

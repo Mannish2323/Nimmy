@@ -5,6 +5,7 @@ import '../../core/state/companion_settings_controller.dart';
 import '../../models/companion_config.dart';
 import 'companion_orb_widget.dart';
 import 'hydro_droplet_orb.dart';
+import 'holographic_wire_orb.dart';
 
 export '../../models/nimmy_state.dart';
 
@@ -27,6 +28,7 @@ class NimmyOrbWidget extends StatelessWidget {
     this.eyeStyle,
     this.slimeMood,
     this.sleepMode,
+    this.holographic = false,
   });
 
   final double size;
@@ -44,12 +46,17 @@ class NimmyOrbWidget extends StatelessWidget {
   final SlimeEyeStyle? eyeStyle;
   final SlimeMood? slimeMood;
   final bool? sleepMode;
+  final bool holographic;
 
   @override
   Widget build(BuildContext context) {
     final cfg =
         context.watch<CompanionSettingsController?>()?.config ??
         const NimmyCompanionConfig();
+    if (holographic) {
+      return HolographicWireOrb(size: size, state: state, audioLevel: audioLevel,
+        onTap: onTap, reduceMotion: cfg.batterySaverAnimation);
+    }
     if ((style ?? cfg.orbStyle) == NimmyOrbStyle.companion) {
       return CompanionOrbWidget(
         size: size,

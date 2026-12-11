@@ -156,7 +156,10 @@ class AppBootstrap {
       await wake.initialize();
       final preferences = VoicePreferenceStore(ownerId: owner);
       try {
-        wake.restoreOptIn(await preferences.readWakeOptIn());
+        wake.restoreOptIn(
+          await preferences.readWakeOptIn(),
+          autoStartOnForeground: true,
+        );
       } catch (_) {
         wake.restoreOptIn(false);
       }
@@ -176,7 +179,7 @@ class AppBootstrap {
         wakeWordService: wake,
         companionSettings: companion,
         ownerId: owner,
-        ownerLock: OwnerLockService(),
+        ownerLock: OwnerLockService(useDeviceSession: true),
         voicePreferences: preferences,
         reminderSession: scheduler,
         ownedRepository: repository,

@@ -381,7 +381,7 @@ class SettingsScreen extends StatelessWidget {
                   wake?.capabilities.modelStatus == 'invalid'
                       ? 'Model validation failed. Use the microphone button.'
                       : wake?.canEnable == true
-                      ? 'Experimental. Works while Nimmy is open and unlocked.'
+                      ? 'Automatically starts while Nimmy is open on your unlocked phone. Tap off to stop.'
                       : 'A usable Nimmy wake model is not installed. Use the microphone button.',
                 ),
                 value: wake?.optedIn ?? false,
@@ -416,7 +416,7 @@ class SettingsScreen extends StatelessWidget {
               if (wake?.optedIn == true && !wake!.explicitlyStarted)
                 ListTile(
                   title: const Text('Microphone off'),
-                  subtitle: const Text('Start for this session.'),
+                  subtitle: const Text('Retry starting the saved wake preference.'),
                   trailing: TextButton(
                     onPressed: !wake.canEnable || !wake.activationAllowed
                         ? null
@@ -505,8 +505,8 @@ class SettingsScreen extends StatelessWidget {
               if (ownerLock != null)
                 _SettingsTile(
                   icon: Icons.lock_outline,
-                  title: 'Lock Nimmy now',
-                  subtitle: 'Hide private data and stop this voice interaction',
+                  title: 'Pause and hide Nimmy',
+                  subtitle: 'Hide private data and stop audio until you continue',
                   onTap: ownerLock.lock,
                 ),
               _SettingsTile(

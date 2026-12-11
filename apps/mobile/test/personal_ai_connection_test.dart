@@ -61,6 +61,27 @@ void main() {
     }
   });
 
+  test('connection test sends only a fixed prompt, never opted-in private preferences', () async {
+    final dio = Dio();
+    var calls = 0;
+    dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
+      calls++;
+      expect(options.data.toString(), contains('Reply with a short greeting.'));
+      expect(options.data.toString(), isNot(contains('private preference')));
+      expect(options.followRedirects, false);
+      handler.resolve(Response(requestOptions: options, statusCode: 200,
+        data: {'choices': [{'message': {'content': 'Hello'}}]}));
+    }));
+    final a = PersonalAiConnection(ownerId: 'test-owner', ownerActive: () => true, dio: dio);
+    expect(await a.testConnection(requestCurrent: () => true), isFalse);
+    await a.save(provider: PersonalAiProvider.openAi, model: 'test-model',
+      key: 'fake-test-key', preferences: 'private preference', sharePreferences: true);
+    expect(await a.testConnection(requestCurrent: () => true), isTrue);
+    await expectLater(a.testConnection(requestCurrent: () => false),
+      throwsA(isA<PersonalAiException>()));
+    expect(calls, 1);
+  });
+
   test('opted-in preferences and sanitized provider failure; no fallback', () async {
     final dio = Dio();
     var calls = 0;
