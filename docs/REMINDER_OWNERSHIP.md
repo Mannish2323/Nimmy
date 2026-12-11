@@ -114,7 +114,9 @@ identity races and bootstrap ordering. Exact results are in
 
 There is no automatic boot/timezone receiver in this slice. Reconciliation runs
 when the owner workspace opens; reminders whose nominal time has passed need
-review. Force-stop, reboot, Doze, channel/notification denial, inexact delivery,
-visible-notification removal and physical account switches still require
+review. Recurrence metadata is preserved, but creating or rescheduling a
+reminder registers at most one alarm; automatic scheduling of the next
+occurrence is not implemented. Force-stop, reboot, Doze, channel/notification
+denial, inexact delivery, visible-notification removal and physical account switches still require
 Android device evidence. Scheduling remains `setAndAllowWhileIdle`, with no new
 exact-alarm permission or silent permission prompt.

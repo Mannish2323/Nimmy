@@ -1,8 +1,71 @@
 # Project upgrade evidence — 11 December 2026
 
-**Status: IN_PROGRESS.** Source fixes and local component checks are complete
-for this batch. Hosted Android/full-backend/database/build gates are next.
-This report distinguishes software tests from live provider and phone evidence.
+**Software verification: PASSED for reviewed code `cf63379`.** All three hosted
+workflows passed, and a local-mode Android debug APK was built. Live provider,
+physical-phone and wider roadmap acceptance remain in progress. This report
+distinguishes those gates from the completed source/software upgrade.
+
+## Final verified code and artifact
+
+- Reviewed code source: `cf6337957bb9c9cb6ce9dc7b3427d812cb4ccea1`.
+- Full tree: `a149763aef5036d136476d6fe1e9134f89c432b0`.
+- Android PR merge checkout: `ab19371be2fecaede03ccbf1d22148f51a212e2e`.
+- Matching mobile tree: `502a07997a8d2bff662e2992f74d9256e0cfb2fd`.
+- [Fixed-source change inventory](final-changed-files.txt): 120 unique changed
+  files versus the pre-Master-Control source `c40b4d5`; 678 tracked files at
+  the reviewed code revision. Later evidence-only edits do not alter components.
+- [Machine-readable final results](final-hosted-results.json) record component
+  hashes, workflow/job IDs, actual scopes, archive/APK hashes and limitations.
+
+| Hosted gate | Verified result |
+| --- | --- |
+| Android analyzer | Clean, no issues |
+| Flutter regression suite | 395 passed |
+| Strict JDK17 reminder authority | 16 cases, 150 assertions passed |
+| Native wake/audio frontend | 47 host checks passed, including real ONNX parity |
+| Android debug APK | Built on attempt 1 |
+| AI Brain | 231 passed, four deprecation warnings |
+| Web | 40 passed; lint and Next.js/TypeScript build passed |
+| Voice protocol | 26 passed |
+| Rust | 13 passed |
+| Go | Compiled; no test files |
+| PostgreSQL | All migrations, four static checks and actual two-owner/anonymous RLS assertions passed |
+| Compose | All optional profiles passed configuration validation; images were not started |
+| Stateless gateway | 97 passed, one upstream deprecation warning |
+| Build/probe helpers | 10 cloud-config, 9 probe-helper and 12 Android build-helper cases passed |
+
+Runs: [Android](https://github.com/Mannish2323/Nimmy/actions/runs/48711187077),
+[general CI](https://github.com/Mannish2323/Nimmy/actions/runs/48711187432),
+[gateway](https://github.com/Mannish2323/Nimmy/actions/runs/48711187254).
+Download the [APK archive](https://github.com/Mannish2323/Nimmy/actions/runs/48711187077/artifacts/16486488012)
+or [verification logs](https://github.com/Mannish2323/Nimmy/actions/runs/48711187077/artifacts/16486766002).
+Both Actions artifacts expire on 18 December 2026. The APK archive contains
+`app-debug.apk`; its archive SHA is distinct from the APK file SHA.
+
+APK SHA-256 recorded in the verified checks archive:
+
+```text
+07806f690dbcc93de2abbf6d34d0aa54489177ff85037216d985e2f5d18015bd
+```
+
+Both archives were independently downloaded and matched their GitHub SHA-256
+digests and sizes. The APK archive contained exactly `app-debug.apk`; the
+extracted **267,754,892-byte APK** matched the CI APK checksum above. The fetched
+PR merge checkout's **full Git tree** also matched the reviewed code tree,
+in addition to the mobile-tree record. This verifies download/source integrity,
+separately from Android signature or physical-device acceptance.
+
+The build records `build_mode=local`, `cloud_ai_configured=false` and
+`live_provider_tested=false`. It is a development PR artifact, not a promoted
+release. APK signature validity, in-place update compatibility and physical
+installation were not independently verified in this pass. Existing local
+Android inspection binaries were unavailable; no custom signature verifier or
+replacement toolchain was substituted.
+
+The pinned Flutter build succeeded with a forward-compatibility warning about
+Kotlin Gradle Plugin use in `device_info_plus` and `flutter_webrtc`, plus generic
+deprecated/unchecked Java API notes. Those are not compiler errors, and the log
+does not identify the new reminder code as their source.
 
 ## Source and review
 
@@ -37,11 +100,12 @@ platform effects and transport responses are mocked where stated in tests.
 No local Flutter bootstrap, package installation, PostgreSQL execution, Docker
 image build or Rust toolchain run is claimed.
 
-The mobile upgrade adds 24 cases (6 note/completion, 7 forms, 10 auth and one
+The initial mobile upgrade added 24 cases (6 note/completion, 7 forms, 10 auth and one
 Settings warning regression), in addition to the 26 Master Control cases from
-the preceding change. Those 50 new mobile cases require hosted Flutter execution.
-The database workflow now runs actual migrations and owner/anonymous SQL checks
-in a disposable PostgreSQL service; its result must be collected separately.
+the preceding change. The reminder follow-up added 36 and the routing fix added
+one more real-router case. These cases now run within the passing 395-case
+hosted Flutter suite. The database workflow also passed actual migrations and
+owner/anonymous SQL checks in a disposable PostgreSQL service.
 
 ## Hosted verification
 
@@ -64,7 +128,8 @@ commit `7eca523`. [First hosted results](hosted-first-run.json) establish:
 
 The [reminder-owner follow-up](../2026-12-11-reminder-owner/README.md) adds the
 native ownership/startup slice, the SQL fixture correction and the analyzer
-fixes. Its fresh hosted outcomes will supersede the failed gates above. Live
+fixes. The final verified results above supersede the failed gates in these
+historical runs. Live
 cloud owner/model checks, a cloud-configured APK and physical-device acceptance
 remain separate gates.
 
@@ -77,7 +142,7 @@ remain separate gates.
 - PostgreSQL fixtures model authenticated subjects; they do not certify a live
   Supabase project's complete grants/storage/auth configuration.
 - The Go WebSocket prototype is not made functional by its Dockerfile.
-- Rust's numeric boundary fix needs the hosted Rust test job; it does not wire
+- Rust's numeric boundary fix passed the hosted Rust test job; it does not wire
   the library into Android audio.
 - Actual owner login, live model output and Android voice/alarm/recording
   behavior require their own evidence.

@@ -1,9 +1,17 @@
 # Nimmy project guide and function dictionary
 
+For the practical Hinglish explanation, see
+[Nimmy: project ka poora practical guide](PROJECT_OVERVIEW_HINGLISH.md).
+
 Reviewed for the 11 December 2026 development upgrade on PR #8. This describes
 the repository and implemented contracts, not a claim that every roadmap item
 or the previously downloadable APK is current. Use the accompanying
 [audit and status report](PROJECT_AUDIT_2026-12-11.md) for exact verification.
+
+The reviewed code revision `cf63379` now has passing hosted checks and a
+local-configured debug APK. The [current evidence index](evidence/2026-12-11-project-upgrade/README.md)
+records its 395-case Flutter result, other component suites, source trees and
+download integrity. The earlier published 1.2.0 release is a separate artifact.
 
 ## 1. What the project is for
 
@@ -165,7 +173,7 @@ Paths in the mobile rows below are relative to `apps/mobile/lib`.
 | `services/ai-brain/.../supabase_auth.py::verify_supabase_user` | Access token → verified subject or typed error | Shared API/voice auth; distinguish outage, bad identity and rejected credentials |
 | `services/ai-brain/.../storage_store.py::NimmyStore` | Owner-scoped operation → SQLite records/result | Persistent full-backend records and transactions |
 | Full-backend proposal ledger/executor | Reviewed proposal/token → durable result/audit | Prevent argument changes, foreign approvals and duplicate action execution |
-| `services/voice-agent/app/protocol.py` | Incoming/outgoing data → validated bounded message | Type/nonce validation and serialized UTF-8 packet limits |
+| `services/voice-agent/app/protocol.py` | Incoming/outgoing data → validated bounded message | Type/version/request-ID validation and serialized UTF-8 packet limits |
 | `apps/web/src/lib/api.ts` | Browser operation → data or classified failure | Auth/offline/rate-limit outcomes and exact cancellation acknowledgment |
 | `apps/web/src/lib/paperNotes.ts` | Note draft/proposal → reviewed save lifecycle | Real backend note persistence and stable retry identity |
 | `scripts/build_cloud_apk.py::public_configuration` | Three public environment fields → fixed allowlisted Dart defines | Chat-only client configuration without server credentials |

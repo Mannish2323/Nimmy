@@ -17,6 +17,17 @@ Exact verification/CI/artifact records belong in the
 The [project guide](PROJECT_GUIDE.md) provides the architecture, module/function
 dictionary, data vocabulary, document index and build paths.
 
+The reviewed implementation is published as
+`cf6337957bb9c9cb6ce9dc7b3427d812cb4ccea1`: **120 unique changed files** against
+the pre-Master-Control source `c40b4d5`, with **678 tracked files** at this code
+revision. All three hosted workflows passed, including 395 Flutter cases and
+the Android debug APK build. Later evidence-only documentation preserves the
+same component source trees. Exact source, component hashes, test scopes and
+artifact integrity are recorded in
+[final hosted results](evidence/2026-12-11-project-upgrade/final-hosted-results.json).
+These software gates are closed; live-provider and physical-phone acceptance
+remain separate work.
+
 ## Repository inventory
 
 | Baseline area | Tracked files | Audit focus |
@@ -57,9 +68,9 @@ device gates are recorded separately; source presence alone is not completion.
 | Web Paper | Hardcoded sample notes and reload-losing React-only writes | Backend agenda notes and bound proposal/approval/execution flow; preserve draft and retry identity |
 | Web response boundary | Valid JSON with missing/wrong fields could be treated as success | Runtime shape and request/tool correlation checks, including strict boolean execution results |
 | Full-backend auth | Non-object identity JSON crashed; provider outages looked like bad credentials | Shared verifier for API/voice, bounded deadline, no redirects, typed failure classes |
-| Full-backend rate limits | A rotating device ID bypassed quota; bucket map could grow indefinitely | Connection-IP admission key, bounded map, idle pruning and capacity behavior |
+| Full-backend rate limits | A rotating device ID bypassed quota; bucket map could grow indefinitely | Process-local admission keyed by observed client IP, bounded map, idle pruning and capacity behavior; clients sharing an address share capacity, and trusted-proxy configuration remains a deployment responsibility |
 | Gemini response handling | Thought-marked provider text could reach the user/history | Exclude thought parts and verify reply/history boundary |
-| Cognitive endpoints | Empty skill arguments could crash; display strings sorted timeline events incorrectly; correction acknowledgment claimed an unperformed record change | Accept literal JSON objects, classify invalid positional templates, sort timestamps and describe actual ledger persistence |
+| Cognitive endpoints | Empty skill arguments could crash; display strings sorted timeline events incorrectly; correction acknowledgment claimed an unperformed record change | Accept the default empty JSON object and preserve escaped/named templates, classify invalid positional templates, sort timestamps and describe actual ledger persistence |
 | Voice protocol | List/dict message types raised unhandled errors; Unicode transcripts exceeded wire budget | Type checks and actual serialized UTF-8 packet sizing/truncation |
 | SQL ownership | 13 product/intelligence tables lacked RLS in the migration set | Additive migration 016, owner/linked-record checks and append-only audit policies |
 | Database CI | Non-empty files were reported as valid SQL | Disposable pgvector/PostgreSQL migration execution and two-owner/anonymous RLS assertions |
@@ -99,16 +110,15 @@ or publish a production release. An ordinary PR APK remains local-configured.
 
 | Priority / work | Current boundary | What establishes completion |
 | --- | --- | --- |
-| P0 — Exact upgraded Android artifact | Source changes need current hosted gates | Clean analyzer, complete Flutter/native suites, APK/source digest evidence |
 | P0 — Live cloud endpoint and owner acceptance | Previously supplied origin did not answer as a gateway; current project URL needed | Reachable endpoint, real owner login, wrong-owner denial, chosen model reply, phone retry/cancel |
-| P1 — Reminder device/reboot recovery | Owner binding, scoped revocation and accepted-time startup reconciliation are now implemented; autonomous boot/timezone restoration remains absent | Hosted native/Flutter/build gates plus owner-switch/visible-notification/OS-delivery device checks and a later reviewed reboot policy |
+| P1 — Reminder device/reboot recovery | Owner binding, scoped revocation and accepted-time startup reconciliation passed hosted gates; autonomous boot/timezone restoration and recurring delivery remain absent | Owner-switch/visible-notification/OS-delivery device checks and a later reviewed reboot/recurrence policy |
 | P1 — Web sign-in/session lifecycle | No complete browser Supabase sign-in/refresh provider | Actual sign-in, refresh, logout, session expiry and server owner checks |
 | P1 — Safe record synchronization | Mobile/cloud/server stores are separate; sync remains paused | Durable outbox, revisions, tombstones, idempotency, conflict review, restart and cross-owner tests |
 | P1 — Backup/restore/delete | General export/restore and complete owner-account deletion remain unfinished | Verified export, previewed restore/recovery, all file/record deletion and revocation evidence |
 | P1 — Reminder/voice/wake/device acceptance | Host tests do not measure Android hardware behavior | Owner A/B, denied permissions, lock/background, reboot, battery saver, speech interruption and real wake measurements |
 | P1 — Background recording/transcription/retention | Foreground recorder exists; backend accepts transcript text; cleanup is caller-invoked | Actual audio ingestion/STT jobs, source spans, restart-safe cleanup of files and records |
-| P1 — Full AI Brain provider lifecycle | Default model/configuration and live provider compatibility need deployment selection | Explicit supported model, real provider call/error fixtures and measured response behavior |
-| P1 — Container startup acceptance | New recipes/wiring can be validated structurally; Docker not available in the editing environment | Build each image, authenticated startup/proxy and persisted-volume restart checks |
+| P1 — Full AI Brain provider lifecycle | Default model/configuration and live provider compatibility need deployment selection; sequential provider/API-key fallbacks lack one end-to-end deadline and can exceed the client's wait budget | Explicit supported model, bounded total request duration, real provider call/error fixtures and measured response behavior |
+| P1 — Container startup acceptance | New recipes/wiring passed hosted Compose configuration validation; image build/startup remains untested | Build each image, authenticated startup/proxy and persisted-volume restart checks |
 | P2 — Durable automation | Manual `run-due` is not a continuously running worker | Leases, retries, deduplication, timezone policy, restart recovery and action receipts |
 | P2 — MCP execution/integrations | Discovery/proposal support is not authorized `tools/call` execution | Registered contracts, authenticated execution, bounded outputs and actual integration receipts |
 | P2 — Grounded research/files | No complete search/citation, PDF/OCR or document-ingestion pipeline | Real source acquisition, citations, deletion and adversarial document tests |
@@ -124,9 +134,10 @@ tests alone.
 
 ## Next work in dependency order
 
-**First, finish the current verified build and live chat connection.** Establish
-the actual gateway URL/owner/model and test the upgraded APK on the intended
-phone. This gives a working daily-use baseline and real failure observations.
+**First, finish the live chat connection and phone acceptance.** The upgraded
+local-mode APK is built and verified against its source/digest evidence.
+Establish the actual gateway URL/owner/model and test the upgraded app on the
+intended phone. This gives a daily-use baseline and real failure observations.
 
 **Second, verify reminder lifecycle on the phone and finish autonomous recovery.**
 Owner binding, transition cleanup and startup reconciliation now have source and
