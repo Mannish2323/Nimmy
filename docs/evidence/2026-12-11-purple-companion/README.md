@@ -96,6 +96,36 @@ unavailable, so the committed `android/tools/verify_owner_access.py` runs under
 hosted JDK 17. Dart formatting/parsing and `git diff --check` passed. These do
 not establish a Flutter runtime or Android prompt result.
 
+## Second hosted run
+
+Source `c74913125b1f1e5366731f9718ba39d59a53b2d7` and its PR merge
+`2a86192801ac948ad278f0f225a2a226d8dde362` have the same complete tree:
+`6a4620dda88e5e4e2ce17c13323cfff096745c17`.
+
+- General run `48746799453`, web job `149852367556`: all **12 actual web
+  browser checks passed**, with screenshots for desktop/narrow Studio and
+  Dashboard, plus the fallback. The downloaded browser ZIP matches GitHub's
+  SHA-256 `57b8a2fcbe88106d17e859fe6a3c3130df56cebfa2d3a20bd4c6feeaa47e83a7`.
+  The desktop and narrow screenshots were visually inspected.
+- The offline viewer rendered the actual GLB with SwiftShader, reported
+  loading/ready, hid native-mode browser controls, and passed rotate/zoom/reset
+  pixel comparisons. Its next positive animation check measured zero callbacks
+  in a short fixed interval and failed. A bounded observation of actual runtime
+  callbacks and failure-state diagnostics is required before accepting it.
+- Android run `48746799443`, job `149852366977`: strict Java 17 reminder
+  **16 cases/150 assertions**, companion **112 assertions**, and new owner
+  admission **8 cases/62 assertions** passed. Analyzer stopped on one redundant
+  `foundation.dart` import after the platform-variant test correction. The
+  import is removed; Flutter and APK steps were skipped in that run.
+- Gateway run `48746799379`, job `149852367286`: **97 + 10 + 9** gateway,
+  build-config and smoke-helper cases passed. Live provider calls remain absent.
+
+The Android workflow now also runs the existing installed Android Build Tools
+`apksigner verify --verbose --print-certs` against the built APK before upload,
+retaining its verification and public certificate. This checks the artifact's
+signature; it does not change the signing key or establish update compatibility
+with an older APK without comparing their signers.
+
 ## Fresh hosted verification pending
 
 The general workflow now requires actual Chromium software-WebGL checks for

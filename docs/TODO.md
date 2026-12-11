@@ -17,20 +17,24 @@ A checked software subtask does not complete its whole feature or phase.
 - [ ] F43: complete/review the current hosted model-rendering and Android gates;
   then collect physical phone WebView, touch, lock/lifecycle, overlay, memory and
   battery evidence. [Model evidence](evidence/2026-12-11-purple-companion/README.md).
-- [ ] F31 cloud chat: inspect the existing Vercel/Supabase configuration after
-  connection, restore a reachable deployment (previous origin returns 404),
+- [x] F31 cloud inventory: inspect the connected Vercel team and existing Nimmy
+  Supabase project. Supabase is healthy with zero Auth users; the prior gateway
+  origin returns 404. [Concrete deployment plan](CLOUD_GATEWAY_DEPLOYMENT_PLAN.md).
+- [ ] F31 cloud chat: create the reviewed dedicated gateway deployment,
   verify a configured owner and explicit model with a real provider response,
   and build/test an APK using those verified public settings. [Current code and
   test evidence](evidence/2026-12-10-cloud-chat-readiness/README.md) does not close
   the live-service/device gate. Keep PR #6 streaming disabled for this gateway.
 - [ ] F01: review current-revision primary analyzer/test/debug-APK results and CI run.
-- [ ] F10–F11: implement owner lock, protected account-scoped local data and a
-  recoverable migration; current local storage is device-scoped.
-- [ ] F11 account-boundary regression: controller history/pending proposals/local
-  context persist while the token callback changes with login. Prevent prior-owner
-  context from being sent under another account; test login/logout/second login.
-- [ ] F12–F13: bind approvals to stored owner/action records and make mutation,
-  idempotency receipt and audit atomic/recoverable.
+- [ ] F10–F11 hardware acceptance: verify the implemented direct Home, optional
+  app lock, versioned owner admission, encrypted account vault and recoverable
+  migration. Exercise credential handoffs, process restart and key-loss recovery.
+- [ ] F11 physical account boundary: repeat login/logout/second-login workflows
+  with controller history, proposals, native reminders and voice in flight. The
+  stale-context/token regression has software coverage; phone acceptance is open.
+- [ ] F12–F13: extend and verify recovery across mobile/native effects and local
+  audit. Full-backend SQLite mutation/result/audit already shares a transaction;
+  that guarantee does not span every direct CRUD path or Android OS effect.
 - [ ] F14: exercise live Supabase RLS with disposable owner A/B accounts.
 - [ ] F15: verify experimental v3 on the owner's physical phone and accent.
   Training, fresh held-out evaluation and 47 native host checks passed; APK and

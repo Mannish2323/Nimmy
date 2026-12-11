@@ -194,9 +194,9 @@ acceptance targets remain open. Phase 6 remains `IN_PROGRESS`.
 
 ## Immediate blocking gaps
 
-1. Finish and inspect current recovered-source analyzer, tests, Android build and
-   CI gates in the [master-build evidence](evidence/2026-12-10-master-build.md).
-   A workflow file or a pre-reset result is not evidence for the current source.
+1. Inspect the latest Purple AI/direct-Home analyzer, tests, browser rendering
+   and Android artifact in the [current evidence](evidence/2026-12-11-purple-companion/README.md).
+   The previous upgrade passed its recorded gates; its APK predates these changes.
 2. Record the physical Android matrix: device unlock/background lock, account
    switch, encrypted-vault migration/key loss, wake, STT/TTS, interruption,
    notification delivery/cancellation, recorder lifecycle and accessibility.

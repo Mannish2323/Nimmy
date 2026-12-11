@@ -44,6 +44,7 @@ const evidence = {
   unexpected_requests: [],
   page_errors: [],
   screenshots: [],
+  runtime_observations: [],
 };
 
 function instrument(native) {
@@ -99,6 +100,54 @@ async function main() {
   const origin = `http://127.0.0.1:${server.address().port}`;
   let client;
   let initializationScript;
+  const collectBrowserEvidence = () => {
+    const requests = client?.requests || [];
+    evidence.unexpected_requests = [];
+    for (const request of requests) {
+      if (request === "about:blank" || request.startsWith(`blob:${origin}/`)) continue;
+      try {
+        const url = new URL(request);
+        if (url.origin !== origin || url.search ||
+            (url.pathname !== "/favicon.ico" && !Object.hasOwn(files, url.pathname))) {
+          evidence.unexpected_requests.push(request);
+        }
+      } catch {
+        evidence.unexpected_requests.push(request);
+      }
+    }
+    evidence.requests = Array.from(new Set(requests)).filter((url) => url !== "about:blank")
+      .map((url) => url.startsWith(origin) ? url.slice(origin.length) : url.startsWith(`blob:${origin}/`) ? "blob:local-texture" : url).sort();
+    evidence.page_errors = [...(client?.exceptions || [])];
+    evidence.checks.served_assets = Array.from(serverRequests).sort();
+  };
+  const observeRuntime = async (phase) => {
+    if (!client) return;
+    try {
+      const observation = await client.evaluate(`(() => {
+        const surface = document.querySelector('#companion-surface');
+        const canvas = surface?.querySelector('canvas');
+        const rect = surface?.getBoundingClientRect();
+        const trace = window.__nimmyViewerCheck;
+        return {
+          visibility: document.visibilityState,
+          hidden: document.hidden,
+          focused: document.hasFocus(),
+          reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
+          viewerStatus: document.querySelector('#companion-stage')?.dataset.status ?? null,
+          frameCount: trace?.frames ?? null,
+          statuses: trace?.statuses ?? [],
+          viewport: { width: innerWidth, height: innerHeight },
+          surface: rect ? { x: rect.x, y: rect.y, width: rect.width, height: rect.height, bottom: rect.bottom,
+            visibility: getComputedStyle(surface).visibility } : null,
+          canvas: canvas ? { width: canvas.width, height: canvas.height } : null,
+          previewAnimationEnabled: document.querySelector('#animation-enabled')?.checked ?? null
+        };
+      })()`);
+      evidence.runtime_observations.push({ phase, ...observation });
+    } catch (error) {
+      evidence.runtime_observations.push({ phase, observation_error: error.message.slice(0, 1000) });
+    }
+  };
   const recordScreenshot = async (name) => {
     const bytes = await client.screenshot();
     fs.writeFileSync(path.join(screenshotDirectory, name), bytes);
@@ -126,6 +175,14 @@ async function main() {
     await client.send("Page.navigate", { url: `${origin}/index.html` });
     await client.until(`document.querySelector('#companion-stage')?.dataset.status === ${JSON.stringify(expectedStatus)}`,
       `${expectedStatus} viewer`, 45000);
+    await observeRuntime(`${native ? "native" : "preview"}-${expectedStatus}-navigation`);
+    // Establish the visible test surface only if Chrome reports this new
+    // document hidden. Preserve that observation instead of changing app flags.
+    if (await client.evaluate("document.hidden")) {
+      await client.send("Page.bringToFront");
+      await client.until("!document.hidden", "visible viewer document");
+      await observeRuntime("navigation-brought-to-front");
+    }
     await delay(150);
   };
   const frameDelta = async (milliseconds = 260) => {
@@ -133,6 +190,24 @@ async function main() {
     const before = await client.evaluate("window.__nimmyViewerCheck.frames");
     await delay(milliseconds);
     return await client.evaluate("window.__nimmyViewerCheck.frames") - before;
+  };
+  const startAnimation = async (phase, expression) => {
+    await observeRuntime(`${phase}-before`);
+    const before = await client.evaluate("window.__nimmyViewerCheck.frames");
+    assert.ok(Number.isInteger(before), "Viewer frame instrumentation is available");
+    await client.evaluate(expression);
+    try {
+      // Require successive real runtime callbacks. No test-created RAF is used,
+      // and a busy software renderer gets a bounded opportunity to execute.
+      await client.until(`document.querySelector('#companion-stage')?.dataset.status === 'error' ||
+        window.__nimmyViewerCheck.frames >= ${before + 2}`, `${phase}: two actual animation callbacks`, 10000);
+      assert.equal(await client.evaluate("document.querySelector('#companion-stage').dataset.status"), "ready");
+      const observed = await client.evaluate("window.__nimmyViewerCheck.frames") - before;
+      assert.ok(observed >= 2, `${phase} must execute at least two runtime animation callbacks`);
+      return observed;
+    } finally {
+      await observeRuntime(`${phase}-after`);
+    }
   };
   try {
     client = await launchChromium();
@@ -175,9 +250,8 @@ async function main() {
     evidence.checks.reset_changed_pixel_fraction = await changedFraction(ready, reset);
     assert.ok(evidence.checks.reset_changed_pixel_fraction < 0.001);
 
-    await client.evaluate("window.NimmyCompanion.update({ active: true, motionEnabled: true, state: 'speaking', audioLevel: 0.6 })");
-    evidence.checks.active_raf_callbacks = await frameDelta(420);
-    assert.ok(evidence.checks.active_raf_callbacks > 0);
+    evidence.checks.active_raf_callbacks = await startAnimation("native-active",
+      "window.NimmyCompanion.update({ active: true, motionEnabled: true, state: 'speaking', audioLevel: 0.6 })");
     await client.evaluate("window.NimmyCompanion.update({ active: false })");
     evidence.checks.paused_raf_callbacks = await frameDelta();
     assert.equal(evidence.checks.paused_raf_callbacks, 0);
@@ -194,6 +268,7 @@ async function main() {
     assert.ok(evidence.checks.rendered_model_pixel_fraction > 0.01);
     evidence.checks.disposed_canvas_count = await client.evaluate("document.querySelectorAll('#companion-surface canvas').length");
     assert.deepEqual(await client.evaluate("window.__nimmyViewerCheck.statuses"), initial.statuses);
+    await observeRuntime("native-disposed");
 
     failModel = true;
     await navigate(true, "error");
@@ -210,30 +285,25 @@ async function main() {
     await navigate(false, "ready");
     assert.equal(await client.evaluate("document.querySelector('#preview-controls').hidden"), false);
     assert.equal(await client.evaluate("document.querySelector('#animation-enabled').checked"), false);
-    await client.evaluate("document.querySelector('#rotate-left').click(); document.querySelector('#animation-enabled').click()");
-    assert.ok(await frameDelta(300) > 0);
+    await client.evaluate("document.querySelector('#rotate-left').click()");
+    evidence.checks.preview_active_raf_callbacks = await startAnimation("preview-active",
+      "document.querySelector('#animation-enabled').click()");
     await client.evaluate("document.querySelector('#animation-enabled').click()");
-    assert.equal(await frameDelta(), 0);
+    evidence.checks.preview_paused_raf_callbacks = await frameDelta();
+    assert.equal(evidence.checks.preview_paused_raf_callbacks, 0);
     evidence.checks.browser_preview_controls = true;
 
-    for (const request of client.requests) {
-      if (request === "about:blank") continue;
-      if (request.startsWith(`blob:${origin}/`)) continue;
-      const url = new URL(request);
-      if (url.origin !== origin || url.search || (url.pathname !== "/favicon.ico" && !Object.hasOwn(files, url.pathname))) {
-        evidence.unexpected_requests.push(request);
-      }
-    }
-    evidence.requests = Array.from(new Set(client.requests)).filter((url) => url !== "about:blank")
-      .map((url) => url.startsWith(origin) ? url.slice(origin.length) : url.startsWith(`blob:${origin}/`) ? "blob:local-texture" : url).sort();
-    evidence.page_errors = client.exceptions;
-    evidence.checks.served_assets = Array.from(serverRequests).sort();
+    collectBrowserEvidence();
     assert.deepEqual(evidence.checks.served_assets, Object.keys(files).sort());
     assert.deepEqual(evidence.unexpected_requests, []);
     assert.deepEqual(evidence.page_errors, []);
     evidence.checks.local_requests_only = true;
     evidence.status = "VERIFIED";
   } finally {
+    // Preserve diagnostics even when an earlier assertion or timeout prevented
+    // the successful-path request/status checks from being reached.
+    await observeRuntime("final");
+    collectBrowserEvidence();
     await client?.close();
     server.closeAllConnections();
     await new Promise((resolve) => server.close(resolve));
