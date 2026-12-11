@@ -1,0 +1,39 @@
+name: Import exact purple companion Git objects
+
+"on":
+  push:
+    branches: ["transport/purple-model-20261211"]
+    paths:
+      - ".github/workflows/import-purple-companion-objects.yml"
+      - ".transport/purple-model-20261211/**"
+
+permissions: {}
+
+jobs:
+  import:
+    if: ${{ github.repository == 'Mannish2323/Nimmy' && github.ref == 'refs/heads/transport/purple-model-20261211' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Check out this exact transport commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify and create only the exact Git blobs
+        env:
+          NIMMY_BLOB_TOKEN: ${{ github.token }}
+          NIMMY_IMPORT_RECEIPT: ${{ runner.temp }}/nimmy-purple-import-receipt.json
+        shell: bash
+        run: |
+          python3 - <<'PY_VERIFY'
+          import hashlib
+          from pathlib import Path
+          source = Path(".transport/purple-model-20261211/import_objects.py").read_bytes()
+          if hashlib.sha256(source).hexdigest() != "b1badf5c05e9dc8b4fd5c62e1735deba0994c8df8f27b63d15e9acf98c6cb47e":
+              raise SystemExit("Pinned importer checksum mismatch")
+          PY_VERIFY
+          python3 .transport/purple-model-20261211/import_objects.py --upload --receipt "$NIMMY_IMPORT_RECEIPT"

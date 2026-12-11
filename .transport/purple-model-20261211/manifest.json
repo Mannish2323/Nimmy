@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "repository": "Mannish2323/Nimmy",
+  "branch": "transport/purple-model-20261211",
+  "base_commit": "d8131141ca7307cb590dfd72dea521fcf3e59f2e",
+  "archive": {
+    "format": "ustar+xz",
+    "preset": 6,
+    "bytes": 4106276,
+    "sha256": "0e6144f03f4c585ab3cdde01fb0dcf460178de5655d74f09bc87b4b911ebca15",
+    "uncompressed_bytes": 6789120,
+    "uncompressed_sha256": "3b0e7ef94bbbfe94bc3c7249a344da39d6f46d6edb30ddcefffe593535637f3c"
+  },
+  "objects": [
+    {
+      "name": "nimmy-purple-ai.glb",
+      "archive_path": "objects/nimmy-purple-ai.glb",
+      "bytes": 6140260,
+      "sha256": "c97da14054c156b805e82119aa866d90232af0c9784d33c72a69b1642890ae42",
+      "git_blob_sha1": "8bca50243005bf1655a2b086176c15bff62c3f77"
+    },
+    {
+      "name": "viewer.js",
+      "archive_path": "objects/viewer.js",
+      "bytes": 639315,
+      "sha256": "07ad4dc377f775c67a2e9d4c45d3264d1e2bd859cd96ef0ff91f64f7782cc690",
+      "git_blob_sha1": "4fc23b60b43a94390c2851fe861abec47323e95f"
+    }
+  ],
+  "parts": [
+    {
+      "path": "parts/000.xzpart",
+      "bytes": 262144,
+      "sha256": "75391844a090f69f602e13080718896d10046ecc03a90acf8fe319d7489ec24d"
+    },
+    {
+      "path": "parts/001.xzpart",
+      "bytes": 262144,
+      "sha256": "383faf0cd859351af41717504779e7fba14e5645b92893a806989e0b7ba8418e"
+    },
+    {
+      "path": "parts/002.xzpart",
+      "bytes": 262144,
+      "sha256": "b3aa5d4a641c31f4a61d2c53970fa527be360ee50e876678ced67c29de7761b0"
+    },
+    {
+      "path": "parts/003.xzpart",
+      "bytes": 262144,
+      "sha256": "e98464d190828c481129a18754de6937b9a7da656786eb6eadabea7a1792cfbf"
+    },
+    {
+      "path": "parts/004.xzpart",
+      "bytes": 262144,
+      "sha256": "73c73e41c6cde276133d9f3fdbce4e137334fe975ab8361af879baf846c3d721"
+    },
+    {
+      "path": "parts/005.xzpart",
+      "bytes": 262144,
+      "sha256": "b886417ae6fc5ec7b1dde966e36863dbbaed56cad8dd67ddd059475ac577dfa3"
+    },
+    {
+      "path": "parts/006.xzpart",
+      "bytes": 262144,
+      "sha256": "ecdb4bd71cfe8e33047a9c946be110b3d13f1ad65f7fe312e6479c0b9f8a2d14"
+    },
+    {
+      "path": "parts/007.xzpart",
+      "bytes": 262144,
+      "sha256": "f64a86faf237501895105ad2d26a06e2a975c348d74855d015a142ef6f25a5b8"
+    },
+    {
+      "path": "parts/008.xzpart",
+      "bytes": 262144,
+      "sha256": "54448829f3eeba36fcdf80b822b8f225bcafa61d4db933bb7362725d714b2862"
+    },
+    {
+      "path": "parts/009.xzpart",
+      "bytes": 262144,
+      "sha256": "d288e046c419c35ab5a7fd6f1952e7b206b032e9af010a8e55d05c8a725b4d0c"
+    },
+    {
+      "path": "parts/010.xzpart",
+      "bytes": 262144,
+      "sha256": "1d3e06a419031d613a1fb68b08584c39d5cc3aca63cd8b2f517419e7d93a9bec"
+    },
+    {
+      "path": "parts/011.xzpart",
+      "bytes": 262144,
+      "sha256": "c1b843914aba0709e76e5be7901d0ecabe04f7893a49df43f332165d01a8e79e"
+    },
+    {
+      "path": "parts/012.xzpart",
+      "bytes": 262144,
+      "sha256": "293a14f16577c8fb814b614e8c485b292ac3bcbe66e71400473ae6fbc9475023"
+    },
+    {
+      "path": "parts/013.xzpart",
+      "bytes": 262144,
+      "sha256": "735be3ea04f0c23205a904cfcad6678be479775d9a4ac67ed3678990e8ba62bd"
+    },
+    {
+      "path": "parts/014.xzpart",
+      "bytes": 262144,
+      "sha256": "de6866566822551699857317918f1f92d21bb57e5106860d515b3ce6f23314ab"
+    },
+    {
+      "path": "parts/015.xzpart",
+      "bytes": 174116,
+      "sha256": "2c336b232a8aa4c6530fd316dc1c8bbda1bd20f1eccba0c2a9da8404d83217d8"
+    }
+  ]
+}
