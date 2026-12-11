@@ -352,15 +352,31 @@ void main() {
       await tester.pump();
       expect(fixture.controller.orbState, NimmyOrbState.idle);
       await _tap(tester, find.byKey(const Key('open-3d-companion')));
-      await tester.pump(const Duration(milliseconds: 400));
+      final companionRoute = ModalRoute.of(
+        tester.element(find.byType(CompanionScreen)),
+      )!;
+      await tester.pump(companionRoute.transitionDuration);
+      await tester.pump();
       expect(fixture.router.state.uri.path, '/companion');
-      await native.emit(tester, native.ids.single, 'ready');
+      final viewId = native.ids.single;
+      await native.emit(tester, viewId, 'ready');
       expect(native.lastUpdate['state'], 'idle');
+      final exitDuration = companionRoute.reverseTransitionDuration;
       await tester.tap(find.byTooltip('Back'));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
+      // The pinned Android transition lasts 450ms. The route owns that timing;
+      // removal of its overlay and PlatformView must finish before inspection.
+      await tester.pump(exitDuration);
+      await tester.pump();
       expect(fixture.router.state.uri.path, '/bubble-studio');
-      expect(native.removed, contains(native.ids.single));
+      expect(native.removed, [viewId]);
+      expect(
+        native.calls
+            .where((entry) => entry.$2.method == 'dispose')
+            .map((entry) => entry.$1),
+        [viewId],
+      );
+      expect(find.byType(_FakeNativeView, skipOffstage: false), findsNothing);
       expect(
         tester
             .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Listening'))
@@ -490,8 +506,6 @@ void main() {
   testWidgets(
     'unsupported platform retains the portrait and navigation without native calls',
     (tester) async {
-      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-      addTearDown(() => debugDefaultTargetPlatformOverride = null);
       final fixture = await _Fixture.create();
       await fixture.mount(tester);
       expect(find.textContaining('available on Android'), findsOneWidget);
@@ -502,6 +516,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       expect(fixture.router.state.uri.path, '/home');
     },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
   );
 
   testWidgets(

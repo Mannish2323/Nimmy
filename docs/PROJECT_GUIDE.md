@@ -74,10 +74,23 @@ flowchart TD
 ### Opening the app
 
 Bootstrap loads configuration and identity, chooses the owner-local encrypted
-vault and constructs the controller/services. Owner access uses Android device
-credentials or supported strong biometrics. Changing owner invalidates stale
-callbacks and opens the new owner's context. Repository cloud sync is paused;
-logging into Supabase does not by itself synchronize local records.
+vault and constructs the controller/services. Startup enters Home directly on
+an unlocked foreground phone. Nimmy has no separate app password, and its
+optional app lock defaults off. Enabling it adds an Android device-credential
+or supported strong-biometric check; changing the setting requires the same
+phone-owner verification. Leaving the foreground hides the private screen and
+stops private audio. Returning rechecks the current native session without
+automatically starting a microphone or wake session. Changing owner invalidates
+stale callbacks and opens the new owner's context. Repository cloud sync is
+paused; logging into Supabase does not by itself synchronize local records.
+
+Cloud sign-up distinguishes an accepted authenticated session from a request
+awaiting email confirmation. The latter keeps the account screen open on Sign
+In, preserves the email and clears the password. If a confirmation message
+arrives, open its link, return to Nimmy and sign in. The app does not claim an
+email was delivered or an account is logged in without the corresponding
+result. See [the live gateway plan](CLOUD_GATEWAY_DEPLOYMENT_PLAN.md) for the
+remaining server/account setup.
 
 ### Saving from a form
 
@@ -122,7 +135,7 @@ outside the verified contract.
 
 Open **Home → Master Control** or **More → Master Control**. Search matches module
 names and English/Hinglish aliases such as `kaam`, `yaad`, `aadat` and `awaaz`.
-The catalog contains 22 entries in six groups. Detailed destinations and
+The catalog contains 23 entries in six groups, including Purple AI companion. Detailed destinations and
 availability rules are in [MASTER_CONTROL.md](MASTER_CONTROL.md).
 
 | Module | Actual purpose | Dependency or remaining limit |
@@ -168,7 +181,7 @@ Paths in the mobile rows below are relative to `apps/mobile/lib`.
 | `AuthService.bindOwnerTransitionCleanup` | Active owner lease → awaited transition cleanup | Revoke old native reminder authority before completed logout/new-owner admission |
 | `NativeReminderScheduler` | Owner-local reminder → acknowledged schedule/cancel/restore | Reconcile future records against actual native accepted times |
 | `ReminderAuthority` / `ReminderAlarms` | Owner/epoch/reminder/revision → delivery or rejection | Persistent native owner policy, complete intent identity and scoped notification cleanup |
-| `OwnerLockService` | Native owner-access outcome → locked/unlocked state | App access and lifecycle relocking |
+| `OwnerLockService` | Bound native session and optional app-lock outcome → current access | Direct Home, optional OS verification and lifecycle concealment |
 | `WakeWordService`/`VoicePreferenceStore` | Explicit opt-in/native result → wake preference/run state | Owner preference and wake activation boundaries |
 | `services/ai-brain/.../supabase_auth.py::verify_supabase_user` | Access token → verified subject or typed error | Shared API/voice auth; distinguish outage, bad identity and rejected credentials |
 | `services/ai-brain/.../storage_store.py::NimmyStore` | Owner-scoped operation → SQLite records/result | Persistent full-backend records and transactions |

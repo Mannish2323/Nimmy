@@ -38,6 +38,25 @@ Widget _reduceMotion(BuildContext context, Widget? child) => MediaQuery(
   child: child!,
 );
 
+Future<void> _scrollStudioTo(
+  WidgetTester tester,
+  Finder target, {
+  double delta = 250,
+}) async {
+  // Studio uses a lazy ListView: the requested control may not be built yet.
+  await tester.scrollUntilVisible(
+    target,
+    delta,
+    scrollable: find.descendant(
+      of: find.byType(BubbleStudioScreen),
+      matching: find.byType(Scrollable),
+    ),
+    maxScrolls: 20,
+  );
+  await tester.pump();
+  expect(target, findsOneWidget);
+}
+
 class _WaitingConfigStore implements CompanionConfigStore {
   String? raw;
   int writes = 0;
@@ -153,15 +172,17 @@ void main() {
             ),
           );
           await tester.pump();
-          await tester.ensureVisible(find.text('Character'));
-          await tester.pump();
+          final character = find.widgetWithText(ChoiceChip, 'Character');
+          await _scrollStudioTo(tester, character);
           store.pending = Completer<void>();
-          await tester.tap(find.text('Character'));
+          await tester.tap(character);
           await tester.pump();
           final other = find.widgetWithText(ChoiceChip, 'Water droplets');
           expect(tester.widget<ChoiceChip>(other).onSelected, isNull);
-          await tester.tap(other);
+          // A second selection is deliberately blocked while its write waits.
+          await tester.tap(other, warnIfMissed: false);
           expect(store.writes, 1);
+          expect(store.raw, isNull);
           if (fail) {
             store.pending!.completeError(StateError('fixture write failure'));
           } else {
@@ -170,9 +191,10 @@ void main() {
           await tester.pump();
           await tester.pump();
           if (fail) {
-            await tester.scrollUntilVisible(
+            await _scrollStudioTo(
+              tester,
               find.byKey(const Key('companion-settings-error')),
-              -250,
+              delta: -250,
             );
             expect(find.textContaining('could not be saved'), findsOneWidget);
             expect(store.raw, isNull);
@@ -221,20 +243,20 @@ void main() {
         expect(find.text('Microphone off'), findsOneWidget);
         expect(find.text('COLOR THEME'), findsNothing);
         expect(find.text('Royal Crown'), findsNothing);
-        await tester.ensureVisible(find.text('Character'));
-        await tester.pump();
-        await tester.tap(find.text('Character'));
+        final character = find.widgetWithText(ChoiceChip, 'Character');
+        await _scrollStudioTo(tester, character);
+        await tester.tap(character);
         await tester.pump();
         expect(companion.config.orbStyle, NimmyOrbStyle.companion);
-        await tester.ensureVisible(find.text('Purple Magic'));
-        await tester.pump();
-        await tester.tap(find.text('Purple Magic'));
+        final purple = find.widgetWithText(ChoiceChip, 'Purple Magic');
+        await _scrollStudioTo(tester, purple);
+        await tester.tap(purple);
         await tester.pump();
         expect(companion.config.theme, SlimeTheme.purpleMagic);
 
-        await tester.ensureVisible(find.text('Royal Crown'));
-        await tester.pump();
-        await tester.tap(find.text('Royal Crown'));
+        final crown = find.widgetWithText(ChoiceChip, 'Royal Crown');
+        await _scrollStudioTo(tester, crown);
+        await tester.tap(crown);
         await tester.pump();
         expect(companion.config.hat, SlimeHat.crown);
         await tester.pumpWidget(const SizedBox.shrink());

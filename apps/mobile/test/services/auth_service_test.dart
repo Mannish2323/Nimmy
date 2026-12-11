@@ -93,6 +93,8 @@ class _OwnerAuthClient extends Fake implements supabase.GoTrueClient {
   final supabase.User owner;
   supabase.Session? session;
   supabase.Session? restoredSession;
+  supabase.AuthResponse? signUpResponse;
+  Completer<supabase.AuthResponse>? signUpGate;
   String? restoredWith;
   bool rejectRemoteSignOut = false;
   int signOutCalls = 0;
@@ -107,6 +109,18 @@ class _OwnerAuthClient extends Fake implements supabase.GoTrueClient {
 
   @override
   dynamic noSuchMethod(Invocation invocation) {
+    if (invocation.memberName == #signUp) {
+      final response =
+          signUpGate?.future ??
+          Future<supabase.AuthResponse>.value(
+            signUpResponse ??
+                supabase.AuthResponse(session: session, user: owner),
+          );
+      return response.then((value) {
+        session = value.session;
+        return value;
+      });
+    }
     if (invocation.memberName == #setSession) {
       restoredWith = invocation.positionalArguments.single as String;
       session = restoredSession;
@@ -220,6 +234,180 @@ void main() {
         expect(
           () => authService.resetPassword(email: 'user@example.com'),
           throwsA(isA<StateError>()),
+        );
+      },
+    );
+
+    test('signup without a session requires confirmation and later explicit sign-in', () async {
+      final owner = _owner('confirmation-owner');
+      final provider = _OwnerAuthClient(owner)
+        ..session = null
+        ..signUpResponse = supabase.AuthResponse(user: owner);
+      addTearDown(provider.events.close);
+      final service = _connected(provider, fakeStorage);
+      await service.initialize();
+      var ownerCleanupCalls = 0;
+      service.bindOwnerTransitionCleanup(
+        ownerId: 'local-user',
+        cleanup: () async {
+          ownerCleanupCalls++;
+        },
+      );
+
+      final outcome = await service.signUp(
+        email: owner.email!,
+        password: 'password-fixture',
+      );
+
+      expect(outcome, SignUpOutcome.confirmationRequired);
+      expect(service.state, isA<AuthUnauthenticated>());
+      expect(service.accessToken, isNull);
+      expect(fakeStorage._storage, isEmpty);
+      expect(ownerCleanupCalls, 0);
+
+      // A provider callback alone must not admit an account. The current app
+      // deliberately requires password sign-in after manual email confirmation.
+      provider.session = _OwnerSession(owner, 'confirmed-access');
+      provider.events.add(
+        supabase.AuthState(supabase.AuthChangeEvent.signedIn, provider.session),
+      );
+      await _flushAuthEvents();
+      expect(service.isAuthenticated, isFalse);
+      expect(service.accessToken, isNull);
+
+      await service.signIn(email: owner.email!, password: 'password-fixture');
+      expect(ownerCleanupCalls, 1);
+      expect(service.isAuthenticated, isTrue);
+      expect(service.accessToken, 'confirmed-access');
+      expect(await fakeStorage.read(key: 'nimmy_auth_restore_state'), 'ready');
+    });
+
+    test('signup returns authenticated only after owner cleanup and secure persistence', () async {
+      final owner = _owner('signup-owner');
+      final session = _OwnerSession(owner, 'signup-access', 'signup-refresh');
+      final provider = _OwnerAuthClient(owner)
+        ..session = null
+        ..signUpResponse = supabase.AuthResponse(session: session, user: owner);
+      addTearDown(provider.events.close);
+      final service = _connected(provider, fakeStorage);
+      await service.initialize();
+      final cleanupEntered = Completer<void>();
+      final cleanupRelease = Completer<void>();
+      service.bindOwnerTransitionCleanup(
+        ownerId: 'local-user',
+        cleanup: () async {
+          cleanupEntered.complete();
+          await cleanupRelease.future;
+        },
+      );
+
+      final signup = service.signUp(
+        email: owner.email!,
+        password: 'password-fixture',
+      );
+      await cleanupEntered.future;
+      expect(service.state, isA<AuthLoading>());
+      expect(service.accessToken, isNull);
+      expect(fakeStorage._storage, isEmpty);
+      cleanupRelease.complete();
+
+      expect(await signup, SignUpOutcome.authenticated);
+      expect(service.isAuthenticated, isTrue);
+      expect(service.accessToken, 'signup-access');
+      expect(
+        await fakeStorage.read(key: 'nimmy_auth_refresh_token'),
+        'signup-refresh',
+      );
+      expect(await fakeStorage.read(key: 'nimmy_auth_restore_state'), 'ready');
+    });
+
+    test(
+      'signup cannot return authenticated when secure persistence fails',
+      () async {
+        final owner = _owner('signup-storage-failure');
+        final provider = _OwnerAuthClient(owner)
+          ..session = null
+          ..signUpResponse = supabase.AuthResponse(
+            session: _OwnerSession(owner, 'signup-access'),
+            user: owner,
+          );
+        addTearDown(provider.events.close);
+        final service = _connected(provider, fakeStorage);
+        await service.initialize();
+        fakeStorage.failedWrites.add('nimmy_auth_refresh_token');
+
+        await expectLater(
+          service.signUp(email: owner.email!, password: 'password-fixture'),
+          throwsA(isA<StateError>()),
+        );
+
+        expect(service.state, isA<AuthUnauthenticated>());
+        expect(service.accessToken, isNull);
+        expect(
+          await fakeStorage.read(key: 'nimmy_auth_restore_state'),
+          'blocked',
+        );
+        expect(service.isOperationPending, isFalse);
+      },
+    );
+
+    test(
+      'signup without a user is an error, not a confirmation outcome',
+      () async {
+        final provider = _OwnerAuthClient(_owner('missing-signup-user'))
+          ..session = null
+          ..signUpResponse = supabase.AuthResponse();
+        addTearDown(provider.events.close);
+        final service = _connected(provider, fakeStorage);
+        await service.initialize();
+
+        await expectLater(
+          service.signUp(
+            email: 'owner@example.com',
+            password: 'password-fixture',
+          ),
+          throwsA(isA<StateError>()),
+        );
+
+        expect(service.state, isA<AuthUnauthenticated>());
+        expect(fakeStorage._storage, isEmpty);
+        expect(service.isOperationPending, isFalse);
+      },
+    );
+
+    test(
+      'a signup response arriving after sign-out cannot admit the owner',
+      () async {
+        final owner = _owner('late-signup-owner');
+        final provider = _OwnerAuthClient(owner)
+          ..session = null
+          ..signUpGate = Completer<supabase.AuthResponse>();
+        addTearDown(provider.events.close);
+        final service = _connected(provider, fakeStorage);
+        await service.initialize();
+
+        final signup = service.signUp(
+          email: owner.email!,
+          password: 'password-fixture',
+        );
+        expect(service.state, isA<AuthLoading>());
+        await service.signOut();
+        final rejected = expectLater(signup, throwsA(isA<StateError>()));
+        provider.signUpGate!.complete(
+          supabase.AuthResponse(
+            session: _OwnerSession(owner, 'late-access'),
+            user: owner,
+          ),
+        );
+        await rejected;
+
+        expect(service.state, isA<AuthUnauthenticated>());
+        expect(service.accessToken, isNull);
+        expect(await fakeStorage.read(key: 'nimmy_auth_token'), isNull);
+        expect(await fakeStorage.read(key: 'nimmy_auth_refresh_token'), isNull);
+        expect(
+          await fakeStorage.read(key: 'nimmy_auth_restore_state'),
+          'blocked',
         );
       },
     );

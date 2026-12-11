@@ -28,7 +28,7 @@ class NimmyRouter {
 
   static final router = GoRouter(
     navigatorKey: _rootNavigatorKey,
-    initialLocation: '/splash',
+    initialLocation: '/home',
     routes: [
       // Splash & onboarding (full-screen, outside shell)
       GoRoute(

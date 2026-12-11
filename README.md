@@ -69,8 +69,11 @@ f83f27c461bb36900b98b4b0821e8e498bcf19f4081b59bac0790811b50e742c
 
 ## Try Nimmy
 
-Set a PIN, pattern or password on your Android device, install the APK, and
-unlock Nimmy with the supported Android credential or biometric prompt.
+Install the APK and open Nimmy on your unlocked Android phone. It enters Home
+directly; there is no separate Nimmy password or repeated introductory tour.
+The optional **Settings → Privacy & Data Control → App lock** is off by default.
+Turning it on uses your existing phone PIN or supported biometric verification.
+Changing the app-lock setting also requires phone-owner verification.
 
 1. Open **Settings → Say “Nimmy”** and enable it. Allow the requested microphone
    and notification permissions. Keep Nimmy open and the owner workspace unlocked.

@@ -76,6 +76,7 @@ class AppBootstrap {
     await repository
         .initialize(); // Key loss/migration failure is a blocking error.
     NativeReminderScheduler? ownedScheduler;
+    OwnerLockService? ownedLock;
     try {
       final companion = CompanionSettingsController();
       await companion.initialize();
@@ -153,6 +154,9 @@ class AppBootstrap {
         wake.restoreOptIn(false);
       }
       final voice = await createVoiceGateway(config: config, authService: auth);
+      final ownerLock = OwnerLockService();
+      ownedLock = ownerLock;
+      await ownerLock.initialize();
       final startupWarnings = <String>[
         if (aiConfigurationWarning != null) aiConfigurationWarning,
         if (scheduler.startupWarning != null) scheduler.startupWarning!,
@@ -168,7 +172,7 @@ class AppBootstrap {
         wakeWordService: wake,
         companionSettings: companion,
         ownerId: owner,
-        ownerLock: OwnerLockService(),
+        ownerLock: ownerLock,
         voicePreferences: preferences,
         reminderSession: scheduler,
         ownedRepository: repository,
@@ -180,7 +184,11 @@ class AppBootstrap {
       try {
         // A later voice/controller/bootstrap failure must not leave a lease
         // from a workspace that was never admitted to the user interface.
-        await ownedScheduler?.closeOwnerSession();
+        try {
+          await ownedLock?.closeOwnerSession();
+        } finally {
+          await ownedScheduler?.closeOwnerSession();
+        }
       } finally {
         await repository.close();
       }
@@ -198,7 +206,11 @@ class AppBootstrap {
         failed = true;
       }
     }
-    await ownerLock?.lock();
+    try {
+      await ownerLock?.closeOwnerSession();
+    } catch (_) {
+      failed = true;
+    }
     for (final close in <Future<void> Function()>[
       () async {
         await voiceService.stopSpeaking();

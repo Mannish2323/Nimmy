@@ -30,6 +30,25 @@ const send = (...args) => browser.send(...args);
 const evaluate = (...args) => browser.evaluate(...args);
 const until = (...args) => browser.until(...args);
 let navigationId = 0;
+let motionChangeId = 0;
+
+async function setReducedMotion(reduced) {
+  const id = ++motionChangeId;
+  // CDP acknowledges the emulation command before the document necessarily
+  // dispatches MediaQueryList's change event. Observe that real event, then
+  // flush rendering observers before measuring a stopped renderer. A fixed
+  // wall-clock sleep races software WebGL on a busy hosted runner.
+  await evaluate(`(() => {
+    const media = matchMedia('(prefers-reduced-motion: reduce)');
+    window.__nimmyMotionChange = media.matches === ${reduced} ? ${id} : 0;
+    if (media.matches !== ${reduced}) media.addEventListener('change', (event) => {
+      if (event.matches === ${reduced}) window.__nimmyMotionChange = ${id};
+    }, { once: true });
+  })()`);
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: reduced ? "reduce" : "no-preference" }] });
+  await until(`window.__nimmyMotionChange === ${id} && matchMedia('(prefers-reduced-motion: reduce)').matches === ${reduced}`, "document motion-preference change");
+  await evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))");
+}
 
 async function startProductionServer() {
   const port = new URL(base).port || "3000";
@@ -95,7 +114,7 @@ try {
       }
     }
   ` });
-  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await setReducedMotion(true);
   await open("/studio", 1440);
   await until("(() => { const image = document.querySelector('[aria-label^=\"Open Nimmy AI Assistant\"] img'); return image && image.src.endsWith('nimmy-purple-ai-avatar.webp') && image.complete && image.naturalWidth > 0; })()", "floating assistant portrait");
   checks.push({ name: "Global floating assistant uses the actual-model portrait without another 3D canvas", passed: true });
@@ -124,24 +143,37 @@ try {
   checks.push({ name: "Studio keyboard turn/Home and pointer drag control real model", passed: true });
   const beforeReduced = await evaluate("window.__companionDraws"); await delay(450);
   assert.equal(await evaluate("window.__companionDraws"), beforeReduced);
-  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
+  await setReducedMotion(false);
   await until(`window.__companionDraws > ${beforeReduced}`, "motion restart");
-  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
-  await delay(150); const stopped = await evaluate("window.__companionDraws"); await delay(450);
+  await setReducedMotion(true);
+  const stopped = await evaluate("window.__companionDraws"); await delay(450);
   assert.equal(await evaluate("window.__companionDraws"), stopped);
   checks.push({ name: "Reduced motion produces a static model; preference changes stop/restart real GPU draws", passed: true });
   console.log("Desktop Studio model/control/reduced-motion checks passed");
 
   await open("/studio", 390, 844); await screenshot("studio-narrow");
   assert.ok(await evaluate("document.documentElement.scrollWidth <= innerWidth"), "No narrow Studio horizontal overflow");
-  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
-  await evaluate("window.scrollTo(0, document.documentElement.scrollHeight)"); await delay(250);
+  await setReducedMotion(false);
+  await evaluate(`(() => {
+    const container = document.querySelector('canvas[data-purple-companion]').parentElement;
+    window.__nimmyObservedOffscreen = false;
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some(entry => entry.target === container && !entry.isIntersecting)) {
+        window.__nimmyObservedOffscreen = true;
+        observer.disconnect();
+      }
+    });
+    observer.observe(container);
+    window.scrollTo(0, document.documentElement.scrollHeight);
+  })()`);
+  await until("window.__nimmyObservedOffscreen && document.querySelector('canvas[data-purple-companion]').getBoundingClientRect().bottom < 0", "actual offscreen intersection change");
+  await evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))");
   assert.ok(await evaluate("document.querySelector('canvas[data-purple-companion]').getBoundingClientRect().bottom < 0"), "Model is actually offscreen");
   const offscreen = await evaluate("window.__companionDraws"); await delay(450);
   assert.equal(await evaluate("window.__companionDraws"), offscreen);
   await evaluate("window.scrollTo(0,0)"); await until(`window.__companionDraws > ${offscreen}`, "visible model motion restart");
   checks.push({ name: "Narrow Studio has no horizontal overflow and offscreen model stops GPU draws", passed: true });
-  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await setReducedMotion(true);
 
   await open("/dashboard", 1440); await screenshot("dashboard-desktop");
   await click("Turn right"); await click("Zoom in"); await click("Reset view");

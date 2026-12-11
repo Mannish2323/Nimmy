@@ -43,7 +43,13 @@ record save hua; phone ne notification dikhaya, yeh alag result hai.
 **App kholne par:** configuration aur identity load hoti hai, current owner ka
 encrypted local vault khulta hai, phir controller aur services bante hain.
 Account change par purane callbacks invalidate hote hain.
-App lock aur Supabase login alag responsibilities hain.
+App seedha Home par khulta hai; repeat intro ya alag Nimmy password nahi hai.
+Optional app lock default off hai. Settings se enable karne par existing phone
+PIN/biometric use hota hai. Foreground mein wapas aane par current native
+session verify hota hai; microphone apne aap start nahi hota.
+Supabase cloud login ek alag account step hai. Sign-up ke baad session na mile
+to app Sign In par rehta hai, email rakhta hai aur password clear karta hai.
+Confirmation email aaye to link kholo, phir Nimmy mein wapas sign in karo.
 
 **Form se save:** app input capture karke save result ka wait karta hai.
 Duplicate tap blocked hota hai. Failure par draft aur error rehte hain;
@@ -80,14 +86,14 @@ cloud mein synced” ko ek status mat samjho.
 ## 5. Master Control: sab controls kahan milenge?
 
 **Home → Master Control** ya **More → Master Control** kholo. Directory mein
-**22 entries aur six groups** hain:
+**23 entries aur six groups** hain:
 
 | Group | Entries |
 | --- | --- |
 | AI & voice — 4 | Talk/chat, AI connections, LiveKit voice, Recordings. |
 | Planning — 7 | Tasks, Projects, Goals, Habits, Missions, Calendar, Reminders. |
 | Knowledge — 2 | Memory, Notes. |
-| Device & tools — 4 | Bubble Studio, Permissions, Messages, App launcher. |
+| Device & tools — 5 | Purple AI companion, Bubble Studio, Permissions, Messages, App launcher. |
 | Automation & activity — 3 | Automations, Analytics, Activity log. |
 | Account & settings — 2 | Account, Settings. |
 

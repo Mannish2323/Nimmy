@@ -13,6 +13,7 @@ class MainActivity : FlutterActivity() {
     private val ownerAccess by lazy { OwnerAccess(this) { nimmyBridge?.stopPrivateAudio(); personalTools.stopAudio() } }
     override fun onResume() {
         super.onResume()
+        ownerAccess.setForeground(true)
         companionHostActive = true
         companionViews?.setHostActive(true)
         WakeWordRuntime.setForeground(true)
@@ -23,7 +24,7 @@ class MainActivity : FlutterActivity() {
         WakeWordRuntime.setForeground(false)
         nimmyBridge?.stopWakeForOwnerBoundary("app_backgrounded")
         personalTools.stopAudio()
-        if (!ownerAccess.authenticating) ownerAccess.lock()
+        ownerAccess.setForeground(false)
         super.onPause()
     }
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -35,7 +36,7 @@ class MainActivity : FlutterActivity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (!ownerAccess.onActivityResult(requestCode, resultCode)) super.onActivityResult(requestCode, resultCode, data)
     }
-    override fun onDestroy() { companionViews?.dispose(); companionViews = null; ownerAccess.lock(); nimmyBridge?.dispose(); nimmyBridge = null; super.onDestroy() }
+    override fun onDestroy() { companionViews?.dispose(); companionViews = null; ownerAccess.dispose(); nimmyBridge?.dispose(); nimmyBridge = null; super.onDestroy() }
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val companionFactory = NimmyCompanionViewFactory(flutterEngine.dartExecutor.binaryMessenger)

@@ -41,7 +41,62 @@ attachment, JS calls into a crashed renderer, and an inactive-camera rejection
 incorrectly failing the entire viewer. The regression suites cover the relevant
 runtime/controller boundaries. Physical lifecycle/GPU behavior remains separate.
 
-## Hosted verification pending
+## First hosted verification and corrections
+
+Published model source: `43affc6b8f15c056b082b2eae1d126db0db72ca2`.
+General run `48745475602`, gateway run `48745475604`, Android run
+`48745475660`. The general PR checkout was
+`0a22e594a338a1105d759a1c8b813db46c24fe14`.
+
+- Web: 55 tests and 10 offline-adapter tests passed; asset validation,
+  deterministic bundle, lint and production build passed. Actual hosted
+  Chrome 158 rendered the GLB, its portrait and one canvas. Turn/zoom/reset,
+  keyboard and drag changed/restored rendered pixels. The subsequent motion
+  change gate failed (`57 != 55` GPU draws). The test used a fixed sleep without
+  acknowledging the document's asynchronous media-change event. The correction waits for the
+  real MediaQueryList event and rendering observers, then retains the strict
+  no-extra-draw and restart assertions. It needs a fresh hosted run.
+- Android: analyzer, 47 native wake checks, 112 companion-resource assertions,
+  and 150 reminder assertions passed. Flutter reported **403 passed / 5 failed**;
+  APK generation was correctly skipped. Test fixes use the real route animation
+  duration before disposal, scroll lazy Studio controls into existence, and use
+  Flutter's platform variant cleanup before its invariant check. Assertions for
+  single disposal, persisted settings and failure recovery remain required.
+- Unchanged components: AI Brain 231, voice agent 26, Rust 13 and gateway 97
+  tests passed. Gateway helpers passed 10 build-config + 9 smoke-check cases.
+  PostgreSQL owner/anonymous/CRUD/linked/audit checks and four migration-coverage
+  tests passed. Compose validation and Go build passed; Go has no test files.
+
+[Exact failing output](first-hosted-failures.txt) is retained. The browser
+artifact from that run is `16501311867`; its ZIP SHA-256 is
+`4aea1a57dd08d04df3a7f1b1963ca5cf1354b58d49dd8a73f1c859b6b41cfa56`.
+The desktop screenshot was visually reviewed; it is actual browser rendering,
+not an Android screen or a generated mockup.
+
+## Direct Home and sign-up continuation
+
+The same continuation changes startup to `/home`, defaults optional app lock
+off, and preserves a native foreground/unlocked-phone session. A separate
+versioned Java policy handles acknowledged preference changes and stale
+session/verification results. Gate attachment and resume require a current
+native observation; inactive/background transitions conceal private content.
+Settings retains an inline lock-change error across the OS credential handoff.
+No new microphone or wake auto-start is introduced.
+
+Sign-up now returns an explicit authenticated/confirmation-required outcome.
+Pending confirmation leaves Sign In open, retains email, clears password and
+does not claim email delivery or login. Tests retain all four existing Auth
+screen cases and add three session/confirmation widget cases plus five service
+cases. The direct-Home slice adds 18 admission/lifecycle cases and extends the
+real startup/router regression to three cases.
+
+Local production Java logic passed **8 cases / 62 assertions** using the
+existing compiler's `-source 17 -target 17`. Local strict `--release 17` is
+unavailable, so the committed `android/tools/verify_owner_access.py` runs under
+hosted JDK 17. Dart formatting/parsing and `git diff --check` passed. These do
+not establish a Flutter runtime or Android prompt result.
+
+## Fresh hosted verification pending
 
 The general workflow now requires actual Chromium software-WebGL checks for
 the web and offline viewer, retaining screenshot/JSON artifacts. The Android

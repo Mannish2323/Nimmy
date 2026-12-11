@@ -48,9 +48,13 @@ APK verification and personal-device acceptance separate.
 
 ## Before trusting personal data or external actions
 
-- [ ] **F10 — FINISH / P0: Owner app lock.** `OwnerLockService`, `OwnerLockGate`
-  and Android `OwnerAccess` now provide device-credential/available strong-biometric
-  review, lifecycle relocking and stale-unlock rejection. The backend supports an
+- [ ] **F10 — FINISH / P0: Direct Home and optional owner app lock.** Startup
+  enters Home on an unlocked foreground phone; app lock defaults off and there
+  is no separate Nimmy password. `OwnerLockService`, `OwnerLockGate` and Android
+  `OwnerAccess` provide optional device-credential/strong-biometric verification,
+  versioned native admission and stale-result rejection. Inactive/background
+  content is concealed; resume reads the current bound session. Lock changes
+  require OS verification and acknowledged persistence. The backend supports an
   optional verified-subject allowlist (`NIMMY_OWNER_SUBJECTS`), which deployment
   must configure when required. Still test failed unlock, process restart,
   interrupted credential UI, lock-screen previews and credential lifecycle on

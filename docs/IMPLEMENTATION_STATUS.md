@@ -7,6 +7,18 @@
 
 ## Current development review
 
+### Direct Home and cloud sign-up, 11 December 2026
+
+Startup now enters Home directly without the optional introductory tour or a
+separate Nimmy password. App lock defaults off and can be enabled in Settings
+using existing phone-owner verification. Native admission still tracks the
+current foreground, unlocked-phone session. Inactive/background transitions
+hide private content and stop private interaction; resume reads fresh native
+state without starting audio. Sign-up without an authenticated session keeps
+the account screen open for confirmation followed by explicit sign-in.
+Current source/hosted results and physical checks are recorded with the
+[Purple AI continuation](evidence/2026-12-11-purple-companion/README.md).
+
 ### Purple AI uploaded model, 11 December 2026
 
 The user-supplied model is reduced to 99,998 triangles / 6,140,260 bytes, with
@@ -33,11 +45,11 @@ and sensitive-action review remain in place. See the
 [current verification record](evidence/2026-12-11-master-control/README.md).
 Software and physical-device acceptance remain separate.
 
-Current-revision publication/hosted validation is **BLOCKED**: automatic
-approval review rejected GitHub source/documentation export without explicit
-user publication authorization. The reviewed local change contains 26 new
-cases, but they are unrun. Cached Dart parsed nine changed source/test files;
-that does not establish analyzer, runtime-test or APK success.
+The earlier publication block was resolved by explicit user authorization.
+Master Control and the project upgrade were published in draft PR #8; the
+verified upgrade run passed the analyzer, 395 Flutter tests and APK build.
+See [revision-specific hosted evidence](evidence/2026-12-11-project-upgrade/README.md).
+That older APK predates Purple AI and the direct-Home continuation.
 
 ### Cloud chat integration, 10 December 2026
 
