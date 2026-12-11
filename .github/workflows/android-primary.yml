@@ -122,6 +122,8 @@ jobs:
       - name: Verify the trained wake model and native audio frontend
         timeout-minutes: 10
         run: |
+          python3 android/tools/test_pinned_maven.py \
+            2>&1 | tee "$NIMMY_LOG_DIR/maven-retry-tests.log"
           python3 android/tools/verify_wake_runtime.py \
             --cache "$RUNNER_TEMP/nimmy-wake-host-tools" \
             2>&1 | tee "$NIMMY_LOG_DIR/wake-native-tests.log"
