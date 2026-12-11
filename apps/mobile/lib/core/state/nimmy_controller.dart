@@ -338,7 +338,9 @@ class NimmyController extends ChangeNotifier {
       }
       // A chat-only gateway cannot mutate device data. Route recognized
       // actions through the local, confirmed tool registry first.
-      if (_chatOnlyGateway || personalAi != null) {
+      if (_chatOnlyGateway ||
+          (_apiClient?.usesStreaming ?? false) ||
+          personalAi != null) {
         final localAction = _intentParser.parse(trimmed, source: source);
         if (localAction.hasProposal) {
           return await _stageProposal(
@@ -445,6 +447,7 @@ class NimmyController extends ChangeNotifier {
                       'Cloud AI could not answer. Try again or use a local command.')
                 : 'Sign in to Supabase for cloud AI. Local commands still work.')
           : (local.clarification ??
+                _warning ??
                 local.error ??
                 'I could not understand that request.');
       _appendTurn(
@@ -468,16 +471,31 @@ class NimmyController extends ChangeNotifier {
     required Map<String, dynamic> auditMetadata,
     required int request,
   }) async {
+    final api = _apiClient!;
+    final conversationOnly = _chatOnlyGateway || api.usesStreaming;
+    final token = _accessTokenProvider?.call();
+    if ((conversationOnly || _accessTokenProvider != null) &&
+        (token == null || token.trim().isEmpty)) {
+      _aiBrainReachable = false;
+      _warning = 'Sign in to use cloud AI. Local commands still work.';
+      return null;
+    }
+    void onText(String visibleText) {
+      if (!_current(request)) return;
+      _assistantMessage = visibleText;
+      notifyListeners();
+    }
+    if (api.usesStreaming) api.onChatText = onText;
     try {
       if (!_current(request)) {
         return const IntentParseResult.error('Request cancelled.');
       }
-      if (_chatOnlyGateway && text.runes.length > 4000) {
+      if (conversationOnly && text.runes.length > 4000) {
         throw const NimmyApiException(
           'Use a cloud message of at most 4000 characters.',
         );
       }
-      final historyPayload = _chatOnlyGateway
+      final historyPayload = conversationOnly
           ? <Map<String, dynamic>>[
               ..._cloudConversation,
               {'role': 'user', 'content': text},
@@ -491,7 +509,7 @@ class NimmyController extends ChangeNotifier {
                 .map((t) => {'role': t.role, 'content': t.text})
                 .toList();
 
-      final contextPayload = _chatOnlyGateway
+      final contextPayload = conversationOnly
           ? null
           : {
               'tasks': _tasks
@@ -544,9 +562,9 @@ class NimmyController extends ChangeNotifier {
                   .toList(),
             };
 
-      final response = await _apiClient!.sendChatConversation(
+      final response = await api.sendChatConversation(
         historyPayload,
-        accessToken: _accessTokenProvider?.call(),
+        accessToken: token,
         deviceId: _deviceId,
         sessionId: _sessionId,
         timezone: _timezone,
@@ -590,10 +608,12 @@ class NimmyController extends ChangeNotifier {
       final reply = _chatOnlyGateway
           ? String.fromCharCodes(response.reply.trim().runes.take(4000))
           : response.reply;
-      if (_chatOnlyGateway) {
+      if (conversationOnly &&
+          response.intent == 'general_conversation' &&
+          reply.trim().isNotEmpty) {
         _cloudConversation.addAll([
           {'role': 'user', 'content': text},
-          {'role': 'assistant', 'content': reply},
+          {'role': 'assistant', 'content': String.fromCharCodes(reply.trim().runes.take(4000))},
         ]);
         if (_cloudConversation.length > 10) {
           _cloudConversation.removeRange(0, _cloudConversation.length - 10);
@@ -615,10 +635,16 @@ class NimmyController extends ChangeNotifier {
       }
       _aiBrainReachable = false;
       _warning = error.message;
+      if (error.partial) {
+        // Partial output is never committed to history or retried as an action.
+        _orbState = NimmyOrbState.error;
+        _assistantMessage = 'Incomplete AI answer. ${error.message}';
+        notifyListeners();
+        return IntentParseResult.error(_assistantMessage);
+      }
       NimmyLogger.warn(
-        'AI Brain unreachable; falling back to local cognitive parser',
+        'AI Brain unavailable; falling back to local cognitive parser',
         category: LogCategory.ai,
-        error: error,
       );
       return null;
     } catch (error, stackTrace) {
@@ -634,6 +660,8 @@ class NimmyController extends ChangeNotifier {
         stackTrace: stackTrace,
       );
       return null;
+    } finally {
+      if (identical(api.onChatText, onText)) api.onChatText = null;
     }
   }
 

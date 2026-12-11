@@ -11,13 +11,34 @@ published 1.2.0 APK does not contain a cloud URL. See the
 
 ## Deploy the reviewed service
 
-Use the existing Nimmy Vercel project where available. Its **Root Directory**
-must be `services/nimmy-cloud-gateway`, with the reviewed branch/commit selected.
-This directory contains the supported FastAPI `app.py` entrypoint, pinned runtime
-dependencies and Python 3.12 selection. Do not select the Next.js web app or the
-full SQLite-based AI Brain as this function's root. Do not add an output directory
-or a frontend build command. These settings must be inspected on the actual
-project; changing repository code alone does not change Vercel's project settings.
+Use the existing Nimmy Vercel project and a reviewed source revision. The
+**Root Directory must match the uploaded source layout**:
+
+- A full repository upload: `services/nimmy-cloud-gateway`.
+- A flat upload of the gateway's three runtime files: empty Root Directory.
+
+Do not mix the two layouts: uploading the three files at the top level while
+selecting the nested directory produces `NOW_SANDBOX_WORKER_ROOTDIR_NOT_EXIST`.
+The existing Nimmy project's subsequent successful preview used a flat upload.
+Verify its actual project setting again before staging. The source directory
+must contain the FastAPI `app.py` entrypoint, pinned runtime dependencies and
+Python 3.12 selection; do not select the Next.js app or SQLite-based AI Brain.
+Do not add a frontend build command or output directory.
+
+From a clean, reviewed checkout, the following helper prepares a new directory
+outside the repository and checks the layout before any deployment:
+
+```bash
+python3 scripts/stage_nimmy_cloud_gateway.py --repo . \
+  --output ../nimmy-gateway-stage --layout service-root --project-root ''
+python3 scripts/test_stage_nimmy_cloud_gateway.py
+```
+
+For a repository-shaped upload use `--layout repository-root --project-root
+services/nimmy-cloud-gateway` instead. The helper copies only the three reviewed
+runtime files and reports their SHA-256 digests. It does not change project
+settings or deploy. Use a separately approved deployment process, then perform
+the live acceptance checks below.
 
 See [Vercel's FastAPI documentation](https://vercel.com/docs/frameworks/backend/fastapi).
 
@@ -124,8 +145,9 @@ The Supabase `/auth/v1/user` response establishes identity. Only configured,
 non-anonymous owners can reach Gemini. Responses contain empty tool lists and
 `actions_executed: false`; the mobile chat-only boundary rejects remote action
 proposals. Unsupported full-brain routes are not used for chat-only requests.
-Streaming from PR #6 must not be enabled against this buffered `/api/v1/chat`
-service. Its persistent full AI Brain integration is separate work.
+Streaming must not be enabled against this buffered `/api/v1/chat` service.
+The integrated source retains a separate explicit `full_stream` mobile mode
+for the persistent Full AI Brain only; the cloud APK helper stays `chat_only`.
 
 A bounded 20 requests/minute limiter applies **per owner, per process**. Vercel
 can run multiple processes, so this is not a deployment-wide quota. Configure and

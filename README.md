@@ -128,11 +128,14 @@ The standard APK has an empty `NIMMY_AI_BASE_URL`. General cloud answers require
 a deployed, authenticated AI backend and a rebuilt app. There is no backend-URL
 editor in Settings, and a server `.env` does not configure an installed APK.
 
-Follow the [API setup and authentication contract](docs/API.md#setup-and-authentication)
-and [environment template](.env.example). Supply public client configuration
-with `--dart-define`; keep provider keys, service-role credentials and signing
-secrets outside the client. Account sign-in does not enable cloud record sync.
-Live provider and login acceptance remain separate work.
+Follow the [API setup and authentication contract](docs/API.md#setup-and-authentication),
+[environment template](.env.example), and [cloud gateway review and build procedure](docs/CLOUD_GATEWAY_REVIEW.md).
+The proposed Vercel chat-only build uses `scripts/build_cloud_apk.py` with public
+HTTPS/Supabase configuration only. The persistent Full AI Brain streaming
+transport is a separate explicit `full_stream` staging mode. Provider keys,
+service-role credentials and signing secrets
+stay outside the client. Account sign-in does not enable cloud record sync.
+Live provider, login, APK and physical-device acceptance remain separate work.
 
 ## Verification and provenance
 

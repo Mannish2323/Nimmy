@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
@@ -107,8 +108,13 @@ class AiChatResponse {
 /// Never fabricates tool calls, memories, or server results when offline;
 /// callers fall back cleanly to the local intent parser and repository.
 class NimmyApiClient {
-  NimmyApiClient({required String baseUrl, Dio? dio, bool chatOnly = false})
-    : _chatOnly = chatOnly,
+  NimmyApiClient({
+    required String baseUrl,
+    Dio? dio,
+    bool chatOnly = false,
+    bool useStreaming = false,
+  }) : _chatOnly = chatOnly,
+       _useStreaming = useStreaming,
       _dio =
           dio ??
           Dio(
@@ -124,14 +130,27 @@ class NimmyApiClient {
               },
             ),
           ) {
-    _dio.options.baseUrl = _validatedBaseUrl(baseUrl, chatOnly: chatOnly);
+    if (chatOnly && useStreaming) {
+      throw const NimmyApiException('Chat-only gateways do not support streaming.');
+    }
+    _dio.options.baseUrl = _validatedBaseUrl(
+      baseUrl,
+      chatOnly: chatOnly || useStreaming,
+    );
     _dio.options.followRedirects = false;
     _dio.options.maxRedirects = 0;
   }
 
   final Dio _dio;
   final bool _chatOnly;
+  final bool _useStreaming;
   final Set<CancelToken> _chatRequests = {};
+  final Map<CancelToken, StreamIterator<String>> _streamLines = {};
+
+  bool get usesStreaming => _useStreaming;
+
+  /// Cumulative visible text; never exposes tool data.
+  void Function(String)? onChatText;
 
   static String _validatedBaseUrl(String value, {required bool chatOnly}) {
     final uri = Uri.tryParse(value.trim());
@@ -158,7 +177,7 @@ class NimmyApiClient {
     List<Map<String, dynamic>> messages,
     String? accessToken,
   ) {
-    if (!_chatOnly) return messages;
+    if (!_chatOnly && !_useStreaming) return messages;
     if (accessToken == null || accessToken.trim().isEmpty) {
       throw const NimmyApiException('Sign in to use cloud AI.');
     }
@@ -188,6 +207,17 @@ class NimmyApiClient {
   void cancelActiveChatRequests() {
     for (final token in _chatRequests.toList()) {
       token.cancel('Interaction stopped');
+    }
+    for (final lines in _streamLines.values.toList()) {
+      unawaited(_closeLines(lines));
+    }
+  }
+
+  static Future<void> _closeLines(StreamIterator<String> lines) async {
+    try {
+      await lines.cancel();
+    } catch (_) {
+      // Cancellation cannot expose transport details.
     }
   }
 
@@ -254,10 +284,25 @@ class NimmyApiClient {
     final token = CancelToken();
     _chatRequests.add(token);
     try {
+      final safeMessages = _chatMessages(messages, accessToken);
+      if (_useStreaming) {
+        return await _sendStream(
+          jsonEncode({
+            'messages': safeMessages,
+            'session_id': sessionId,
+            'timezone': timezone,
+            'source': source,
+          }),
+          _authHeaders(accessToken: accessToken),
+          sessionId,
+          token,
+          onChatText,
+        );
+      }
       final response = await _dio.post<Map<String, dynamic>>(
         '/api/v1/chat',
         data: jsonEncode({
-          'messages': _chatMessages(messages, accessToken),
+          'messages': safeMessages,
           'session_id': sessionId,
           'timezone': timezone,
           'source': source,
@@ -299,6 +344,106 @@ class NimmyApiClient {
       throw const NimmyApiException('Cloud AI returned an invalid response.');
     } finally {
       _chatRequests.remove(token);
+    }
+  }
+
+  static String _streamMessage(String? code) => switch (code) {
+    'not_configured' || 'invalid_provider_configuration' =>
+      'No supported AI model is configured on the server.',
+    'provider_auth_failed' => 'The configured AI provider rejected its credentials.',
+    'live_data_unavailable' => 'Live information is not available in this AI mode.',
+    'provider_stopped' => 'The AI provider stopped this answer.',
+    'busy' => 'AI service is busy. Try again shortly.',
+    _ => 'The AI answer could not be completed. Try again.',
+  };
+
+  Future<AiChatResponse> _sendStream(
+    String body,
+    Map<String, String> headers,
+    String sessionId,
+    CancelToken token,
+    void Function(String)? onText,
+  ) async {
+    final buffer = StringBuffer();
+    StreamIterator<String>? lines;
+    try {
+      final response = await _dio.post<ResponseBody>(
+        '/api/v1/chat/stream',
+        data: body,
+        cancelToken: token,
+        options: Options(
+          headers: {...headers, 'Accept': 'application/x-ndjson'},
+          responseType: ResponseType.stream,
+          receiveTimeout: const Duration(seconds: 100),
+          followRedirects: false,
+          maxRedirects: 0,
+        ),
+      );
+      if (response.statusCode != 200 || response.data == null || token.isCancelled) {
+        throw const FormatException('Invalid stream response');
+      }
+      lines = StreamIterator<String>(response.data!.stream
+          .cast<List<int>>()
+          .transform(utf8.decoder)
+          .transform(const LineSplitter()));
+      _streamLines[token] = lines;
+      while (await lines.moveNext()) {
+        if (token.isCancelled) break;
+        final line = lines.current;
+        if (line.trim().isEmpty) continue;
+        if (line.length > 65536) {
+          throw const FormatException('Oversized stream event');
+        }
+        final event = jsonDecode(line);
+        if (event is! Map<String, dynamic>) throw const FormatException('Invalid stream event');
+        switch (event['type']) {
+          case 'delta':
+            final delta = event['text'];
+            if (delta is! String || buffer.length + delta.length > 16000) {
+              throw const FormatException('Invalid answer delta');
+            }
+            buffer.write(delta);
+            onText?.call(buffer.toString());
+            break;
+          case 'done':
+            if (buffer.toString().trim().isEmpty || event['provider'] is! String) {
+              throw const FormatException('Missing answer');
+            }
+            return AiChatResponse(
+              reply: buffer.toString(), intent: 'general_conversation',
+              toolProposals: const [], requiresConfirmation: false,
+              sessionId: sessionId, provider: event['provider'] as String,
+            );
+          case 'final':
+            if (buffer.isNotEmpty || event['response'] is! Map<String, dynamic>) {
+              throw const FormatException('Invalid controlled response');
+            }
+            final parsed = AiChatResponse.fromJson(
+              event['response'] as Map<String, dynamic>,
+            );
+            if (parsed.actionsExecuted) {
+              throw const FormatException('Unexpected executed action');
+            }
+            return parsed;
+          case 'error':
+            throw NimmyApiException(_streamMessage(event['code'] is String ? event['code'] as String : null),
+                partial: buffer.isNotEmpty || event['partial'] == true);
+          default:
+            throw const FormatException('Unknown stream event');
+        }
+      }
+      throw NimmyApiException(token.isCancelled ? 'Interaction stopped.' : 'The AI stream ended before completion.',
+          partial: buffer.isNotEmpty);
+    } on DioException catch (error) {
+      throw NimmyApiException(_chatError(error).message, partial: buffer.isNotEmpty);
+    } on NimmyApiException {
+      rethrow;
+    } catch (_) {
+      // Includes malformed UTF-8 and socket failures after headers arrive.
+      throw NimmyApiException('The AI response was incomplete or invalid.', partial: buffer.isNotEmpty);
+    } finally {
+      _streamLines.remove(token);
+      if (lines != null) await _closeLines(lines);
     }
   }
 
@@ -524,10 +669,11 @@ class NimmyApiClient {
 }
 
 class NimmyApiException implements Exception {
-  const NimmyApiException(this.message, {this.cause});
+  const NimmyApiException(this.message, {this.cause, this.partial = false});
 
   final String message;
   final Object? cause;
+  final bool partial;
 
   @override
   String toString() => 'NimmyApiException: $message';

@@ -310,10 +310,15 @@ spoken approval, playback stop or background recording outcome. See
 Adapters support configured Ollama, OpenAI-compatible and Gemini endpoints with
 a limited deterministic fallback. Settings include OLLAMA_HOST/OLLAMA_MODEL,
 OPENAI_COMPAT_HOST/OPENAI_COMPAT_MODEL/OPENAI_COMPAT_API_KEY, and
-GEMINI_API_KEY/GEMINI_MODEL. The existing `gemini-2.5-flash` default retains its
-documented provider-lifecycle release blocker; recovery did not migrate or make
-live calls to a new model. Tutor is a separate tool-free generation/fixed-template
-path, not universal application of the chat runtime policy.
+GEMINI_API_KEY/GEMINI_MODEL. Select a supported model explicitly; the legacy
+default is removed. Full AI Brain supports authenticated
+`POST /api/v1/chat/stream` (NDJSON general-answer deltas or a controlled final
+response). Use explicit mobile `full_stream` mode only with the separate
+persistent Full AI Brain service. The Vercel `chat_only` builder stays buffered.
+Local actions are reviewed locally first; streaming omits local records and
+local-action history. See [cloud gateway review](CLOUD_GATEWAY_REVIEW.md).
+Tutor remains a separate tool-free generation/fixed-template path. Live
+provider and tool contracts require staging acceptance.
 
 No model web-search, general file/image analysis, autonomous messaging, or full
 audio-transcription worker contract is provided. Paused repository sync does not

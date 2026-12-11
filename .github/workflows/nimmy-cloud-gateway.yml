@@ -8,6 +8,8 @@ on:
       - "scripts/test_build_cloud_apk.py"
       - "scripts/check_cloud_gateway.py"
       - "scripts/test_check_cloud_gateway.py"
+      - "scripts/stage_nimmy_cloud_gateway.py"
+      - "scripts/test_stage_nimmy_cloud_gateway.py"
       - ".github/workflows/nimmy-cloud-gateway.yml"
   pull_request:
     paths:
@@ -16,6 +18,8 @@ on:
       - "scripts/test_build_cloud_apk.py"
       - "scripts/check_cloud_gateway.py"
       - "scripts/test_check_cloud_gateway.py"
+      - "scripts/stage_nimmy_cloud_gateway.py"
+      - "scripts/test_stage_nimmy_cloud_gateway.py"
       - ".github/workflows/nimmy-cloud-gateway.yml"
 
 permissions:
@@ -43,3 +47,5 @@ jobs:
         run: |
           python scripts/test_build_cloud_apk.py -v
           python scripts/test_check_cloud_gateway.py -v
+      - name: Verify staged gateway source layout
+        run: python scripts/test_stage_nimmy_cloud_gateway.py

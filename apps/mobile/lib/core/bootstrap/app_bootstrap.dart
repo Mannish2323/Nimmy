@@ -104,9 +104,15 @@ class AppBootstrap {
       String? aiConfigurationWarning;
       if (config.aiBaseUrl.trim().isNotEmpty) {
         try {
+          if (!config.hasSecureAiEndpoint ||
+              !config.hasSupabaseConfiguration ||
+              !config.hasSupportedAiGatewayMode) {
+            throw const NimmyApiException('Invalid cloud configuration.');
+          }
           apiClient = NimmyApiClient(
             baseUrl: config.aiBaseUrl.trim(),
             chatOnly: config.usesChatOnlyGateway,
+            useStreaming: config.usesFullStreamingGateway,
           );
         } on NimmyApiException {
           aiConfigurationWarning = 'Cloud AI configuration is invalid. Local tools remain available.';
@@ -118,7 +124,9 @@ class AppBootstrap {
         toolRegistry: registry,
         apiClient: apiClient,
         accessTokenProvider: () =>
-            auth.currentUser.id == owner ? auth.accessToken : null,
+            auth.isAuthenticated && auth.currentUser.id == owner
+                ? auth.accessToken
+                : null,
         deviceId: deviceId,
         timezone: timezone,
         cloudConfigured: false,
