@@ -159,6 +159,41 @@ See [third-run metadata](third-hosted-results.json) and
 [exact Android failure excerpts](third-android-failures.txt). The corrected
 Flutter tests require a new hosted run before claiming success.
 
+## Fourth hosted run
+
+Source `3fd2fa8cb1d7113c18ca47a4eba35436d888d928` and PR checkout
+`de43468e53d4e4d5fb496acbde3a03b7ca3b7f43` share the full tree
+`a0b8b61ef8caf25e8f0db24bbe7ff84da1f4d7fb`.
+
+- General run `48749331715` passed all seven jobs; gateway run `48749331805`
+  passed. All component counts are unchanged from the third run. The 12 web
+  browser cases and complete offline viewer check passed again.
+- Browser artifact `16502543202` (2,282,475 bytes) was downloaded and its SHA-256
+  verified as `a1657b08ee0103a511d3c98cebd6f6a720791d07ece3cc6e145a11d974e02624`.
+  Offline screenshot hashes match the result manifest. Durable copies of the
+  [web result](browser-3fd2fa8/web-results.json),
+  [offline result](browser-3fd2fa8/offline-results.json),
+  [actual 3D view](browser-3fd2fa8/viewer-ready.png),
+  [desktop Studio](browser-3fd2fa8/studio-desktop.png) and
+  [narrow Studio](browser-3fd2fa8/studio-narrow.png) are included here.
+- Android run `48749331630`, job `149860841144`: analyzer and native gates
+  passed. Flutter improved to **435 passed / 1 failed**: all Auth and Direct
+  Home corrections passed. The remaining Studio Back test saw the restored
+  route before observing final native-view removal. Its exact disposal and
+  absent-subtree assertions still failed; the APK/signature steps were skipped.
+  [The raw failure](fourth-android-failure.txt) is retained for the correction.
+
+The subsequent test correction observes `TransitionRoute.completed` while
+advancing a bounded fake clock, then retains the exact removal, single-dispose
+and absent-subtree assertions. Flutter completes this future only after the
+outgoing overlay is removed and the route is disposed; the router path and a
+fixed animation duration did not establish that event. It still requires a
+fresh hosted pass.
+
+The [source inventory](source-inventory.json) records 741 tracked files and 103
+changed paths against the previous upgrade documentation snapshot at this code
+revision. These are file/change counts, not a completion percentage.
+
 ## Final Android verification pending
 
 The general workflow now requires actual Chromium software-WebGL checks for

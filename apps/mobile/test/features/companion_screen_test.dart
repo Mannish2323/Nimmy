@@ -371,12 +371,27 @@ void main() {
       final viewId = native.ids.single;
       await native.emit(tester, viewId, 'ready');
       expect(native.lastUpdate['state'], 'idle');
-      final exitDuration = companionRoute.reverseTransitionDuration;
+      var routeCompleted = false;
+      unawaited(
+        companionRoute.completed.then((_) {
+          routeCompleted = true;
+        }),
+      );
       await tester.tap(find.byTooltip('Back'));
-      await tester.pump();
-      // The pinned Android transition lasts 450ms. The route owns that timing;
-      // removal of its overlay and PlatformView must finish before inspection.
-      await tester.pump(exitDuration);
+      // A changed router path or elapsed animation duration does not prove
+      // overlay removal. Observe the route's actual disposal boundary without
+      // waiting for Studio's independent animations to settle.
+      for (var frame = 0; frame < 120 && !routeCompleted; frame++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(
+        routeCompleted,
+        isTrue,
+        reason:
+            'Back must finish the route transition and remove its overlay. '
+            'Animation: ${companionRoute.animation?.status}; '
+            'active: ${companionRoute.isActive}.',
+      );
       await tester.pump();
       expect(fixture.router.state.uri.path, '/bubble-studio');
       expect(native.removed, [viewId]);

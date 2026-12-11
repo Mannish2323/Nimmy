@@ -36,6 +36,7 @@ record save hua; phone ne notification dikhaya, yeh alag result hai.
 | `services/voice-agent` | Full backend ke liye LiveKit voice transport; actual server configuration chahiye. |
 | `services/gateway`, `services/performance` | Optional Go proxy/prototype aur Rust computation helpers; successful compilation integration ka proof nahi hai. |
 | `database`, `tools/wakeword` | Cloud schema/ownership tests aur experimental wake-model training/evaluation. |
+| `packages/companion-viewer`, `tools/companion` | Purple AI ka offline renderer bundle, model optimization, portraits aur asset verification. |
 | `scripts`, workflows, `docs`, `releases` | Builds, checks, delivery rules, explanations aur revision-specific evidence. |
 
 ## 3. App kaam kaise karta hai?
@@ -128,8 +129,13 @@ Exact rules: [MASTER_CONTROL.md](MASTER_CONTROL.md).
 | `cancelActiveInteraction` | Active request invalidate karta hai; late AI result ignore hota hai. |
 | `invalidateOwnerSession` | Closing owner ke stale operations rokta hai. |
 | `AuthService` | Sign-in, restored/refreshed credentials aur sign-out lifecycle sambhalta hai. |
+| `signUp` / `SignUpOutcome` | Saved login session aur pending email confirmation ko alag result deta hai. |
+| `OwnerLockService.suspend/resume` | App background hote hi private access rokta; return par native session dobara check karta hai. |
+| `setAppLockEnabled` | Settings ka optional lock existing phone verification se change karta hai. |
 | `bindOwnerTransitionCleanup` | Identity transition complete hone se pehle old reminder authority cleanup await karta hai. |
 | `CompanionSettingsController` | Effective companion/voice preferences persist karta aur errors deta hai. |
+| `CompanionViewController` | Android 3D view ko real app state aur rotate/zoom/reset commands deta; exit par dispose karta hai. |
+| `createPurpleCompanion` | Web aur offline viewer ka shared model loader, camera, motion aur cleanup banata hai. |
 | `NativeReminderScheduler` | Owner-bound schedule/cancel aur eligible future reminders ki startup reconciliation karta hai. |
 | `ReminderAuthority` / `ReminderAlarms` | Owner, session epoch, reminder aur revision validate karke delivery allow/reject karte hain. |
 | `NimmyStore` | Full backend ke owner-scoped SQLite records aur transactions sambhalta hai. |

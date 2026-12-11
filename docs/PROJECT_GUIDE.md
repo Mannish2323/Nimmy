@@ -48,6 +48,8 @@ operational integration.
 | `database/migrations` | PostgreSQL/Supabase product schema and ownership policies | Versioned cloud schema, separate from Android Hive and server SQLite |
 | `database/tests` | Disposable PostgreSQL bootstrap and ownership regressions | Execute migrations and test owner/anonymous behavior without production data |
 | `tools/wakeword` | Training/evaluation scripts, licenses, model contracts and evidence | Reproducible experimental wake-classifier development |
+| `packages/companion-viewer` | Android's offline browser adapter, protocol tests and deterministic bundle build | Reuse the same 3D runtime without a CDN or extra persistent renderer |
+| `tools/companion` | GLB preparation, real-model portraits, asset manifest and verification | Preserve model provenance and keep web/Android asset copies identical |
 | `scripts`, `.github/workflows` | Build, verification, cloud config, preview promotion and CI | Reproducible evidence and controlled delivery |
 | `docs`, `releases` | Architecture, API, checklists, evidence and selected preview manifest | Explain behavior and distinguish source, build and device acceptance |
 
@@ -178,10 +180,17 @@ Paths in the mobile rows below are relative to `apps/mobile/lib`.
 | `core/network/api_client.dart` | Request/token → bounded HTTP response | Transport, cancellation and authenticated API access |
 | `CompanionSettingsController` | Preference update → persisted settings/result | Effective device-scoped companion preferences |
 | `AuthService` | Sign-in/restore/SDK events → identity and stored session | Authentication lifecycle; owner app lock is separate |
+| `AuthService.signUp` / `SignUpOutcome` | Account form → authenticated or confirmation-required result | Admit only a saved session; keep Sign In open when confirmation is pending |
 | `AuthService.bindOwnerTransitionCleanup` | Active owner lease → awaited transition cleanup | Revoke old native reminder authority before completed logout/new-owner admission |
 | `NativeReminderScheduler` | Owner-local reminder → acknowledged schedule/cancel/restore | Reconcile future records against actual native accepted times |
 | `ReminderAuthority` / `ReminderAlarms` | Owner/epoch/reminder/revision → delivery or rejection | Persistent native owner policy, complete intent identity and scoped notification cleanup |
 | `OwnerLockService` | Bound native session and optional app-lock outcome → current access | Direct Home, optional OS verification and lifecycle concealment |
+| `OwnerLockService.suspend/resume` | App lifecycle → denied access or fresh native observation | Conceal before background and reject stale admission on return |
+| `OwnerLockService.setAppLockEnabled` | Explicit preference → acknowledged OS verification and stored setting | Change optional lock without inventing a separate app password |
+| Android `OwnerAccessPolicy` | Session, verification revision and foreground/phone state → admission | Reject stale sessions and acknowledge preference persistence |
+| `CompanionViewController.attach/update/rotate/zoom/resetView/dispose` | Bounded visual state and camera input → native viewer updates | Bind one platform view, relay actual assistant state, and clean up on exit |
+| `apps/web/src/lib/purpleCompanionRuntime.ts::createPurpleCompanion` | Packaged GLB, container and visual state → renderer handle | Shared web/offline model loading, camera, motion, pause and cleanup |
+| `validateEmbeddedGlb` / `disposeCompanionObject` | Model bytes / owned scene → validation or released GPU resources | Keep model resources embedded and release owned geometry/textures |
 | `WakeWordService`/`VoicePreferenceStore` | Explicit opt-in/native result → wake preference/run state | Owner preference and wake activation boundaries |
 | `services/ai-brain/.../supabase_auth.py::verify_supabase_user` | Access token → verified subject or typed error | Shared API/voice auth; distinguish outage, bad identity and rejected credentials |
 | `services/ai-brain/.../storage_store.py::NimmyStore` | Owner-scoped operation → SQLite records/result | Persistent full-backend records and transactions |
