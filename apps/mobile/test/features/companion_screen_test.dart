@@ -351,12 +351,23 @@ void main() {
       await tester.pump();
       expect(fixture.controller.orbState, NimmyOrbState.idle);
       await _tap(tester, find.byKey(const Key('open-3d-companion')));
-      final companionRoute = ModalRoute.of(
-        tester.element(find.byType(CompanionScreen)),
-      )!;
+      // Router updates can build on the following frame, and HeroController
+      // temporarily lays a newly pushed route out offstage. Read its timing
+      // only after that real route has mounted, even during that layout pass.
+      final pushedScreen = find.byType(CompanionScreen, skipOffstage: false);
+      for (
+        var frame = 0;
+        frame < 10 && pushedScreen.evaluate().isEmpty;
+        frame++
+      ) {
+        await tester.pump();
+      }
+      expect(pushedScreen, findsOneWidget);
+      final companionRoute = ModalRoute.of(tester.element(pushedScreen))!;
       await tester.pump(companionRoute.transitionDuration);
       await tester.pump();
       expect(fixture.router.state.uri.path, '/companion');
+      expect(find.byType(CompanionScreen), findsOneWidget);
       final viewId = native.ids.single;
       await native.emit(tester, viewId, 'ready');
       expect(native.lastUpdate['state'], 'idle');

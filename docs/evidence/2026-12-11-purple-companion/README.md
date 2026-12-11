@@ -126,12 +126,45 @@ retaining its verification and public certificate. This checks the artifact's
 signature; it does not change the signing key or establish update compatibility
 with an older APK without comparing their signers.
 
-## Fresh hosted verification pending
+## Third hosted run and test-harness correction
+
+Source `fefaad98bcb1b61be124a12df4e9d9e75dc12cb5` and PR checkout
+`c27e430e2a76b4af6fba764a6585d0b1a2929a46` share the full tree
+`196fba620b9b93bf5ade9c0023d373f16941326f`.
+
+- General run `48747820559`, web job `149855791332`: the **12 web browser
+  checks and the complete offline viewer check passed**. The bounded observation
+  saw two actual animation callbacks, followed by zero callbacks while paused,
+  with motion disabled and after disposal. Rotate/zoom changed pixels, reset
+  restored them exactly, and failed model loading kept the actual poster visible.
+  No unexpected network request or uncaught page exception occurred.
+- Browser artifact `16502497340` was independently downloaded and its ZIP digest
+  verified: `00e30140f9ff6296209a65e565189a1fdbb183400d1c3b8a96745d4dfd6d08af`.
+  Its offline screenshot hashes were also verified. The error-poster and disposed
+  screenshots were visually inspected. These are Chrome 158 / SwiftShader
+  results, not physical-phone graphics or performance measurements.
+- Android run `48747820546`, job `149855791821`: analyzer and all strict native
+  policy checks passed; the 47 trained-wake/native-audio checks passed. Flutter
+  reported **427 passed / 9 failed**. APK generation/signature checks were skipped.
+- The nine failures were traced to test observation: four Auth assertions read
+  URL information after an imperative route push; one Companion lookup skipped a
+  temporarily offstage pushed route; four lifecycle assertions expected a frame
+  after the paused binding had disabled frame scheduling. The correction checks
+  the current visible route, uses its actual transition timing, verifies privacy
+  concealment during inactive before paused, and proves the paused attachment
+  test actually mounts its gate. All original state, disposal and privacy
+  assertions remain. No production code changed for these test corrections.
+
+See [third-run metadata](third-hosted-results.json) and
+[exact Android failure excerpts](third-android-failures.txt). The corrected
+Flutter tests require a new hosted run before claiming success.
+
+## Final Android verification pending
 
 The general workflow now requires actual Chromium software-WebGL checks for
 the web and offline viewer, retaining screenshot/JSON artifacts. The Android
 workflow requires the strict Java policy check, analyzer, full Flutter suite
-and debug build. Those results will be recorded against the published source.
+and debug build. Final Android results will be recorded against the published source.
 Earlier APK artifacts predate this model and must not be described as containing
 Purple AI.
 

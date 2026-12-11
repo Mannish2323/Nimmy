@@ -279,9 +279,18 @@ void main() {
         );
         await tester.pump();
         expect(find.text('HOME_WORKSPACE'), findsOneWidget);
+        // Android first reports inactive, while Flutter can still draw the
+        // privacy cover. Hidden/paused then disable ordinary frame scheduling.
+        binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+        expect(service.unlocked, isFalse);
+        await tester.pump();
+        expect(find.text('HOME_WORKSPACE'), findsNothing);
+        expect(stopped, 1);
+        binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
         binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
         await tester.pump();
         expect(find.text('HOME_WORKSPACE'), findsNothing);
+        expect(service.unlocked, isFalse);
         expect(stopped, 1);
         platform.state = enabled
             ? _requiredLocked
@@ -351,6 +360,10 @@ void main() {
         await service.initialize();
         binding.handleAppLifecycleStateChanged(state);
         var mounts = 0;
+        // A paused binding ignores scheduleFrame, including pumpWidget's
+        // request. Force this test-only attachment frame so it actually
+        // exercises the gate rather than inspecting an unmounted app.
+        binding.scheduleForcedFrame();
         await tester.pumpWidget(
           MaterialApp(
             home: OwnerLockGate(
@@ -359,11 +372,13 @@ void main() {
             ),
           ),
         );
+        expect(find.byType(OwnerLockGate), findsOneWidget);
         expect(mounts, 0);
         await tester.pump();
         expect(mounts, 0);
         expect(find.text('HOME_WORKSPACE'), findsNothing);
         expect(service.unlocked, isFalse);
+        binding.scheduleForcedFrame();
         await tester.pumpWidget(const SizedBox.shrink());
       },
     );

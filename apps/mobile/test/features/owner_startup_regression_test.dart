@@ -115,9 +115,17 @@ void main() {
       expect(platform.changes, isEmpty);
       expect(bootstrap.wakeWordService.explicitlyStarted, isFalse);
       expect(bootstrap.voiceService.isListening, isFalse);
+      // Conceal during Android's inactive transition, before hidden/paused
+      // disable normal rendering in Flutter's scheduler.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      expect(owner.unlocked, isFalse);
+      await tester.pump();
+      expect(find.text('Talk to Nimmy'), findsNothing);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
       await tester.pump();
       expect(find.text('Talk to Nimmy'), findsNothing);
+      expect(owner.unlocked, isFalse);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));

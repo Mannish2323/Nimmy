@@ -98,6 +98,15 @@ class _Client extends Fake implements supabase.SupabaseClient {
   final supabase.GoTrueClient auth;
 }
 
+void _expectAuthPage(WidgetTester tester, GoRouter router) {
+  // The URL-information provider may retain /home after an imperative push.
+  // GoRouter.state represents the top route, including pushed pages.
+  expect(router.state.uri.path, '/auth');
+  final screen = find.byType(AuthScreen);
+  expect(screen, findsOneWidget);
+  expect(ModalRoute.of(tester.element(screen))?.isCurrent, isTrue);
+}
+
 Future<({AuthService service, _MemoryStorage storage, GoRouter router})> _mount(
   WidgetTester tester,
   _AuthProvider provider,
@@ -140,6 +149,7 @@ Future<({AuthService service, _MemoryStorage storage, GoRouter router})> _mount(
   await tester.pumpAndSettle();
   await tester.tap(find.text('Open account'));
   await tester.pumpAndSettle();
+  _expectAuthPage(tester, router);
   expect(tester.takeException(), isNull);
   return (service: service, storage: storage, router: router);
 }
@@ -208,7 +218,7 @@ void main() {
       );
       expect(provider.signupCalls, 0);
       expect(provider.signinCalls, 0);
-      expect(fixture.router.routeInformationProvider.value.uri.path, '/auth');
+      _expectAuthPage(tester, fixture.router);
     },
   );
 
@@ -233,7 +243,7 @@ void main() {
       );
       expect(provider.signupCalls, 0);
       expect(provider.signinCalls, 0);
-      expect(fixture.router.routeInformationProvider.value.uri.path, '/auth');
+      _expectAuthPage(tester, fixture.router);
     },
   );
 
@@ -247,7 +257,7 @@ void main() {
 
       expect(provider.signupCalls, 1);
       expect(provider.signinCalls, 0);
-      expect(fixture.router.routeInformationProvider.value.uri.path, '/auth');
+      _expectAuthPage(tester, fixture.router);
       expect(
         find.byKey(const Key('auth_confirmation_required')),
         findsOneWidget,
@@ -295,7 +305,7 @@ void main() {
       expect(provider.signinEmail, 'owner@example.com');
       expect(fixture.service.isAuthenticated, isTrue);
       expect(fixture.storage.values['nimmy_auth_restore_state'], 'ready');
-      expect(fixture.router.routeInformationProvider.value.uri.path, '/home');
+      expect(fixture.router.state.uri.path, '/home');
       expect(find.byType(AuthScreen), findsNothing);
       expect(tester.takeException(), isNull);
     },
@@ -316,7 +326,8 @@ void main() {
       fixture.storage.values['nimmy_auth_refresh_token'],
       'owner-refresh-fixture',
     );
-    expect(fixture.router.routeInformationProvider.value.uri.path, '/home');
+    expect(fixture.router.state.uri.path, '/home');
+    expect(find.byType(AuthScreen), findsNothing);
     expect(find.byKey(const Key('auth_confirmation_required')), findsNothing);
     expect(find.text('Account created. You are signed in.'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -331,7 +342,7 @@ void main() {
 
       await _submitSignup(tester);
 
-      expect(fixture.router.routeInformationProvider.value.uri.path, '/auth');
+      _expectAuthPage(tester, fixture.router);
       expect(
         find.textContaining('Signup fixture unavailable.'),
         findsOneWidget,

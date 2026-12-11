@@ -1,0 +1,227 @@
+# Third Android hosted run: 48747820546, job 149855791821
+# Source fefaad98bcb1b61be124a12df4e9d9e75dc12cb5; PR checkout c27e430e2a76b4af6fba764a6585d0b1a2929a46
+# Selected raw exception blocks. No APK was built in this run.
+
+2026-12-11T08:47:31.4170153Z No issues found! (ran in 10.6s)
+2026-12-11T08:47:33.8745744Z PASS 47 native host checks including real ONNX streaming parity.
+2026-12-11T08:48:29.2319938Z 00:41 +427 -9: Some tests failed.
+
+2026-12-11T08:48:14.4720062Z ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+2026-12-11T08:48:14.4720568Z The following TestFailure was thrown running a test:
+2026-12-11T08:48:14.4720846Z Expected: '/auth'
+2026-12-11T08:48:14.4721067Z   Actual: '/home'
+2026-12-11T08:48:14.4721249Z    Which: is different.
+2026-12-11T08:48:14.4721497Z           Expected: /auth
+2026-12-11T08:48:14.4721988Z             Actual: /home
+2026-12-11T08:48:14.4722171Z                      ^
+2026-12-11T08:48:14.4722356Z            Differ at offset 1
+2026-12-11T08:48:14.4722486Z
+2026-12-11T08:48:14.4722599Z When the exception was thrown, this was the stack:
+2026-12-11T08:48:14.4723274Z #4      main.<anonymous closure> (file:///home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/auth_screen_test.dart:211:7)
+2026-12-11T08:48:14.4723742Z <asynchronous suspension>
+2026-12-11T08:48:14.4724130Z #5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+2026-12-11T08:48:14.4724549Z <asynchronous suspension>
+2026-12-11T08:48:14.4724908Z #6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+2026-12-11T08:48:14.4725291Z <asynchronous suspension>
+2026-12-11T08:48:14.4725484Z <asynchronous suspension>
+2026-12-11T08:48:14.4725701Z (elided one frame from package:stack_trace)
+2026-12-11T08:48:14.4725885Z
+2026-12-11T08:48:14.4726028Z This was caught by the test expectation on the following line:
+2026-12-11T08:48:14.4726468Z   file:///home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/auth_screen_test.dart line 211
+2026-12-11T08:48:14.4726850Z The test description was:
+2026-12-11T08:48:14.4727129Z   shows validation errors on empty submission without contacting Auth
+2026-12-11T08:48:14.4727671Z ════════════════════════════════════════════════════════════════════════════════════════════════════
+
+2026-12-11T08:48:14.8840742Z ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+2026-12-11T08:48:14.8841196Z The following TestFailure was thrown running a test:
+2026-12-11T08:48:14.8841451Z Expected: '/auth'
+2026-12-11T08:48:14.8841629Z   Actual: '/home'
+2026-12-11T08:48:14.8841800Z    Which: is different.
+2026-12-11T08:48:14.8841991Z           Expected: /auth
+2026-12-11T08:48:14.8842176Z             Actual: /home
+2026-12-11T08:48:14.8842351Z                      ^
+2026-12-11T08:48:14.8842527Z            Differ at offset 1
+2026-12-11T08:48:14.8842654Z
+2026-12-11T08:48:14.8842757Z When the exception was thrown, this was the stack:
+2026-12-11T08:48:14.8843224Z #4      main.<anonymous closure> (file:///home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/auth_screen_test.dart:236:7)
+2026-12-11T08:48:14.8843577Z <asynchronous suspension>
+2026-12-11T08:48:14.8844096Z #5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+2026-12-11T08:48:14.8844361Z <asynchronous suspension>
+2026-12-11T08:48:14.8844584Z #6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+2026-12-11T08:48:14.8844822Z <asynchronous suspension>
+2026-12-11T08:48:14.8844948Z <asynchronous suspension>
+2026-12-11T08:48:14.8845086Z (elided one frame from package:stack_trace)
+2026-12-11T08:48:14.8845194Z
+2026-12-11T08:48:14.8845285Z This was caught by the test expectation on the following line:
+2026-12-11T08:48:14.8845565Z   file:///home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/auth_screen_test.dart line 236
+2026-12-11T08:48:14.8845809Z The test description was:
+2026-12-11T08:48:14.8845989Z   shows validation error on short password without contacting Auth
+2026-12-11T08:48:14.8846342Z ════════════════════════════════════════════════════════════════════════════════════════════════════
+
+2026-12-11T08:48:15.2157258Z ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+2026-12-11T08:48:15.2158125Z The following TestFailure was thrown running a test:
+2026-12-11T08:48:15.2158559Z Expected: '/auth'
+2026-12-11T08:48:15.2159021Z   Actual: '/home'
+2026-12-11T08:48:15.2159340Z    Which: is different.
+2026-12-11T08:48:15.2159666Z           Expected: /auth
+2026-12-11T08:48:15.2159999Z             Actual: /home
+2026-12-11T08:48:15.2160307Z                      ^
+2026-12-11T08:48:15.2160611Z            Differ at offset 1
+2026-12-11T08:48:15.2160859Z
+2026-12-11T08:48:15.2161092Z When the exception was thrown, this was the stack:
+2026-12-11T08:48:15.2161750Z #4      main.<anonymous closure> (file:///home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/auth_screen_test.dart:250:7)
+2026-12-11T08:48:15.2162361Z <asynchronous suspension>
+2026-12-11T08:48:15.2163254Z #5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+2026-12-11T08:48:15.2163853Z <asynchronous suspension>
+2026-12-11T08:48:15.2164356Z #6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+2026-12-11T08:48:15.2164866Z <asynchronous suspension>
+2026-12-11T08:48:15.2165182Z <asynchronous suspension>
+2026-12-11T08:48:15.2165532Z (elided one frame from package:stack_trace)
+2026-12-11T08:48:15.2165839Z
+2026-12-11T08:48:15.2166115Z This was caught by the test expectation on the following line:
+2026-12-11T08:48:15.2166997Z   file:///home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/auth_screen_test.dart line 250
+2026-12-11T08:48:15.2167534Z The test description was:
+2026-12-11T08:48:15.2167949Z   confirmation stays on Sign In and supports manual return then login
+2026-12-11T08:48:15.2168582Z ════════════════════════════════════════════════════════════════════════════════════════════════════
+
+2026-12-11T08:48:15.7655345Z ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+2026-12-11T08:48:15.7659950Z The following TestFailure was thrown running a test:
+2026-12-11T08:48:15.7660351Z Expected: '/auth'
+2026-12-11T08:48:15.7660725Z   Actual: '/home'
+2026-12-11T08:48:15.7661131Z    Which: is different.
+2026-12-11T08:48:15.7661350Z           Expected: /auth
+2026-12-11T08:48:15.7661555Z             Actual: /home
+2026-12-11T08:48:15.7661740Z                      ^
+2026-12-11T08:48:15.7661918Z            Differ at offset 1
+2026-12-11T08:48:15.7662048Z
+2026-12-11T08:48:15.7662159Z When the exception was thrown, this was the stack:
+2026-12-11T08:48:15.7662661Z #4      main.<anonymous closure> (file:///home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/auth_screen_test.dart:334:7)
+2026-12-11T08:48:15.7663423Z <asynchronous suspension>
+2026-12-11T08:48:15.7663792Z #5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+2026-12-11T08:48:15.7664209Z <asynchronous suspension>
+2026-12-11T08:48:15.7664943Z #6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+2026-12-11T08:48:15.7665350Z <asynchronous suspension>
+2026-12-11T08:48:15.7665565Z <asynchronous suspension>
+2026-12-11T08:48:15.7665783Z (elided one frame from package:stack_trace)
+2026-12-11T08:48:15.7665951Z
+2026-12-11T08:48:15.7666096Z This was caught by the test expectation on the following line:
+2026-12-11T08:48:15.7666526Z   file:///home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/auth_screen_test.dart line 334
+2026-12-11T08:48:15.7666895Z The test description was:
+2026-12-11T08:48:15.7667182Z   rejected signup shows an error without claiming confirmation or login
+2026-12-11T08:48:15.7667832Z ════════════════════════════════════════════════════════════════════════════════════════════════════
+
+2026-12-11T08:48:17.8971594Z ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+2026-12-11T08:48:17.8972414Z The following StateError was thrown running a test:
+2026-12-11T08:48:17.8973268Z Bad state: No element
+2026-12-11T08:48:17.8973537Z
+2026-12-11T08:48:17.8973751Z When the exception was thrown, this was the stack:
+2026-12-11T08:48:17.8974160Z #0      Iterable.single (dart:core/iterable.dart:694:25)
+2026-12-11T08:48:17.8974650Z #1      WidgetController.element (package:flutter_test/src/controller.dart:888:30)
+2026-12-11T08:48:17.8975321Z #2      main.<anonymous closure> (file:///home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/companion_screen_test.dart:355:16)
+2026-12-11T08:48:17.8975929Z <asynchronous suspension>
+2026-12-11T08:48:17.8976423Z #3      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+2026-12-11T08:48:17.8976941Z <asynchronous suspension>
+2026-12-11T08:48:17.8977772Z #4      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+2026-12-11T08:48:17.8978381Z <asynchronous suspension>
+2026-12-11T08:48:17.8978820Z <asynchronous suspension>
+2026-12-11T08:48:17.8979131Z (elided one frame from package:stack_trace)
+2026-12-11T08:48:17.8979393Z
+2026-12-11T08:48:17.8979572Z The test description was:
+2026-12-11T08:48:17.8979940Z   Studio opens the real companion route and Back restores the preview
+2026-12-11T08:48:17.8980635Z ════════════════════════════════════════════════════════════════════════════════════════════════════
+
+2026-12-11T08:48:26.0885998Z ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+2026-12-11T08:48:26.0886584Z The following TestFailure was thrown running a test:
+2026-12-11T08:48:26.0886923Z Expected: no matching candidates
+2026-12-11T08:48:26.0887253Z   Actual: _TextWidgetFinder:<Found 1 widget with text "Talk to Nimmy": [
+2026-12-11T08:48:26.0887720Z             Text("Talk to Nimmy", dependencies: [DefaultSelectionStyle, DefaultTextStyle,
+2026-12-11T08:48:26.0888103Z MediaQuery]),
+2026-12-11T08:48:26.0888270Z           ]>
+2026-12-11T08:48:26.0888476Z    Which: means one was found but none were expected
+2026-12-11T08:48:26.0888831Z
+2026-12-11T08:48:26.0889091Z When the exception was thrown, this was the stack:
+2026-12-11T08:48:26.0889645Z #4      main.<anonymous closure> (file:///home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/owner_startup_regression_test.dart:120:7)
+2026-12-11T08:48:26.0890495Z <asynchronous suspension>
+2026-12-11T08:48:26.0890965Z #5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+2026-12-11T08:48:26.0891429Z <asynchronous suspension>
+2026-12-11T08:48:26.0891770Z #6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+2026-12-11T08:48:26.0892157Z <asynchronous suspension>
+2026-12-11T08:48:26.0892347Z <asynchronous suspension>
+2026-12-11T08:48:26.0892556Z (elided one frame from package:stack_trace)
+2026-12-11T08:48:26.0892715Z
+2026-12-11T08:48:26.0892853Z This was caught by the test expectation on the following line:
+2026-12-11T08:48:26.0893327Z   file:///home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/owner_startup_regression_test.dart line 120
+2026-12-11T08:48:26.0893727Z The test description was:
+2026-12-11T08:48:26.0894005Z   default app reaches real Home without app authentication or wake start
+2026-12-11T08:48:26.0894700Z ════════════════════════════════════════════════════════════════════════════════════════════════════
+
+2026-12-11T08:48:26.5641417Z ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+2026-12-11T08:48:26.5641928Z The following TestFailure was thrown running a test:
+2026-12-11T08:48:26.5642198Z Expected: no matching candidates
+2026-12-11T08:48:26.5642505Z   Actual: _TextWidgetFinder:<Found 1 widget with text "HOME_WORKSPACE": [
+2026-12-11T08:48:26.5642924Z             Text("HOME_WORKSPACE", dependencies: [DefaultSelectionStyle, DefaultTextStyle,
+2026-12-11T08:48:26.5643255Z MediaQuery]),
+2026-12-11T08:48:26.5643410Z           ]>
+2026-12-11T08:48:26.5643915Z    Which: means one was found but none were expected
+2026-12-11T08:48:26.5644120Z
+2026-12-11T08:48:26.5644231Z When the exception was thrown, this was the stack:
+2026-12-11T08:48:26.5644732Z #4      main.<anonymous closure> (file:///home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/direct_home_access_test.dart:284:9)
+2026-12-11T08:48:26.5645197Z <asynchronous suspension>
+2026-12-11T08:48:26.5645588Z #5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+2026-12-11T08:48:26.5645987Z <asynchronous suspension>
+2026-12-11T08:48:26.5646325Z #6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+2026-12-11T08:48:26.5646694Z <asynchronous suspension>
+2026-12-11T08:48:26.5646893Z <asynchronous suspension>
+2026-12-11T08:48:26.5647103Z (elided one frame from package:stack_trace)
+2026-12-11T08:48:26.5647266Z
+2026-12-11T08:48:26.5647408Z This was caught by the test expectation on the following line:
+2026-12-11T08:48:26.5647861Z   file:///home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/direct_home_access_test.dart line 284
+2026-12-11T08:48:26.5648471Z The test description was:
+2026-12-11T08:48:26.5648895Z   background hides the workspace; returning opens direct Home
+2026-12-11T08:48:26.5649419Z ════════════════════════════════════════════════════════════════════════════════════════════════════
+
+2026-12-11T08:48:26.6196550Z ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+2026-12-11T08:48:26.6198061Z The following TestFailure was thrown running a test:
+2026-12-11T08:48:26.6198582Z Expected: no matching candidates
+2026-12-11T08:48:26.6199134Z   Actual: _TextWidgetFinder:<Found 1 widget with text "HOME_WORKSPACE": [
+2026-12-11T08:48:26.6199593Z             Text("HOME_WORKSPACE", dependencies: [DefaultSelectionStyle, DefaultTextStyle,
+2026-12-11T08:48:26.6199910Z MediaQuery]),
+2026-12-11T08:48:26.6200069Z           ]>
+2026-12-11T08:48:26.6200265Z    Which: means one was found but none were expected
+2026-12-11T08:48:26.6200452Z
+2026-12-11T08:48:26.6200555Z When the exception was thrown, this was the stack:
+2026-12-11T08:48:26.6201055Z #4      main.<anonymous closure> (file:///home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/direct_home_access_test.dart:284:9)
+2026-12-11T08:48:26.6201516Z <asynchronous suspension>
+2026-12-11T08:48:26.6202215Z #5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+2026-12-11T08:48:26.6202628Z <asynchronous suspension>
+2026-12-11T08:48:26.6202982Z #6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+2026-12-11T08:48:26.6203349Z <asynchronous suspension>
+2026-12-11T08:48:26.6203539Z <asynchronous suspension>
+2026-12-11T08:48:26.6203745Z (elided one frame from package:stack_trace)
+2026-12-11T08:48:26.6203907Z
+2026-12-11T08:48:26.6204038Z This was caught by the test expectation on the following line:
+2026-12-11T08:48:26.6204478Z   file:///home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/direct_home_access_test.dart line 284
+2026-12-11T08:48:26.6204858Z The test description was:
+2026-12-11T08:48:26.6205099Z   background hides the workspace; returning keeps app lock
+2026-12-11T08:48:26.6205670Z ════════════════════════════════════════════════════════════════════════════════════════════════════
+
+2026-12-11T08:48:26.7708231Z ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+2026-12-11T08:48:26.7709201Z The following TestFailure was thrown running a test:
+2026-12-11T08:48:26.7709785Z Expected: false
+2026-12-11T08:48:26.7710096Z   Actual: <true>
+2026-12-11T08:48:26.7710358Z
+2026-12-11T08:48:26.7710626Z When the exception was thrown, this was the stack:
+2026-12-11T08:48:26.7711316Z #4      main.<anonymous closure> (file:///home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/direct_home_access_test.dart:366:9)
+2026-12-11T08:48:26.7711924Z <asynchronous suspension>
+2026-12-11T08:48:26.7712534Z #5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+2026-12-11T08:48:26.7713169Z <asynchronous suspension>
+2026-12-11T08:48:26.7713717Z #6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+2026-12-11T08:48:26.7714313Z <asynchronous suspension>
+2026-12-11T08:48:26.7714689Z <asynchronous suspension>
+2026-12-11T08:48:26.7715083Z (elided one frame from package:stack_trace)
+2026-12-11T08:48:26.7715411Z
+2026-12-11T08:48:26.7715738Z This was caught by the test expectation on the following line:
+2026-12-11T08:48:26.7716418Z   file:///home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/direct_home_access_test.dart line 366
+2026-12-11T08:48:26.7717007Z The test description was:
+2026-12-11T08:48:26.7717402Z   mounting while already paused never mounts a stale admitted subtree
+2026-12-11T08:48:26.7718156Z ════════════════════════════════════════════════════════════════════════════════════════════════════
