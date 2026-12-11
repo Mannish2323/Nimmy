@@ -49,6 +49,13 @@ class DashboardScreen extends StatelessWidget {
                 icon: const Icon(Icons.mic_none),
                 label: const Text('Talk to Nimmy'),
               ),
+              const SizedBox(height: JadugarSpacing.sm),
+              OutlinedButton.icon(
+                key: const Key('home_master_control'),
+                onPressed: () => context.push('/control'),
+                icon: const Icon(Icons.dashboard_customize_outlined),
+                label: const Text('Master Control'),
+              ),
               const SizedBox(height: 24),
               ListTile(leading: const Icon(Icons.flag_outlined), title: const Text('Missions'),
                 subtitle: Text(missions.isEmpty ? 'Create your first mission' :

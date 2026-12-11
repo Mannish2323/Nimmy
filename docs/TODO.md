@@ -7,6 +7,11 @@ A checked software subtask does not complete its whole feature or phase.
 
 ## BLOCKING
 
+- [ ] Master Control: obtain explicit authorization to publish the reviewed
+  local changes to PR #8's `feat/live-chat-supabase-vercel` branch, then run the
+  existing exact-revision Android analyzer/regressions/debug build. Automatic
+  approval review rejected the initial source export; no alternate upload was
+  attempted. [Prepared implementation and evidence](evidence/2026-12-11-master-control/README.md).
 - [ ] F31 cloud chat: inspect the existing Vercel/Supabase configuration after
   connection, restore a reachable deployment (previous origin returns 404),
   verify a configured owner and explicit model with a real provider response,
@@ -35,6 +40,10 @@ A checked software subtask does not complete its whole feature or phase.
 
 ## HIGH
 
+- [ ] Master Control: verify the central panel on the owner's Android device,
+  including large text, direct preference changes, wake lifecycle, module Back
+  navigation and safe installation/update. [Current software evidence](evidence/2026-12-11-master-control/README.md)
+  does not certify physical-device behavior or make unavailable integrations live.
 - [ ] Auth: persist rotated/restored Supabase refresh tokens through supported
   auth-state events and verify sign-out/account changes plus app restarts.
 - [ ] Cloud chat: enforce and verify deployment-wide/provider usage limits;

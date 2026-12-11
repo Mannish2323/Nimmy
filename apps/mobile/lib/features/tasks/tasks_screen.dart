@@ -15,8 +15,24 @@ import '../../widgets/glow_button.dart';
 import '../../widgets/nimmy_dialog.dart';
 import '../../widgets/nimmy_snackbar.dart';
 
+enum ProductivityTab {
+  tasks,
+  projects,
+  goals,
+  habits;
+
+  static ProductivityTab fromQuery(String? value) => switch (value) {
+    'projects' => ProductivityTab.projects,
+    'goals' => ProductivityTab.goals,
+    'habits' => ProductivityTab.habits,
+    _ => ProductivityTab.tasks,
+  };
+}
+
 class TasksScreen extends StatefulWidget {
-  const TasksScreen({super.key});
+  const TasksScreen({super.key, this.initialTab = ProductivityTab.tasks});
+
+  final ProductivityTab initialTab;
 
   @override
   State<TasksScreen> createState() => _TasksScreenState();
@@ -31,7 +47,19 @@ class _TasksScreenState extends State<TasksScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 4, vsync: this);
+    _tabController = TabController(
+      length: ProductivityTab.values.length,
+      initialIndex: widget.initialTab.index,
+      vsync: this,
+    );
+  }
+
+  @override
+  void didUpdateWidget(TasksScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialTab != widget.initialTab) {
+      _tabController.index = widget.initialTab.index;
+    }
   }
 
   @override

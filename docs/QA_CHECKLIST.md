@@ -8,6 +8,19 @@
 
 ## Current development verification
 
+### Android Master Control
+
+- [ ] Home/More entry points and Back navigation verified with the real router.
+- [ ] Tasks/Projects/Goals/Habits query routes and creation forms select correctly.
+- [ ] Search, empty state and configured/unconfigured/chat-only capability states pass.
+- [ ] Real preference persistence, operation failures and duplicate taps verified.
+- [ ] Opening the panel does not start audio, request permission or execute tools.
+- [ ] Narrow layout, large text and reduced-motion host checks pass.
+- [ ] Current full mobile analyzer/regressions/debug APK recorded at the exact source.
+- [ ] Owner-phone navigation, voice/wake/bubble behavior and installation/update verified.
+
+See [Master Control evidence](evidence/2026-12-11-master-control/README.md).
+
 ### Stateless cloud chat candidate
 
 - [x] Gateway negative auth/configuration, privacy, request/response, timeout and

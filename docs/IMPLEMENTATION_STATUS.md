@@ -5,6 +5,27 @@
 
 ## Current development review
 
+### Android Master Control, 11 December 2026
+
+Status: **IN_PROGRESS**. A central `/control` surface brings existing modules,
+search and effective voice/bubble preferences together. Home and More provide
+entry points. Productivity query routes select Tasks, Projects, Goals or Habits
+directly, with a Tasks fallback for an unknown value. Full-backend-only tools
+are distinguished from a configured chat-only gateway.
+
+This slice adds no backend, database schema, new platform permission or cloud
+integration. Routine controls reuse existing methods; owner/session boundaries
+and sensitive-action review remain in place. See the
+[feature/function dictionary](MASTER_CONTROL.md) and
+[current verification record](evidence/2026-12-11-master-control/README.md).
+Software and physical-device acceptance remain separate.
+
+Current-revision publication/hosted validation is **BLOCKED**: automatic
+approval review rejected GitHub source/documentation export without explicit
+user publication authorization. The reviewed local change contains 26 new
+cases, but they are unrun. Cached Dart parsed nine changed source/test files;
+that does not establish analyzer, runtime-test or APK success.
+
 ### Cloud chat integration, 10 December 2026
 
 Status: **IN_PROGRESS**. The current PR #8 continuation hardens the stateless

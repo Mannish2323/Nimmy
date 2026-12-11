@@ -81,6 +81,13 @@ class NimmyController extends ChangeNotifier {
 
   bool get cloudConfigured => _cloudConfigured;
 
+  /// A configured client is not proof of a successful live provider request.
+  bool get aiGatewayConfigured => _apiClient != null;
+  bool get chatOnlyGateway => _chatOnlyGateway;
+
+  /// Capability only: the full AI Brain must still authorize each request.
+  bool get supportsAutomations => aiGatewayConfigured && !_chatOnlyGateway;
+
   List<NimmyCalendarEvent> _calendarEvents = const [];
   List<NimmyReminder> _reminders = const [];
   List<NimmyMemory> _memories = const [];

@@ -7,6 +7,7 @@ import '../../features/audit/audit_screen.dart';
 import '../../features/auth/auth_screen.dart';
 import '../../features/bubble_studio/bubble_studio_screen.dart';
 import '../../features/calendar/calendar_screen.dart';
+import '../../features/control/master_control_screen.dart';
 import '../../features/dashboard/dashboard_screen.dart';
 import '../../features/memory/memory_screen.dart';
 import '../../features/more/more_screen.dart';
@@ -47,7 +48,17 @@ class NimmyRouter {
         builder: (context, state, child) => AppShell(child: child),
         routes: [
           _shellRoute('/home', const DashboardScreen()),
-          _shellRoute('/tasks', const TasksScreen()),
+          GoRoute(
+            path: '/tasks',
+            pageBuilder: (context, state) => NoTransitionPage(
+              key: state.pageKey,
+              child: TasksScreen(
+                initialTab: ProductivityTab.fromQuery(
+                  state.uri.queryParameters['tab'],
+                ),
+              ),
+            ),
+          ),
           _shellRoute('/calendar', const CalendarScreen()),
           _shellRoute('/memory', const MemoryScreen()),
           _shellRoute('/more', const MoreScreen()),
@@ -84,6 +95,7 @@ class NimmyRouter {
         builder: (_, state) => VoiceScreen(compose: state.uri.queryParameters['compose'],
           cloudVoice: state.uri.queryParameters['transport'] == 'livekit')),
       _modalRoute('/reminders', const RemindersScreen()),
+      _modalRoute('/control', const MasterControlScreen()),
       _modalRoute('/audit', const AuditScreen()),
       _modalRoute('/permissions', const PermissionCenterScreen()),
       _modalRoute('/notes', const NotesScreen()),
