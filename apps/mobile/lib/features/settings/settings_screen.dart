@@ -347,8 +347,9 @@ class SettingsScreen extends StatelessWidget {
                     try {
                       initial = await connection.readSettings();
                     } on PersonalAiException catch (e) {
-                      if (context.mounted)
+                      if (context.mounted) {
                         NimmySnackbar.showError(context, e.message);
+                      }
                     }
                     if (!context.mounted || !current()) return;
                     final saved = await showDialog<bool>(

@@ -95,6 +95,7 @@ class _OwnerAuthClient extends Fake implements supabase.GoTrueClient {
   supabase.Session? restoredSession;
   String? restoredWith;
   bool rejectRemoteSignOut = false;
+  int signOutCalls = 0;
   int unexpectedCalls = 0;
   final events = StreamController<supabase.AuthState>.broadcast(sync: true);
   @override
@@ -119,6 +120,7 @@ class _OwnerAuthClient extends Fake implements supabase.GoTrueClient {
       );
     }
     if (invocation.memberName == #signOut) {
+      signOutCalls++;
       if (rejectRemoteSignOut) {
         return Future<void>.error(StateError('Fixture network failure'));
       }
@@ -623,6 +625,250 @@ void main() {
           await fakeStorage.read(key: 'nimmy_auth_restore_state'),
           'blocked',
         );
+      },
+    );
+    test('logout waits for native owner revocation before clearing credentials or returning', () async {
+      final owner = _owner('guarded-owner');
+      final provider = _OwnerAuthClient(owner);
+      addTearDown(provider.events.close);
+      final service = _connected(provider, fakeStorage);
+      await service.initialize();
+      final entered = Completer<void>();
+      final release = Completer<void>();
+      service.bindOwnerTransitionCleanup(
+        ownerId: owner.id,
+        cleanup: () {
+          entered.complete();
+          return release.future;
+        },
+      );
+      var completed = false;
+      final logout = service.signOut().then((_) => completed = true);
+      await entered.future;
+
+      expect(service.isAuthenticated, isFalse);
+      expect(service.accessToken, isNull);
+      expect(completed, isFalse);
+      expect(fakeStorage.deletedKeys, isEmpty);
+      expect(await fakeStorage.read(key: 'nimmy_auth_restore_state'), 'ready');
+      expect(provider.signOutCalls, 0);
+
+      release.complete();
+      await logout;
+      expect(completed, isTrue);
+      expect(provider.signOutCalls, 1);
+      expect(await fakeStorage.read(key: 'nimmy_auth_refresh_token'), isNull);
+      expect(
+        await fakeStorage.read(key: 'nimmy_auth_restore_state'),
+        'blocked',
+      );
+    });
+
+    test('failed native cleanup blocks durable logout and retry keeps the new local lease', () async {
+      final owner = _owner('cleanup-failure-owner');
+      final provider = _OwnerAuthClient(owner);
+      addTearDown(provider.events.close);
+      final service = _connected(provider, fakeStorage);
+      await service.initialize();
+      var reject = true;
+      var previousCleanupCalls = 0;
+      service.bindOwnerTransitionCleanup(
+        ownerId: owner.id,
+        cleanup: () async {
+          previousCleanupCalls++;
+          if (reject) throw StateError('Fixture native persistence failure');
+        },
+      );
+
+      await expectLater(service.signOut(), throwsA(isA<StateError>()));
+
+      expect(provider.signOutCalls, 0);
+      expect(fakeStorage.deletedKeys, isEmpty);
+      expect(await fakeStorage.read(key: 'nimmy_auth_restore_state'), 'ready');
+      expect(
+        service.sessionWarning,
+        contains('reminder cleanup was not confirmed'),
+      );
+      var localCleanupCalls = 0;
+      service.bindOwnerTransitionCleanup(
+        ownerId: 'local-user',
+        cleanup: () async {
+          localCleanupCalls++;
+        },
+      );
+      reject = false;
+      await service.signOut();
+
+      expect(previousCleanupCalls, 2);
+      expect(localCleanupCalls, 0);
+      expect(provider.signOutCalls, 1);
+      expect(await fakeStorage.read(key: 'nimmy_auth_refresh_token'), isNull);
+    });
+
+    test('credential-cleanup retry cannot revoke a newly bound local reminder lease', () async {
+      final owner = _owner('credential-retry-owner');
+      final provider = _OwnerAuthClient(owner);
+      addTearDown(provider.events.close);
+      final service = _connected(provider, fakeStorage);
+      await service.initialize();
+      var accountCleanupCalls = 0;
+      service.bindOwnerTransitionCleanup(
+        ownerId: owner.id,
+        cleanup: () async {
+          accountCleanupCalls++;
+        },
+      );
+      fakeStorage.failedDeletes.add('nimmy_auth_refresh_token');
+      await expectLater(service.signOut(), throwsA(isA<StateError>()));
+      expect(accountCleanupCalls, 1);
+
+      var localCleanupCalls = 0;
+      service.bindOwnerTransitionCleanup(
+        ownerId: 'local-user',
+        cleanup: () async {
+          localCleanupCalls++;
+        },
+      );
+      fakeStorage.failedDeletes.clear();
+      await service.signOut();
+
+      expect(localCleanupCalls, 0);
+      expect(accountCleanupCalls, 1);
+      expect(service.sessionWarning, isNull);
+    });
+
+    test('new sign-in cannot persist or admit its owner before old reminder cleanup', () async {
+      final provider = _OwnerAuthClient(_owner('new-owner'));
+      addTearDown(provider.events.close);
+      final service = _connected(provider, fakeStorage);
+      final entered = Completer<void>();
+      final release = Completer<void>();
+      service.bindOwnerTransitionCleanup(
+        ownerId: 'local-user',
+        cleanup: () {
+          entered.complete();
+          return release.future;
+        },
+      );
+      final signIn = service.signIn(
+        email: 'fixture@example.com',
+        password: 'fixture-password',
+      );
+      await entered.future;
+
+      expect(service.state, isA<AuthLoading>());
+      expect(service.accessToken, isNull);
+      expect(await fakeStorage.read(key: 'nimmy_auth_refresh_token'), isNull);
+
+      release.complete();
+      await signIn;
+      expect(service.currentUser.id, 'new-owner');
+      expect(service.accessToken, 'owner-access-fixture');
+      expect(await fakeStorage.read(key: 'nimmy_auth_restore_state'), 'ready');
+    });
+
+    test(
+      'rejected sign-in does not revoke the current local reminder lease',
+      () async {
+        final provider = _OwnerAuthClient(_owner('rejected-owner'))
+          ..session = null;
+        addTearDown(provider.events.close);
+        final service = _connected(provider, fakeStorage);
+        var cleanupCalls = 0;
+        service.bindOwnerTransitionCleanup(
+          ownerId: 'local-user',
+          cleanup: () async {
+            cleanupCalls++;
+          },
+        );
+
+        await expectLater(
+          service.signIn(
+            email: 'fixture@example.com',
+            password: 'fixture-password',
+          ),
+          throwsA(isA<StateError>()),
+        );
+
+        expect(cleanupCalls, 0);
+        expect(service.currentUser.id, 'local-user');
+      },
+    );
+
+    test(
+      'provider sign-out awaits native revocation before stored cleanup',
+      () async {
+        final owner = _owner('revoked-owner');
+        final provider = _OwnerAuthClient(owner);
+        addTearDown(provider.events.close);
+        final service = _connected(provider, fakeStorage);
+        await service.initialize();
+        final entered = Completer<void>();
+        final release = Completer<void>();
+        service.bindOwnerTransitionCleanup(
+          ownerId: owner.id,
+          cleanup: () {
+            entered.complete();
+            return release.future;
+          },
+        );
+        provider.session = null;
+        provider.events.add(
+          const supabase.AuthState(supabase.AuthChangeEvent.signedOut, null),
+        );
+        await entered.future;
+        expect(service.isAuthenticated, isFalse);
+        expect(fakeStorage.deletedKeys, isEmpty);
+
+        release.complete();
+        await _flushAuthEvents();
+        expect(await fakeStorage.read(key: 'nimmy_auth_refresh_token'), isNull);
+        expect(
+          await fakeStorage.read(key: 'nimmy_auth_restore_state'),
+          'blocked',
+        );
+      },
+    );
+
+    test('cleanup registration rejects a different owner', () async {
+      expect(
+        () => authService.bindOwnerTransitionCleanup(
+          ownerId: 'another-owner',
+          cleanup: () async {},
+        ),
+        throwsA(isA<StateError>()),
+      );
+    });
+
+    test(
+      'overlapping logout requests share one native and remote cleanup',
+      () async {
+        final owner = _owner('shared-logout-owner');
+        final provider = _OwnerAuthClient(owner);
+        addTearDown(provider.events.close);
+        final service = _connected(provider, fakeStorage);
+        await service.initialize();
+        final entered = Completer<void>();
+        final release = Completer<void>();
+        var cleanupCalls = 0;
+        service.bindOwnerTransitionCleanup(
+          ownerId: owner.id,
+          cleanup: () {
+            cleanupCalls++;
+            entered.complete();
+            return release.future;
+          },
+        );
+
+        final first = service.signOut();
+        final second = service.signOut();
+        expect(identical(first, second), isTrue);
+        await entered.future;
+        expect(cleanupCalls, 1);
+        release.complete();
+        await Future.wait([first, second]);
+        expect(provider.signOutCalls, 1);
+        expect(service.isOperationPending, isFalse);
       },
     );
   });

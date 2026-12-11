@@ -48,8 +48,9 @@ class _NotesScreenState extends State<NotesScreen> {
       if (!matchesSearch) return false;
       if (_selectedTag == 'All') return true;
       if (_selectedTag == 'Journal') return m.category == MemoryCategory.note;
-      if (_selectedTag == 'Decisions')
+      if (_selectedTag == 'Decisions') {
         return m.category == MemoryCategory.decision;
+      }
       return true;
     }).toList();
 

@@ -123,7 +123,7 @@ availability rules are in [MASTER_CONTROL.md](MASTER_CONTROL.md).
 | Tasks/Projects/Goals/Habits | Local productivity records and progress | Cloud goals/habits and conflict-safe sync remain unfinished |
 | Missions | Project-like missions and task steps | Local workspace behavior |
 | Calendar | Local agenda and event editing | External calendar integration is separate |
-| Reminders | Saved reminder intent and Android scheduling | Reboot/owner-change reconciliation needs further work/device evidence |
+| Reminders | Saved intent, owner-bound scheduling and startup reconciliation | Autonomous reboot/timezone recovery and physical delivery remain separate gates |
 | Notes/Memory | Typed notes and saved memory search/editing | Android notes are memory records; web/server notes use a separate store |
 | Recordings | Explicitly started audio notes | Background daemon and audio-to-text ingestion remain separate |
 | Messages | Open an SMS draft | Final recipient selection/send happens in the external SMS app |
@@ -157,6 +157,9 @@ Paths in the mobile rows below are relative to `apps/mobile/lib`.
 | `core/network/api_client.dart` | Request/token → bounded HTTP response | Transport, cancellation and authenticated API access |
 | `CompanionSettingsController` | Preference update → persisted settings/result | Effective device-scoped companion preferences |
 | `AuthService` | Sign-in/restore/SDK events → identity and stored session | Authentication lifecycle; owner app lock is separate |
+| `AuthService.bindOwnerTransitionCleanup` | Active owner lease → awaited transition cleanup | Revoke old native reminder authority before completed logout/new-owner admission |
+| `NativeReminderScheduler` | Owner-local reminder → acknowledged schedule/cancel/restore | Reconcile future records against actual native accepted times |
+| `ReminderAuthority` / `ReminderAlarms` | Owner/epoch/reminder/revision → delivery or rejection | Persistent native owner policy, complete intent identity and scoped notification cleanup |
 | `OwnerLockService` | Native owner-access outcome → locked/unlocked state | App access and lifecycle relocking |
 | `WakeWordService`/`VoicePreferenceStore` | Explicit opt-in/native result → wake preference/run state | Owner preference and wake activation boundaries |
 | `services/ai-brain/.../supabase_auth.py::verify_supabase_user` | Access token → verified subject or typed error | Shared API/voice auth; distinguish outage, bad identity and rejected credentials |
@@ -238,6 +241,7 @@ volume if it contains useful development records.
 | `PROJECT_GUIDE.md` | Project purpose, architecture, functions and storage vocabulary |
 | `PROJECT_AUDIT_2026-12-11.md` | Current upgrade, evidence and outstanding gaps |
 | `MASTER_CONTROL.md` | Exact central-panel modules, routes and effective controls |
+| `REMINDER_OWNERSHIP.md` | Owner/epoch scheduling, startup recovery and Android acceptance boundaries |
 | `API.md` | Server endpoint/request contracts |
 | `FEATURE_CHECKLIST.md` | F01–F42 acceptance backlog |
 | `DEVELOPMENT_ROADMAP.md` | Dependency order for remaining engineering work |

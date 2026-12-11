@@ -64,6 +64,9 @@ class AuthService extends ChangeNotifier {
   bool _explicitOperation = false;
   bool _sessionEventsEnabled = false;
   String? _sessionWarning;
+  Future<void> Function()? _ownerTransitionCleanup;
+  Future<void> Function()? _pendingOwnerCleanup;
+  Future<void>? _signOutOperation;
 
   AuthState _state = const AuthUnauthenticated();
   AuthState get state => _state;
@@ -81,6 +84,20 @@ class AuthService extends ChangeNotifier {
   };
 
   bool get isCloudAvailable => _client != null;
+
+  /// Bootstrap binds the active owner's native reminder lease. Authentication
+  /// must await its revocation before reporting logout or admitting a new owner.
+  void bindOwnerTransitionCleanup({
+    required String ownerId,
+    required Future<void> Function() cleanup,
+  }) {
+    if (_disposed || _state is AuthLoading || currentUser.id != ownerId) {
+      throw StateError(
+        'The owner changed before its cleanup boundary was bound.',
+      );
+    }
+    _ownerTransitionCleanup = cleanup;
+  }
 
   /// Current owner-bound token for authenticated server requests. A provider
   /// session left over during a local/profile transition is not authorization.
@@ -181,6 +198,7 @@ class AuthService extends ChangeNotifier {
       throw StateError('Cloud authentication is not configured in this build.');
     }
 
+    final ownerCleanup = _captureOwnerCleanup();
     final generation = _beginExplicitOperation();
 
     try {
@@ -197,6 +215,8 @@ class AuthService extends ChangeNotifier {
         );
       }
 
+      _requireCurrent(generation);
+      await _runOwnerCleanup(ownerCleanup);
       _requireCurrent(generation);
       await _persistSession(session, generation);
       _requireCurrent(generation);
@@ -234,6 +254,7 @@ class AuthService extends ChangeNotifier {
       throw StateError('Cloud authentication is not configured in this build.');
     }
 
+    final ownerCleanup = _captureOwnerCleanup();
     final generation = _beginExplicitOperation();
 
     try {
@@ -251,6 +272,8 @@ class AuthService extends ChangeNotifier {
       }
 
       if (session != null) {
+        await _runOwnerCleanup(ownerCleanup);
+        _requireCurrent(generation);
         await _persistSession(session, generation);
         _requireCurrent(generation);
         _sessionEventsEnabled = true;
@@ -283,9 +306,18 @@ class AuthService extends ChangeNotifier {
     }
   }
 
-  Future<void> signOut() async {
+  Future<void> signOut() => _signOutOperation ??= _signOut().whenComplete(() {
+    _signOutOperation = null;
+  });
+
+  Future<void> _signOut() async {
     NimmyLogger.info('Signing out user...', category: LogCategory.security);
     if (_disposed) return;
+    // A retry from the local profile cleans the captured old owner only. It
+    // must not disable the separate local profile's newly restored reminders.
+    final ownerCleanup = _captureOwnerCleanup(
+      includeCurrent: isAuthenticated || _state is AuthLoading,
+    );
     final generation = ++_authGeneration;
     _explicitOperation = true;
     _sessionEventsEnabled = false;
@@ -293,6 +325,18 @@ class AuthService extends ChangeNotifier {
     // Close the owner boundary immediately, before either network or storage.
     _state = const AuthUnauthenticated();
     notifyListeners();
+    try {
+      await _runOwnerCleanup(ownerCleanup);
+    } catch (_) {
+      if (_isCurrent(generation)) {
+        _sessionWarning = 'This session is closed, but Android reminder cleanup was not confirmed. Keep Nimmy open and retry sign out.';
+        _explicitOperation = false;
+        notifyListeners();
+      }
+      // Do not persist a successful logout or revoke the remote session while
+      // the previous owner's native notification lease may still be durable.
+      throw StateError('Android reminder owner cleanup was not confirmed.');
+    }
     Object? cleanupError;
     try {
       await _clearStoredSession();
@@ -371,6 +415,23 @@ class AuthService extends ChangeNotifier {
     }
   }
 
+  Future<void> Function()? _captureOwnerCleanup({bool includeCurrent = true}) {
+    final pending = _pendingOwnerCleanup;
+    final current = includeCurrent ? _ownerTransitionCleanup : null;
+    if (pending == null && current == null) return null;
+    return () async {
+      await pending?.call();
+      if (current != null && !identical(current, pending)) await current();
+    };
+  }
+
+  Future<void> _runOwnerCleanup(Future<void> Function()? cleanup) async {
+    if (cleanup == null) return;
+    _pendingOwnerCleanup = cleanup;
+    await cleanup();
+    if (identical(_pendingOwnerCleanup, cleanup)) _pendingOwnerCleanup = null;
+  }
+
   int _beginExplicitOperation() {
     if (_disposed || _explicitOperation) {
       throw StateError('Another authentication operation is still finishing.');
@@ -392,10 +453,11 @@ class AuthService extends ChangeNotifier {
         if (change.event == supabase.AuthChangeEvent.signedOut) {
           // Expiration or provider revocation must close the owner vault too.
           final generation = ++_authGeneration;
+          final ownerCleanup = _captureOwnerCleanup();
           _sessionEventsEnabled = false;
           _state = const AuthUnauthenticated();
           notifyListeners();
-          unawaited(_clearAfterProviderSignOut(generation));
+          unawaited(_clearAfterProviderSignOut(generation, ownerCleanup));
           return;
         }
         final session = change.session;
@@ -427,21 +489,27 @@ class AuthService extends ChangeNotifier {
     } catch (_) {
       if (!_isCurrent(generation)) return;
       final closedGeneration = ++_authGeneration;
+      final ownerCleanup = _captureOwnerCleanup();
       _sessionEventsEnabled = false;
       _sessionWarning =
           'Your refreshed session could not be saved securely. Sign in again.';
       _state = const AuthUnauthenticated();
       notifyListeners();
-      unawaited(_clearAfterProviderSignOut(closedGeneration));
+      unawaited(_clearAfterProviderSignOut(closedGeneration, ownerCleanup));
     }
   }
 
-  Future<void> _clearAfterProviderSignOut(int generation) async {
+  Future<void> _clearAfterProviderSignOut(
+    int generation,
+    Future<void> Function()? ownerCleanup,
+  ) async {
     try {
+      await _runOwnerCleanup(ownerCleanup);
+      if (!_isCurrent(generation)) return;
       await _clearStoredSession();
     } catch (_) {
       if (!_isCurrent(generation)) return;
-      _sessionWarning = 'The cloud session ended, but stored sign-in data could not be fully cleared. Retry sign out.';
+      _sessionWarning = 'The cloud session ended, but owner reminders or stored sign-in data could not be fully cleared. Retry sign out.';
       notifyListeners();
     }
   }

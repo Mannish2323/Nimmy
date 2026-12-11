@@ -50,14 +50,29 @@ The first Master Control run, before these follow-up fixes, was
 It failed only at a test-file `use_super_parameters` lint and skipped tests/APK.
 That lint is fixed in this batch. The old result is not reported as a pass.
 
-Fresh hosted regression/build outcomes and artifact metadata will be appended
-after this source is published. Live cloud owner/model checks, a cloud-configured
-APK and physical-device acceptance remain separate gates.
+The batch was published as `fecec511eacf42c8ab6dd0d6fc99fb5660a6b7c0`, with
+full tree `2f2162ee742f4604a564b9f9ddfd708e97d41c1b` matching the local reviewed
+commit `7eca523`. [First hosted results](hosted-first-run.json) establish:
+
+- AI Brain: **231 passed**; web: lint, **40 tests** and build passed.
+- Voice: **26 passed**; Rust: **13 passed**; Go compiled (no test files).
+- Compose configuration validation passed; no image/startup claim.
+- All SQL migrations executed successfully; the RLS fixture hit a CASE-expression
+  syntax error before its main assertions. The follow-up parenthesizes the CASE.
+- Android stopped at two brace lint infos; Flutter tests/APK were skipped. Those
+  lint findings are corrected in the reminder follow-up.
+
+The [reminder-owner follow-up](../2026-12-11-reminder-owner/README.md) adds the
+native ownership/startup slice, the SQL fixture correction and the analyzer
+fixes. Its fresh hosted outcomes will supersede the failed gates above. Live
+cloud owner/model checks, a cloud-configured APK and physical-device acceptance
+remain separate gates.
 
 ## Important remaining boundaries
 
 - Cloud record sync and browser sign-in/session refresh are unfinished.
-- Reminder ownership/reboot recovery needs a separate native follow-up.
+- The reminder follow-up implements owner/startup behavior; autonomous reboot
+  recovery and actual device delivery still need acceptance.
 - The Docker workflow checks Compose configuration, not running image behavior.
 - PostgreSQL fixtures model authenticated subjects; they do not certify a live
   Supabase project's complete grants/storage/auth configuration.

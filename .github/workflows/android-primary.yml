@@ -88,6 +88,13 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Verify reminder owner and delivery policy
+        timeout-minutes: 5
+        run: |
+          mkdir -p "$NIMMY_LOG_DIR"
+          python3 android/tools/verify_reminder_authority.py \
+            2>&1 | tee "$NIMMY_LOG_DIR/reminder-owner-tests.log"
+
       - name: Set up the pinned official Flutter SDK
         timeout-minutes: 10
         run: |

@@ -117,7 +117,7 @@ BEGIN
         EXECUTE format('UPDATE public.%I SET user_id = user_id WHERE id = $1', item.table_name)
             USING '30000000-0000-4000-8000-000000000001'::UUID;
         GET DIAGNOSTICS affected = ROW_COUNT;
-        IF affected <> CASE WHEN item.mutable THEN 1 ELSE 0 END THEN
+        IF affected <> (CASE WHEN item.mutable THEN 1 ELSE 0 END) THEN
             RAISE EXCEPTION '% owner update/audit immutability failed', item.table_name;
         END IF;
         IF item.mutable THEN

@@ -51,6 +51,7 @@ device gates are recorded separately; source presence alone is not completion.
 | Typed notes | Save could confirm a different pending chat action and close after failure | Exact typed-note operation, no shared proposal confirmation, retained draft/error |
 | Productivity forms | Task/project/goal/habit saves could close before storage finished | Await result, prevent duplicate submission, keep failed draft and surface error |
 | Completion models | `copyWith` could not clear nullable completion dates | Explicit nullable clearing for reopened tasks/unchecked habits |
+| Native reminders | Unscoped alarm payloads outlived account transitions; saved schedule flags could be stale | Durable owner/session/revision authority, scoped cleanup, auth transition barrier and startup restoration only against matching native acceptance |
 | Mobile auth | Restored/rotated refresh credentials stayed stale; SDK sign-out events were ignored; deletion failures were swallowed | Serialized credential mutations, restored/refreshed session persistence, stale-owner guards, blocked-restore marker and visible cleanup retry |
 | Web errors/cancellation | Auth failures were labeled offline; cancellation failures looked successful | Classified errors, exact cancellation acknowledgment, retained uncertain state/recovery |
 | Web Paper | Hardcoded sample notes and reload-losing React-only writes | Backend agenda notes and bound proposal/approval/execution flow; preserve draft and retry identity |
@@ -100,7 +101,7 @@ or publish a production release. An ordinary PR APK remains local-configured.
 | --- | --- | --- |
 | P0 — Exact upgraded Android artifact | Source changes need current hosted gates | Clean analyzer, complete Flutter/native suites, APK/source digest evidence |
 | P0 — Live cloud endpoint and owner acceptance | Previously supplied origin did not answer as a gateway; current project URL needed | Reachable endpoint, real owner login, wrong-owner denial, chosen model reply, phone retry/cancel |
-| P0 — Reminder owner/lifecycle isolation | Native payload lacks owner binding; old alarms can outlive owner switch; initialize does not reconcile lost OS schedules | Owner-aware scheduling/cancellation, boot/timezone/update recovery and physical delivery tests |
+| P1 — Reminder device/reboot recovery | Owner binding, scoped revocation and accepted-time startup reconciliation are now implemented; autonomous boot/timezone restoration remains absent | Hosted native/Flutter/build gates plus owner-switch/visible-notification/OS-delivery device checks and a later reviewed reboot policy |
 | P1 — Web sign-in/session lifecycle | No complete browser Supabase sign-in/refresh provider | Actual sign-in, refresh, logout, session expiry and server owner checks |
 | P1 — Safe record synchronization | Mobile/cloud/server stores are separate; sync remains paused | Durable outbox, revisions, tombstones, idempotency, conflict review, restart and cross-owner tests |
 | P1 — Backup/restore/delete | General export/restore and complete owner-account deletion remain unfinished | Verified export, previewed restore/recovery, all file/record deletion and revocation evidence |
@@ -127,9 +128,11 @@ tests alone.
 the actual gateway URL/owner/model and test the upgraded APK on the intended
 phone. This gives a working daily-use baseline and real failure observations.
 
-**Second, fix reminder lifecycle and recovery.** Bind alarms to the owner and
-reconcile native schedules after restart, reboot and timezone changes. Saved
-schedule intent and successful notification delivery must remain separate.
+**Second, verify reminder lifecycle on the phone and finish autonomous recovery.**
+Owner binding, transition cleanup and startup reconciliation now have source and
+host tests. Reboot/timezone recovery and observed inexact notification delivery
+still require additional work and device evidence. Saved schedule intent and
+successful notification delivery remain separate.
 
 **Third, complete durable data behavior.** Build export/restore first, then the
 outbox/revision/tombstone sync protocol and supported cloud goals/habits. Avoid
