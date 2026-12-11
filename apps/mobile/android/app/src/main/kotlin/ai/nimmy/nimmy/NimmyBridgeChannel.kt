@@ -73,6 +73,15 @@ class NimmyBridgeChannel(private val context: Context) :
         when (call.method) {
             "getDeviceInfo" -> getDeviceInfo(result)
             "launchApp" -> launchApp(call, result)
+            "deviceVoiceCommand" -> {
+                if (!WakeWordRuntime.captureAllowed || !OwnerAccessRuntime.unlocked) {
+                    result.success(mapOf("status" to "blocked", "message" to "Open and unlock Nimmy to use phone controls."))
+                } else {
+                    val text = (call.arguments as? Map<*, *>)?.get("text") as? String
+                    if (text == null) result.error("INVALID_ARGUMENT", "A phone command is required.", null)
+                    else result.success(DeviceVoiceIntentLauncher(context).handle(text))
+                }
+            }
             "checkPermissions" -> checkPermissions(result)
             "speak" -> speak(call, result)
             "stopSpeaking" -> stopSpeaking(result)

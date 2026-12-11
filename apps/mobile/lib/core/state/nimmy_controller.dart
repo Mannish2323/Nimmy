@@ -15,6 +15,7 @@ import '../../services/ai/intent_parser.dart';
 import '../../services/ai/personal_ai_connection.dart';
 import '../../services/storage/nimmy_repository.dart';
 import '../../services/tools/tool_registry.dart';
+import '../../services/voice/device_voice_commands.dart';
 import '../logging/nimmy_logger.dart';
 import '../network/api_client.dart';
 
@@ -331,6 +332,30 @@ class NimmyController extends ChangeNotifier {
       _pendingExpiresAt = null;
       _orbState = NimmyOrbState.understanding;
       _assistantMessage = 'Thinking…';
+      if (DeviceVoiceCommandRouter.matches(trimmed)) {
+        // Recognized phone controls are local-only, including on failure.
+        // Do not forward numbers, drafts or queries to a model or its history.
+        _appendTurn(role: 'user', text: '[Local phone control]');
+        notifyListeners();
+        if (!_current(request)) {
+          return const IntentParseResult.error('Request cancelled.');
+        }
+        final outcome = await DeviceVoiceCommandRouter.dispatch(trimmed);
+        if (!_current(request)) {
+          return const IntentParseResult.error('Request cancelled.');
+        }
+        _assistantMessage = outcome?.message ?? 'Phone control unavailable.';
+        final opened = outcome?.opened == true;
+        _orbState = opened ? NimmyOrbState.idle : NimmyOrbState.error;
+        _appendTurn(
+          role: 'assistant',
+          text: _assistantMessage,
+          intent: 'local_phone_control',
+          isError: !opened,
+        );
+        notifyListeners();
+        return IntentParseResult.error(opened ? '' : _assistantMessage);
+      }
       _appendTurn(role: 'user', text: trimmed);
       notifyListeners();
       if (!_current(request)) {
