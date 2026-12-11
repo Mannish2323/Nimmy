@@ -60,6 +60,22 @@ The native metadata cache contains no title/body. Reminder text still travels
 in Android's system-managed PendingIntent extras and notification content;
 this change does not claim that text exists exclusively inside encrypted Hive.
 
+## Notification availability
+
+Scheduling and delivery check the saved reminder-alert preference, app-wide
+notification availability and the Android 13+ notification permission. On
+Android 8+ an existing `nimmy_alarm_channel` with `IMPORTANCE_NONE` also makes
+notifications unavailable: scheduling returns `scheduled=false` with reason
+`notifications_disabled`, and the receiver does not post through that channel.
+A missing channel remains allowed because the receiver creates it before
+posting. These checks do not create channels early or request permissions.
+
+This boundary still requires physical-device verification: allow app-wide
+notifications, disable only the reminder channel, and confirm scheduling is
+reported unavailable; also verify first delivery when the channel does not yet
+exist and suppression when a channel is disabled after an alarm was accepted.
+An available channel does not establish that Android delivered a notification.
+
 ## Authentication and bootstrap ordering
 
 The scheduler registers its cleanup hook immediately after native owner binding,

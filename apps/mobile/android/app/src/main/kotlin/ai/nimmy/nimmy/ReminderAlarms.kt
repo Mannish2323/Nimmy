@@ -264,7 +264,12 @@ object ReminderAlarms {
                     .getBoolean("alerts_enabled", true)) false
             else if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
                 != PackageManager.PERMISSION_GRANTED) false
-            else (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).areNotificationsEnabled()
+            else {
+                val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                manager.areNotificationsEnabled() &&
+                    (Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
+                        manager.getNotificationChannel(NimmyAlarmReceiver.ALARM_CHANNEL_ID)?.importance != NotificationManager.IMPORTANCE_NONE)
+            }
         } catch (_: RuntimeException) {
             false
         }

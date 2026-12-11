@@ -1,0 +1,469 @@
+{
+  "date": "2026-12-11",
+  "kind": "historical_first_hosted_run_for_reminder_follow_up",
+  "repository": "Mannish2323/Nimmy",
+  "pull_request": 8,
+  "source_commit": "962b9a2c5f813f4652c64c87807ee10b10af0911",
+  "source_tree": "37edb9d1f6adc08a4105571796e4ca5ebf851465",
+  "android_checkout_commit": "0ba81381967e3490d3312415ab6426bb2673b725",
+  "mobile_tree": "ef214d25b7e48a7c32120bdd7f3f737c40b701d9",
+  "build_mode": "local",
+  "live_provider_tested": false,
+  "general": {
+    "run_id": 48710097754,
+    "url": "https://github.com/Mannish2323/Nimmy/actions/runs/48710097754",
+    "jobs": [
+      {
+        "id": 149730917788,
+        "name": "🧠 AI Brain (Python)",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run python -m pip install -r requirements.txt pytest",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run python -m pytest tests/ -v",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 149730917953,
+        "name": "🗄️ Database (SQL)",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Initialize containers",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Check migration owner-policy coverage",
+            "conclusion": "success"
+          },
+          {
+            "name": "Apply migrations in disposable PostgreSQL",
+            "conclusion": "success"
+          },
+          {
+            "name": "Execute two-owner and anonymous RLS regression checks",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Stop containers",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 149730917976,
+        "name": "🌐 Web (Next.js)",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm ci",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm run lint",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run node --test tests/*.test.ts",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm run build",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 149730918017,
+        "name": "Development container configuration",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Validate all optional Compose profiles",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 149730918060,
+        "name": "🎙️ Voice Agent (Python)",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run python -m pip install -r requirements.txt pytest",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run python -m compileall app",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run python -m pytest tests/ -v",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 149730918177,
+        "name": "⚡ Performance (Rust)",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run dtolnay/rust-toolchain@stable",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run cargo check",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run cargo test",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 149730918194,
+        "name": "🔵 Gateway (Go)",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-go@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run go build ./cmd/server/",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run go test ./...",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-go@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ]
+  },
+  "gateway": {
+    "run_id": 48710097756,
+    "url": "https://github.com/Mannish2323/Nimmy/actions/runs/48710097756",
+    "jobs": [
+      {
+        "id": 149730918054,
+        "name": "test-gateway",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Checkout reviewed code",
+            "conclusion": "success"
+          },
+          {
+            "name": "Set up Python 3.12",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install gateway dependencies",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run cloud gateway tests",
+            "conclusion": "success"
+          },
+          {
+            "name": "Validate cloud build and verification scripts",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Set up Python 3.12",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Checkout reviewed code",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "gateway_tests_passed": 97,
+    "cloud_build_tests_passed": 10,
+    "probe_helper_tests_passed": 9
+  },
+  "android": {
+    "run_id": 48710097755,
+    "url": "https://github.com/Mannish2323/Nimmy/actions/runs/48710097755",
+    "jobs": [
+      {
+        "id": 149730918205,
+        "name": "Analyze, test and build the primary Flutter app",
+        "status": "completed",
+        "conclusion": "failure",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Check out source",
+            "conclusion": "success"
+          },
+          {
+            "name": "Initialize runner directories",
+            "conclusion": "success"
+          },
+          {
+            "name": "Validate and prepare the requested APK configuration",
+            "conclusion": "success"
+          },
+          {
+            "name": "Set up JDK 17",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify reminder owner and delivery policy",
+            "conclusion": "success"
+          },
+          {
+            "name": "Set up the pinned official Flutter SDK",
+            "conclusion": "success"
+          },
+          {
+            "name": "Record the source used by this build",
+            "conclusion": "success"
+          },
+          {
+            "name": "Prepare the Android SDK",
+            "conclusion": "success"
+          },
+          {
+            "name": "Resolve the committed dependency lock",
+            "conclusion": "success"
+          },
+          {
+            "name": "Analyze primary mobile source",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify the trained wake model and native audio frontend",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run primary mobile regression tests",
+            "conclusion": "failure"
+          },
+          {
+            "name": "Build the primary Android debug APK",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Upload primary debug APK",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Remove temporary public configuration",
+            "conclusion": "success"
+          },
+          {
+            "name": "Preserve verification logs",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Set up JDK 17",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Check out source",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "analyzer": "passed",
+    "java_17": {
+      "cases_passed": 16,
+      "assertions": 150
+    },
+    "wake_native_checks_passed": 47,
+    "flutter": {
+      "passed": 385,
+      "failed": 9,
+      "total": 394
+    },
+    "apk_built": false,
+    "failures": [
+      "One Master Control test expected lowercase text despite the reviewed parser-normalized title.",
+      "Dashboard Recent activity row overflowed at the existing 430dp regression viewport.",
+      "Pushing a ShellRoute destination from the root-level Master Control modal duplicated the existing shell navigator; later navigation failures cascaded from the invalid tree."
+    ]
+  },
+  "boundaries": [
+    "Hosted provider/network behavior is mocked by component tests.",
+    "Database migrations and two-owner/anonymous isolation ran in disposable PostgreSQL; production data was not migrated.",
+    "Compose validation checks configuration only; image startup was not exercised.",
+    "Go compiled but reported no test files.",
+    "Android device notification delivery, owner switching, permissions, Doze and reboot are not established by host tests."
+  ]
+}

@@ -11,6 +11,7 @@ import 'package:nimmy/core/theme/jadugar_theme.dart';
 import 'package:nimmy/features/control/control_catalog.dart';
 import 'package:nimmy/features/control/master_control_screen.dart';
 import 'package:nimmy/models/task.dart';
+import 'package:nimmy/models/tool_action.dart';
 import 'package:nimmy/models/wake_word.dart';
 import 'package:nimmy/services/ai/intent_parser.dart';
 import 'package:nimmy/services/auth/owner_lock_service.dart';
@@ -644,6 +645,9 @@ void main() {
     await app.mount(tester);
     await app.controller.submitCommand('add task buy milk');
     expect(app.controller.pendingProposal, isNotNull);
+    final reviewedInput =
+        app.controller.pendingProposal!.input as CreateTaskInput;
+    expect(reviewedInput.title, 'Buy milk');
     final confirmation = app.controller.confirmPending();
     await repository.entered.future;
     await tester.pumpAndSettle();
@@ -655,7 +659,7 @@ void main() {
     repository.release.complete();
     await confirmation;
     await tester.pumpAndSettle();
-    expect((await repository.listTasks()).single.title, 'buy milk');
+    expect((await repository.listTasks()).single.title, reviewedInput.title);
   });
 
   for (final layout in const [

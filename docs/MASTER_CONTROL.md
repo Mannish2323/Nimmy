@@ -80,6 +80,13 @@ Unknown or absent values open Tasks. `TasksScreen.didUpdateWidget()` updates
 the selected tab when the query changes on a retained route. Existing `/tasks`
 links and the five bottom-navigation destinations remain supported.
 
+Master Control shares the shell navigator with its Home/More entry points and
+productivity destinations. Its own page hides the bottom bar; opening Tasks,
+Calendar or Memory restores that destination's normal bar. Back returns to the
+same control page and search text, then to the original entry page. Existing
+root-modal destinations such as Activity return to that same panel as well.
+A direct `/control` link with no previous page exposes a Home button.
+
 The More screen also gates full-backend-only entries. This avoids offering a
 second apparently available path to unsupported chat-only endpoints.
 
