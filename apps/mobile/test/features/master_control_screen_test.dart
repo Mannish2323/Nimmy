@@ -687,7 +687,7 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(_module('goals'), findsOneWidget);
       await _tapVisible(tester, _module('goals'));
-      expect(app.router.state.uri.toString(), '/tasks?tab=goals');
+      expect(app.router.state.uri.toString(), '/control/tasks?tab=goals');
       expect(tester.takeException(), isNull);
     });
   }
