@@ -23,6 +23,7 @@ import {
   sendChatMessage,
   executeToolProposal,
   cancelToolProposal,
+  checkToolProposalOutcome,
   type ChatMessage,
   type ToolProposal,
 } from "@/lib/api";
@@ -30,7 +31,7 @@ import { NimmyFeedbackModal } from "@/components/NimmyFeedbackModal";
 
 interface ProposalStatusMap {
   [requestId: string]: {
-    state: "pending" | "executed" | "cancelled" | "error";
+    state: "pending" | "working" | "executed" | "cancelled" | "error" | "cancel_unconfirmed";
     detail?: string;
   };
 }
@@ -61,6 +62,7 @@ export default function AIChat() {
   const [targetFeedbackMsg, setTargetFeedbackMsg] = useState({ id: "", text: "" });
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
+  const proposalRequestsRef = useRef(new Set<string>());
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -148,6 +150,9 @@ export default function AIChat() {
   );
 
   const handleConfirmProposal = async (proposal: ToolProposal) => {
+    if (proposalRequestsRef.current.has(proposal.request_id)) return;
+    proposalRequestsRef.current.add(proposal.request_id);
+    setProposalStatuses((prev) => ({ ...prev, [proposal.request_id]: { state: "working", detail: "Submitting the reviewed action…" } }));
     try {
       const res = await executeToolProposal({
         request_id: proposal.request_id,
@@ -174,24 +179,46 @@ export default function AIChat() {
           detail,
         },
       }));
+    } finally {
+      proposalRequestsRef.current.delete(proposal.request_id);
     }
   };
 
   const handleCancelProposal = async (proposal: ToolProposal) => {
+    if (proposalRequestsRef.current.has(proposal.request_id)) return;
+    proposalRequestsRef.current.add(proposal.request_id);
+    setProposalStatuses((prev) => ({ ...prev, [proposal.request_id]: { state: "working", detail: "Waiting for cancellation confirmation…" } }));
     try {
-      await cancelToolProposal({
+      const result = await cancelToolProposal({
         request_id: proposal.request_id,
         tool_name: proposal.tool_name,
         reason: "user_cancelled_in_chat",
       });
-    } catch {}
-    setProposalStatuses((prev) => ({
-      ...prev,
-      [proposal.request_id]: {
-        state: "cancelled",
-        detail: "Cancelled. Nothing was changed.",
-      },
-    }));
+      setProposalStatuses((prev) => ({
+        ...prev,
+        [proposal.request_id]: { state: result.synced ? "cancelled" : "cancel_unconfirmed", detail: result.message },
+      }));
+    } finally {
+      proposalRequestsRef.current.delete(proposal.request_id);
+    }
+  };
+
+  const handleCheckProposal = async (proposal: ToolProposal) => {
+    if (proposalRequestsRef.current.has(proposal.request_id)) return;
+    proposalRequestsRef.current.add(proposal.request_id);
+    setProposalStatuses((prev) => ({ ...prev, [proposal.request_id]: { state: "working", detail: "Checking this review's saved status…" } }));
+    try {
+      const outcome = await checkToolProposalOutcome(proposal);
+      setProposalStatuses((prev) => ({
+        ...prev,
+        [proposal.request_id]: {
+          state: outcome.state === "executed" || outcome.state === "cancelled" ? outcome.state : outcome.state === "failed" ? "error" : "cancel_unconfirmed",
+          detail: outcome.message,
+        },
+      }));
+    } finally {
+      proposalRequestsRef.current.delete(proposal.request_id);
+    }
   };
 
   const handleCopy = (text: string) => {
@@ -410,12 +437,18 @@ export default function AIChat() {
                               className={`text-xs font-semibold ${
                                 status.state === "executed"
                                   ? "text-emerald-700"
-                                  : status.state === "cancelled"
+                                  : status.state === "cancelled" || status.state === "working"
                                   ? "text-midnight-purple/60"
                                   : "text-red-600"
                               }`}
                             >
                               {status.detail}
+                            </div>
+                          )}
+                          {status.state === "cancel_unconfirmed" && (
+                            <div className="flex flex-wrap gap-2">
+                              <button type="button" onClick={() => handleCancelProposal(prop)} className="min-h-11 px-3 rounded-lg border border-midnight-purple/25 text-xs font-semibold">Retry cancellation</button>
+                              <button type="button" onClick={() => handleCheckProposal(prop)} className="min-h-11 px-3 rounded-lg border border-midnight-purple/25 text-xs font-semibold">Check saved status</button>
                             </div>
                           )}
                         </div>

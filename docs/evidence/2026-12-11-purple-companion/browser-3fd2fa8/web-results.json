@@ -1,0 +1,120 @@
+{
+  "outcome": "passed",
+  "browserExecuted": true,
+  "environment": "Local headless Chromium with SwiftShader software WebGL; not physical device/GPU evidence",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/158.0.8127.88",
+    "revision": "@0cefb18236a23db1ebb6b2bc040fbbaf8cbe759e",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "jsVersion": "15.8.62.31"
+  },
+  "runtimeSha256": "dd5b8046f38486f01169d22ee1b88430591fd428e6cbd1799c96fdaba5992813",
+  "modelSha256": "c97da14054c156b805e82119aa866d90232af0c9784d33c72a69b1642890ae42",
+  "checks": [
+    {
+      "name": "/studio 1440px: actual model ready, one viewer canvas",
+      "passed": true
+    },
+    {
+      "name": "Global floating assistant uses the actual-model portrait without another 3D canvas",
+      "passed": true
+    },
+    {
+      "name": "Studio button turn/zoom alter real rendered pixels; reset restores the same pixels",
+      "passed": true
+    },
+    {
+      "name": "Studio keyboard turn/Home and pointer drag control real model",
+      "passed": true
+    },
+    {
+      "name": "Reduced motion produces a static model; preference changes stop/restart real GPU draws",
+      "passed": true
+    },
+    {
+      "name": "/studio 390px: actual model ready, one viewer canvas",
+      "passed": true
+    },
+    {
+      "name": "Narrow Studio has no horizontal overflow and offscreen model stops GPU draws",
+      "passed": true
+    },
+    {
+      "name": "/dashboard 1440px: actual model ready, one viewer canvas",
+      "passed": true
+    },
+    {
+      "name": "/dashboard 390px: actual model ready, one viewer canvas",
+      "passed": true
+    },
+    {
+      "name": "Dashboard desktop controls and narrow layout render the actual companion",
+      "passed": true
+    },
+    {
+      "name": "Blocked model shows real poster/error without canvas; Retry loads one live model",
+      "passed": true
+    },
+    {
+      "name": "No uncaught browser JavaScript exceptions",
+      "passed": true
+    }
+  ],
+  "uncaughtExceptions": [],
+  "assetResponses": [
+    {
+      "path": "/models/nimmy-purple-ai-poster.webp",
+      "status": 200
+    },
+    {
+      "path": "/models/nimmy-purple-ai-avatar.webp",
+      "status": 200
+    },
+    {
+      "path": "/models/nimmy-purple-ai.glb",
+      "status": 200
+    },
+    {
+      "path": "/models/nimmy-purple-ai-poster.webp",
+      "status": 304
+    },
+    {
+      "path": "/models/nimmy-purple-ai-avatar.webp",
+      "status": 304
+    },
+    {
+      "path": "/models/nimmy-purple-ai.glb",
+      "status": 200
+    },
+    {
+      "path": "/models/nimmy-purple-ai-poster.webp",
+      "status": 304
+    },
+    {
+      "path": "/models/nimmy-purple-ai.glb",
+      "status": 200
+    },
+    {
+      "path": "/models/nimmy-purple-ai-poster.webp",
+      "status": 200
+    },
+    {
+      "path": "/models/nimmy-purple-ai.glb",
+      "status": 200
+    },
+    {
+      "path": "/models/nimmy-purple-ai-poster.webp",
+      "status": 200
+    },
+    {
+      "path": "/models/nimmy-purple-ai-avatar.webp",
+      "status": 200
+    },
+    {
+      "path": "/models/nimmy-purple-ai.glb",
+      "status": 200
+    }
+  ],
+  "screenshotDirectory": "/home/runner/work/_temp/companion-browser/web/screenshots"
+}

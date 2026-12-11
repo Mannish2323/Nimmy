@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import {
+  apiErrorMessage,
   fetchMemories,
   createMemory,
   deleteMemory,
@@ -32,9 +33,8 @@ export default function MyLibrary() {
       const data = await fetchMemories(searchQuery || undefined);
       setMemories(data);
       setOfflineError(null);
-    } catch {
-      setMemories([]);
-      setOfflineError("AI Brain backend is unreachable. Start services/ai-brain to load your vault.");
+    } catch (error: unknown) {
+      setOfflineError(apiErrorMessage(error, "Memories could not be loaded. Try again."));
     } finally {
       setIsLoading(false);
     }
@@ -49,10 +49,9 @@ export default function MyLibrary() {
           setMemories(data);
           setOfflineError(null);
         }
-      } catch {
+      } catch (error: unknown) {
         if (active) {
-          setMemories([]);
-          setOfflineError("AI Brain backend is unreachable. Start services/ai-brain to load your vault.");
+          setOfflineError(apiErrorMessage(error, "Memories could not be loaded. Try again."));
         }
       } finally {
         if (active) setIsLoading(false);
@@ -70,14 +69,18 @@ export default function MyLibrary() {
       await createMemory({ category: newCategory, content: newContent.trim() });
       setNewContent("");
       await loadMemories();
-    } catch {}
+    } catch (error: unknown) {
+      setOfflineError(apiErrorMessage(error, "The memory was not saved. Your draft is still here."));
+    }
   };
 
   const handleDelete = async (id: string) => {
     try {
       await deleteMemory(id);
       setMemories((prev) => prev.filter((m) => m.id !== id));
-    } catch {}
+    } catch (error: unknown) {
+      setOfflineError(apiErrorMessage(error, "Deletion is unconfirmed. Reload your memories before retrying."));
+    }
   };
 
   const handleDownload = (memory: MemoryNode) => {

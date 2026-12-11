@@ -5,6 +5,7 @@ import '../../core/state/companion_settings_controller.dart';
 import '../../models/companion_config.dart';
 import 'companion_orb_widget.dart';
 import 'hydro_droplet_orb.dart';
+import 'purple_companion_portrait.dart';
 
 export '../../models/nimmy_state.dart';
 
@@ -50,6 +51,17 @@ class NimmyOrbWidget extends StatelessWidget {
     final cfg =
         context.watch<CompanionSettingsController?>()?.config ??
         const NimmyCompanionConfig();
+    if ((style ?? cfg.orbStyle) == NimmyOrbStyle.purpleModel) {
+      return PurpleCompanionPortrait(
+        size: size,
+        state: state,
+        onTap: onTap,
+        audioLevel: audioLevel,
+        motionEnabled: cfg.bounceEnabled,
+        animationSpeed: cfg.animationSpeed,
+        powerSave: cfg.batterySaverAnimation,
+      );
+    }
     if ((style ?? cfg.orbStyle) == NimmyOrbStyle.companion) {
       return CompanionOrbWidget(
         size: size,

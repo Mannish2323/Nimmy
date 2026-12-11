@@ -1,0 +1,41 @@
+{
+  "apk_path": "NIMMY-PurpleAI-91bceb2-debug.apk",
+  "apk_bytes": 272723659,
+  "apk_sha256": "9429875ffc51b3629964dd356ff48725645e8f499de1fb2ec86eb0048d06206e",
+  "signature_validation": "NOT_PERFORMED",
+  "method": "public_certificate_metadata_extraction_only",
+  "apksigner_available": false,
+  "limitation": "No signature cryptography, APK content digest, or proof-of-rotation validation was performed. This does not establish Android installation or update compatibility.",
+  "v1_signature_blocks": [],
+  "signing_block_ids": [
+    "0x7109871a",
+    "0x42726577"
+  ],
+  "certificate_schemes": [
+    {
+      "scheme": "v2",
+      "block_id": "0x7109871a",
+      "signers": [
+        {
+          "signer_index": 1,
+          "certificates": [
+            {
+              "certificate_sha256": "9b240726a389972820d70fb8d49e6efed026b17840197e88d6a66ab6bea7f02b",
+              "subject": "C=US,O=Android,CN=Android Debug",
+              "issuer": "C=US,O=Android,CN=Android Debug",
+              "serial_number_hex": "1",
+              "not_before_utc": "2026-12-11T09:10:42+00:00",
+              "not_after_utc": "2056-12-03T09:10:42+00:00",
+              "public_key_type": "RSAPublicKey",
+              "public_key_bits": 2048
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "format_sources": [
+    "https://source.android.com/docs/security/features/apksigning/v2",
+    "https://source.android.com/docs/security/features/apksigning/v3"
+  ]
+}

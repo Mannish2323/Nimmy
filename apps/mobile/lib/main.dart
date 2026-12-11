@@ -90,7 +90,7 @@ class _NimmyApplicationState extends State<NimmyApplication> {
     try {
       final next = await AppBootstrap.create(existingAuth: _auth);
       if (_disposed) {
-        await next.closeOwnerSession();
+        await next.closeOwnerSession(revokeReminders: false);
         return;
       }
       _auth ??= next.authService;
@@ -109,8 +109,7 @@ class _NimmyApplicationState extends State<NimmyApplication> {
       if (!_disposed) {
         setState(() {
           _loading = false;
-          _error =
-              'Nimmy could not open protected local data. Existing data has not been reset. Restore the original app data/key or retry.';
+          _error = 'Nimmy could not open protected local data. Existing data has not been reset. Restore the original app data/key or retry.';
         });
       }
     }
@@ -124,7 +123,8 @@ class _NimmyApplicationState extends State<NimmyApplication> {
     }
     if (_loading ||
         current == null ||
-        _auth!.currentUser.id == current.ownerId) {
+        (_auth!.currentUser.id == current.ownerId &&
+            !current.reminderSessionClosed)) {
       return;
     }
     current.controller.invalidateOwnerSession();
@@ -140,8 +140,7 @@ class _NimmyApplicationState extends State<NimmyApplication> {
         if (!_disposed) {
           setState(() {
             _loading = false;
-            _error =
-                'The previous owner session could not close cleanly. Private data stays hidden. Retry opening Nimmy.';
+            _error = 'The previous owner session could not close cleanly. Private data stays hidden. Retry opening Nimmy.';
           });
         }
       }
@@ -154,7 +153,13 @@ class _NimmyApplicationState extends State<NimmyApplication> {
     _auth?.removeListener(_identityChanged);
     final current = _bootstrap;
     if (current != null) {
-      unawaited(current.closeOwnerSession().catchError((Object _) {}));
+      // Closing the app is not an account transition. Already accepted alarms
+      // remain owner-bound and may deliver while Flutter is not running.
+      unawaited(
+        current
+            .closeOwnerSession(revokeReminders: false)
+            .catchError((Object _) {}),
+      );
     }
     super.dispose();
   }

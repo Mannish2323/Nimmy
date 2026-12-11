@@ -1,0 +1,99 @@
+{
+  "source_commit": "91bceb2d82be7b7bf6b1dc3e0a49ea2d83746dac",
+  "apk_file_name": "NIMMY-PurpleAI-91bceb2-debug.apk",
+  "apk_bytes": 272723659,
+  "apk_sha256": "9429875ffc51b3629964dd356ff48725645e8f499de1fb2ec86eb0048d06206e",
+  "apk_matches_ci_digest": true,
+  "archives": [
+    {
+      "artifact_id": 16503831115,
+      "archive_bytes": 272723799,
+      "archive_sha256": "2d66e6d503b98b33ce87cebd1e2aceb5f24e1845b4c6976efdf46302e49a1839",
+      "archive_verified": true
+    },
+    {
+      "artifact_id": 16503433273,
+      "archive_bytes": 24634,
+      "archive_sha256": "a5af3c286d0fc69b1f4f1a64fa383958971056d5fbecbad818d1e67e62bebdc1",
+      "archive_verified": true
+    }
+  ],
+  "build_source": {
+    "checkout_commit": "132f12855904ac3b12817f13714d62ed688909cf",
+    "mobile_tree": "73ac5966b180e9a80dcd53be034ab0c2e4b874cf",
+    "workflow_sha": "132f12855904ac3b12817f13714d62ed688909cf",
+    "event": "pull_request",
+    "run_id": "48750371435",
+    "run_attempt": "1",
+    "build_mode": "local",
+    "cloud_ai_configured": false,
+    "gateway_mode": null,
+    "live_provider_tested": false
+  },
+  "apk_signature_verification": {
+    "verified_in_hosted_ci": true,
+    "tool": "Android Build Tools 36.0.0 apksigner verify --verbose --print-certs",
+    "signature_log": "apk-signature.txt",
+    "signer_certificate_sha256": "9b240726a389972820d70fb8d49e6efed026b17840197e88d6a66ab6bea7f02b",
+    "local_cryptographic_verification": false,
+    "downloaded_apk_matches_verified_ci_digest": true
+  },
+  "packaged_companion_files": [
+    {
+      "apk_entry": "assets/companion/THIRD_PARTY_NOTICES.txt",
+      "bytes": 2212,
+      "sha256": "cb399ee0b40b1790ce0efdf0f552402a3329c3ef166e7edebe7a8bc81e3d4354",
+      "matches_source": true
+    },
+    {
+      "apk_entry": "assets/companion/index.html",
+      "bytes": 5018,
+      "sha256": "1262db7ec5737f8949afef73628af66b4bfcde9c1d9cfb580d506ce7b57b5596",
+      "matches_source": true
+    },
+    {
+      "apk_entry": "assets/companion/nimmy-purple-ai-avatar.webp",
+      "bytes": 41140,
+      "sha256": "6d889d454671011684e6631a3125d6a42d6ea756654c6f1ae0154c04e97dd45c",
+      "matches_source": true
+    },
+    {
+      "apk_entry": "assets/companion/nimmy-purple-ai-poster.webp",
+      "bytes": 57166,
+      "sha256": "17bf33d21b4084f57eb8fbd68b999b6d8d5b88ed0f84310d95c5192969cf85e0",
+      "matches_source": true
+    },
+    {
+      "apk_entry": "assets/companion/nimmy-purple-ai.glb",
+      "bytes": 6140260,
+      "sha256": "c97da14054c156b805e82119aa866d90232af0c9784d33c72a69b1642890ae42",
+      "matches_source": true
+    },
+    {
+      "apk_entry": "assets/companion/viewer-build.json",
+      "bytes": 4154,
+      "sha256": "3e46544ada00c9c2c2e2ef919cb11ab5e648610affc0d2a6aa982932f740cc53",
+      "matches_source": true
+    },
+    {
+      "apk_entry": "assets/companion/viewer.js",
+      "bytes": 639315,
+      "sha256": "07ad4dc377f775c67a2e9d4c45d3264d1e2bd859cd96ef0ff91f64f7782cc690",
+      "matches_source": true
+    },
+    {
+      "apk_entry": "assets/flutter_assets/assets/companion/nimmy-purple-ai-avatar.webp",
+      "bytes": 41140,
+      "sha256": "6d889d454671011684e6631a3125d6a42d6ea756654c6f1ae0154c04e97dd45c",
+      "matches_source": true
+    },
+    {
+      "apk_entry": "assets/flutter_assets/assets/companion/nimmy-purple-ai-poster.webp",
+      "bytes": 57166,
+      "sha256": "17bf33d21b4084f57eb8fbd68b999b6d8d5b88ed0f84310d95c5192969cf85e0",
+      "matches_source": true
+    }
+  ],
+  "phone_installation_tested": false,
+  "live_provider_tested": false
+}

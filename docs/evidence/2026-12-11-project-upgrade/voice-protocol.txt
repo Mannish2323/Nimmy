@@ -1,0 +1,6 @@
+Command: /workspace/scratch/7d6c49325954/nimmy-gateway-venv/bin/python -m pytest tests -q
+Working directory: /workspace/scratch/7d6c49325954/Nimmy/services/voice-agent
+Exit code: 0
+
+..........................                                               [100%]
+26 passed in 0.05s

@@ -1,0 +1,22 @@
+{
+  "observed_at_utc": "2026-12-11T04:58:27.536Z",
+  "status": "BLOCKED",
+  "scope": "Local browser environment only; browser rendering checks did not execute.",
+  "build_manifest_sha256": "3e46544ada00c9c2c2e2ef919cb11ab5e648610affc0d2a6aa982932f740cc53",
+  "browser_launch": {
+    "command": "node packages/companion-viewer/verify-browser.cjs (initial Playwright implementation)",
+    "exit_code": 1,
+    "observed_error": "/usr/bin/chromium wrapper could not execute missing /usr/lib/chromium/chromium"
+  },
+  "browser_recovery": {
+    "scope": "Authorized scratch-only existing Playwright CLI install; no npm or system-package changes",
+    "archive": "https://cdn.playwright.dev/builds/cft/151.0.7922.34/linux64/chrome-linux64.zip",
+    "observed_http_status": 403,
+    "observed_body": "Site Unavailable. Unable to access this site.",
+    "final_exit_code": 130,
+    "note": "Automatic retries were stopped; no mirror or escalation was used."
+  },
+  "rendering_checks_executed": false,
+  "screenshots": [],
+  "next_gate": "The script now uses the shared dependency-free Node24 CDP client with the hosted runner existing Chrome; results pending."
+}

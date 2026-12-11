@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "identity": "Nimmy Purple AI",
+  "source": {
+    "filename": "tripo_pbr_model_51bacd52-4760-4c7f-8ce0-ff7ad72e082e_meshopt.glb",
+    "bytes": 33566204,
+    "sha256": "221862ad63caf391d8f8fcd3a05d7ba8fc806a468d7f9c088a504d0fa53fc27b",
+    "vertices": 2580249,
+    "triangles": 4994644,
+    "requiredExtensions": [
+      "KHR_mesh_quantization",
+      "EXT_meshopt_compression"
+    ],
+    "rigged": false,
+    "animationClips": 0
+  },
+  "preparation": {
+    "blender": "4.3.2",
+    "decoder": "three@0.186.0 MeshoptDecoder",
+    "decimateTargetTriangles": 100000,
+    "geometryVerticesBeforeGltfSeamSplitting": 81846,
+    "texturePreparation": [
+      {
+        "name": "Color_51bacd52-4760-4c7f-8ce0-ff7ad72e082e",
+        "before": [
+          4096,
+          4096
+        ],
+        "after": [
+          2048,
+          2048
+        ]
+      },
+      {
+        "name": "ORM_51bacd52-4760-4c7f-8ce0-ff7ad72e082e",
+        "before": [
+          4096,
+          4096
+        ],
+        "after": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "name": "NormalGL_51bacd52-4760-4c7f-8ce0-ff7ad72e082e",
+        "before": [
+          4096,
+          4096
+        ],
+        "after": [
+          1024,
+          1024
+        ]
+      }
+    ],
+    "portraitWebpQuality": 90,
+    "portraitWebpMethod": 6,
+    "orientation": {
+      "front": "+Z",
+      "up": "+Y",
+      "feetY": 0,
+      "blenderRotationDegrees": -90,
+      "height": 0.9811204295656353,
+      "poster": {
+        "width": 768,
+        "height": 1024,
+        "targetHeightFraction": 0.51,
+        "orthoScaleHeightFraction": 1.13
+      },
+      "avatar": {
+        "width": 512,
+        "height": 512,
+        "targetHeightFraction": 0.845,
+        "orthoScaleHeightFraction": 0.35
+      },
+      "rigged": false,
+      "animationClips": 0
+    }
+  },
+  "runtime": {
+    "vertices": 111826,
+    "triangles": 99998,
+    "bounds": {
+      "min": [
+        -0.17019528150558472,
+        0.0,
+        -0.1088019460439682
+      ],
+      "max": [
+        0.17019528150558472,
+        0.9811204075813293,
+        0.1088019460439682
+      ]
+    },
+    "textures": [
+      {
+        "name": "NormalGL_51bacd52-4760-4c7f-8ce0-ff7ad72e082e",
+        "mimeType": "image/png",
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "bytes": 603327
+      },
+      {
+        "name": "Color_51bacd52-4760-4c7f-8ce0-ff7ad72e082e",
+        "mimeType": "image/jpeg",
+        "dimensions": [
+          2048,
+          2048
+        ],
+        "bytes": 497428
+      },
+      {
+        "name": "ORM_51bacd52-4760-4c7f-8ce0-ff7ad72e082e",
+        "mimeType": "image/jpeg",
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "bytes": 259143
+      }
+    ],
+    "rigged": false,
+    "animationClips": 0,
+    "requiredExtensions": []
+  },
+  "assets": [
+    {
+      "name": "nimmy-purple-ai.glb",
+      "bytes": 6140260,
+      "sha256": "c97da14054c156b805e82119aa866d90232af0c9784d33c72a69b1642890ae42",
+      "copies": [
+        "apps/web/public/models/nimmy-purple-ai.glb",
+        "apps/mobile/android/app/src/main/assets/companion/nimmy-purple-ai.glb"
+      ]
+    },
+    {
+      "name": "nimmy-purple-ai-poster.webp",
+      "bytes": 57166,
+      "sha256": "17bf33d21b4084f57eb8fbd68b999b6d8d5b88ed0f84310d95c5192969cf85e0",
+      "copies": [
+        "apps/web/public/models/nimmy-purple-ai-poster.webp",
+        "apps/mobile/android/app/src/main/assets/companion/nimmy-purple-ai-poster.webp",
+        "apps/mobile/assets/companion/nimmy-purple-ai-poster.webp"
+      ]
+    },
+    {
+      "name": "nimmy-purple-ai-avatar.webp",
+      "bytes": 41140,
+      "sha256": "6d889d454671011684e6631a3125d6a42d6ea756654c6f1ae0154c04e97dd45c",
+      "copies": [
+        "apps/web/public/models/nimmy-purple-ai-avatar.webp",
+        "apps/mobile/android/app/src/main/assets/companion/nimmy-purple-ai-avatar.webp",
+        "apps/mobile/assets/companion/nimmy-purple-ai-avatar.webp"
+      ]
+    }
+  ]
+}

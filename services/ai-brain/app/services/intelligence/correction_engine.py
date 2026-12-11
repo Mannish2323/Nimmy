@@ -97,12 +97,13 @@ class CorrectionEngine:
         self, original: str, corrected: str, is_candidate: bool
     ) -> str:
         base = (
-            f"Understood. I updated that from '{original}' to '{corrected}'."
+            f"I recorded your correction from '{original}' to '{corrected}'. "
+            "Changing an existing task, reminder, or memory needs a separate review."
         )
         if is_candidate:
             base += (
-                f" You have corrected this toward '{corrected}' multiple times. "
-                "Should I save this as your permanent default preference?"
+                " You have corrected this item multiple times. "
+                f"Should I use '{corrected}' as your default preference?"
             )
         return base
 

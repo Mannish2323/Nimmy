@@ -1,0 +1,80 @@
+Command: node --test tests/*.test.ts
+Working directory: /workspace/scratch/7d6c49325954/Nimmy/apps/web
+Exit code: 0
+
+(node:11) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/7d6c49325954/Nimmy/apps/web/tests/apiFailures.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/7d6c49325954/Nimmy/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ HTTP 401 remains distinct from offline and does not expose the response body (38.549408ms)
+✔ HTTP 403 remains distinct from offline and does not expose the response body (1.162589ms)
+✔ HTTP 429 remains distinct from offline and does not expose the response body (0.790041ms)
+✔ network failures and timeouts are separately reported without raw errors (5.858062ms)
+✔ malformed success data is not labeled a successful chat connection (7.322637ms)
+✔ a valid cancellation acknowledges the same request (1.92588ms)
+✔ unverified cancellation response stays unconfirmed: {"status":"cancelled","request_id":"another-request"} (0.756198ms)
+✔ unverified cancellation response stays unconfirmed: {"success":true,"request_id":"cancel-unknown"} (13.47913ms)
+✔ unverified cancellation response stays unconfirmed: {"status":"executed","request_id":"cancel-unknown"} (0.703288ms)
+✔ a cancellation conflict cannot report that nothing changed (0.732523ms)
+✔ unacknowledged cancellation retains the original uncertain-execution approval (2.030507ms)
+(node:12) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/7d6c49325954/Nimmy/apps/web/tests/apiResponseContracts.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/7d6c49325954/Nimmy/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ only a valid assistant response for this session is labeled live (43.974151ms)
+✔ malformed or unrelated execution responses cannot claim success (5.208083ms)
+✔ a non-string approval token never reaches execution (0.762049ms)
+✔ checking an exact review recovers final and pending states with GET only (1.618193ms)
+✔ status from another request, tool, hash or arguments stays unconfirmed (1.320035ms)
+✔ unverified status result cannot establish that execution succeeded (1.273207ms)
+✔ a status check without the original review hash sends no request (0.274535ms)
+(node:18) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/7d6c49325954/Nimmy/apps/web/tests/apiToolApproval.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/7d6c49325954/Nimmy/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ review approval precedes execution and the nonce stays out of arguments (13.118593ms)
+✔ legacy cards and unconfirmed calls cannot send execution requests (1.060377ms)
+✔ an uncertain execution retry reuses the original nonce (7.64328ms)
+✔ denied approval never falls through to execution (0.748874ms)
+(node:19) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/7d6c49325954/Nimmy/apps/web/tests/hudTheme.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/7d6c49325954/Nimmy/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ sanitizeHudHue wraps angles and falls back to default for invalid inputs (1.770289ms)
+✔ hslToRgb and computeHudPalette produce valid hex and rgb strings (10.486408ms)
+✔ computeFrameIntervalMs throttles cleanly in power-save and reduced-motion modes (0.347412ms)
+(node:20) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/7d6c49325954/Nimmy/apps/web/tests/hydroBubblePhysics.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/7d6c49325954/Nimmy/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ clampBubblePosition keeps bubble inside viewport safe bounds (28.429487ms)
+✔ snapBubbleToHorizontalEdge snaps to closer left or right edge (0.59744ms)
+✔ computeBinProximity enters capture zone when dragged near bottom bin (0.562194ms)
+✔ shatter particles burst radially and dissolve cleanly over simulation steps (9.81491ms)
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/7d6c49325954/Nimmy/apps/web/tests/hydroStudioConfig.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/7d6c49325954/Nimmy/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ sanitizeHydroStudioConfig falls back to safe defaults for invalid fields (5.616409ms)
+✔ sanitizeHydroStudioConfig preserves valid customization selections (1.171757ms)
+(node:33) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/7d6c49325954/Nimmy/apps/web/tests/paperNotes.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/7d6c49325954/Nimmy/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ preparing a note creates a server review without approval or execution (7.763114ms)
+✔ blank and oversized note drafts never send a request (2.201688ms)
+✔ a changed or unsupported proposal cannot become a note review (1.590872ms)
+✔ confirmation uses the reviewed note and reloads real server records (3.44068ms)
+✔ an uncertain note save preserves the draft, request and approval on retry (2.190436ms)
+✔ auth failure leaves the input draft intact and never attempts execution (0.623088ms)
+✔ a changed review cannot send approval or execution (0.23977ms)
+✔ an execution response without its saved record cannot claim a saved note (0.85912ms)
+✔ invalid agenda data is an error rather than sample notes or an empty success (0.508473ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 561.894543

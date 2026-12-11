@@ -1,0 +1,36 @@
+{
+  "checks": [
+    {
+      "check": "liveness",
+      "passed": false,
+      "http_status": 404
+    },
+    {
+      "check": "configuration",
+      "passed": false,
+      "http_status": 404
+    },
+    {
+      "check": "unauthenticated_rejected",
+      "passed": false,
+      "http_status": 404
+    },
+    {
+      "check": "invalid_token_rejected",
+      "passed": false,
+      "http_status": 404
+    },
+    {
+      "check": "other_owner_rejected",
+      "status": "not_tested"
+    },
+    {
+      "check": "owner_provider_answer",
+      "status": "not_tested"
+    }
+  ],
+  "requested_checks_passed": false,
+  "live_provider_verified": false,
+  "other_owner_verified": false,
+  "android_verified": false
+}

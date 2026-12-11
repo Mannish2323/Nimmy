@@ -1,5 +1,7 @@
 # NIMMY — Master QA Checklist
 
+> Current development update (11 December 2026): see [the project audit](PROJECT_AUDIT_2026-12-11.md), [function guide](PROJECT_GUIDE.md), and [Purple AI/direct-Home evidence](evidence/2026-12-11-purple-companion/README.md). Earlier phase/test records below apply to their stated revisions.
+
 > Every page, workflow, and phase must be tracked here.
 > Status: ⬜ Not Tested | 🟡 Partial | ✅ Pass | ❌ Fail | 🚫 N/A
 > 2026-12-10: legacy per-page/workflow marks below are historical component
@@ -8,7 +10,58 @@
 
 ## Current development verification
 
-- [ ] F01 current primary analyzer, full tests and APK build evidence reviewed.
+### Purple AI uploaded companion (F43)
+
+- [x] Source/optimized frontal renders and final portrait visually inspected.
+- [x] Eight packaged model/poster/portrait copies match the reviewed SHA-256 manifest.
+- [x] Current web/offline real-browser rendering, controls, reduced motion,
+  hidden/offscreen pause, fallback/retry and disposal evidence reviewed.
+- [x] Current native resource policy, 436 Flutter regressions, analyzer and APK inspected at `91bceb2`.
+- [ ] Phone: cold-load the 3D view in airplane mode, rotate/zoom/reset, and return
+  through Back to Master Control/Studio without losing navigation state.
+- [ ] Phone: test reduced motion, battery setting, background/resume and lock;
+  confirm no microphone or assistant action starts just by opening the viewer.
+- [ ] Phone: disabled/failed System WebView shows the portrait and Retry without
+  trapping navigation; retained classic styles and Purple AI overlay render.
+- [ ] Phone: record memory/battery behavior and install/update result.
+
+Exact commands and source revision belong to
+[Purple AI evidence](evidence/2026-12-11-purple-companion/README.md).
+
+### Android Master Control
+
+- [x] Home/More entry points and Back navigation verified with the real router in Flutter tests.
+- [x] Tasks/Projects/Goals/Habits query routes and creation forms select correctly in Flutter tests.
+- [x] Search, empty state and configured/unconfigured/chat-only capability states pass.
+- [x] Preference persistence, operation failures and duplicate taps verified in software tests.
+- [x] Host checks show opening the panel does not start audio, request permission or execute tools.
+- [x] Narrow layout, large text and reduced-motion host checks pass.
+- [x] Current full mobile analyzer/regressions/debug APK recorded at the exact source `91bceb2`.
+- [ ] Owner-phone navigation, voice/wake/bubble behavior and installation/update verified.
+
+See [Master Control evidence](evidence/2026-12-11-master-control/README.md).
+
+### Stateless cloud chat candidate
+
+- [x] Gateway negative auth/configuration, privacy, request/response, timeout and
+  per-process rate tests: 97 passed with simulated upstream HTTP.
+- [x] Public APK configuration validation: 7 passed; rejects privileged keys.
+- [x] Deployment probe safeguards: 9 passed; no real tokens in public-only mode,
+  no secret/answer text output, no live-provider claim from health alone.
+- [x] Code `410f58b`: Android analyzer clean; 308 Flutter tests, 47 native checks
+  and 10 build-helper tests passed; debug APK built and uploaded in
+  [run 48600024818](https://github.com/Mannish2323/Nimmy/actions/runs/48600024818).
+- [ ] Live Vercel deployment responds at the verified origin; previous origin 404.
+- [ ] Live owner login, other-owner rejection and real Gemini response.
+- [ ] Build with verified public settings and test chat/local tools on the phone.
+- [ ] Validate platform-wide quotas and refresh-token persistence across rotation.
+
+See [raw evidence and limitations](evidence/2026-12-10-cloud-chat-readiness/README.md).
+The source-only review and Dart formatting do not close Android acceptance.
+
+### Foundation and device gates
+
+- [x] F01 current primary analyzer, full tests, APK build, hosted signature and downloaded-model evidence reviewed at `91bceb2`.
 - [ ] F02–F03 voice cancellation and passive permission behavior checked on Android.
 - [ ] F04–F06 authenticated deployment, live provider failures and network egress checked.
 - [ ] F07–F09 local-data preservation and sync-paused UI checked on a real device.

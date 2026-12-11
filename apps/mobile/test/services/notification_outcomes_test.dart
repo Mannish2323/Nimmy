@@ -29,6 +29,37 @@ void main() {
     reminderScheduler: bridge ?? scheduler,
     clock: () => now,
   );
+  Future<NativeReminderScheduler> nativeScheduler({
+    bool Function()? alertsEnabled,
+  }) async {
+    final bridge = NativeReminderScheduler(
+      ownerId: 'local-user',
+      repository: repository,
+      alertsEnabled: alertsEnabled,
+      clock: () => now,
+    );
+    await bridge.initialize();
+    return bridge;
+  }
+
+  void mockNative({
+    bool? cancelAccepted = true,
+    bool scheduleAccepted = true,
+    required List<MethodCall> calls,
+  }) {
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      calls.add(call);
+      return switch (call.method) {
+        'activateReminderOwner' => {'active': true, 'epoch': 'fixture-epoch'},
+        'setReminderAlertsEnabled' => true,
+        'scheduleAlarm' ||
+        'restoreReminderAlarm' => {'scheduled': scheduleAccepted},
+        'cancelAlarm' => cancelAccepted,
+        _ => throw StateError('Unexpected native call: ${call.method}'),
+      };
+    });
+  }
+
   ToolProposal create({String? recurrence}) => ToolProposal(
     requestId: 'create-review',
     intent: NimmyIntent.createReminder,
@@ -83,16 +114,17 @@ void main() {
 
   for (final acknowledgment in <bool?>[false, null]) {
     test('native cancellation $acknowledgment cannot report success', () async {
-      final calls = <String>[];
-      messenger.setMockMethodCallHandler(channel, (call) async {
-        calls.add(call.method);
-        return acknowledgment;
+      final calls = <MethodCall>[];
+      mockNative(cancelAccepted: acknowledgment, calls: calls);
+      final bridge = await nativeScheduler();
+      calls.clear();
+      await expectLater(bridge.cancel('existing-reminder'), throwsStateError);
+      expect(calls.map((call) => call.method), ['cancelAlarm']);
+      expect(calls.single.arguments, {
+        'ownerId': 'local-user',
+        'epoch': 'fixture-epoch',
+        'reminderId': 'existing-reminder',
       });
-      await expectLater(
-        NativeReminderScheduler().cancel('existing-reminder'),
-        throwsStateError,
-      );
-      expect(calls, ['cancelAlarm']);
     });
   }
 
@@ -100,37 +132,34 @@ void main() {
     'disabled alerts avoid the bridge and later enabling is observed',
     () async {
       var enabled = false;
-      var scheduled = 0;
-      messenger.setMockMethodCallHandler(channel, (call) async {
-        expect(call.method, 'scheduleAlarm');
-        scheduled++;
-        return {'scheduled': true};
-      });
-      final bridge = NativeReminderScheduler(alertsEnabled: () => enabled);
+      final calls = <MethodCall>[];
+      mockNative(calls: calls);
+      final bridge = await nativeScheduler(alertsEnabled: () => enabled);
+      calls.clear();
       final reminder = await seed();
       expect(await bridge.schedule(reminder), false);
-      expect(scheduled, 0);
+      expect(calls, isEmpty);
       enabled = true;
       expect(await bridge.schedule(reminder), true);
-      expect(scheduled, 1);
+      expect(calls.map((call) => call.method), ['scheduleAlarm']);
     },
   );
 
   test(
     'false native scheduling saves without an accepted schedule claim',
     () async {
-      messenger.setMockMethodCallHandler(channel, (call) async {
-        expect(call.method, 'scheduleAlarm');
-        return {'scheduled': false};
-      });
-      final result = await registry(
-        bridge: NativeReminderScheduler(),
-      ).execute(create(), confirmed: true);
+      final calls = <MethodCall>[];
+      mockNative(scheduleAccepted: false, calls: calls);
+      final bridge = await nativeScheduler();
+      calls.clear();
+      final result = await registry(bridge: bridge)
+          .execute(create(), confirmed: true);
       expect(result.success, true);
       expect(result.message, 'Reminder saved.');
       expect(result.warning, contains('not confirmed'));
       final saved = (await repository.listReminders()).single;
       expect(saved.notificationScheduled, false);
+      expect(calls.map((call) => call.method), ['scheduleAlarm']);
       expect(
         (await repository.listAuditEvents()).single.status,
         AuditStatus.executed,
@@ -139,17 +168,15 @@ void main() {
   );
 
   test('disabled creation saves but never calls native scheduling', () async {
-    var calls = 0;
-    messenger.setMockMethodCallHandler(channel, (call) async {
-      calls++;
-      return {'scheduled': true};
-    });
-    final result = await registry(
-      bridge: NativeReminderScheduler(alertsEnabled: () => false),
-    ).execute(create(), confirmed: true);
+    final calls = <MethodCall>[];
+    mockNative(calls: calls);
+    final bridge = await nativeScheduler(alertsEnabled: () => false);
+    calls.clear();
+    final result = await registry(bridge: bridge)
+        .execute(create(), confirmed: true);
     expect(result.success, true);
     expect(result.warning, isNotNull);
-    expect(calls, 0);
+    expect(calls, isEmpty);
     expect(
       (await repository.listReminders()).single.notificationScheduled,
       false,

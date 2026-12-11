@@ -1,0 +1,18 @@
+✔ an unattached viewer starts inactive and retains the latest hidden-route state (3.382444ms)
+✔ only explicitly supported state fields reach the runtime (0.343795ms)
+✔ malformed values and inherited flags cannot enable the viewer (0.430277ms)
+✔ manual camera commands are finite, bounded and preserve zoom direction (0.465874ms)
+✔ disposal is one-shot and prevents subsequent updates and camera actions (0.352481ms)
+✔ a late runtime is disposed instead of attaching after native view closure (0.237476ms)
+✔ duplicate attachment cannot replace an active runtime or leak a new handle (0.267331ms)
+✔ runtime failure reports a generic boundary without exposing thrown content (0.357761ms)
+✔ status payloads are fixed and fit the native 256-byte limit (0.595497ms)
+✔ returned settings cannot mutate the pending native state (0.374872ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 257.710702

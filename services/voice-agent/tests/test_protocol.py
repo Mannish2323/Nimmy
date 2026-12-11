@@ -23,6 +23,7 @@ from app.protocol import (
     ProtocolError,
     decode_client_message,
     error_event,
+    serialize_server_event,
     speech_done_event,
     state_event,
     transcript_event,
@@ -102,6 +103,40 @@ def test_oversized_packet_is_rejected():
     payload = b'{"v":1,"type":"ping","pad":"' + b"a" * MAX_PACKET_BYTES + b'"}'
     with pytest.raises(ProtocolError) as excinfo:
         decode_client_message(payload)
+    assert excinfo.value.code == "packet_too_large"
+
+
+@pytest.mark.parametrize("message_type", [[], {}, 42, True, None])
+def test_non_string_message_type_is_a_structured_protocol_error(message_type):
+    with pytest.raises(ProtocolError) as excinfo:
+        decode_client_message(packet(type=message_type))
+    assert excinfo.value.code == "unsupported_type"
+
+
+@pytest.mark.parametrize("text", ["ह" * 8000, "😀" * 8000, "\u0000" * 8000, '\\"' * 4000])
+def test_transcript_fits_actual_serialized_packet_budget(text):
+    event = transcript_event(
+        request_id="r" * 64, text=text, is_final=True, language="hi-IN"
+    )
+    wire = serialize_server_event(event)
+    assert len(wire.encode("utf-8")) <= MAX_PACKET_BYTES
+    decoded = json.loads(wire)
+    assert decoded == event
+    assert text.startswith(decoded["text"])
+    assert decoded["text"]
+    assert decoded["request_id"] == "r" * 64
+    assert decoded["final"] is True
+    assert decoded["language"] == "hi-IN"
+    # The bound retains the longest prefix that fits with this metadata.
+    if len(decoded["text"]) < min(8000, len(text)):
+        decoded["text"] += text[len(decoded["text"])]
+        with pytest.raises(ProtocolError):
+            serialize_server_event(decoded)
+
+
+def test_publisher_serializer_rejects_oversized_non_transcript_event():
+    with pytest.raises(ProtocolError) as excinfo:
+        serialize_server_event({"v": 1, "type": "error", "message": "x" * MAX_PACKET_BYTES})
     assert excinfo.value.code == "packet_too_large"
 
 
