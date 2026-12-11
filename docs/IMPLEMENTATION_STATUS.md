@@ -1,5 +1,7 @@
 # NIMMY — Implementation Status
 
+> Current development update (11 December 2026): see [the project audit](PROJECT_AUDIT_2026-12-11.md), [function guide](PROJECT_GUIDE.md), and [fresh upgrade evidence](evidence/2026-12-11-project-upgrade/README.md). Earlier phase/test records below apply to their stated revisions.
+
 > Last updated: 2026-12-10 (experimental wake model, owner startup repair and current verification gates)
 > Rule: Use exact states only — `NOT_STARTED`, `IN_PROGRESS`, `BLOCKED`, `VERIFIED`, `COMPLETE`
 

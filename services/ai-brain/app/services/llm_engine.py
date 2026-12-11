@@ -694,8 +694,13 @@ class LLMEngine:
                 if candidate.get("finishReason") not in (None, "STOP"):
                     raise RuntimeError("Gemini did not complete the response")
                 parts = candidate.get("content", {}).get("parts", [])
+                if not isinstance(parts, list) or any(not isinstance(p, dict) for p in parts):
+                    raise RuntimeError("Invalid Gemini response parts")
                 fn_calls = [p["functionCall"] for p in parts if "functionCall" in p]
-                text_parts = [p["text"] for p in parts if p.get("text") and not p.get("thought")]
+                text_parts = [
+                    p["text"] for p in parts
+                    if isinstance(p.get("text"), str) and p["text"] and not p.get("thought")
+                ]
 
                 if not fn_calls:
                     reply = "\n".join(text_parts).strip()

@@ -126,6 +126,36 @@ prints the resulting APK path and SHA-256. It does not include provider keys,
 owner tokens or service-role credentials. Configuration validation classifies
 public key format; it does not validate JWT signatures or live project access.
 
+### Manual GitHub Actions cloud build
+
+The **Primary Android checks** workflow now has a manual `build_mode` choice.
+PR and push checks always use `local`; choose `cloud` deliberately for a
+configured development APK. Configure these **repository variables** first:
+
+| Repository variable | Public build field |
+| --- | --- |
+| `NIMMY_PUBLIC_SUPABASE_URL` | `SUPABASE_URL` |
+| `NIMMY_PUBLIC_SUPABASE_ANON_KEY` | Public publishable or legacy anon key |
+| `NIMMY_PUBLIC_AI_BASE_URL` | HTTPS origin of the deployed chat-only gateway |
+
+The workflow rejects missing/invalid values before preparing Flutter. It writes
+only the selected public fields into a temporary define file, runs the same
+analyzer/native/Flutter gates, and passes that file as one literal build argument.
+It removes the temporary file afterward. Build logs record configuration mode,
+source/mobile tree and APK checksum without printing configuration values.
+
+Cloud artifacts are named `nimmy-primary-cloud-debug-<run>-<attempt>`; local
+artifacts retain `nimmy-primary-debug-<run>-<attempt>`. The current preview release
+publisher accepts only the latter naming/manifest contract. A cloud artifact is
+therefore a development test delivery, not an automatically published release.
+Repository variables must contain public client configuration only. Provider
+credentials and owner access tokens are neither required nor embedded.
+
+For other verified CI systems, `python3 scripts/build_cloud_apk.py --write-config
+<new-file>` validates and creates the same file without requests or a build.
+The destination must not already exist. Validation does not prove that the
+gateway deployment is reachable or that a selected model can generate a reply.
+
 An ordinary CI debug APK still has no cloud configuration. A build or successful
 `/ready` response alone is not live acceptance. Sign in to the configured owner
 account on the phone and verify a general question, a reviewed local reminder,

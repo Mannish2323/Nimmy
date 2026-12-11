@@ -1426,6 +1426,7 @@ class NimmyController extends ChangeNotifier {
     final updated = task.copyWith(
       status: isDone ? TaskStatus.todo : TaskStatus.done,
       completedAt: isDone ? null : now,
+      clearCompletedAt: isDone,
       updatedAt: now,
     );
     await _repository.saveTask(updated);
@@ -1592,6 +1593,7 @@ class NimmyController extends ChangeNotifier {
     final best = newStreak > habit.bestStreak ? newStreak : habit.bestStreak;
     final updated = habit.copyWith(
       lastCompletedAt: isDone ? null : now,
+      clearLastCompletedAt: isDone,
       streakCount: newStreak,
       bestStreak: best,
       updatedAt: now,
@@ -1647,8 +1649,36 @@ class NimmyController extends ChangeNotifier {
     await refresh();
   }
 
+  /// Save approves only this exact typed note, never a shared AI proposal.
+  /// Keep the text out of the intent parser so punctuation and note category
+  /// are not changed by command interpretation.
+  Future<ToolExecutionResult?> saveNote(String content) {
+    final text = content.trim();
+    if (text.isEmpty) {
+      return Future.value(
+        const ToolExecutionResult(
+          success: false,
+          message: 'Write a note before saving.',
+        ),
+      );
+    }
+    return _executeDirectFormAction(
+      ToolProposal(
+        requestId: _uuid.v4(),
+        intent: NimmyIntent.createNote,
+        toolName: 'create_note',
+        input: CreateNoteInput(content: text),
+        source: InteractionSource.text,
+        originalText: 'Save typed note',
+      ),
+      approval: 'explicit_note_form',
+      failureMessage: 'The note outcome could not be confirmed. Keep your draft and check your notes before retrying.',
+      replacePendingProposal: false,
+    );
+  }
+
   Future<ToolExecutionResult?> deleteReminder(NimmyReminder reminder) =>
-      _executeDirectReminder(
+      _executeDirectFormAction(
         ToolProposal(
           requestId: _uuid.v4(),
           intent: NimmyIntent.deleteReminder,
@@ -1662,7 +1692,7 @@ class NimmyController extends ChangeNotifier {
     NimmyReminder reminder,
     DateTime newScheduledAt, {
     String? reason,
-  }) => _executeDirectReminder(
+  }) => _executeDirectFormAction(
     ToolProposal(
       requestId: _uuid.v4(),
       intent: NimmyIntent.rescheduleReminder,
@@ -1677,12 +1707,17 @@ class NimmyController extends ChangeNotifier {
     ),
   );
 
-  /// The explicit reminder form/delete dialog approves these exact arguments.
-  Future<ToolExecutionResult?> _executeDirectReminder(
-    ToolProposal proposal,
-  ) async {
+  /// An explicit form or delete dialog approves these exact arguments.
+  Future<ToolExecutionResult?> _executeDirectFormAction(
+    ToolProposal proposal, {
+    String approval = 'explicit_reminder_form',
+    String failureMessage = 'The reminder outcome could not be confirmed. Check its record and alarm before retrying.',
+    bool replacePendingProposal = true,
+  }) async {
     if (!sessionActive) return null;
-    if (_isBusy || _executing) {
+    if (_isBusy ||
+        _executing ||
+        (!replacePendingProposal && _pendingProposal != null)) {
       return const ToolExecutionResult(
         success: false,
         message: 'Finish or cancel the current interaction first.',
@@ -1699,7 +1734,7 @@ class NimmyController extends ChangeNotifier {
       await registry.audit(
         proposal,
         AuditStatus.confirmed,
-        metadata: {'approval': 'explicit_reminder_form'},
+        metadata: {'approval': approval},
       );
       if (!_current(request)) return null;
       _executing = true;
@@ -1713,9 +1748,9 @@ class NimmyController extends ChangeNotifier {
       return _current(request) ? result : null;
     } catch (_) {
       if (!_current(request)) return null;
-      const result = ToolExecutionResult(
+      final result = ToolExecutionResult(
         success: false,
-        message: 'The reminder outcome could not be confirmed. Check its record and alarm before retrying.',
+        message: failureMessage,
       );
       _assistantMessage = result.message;
       _orbState = NimmyOrbState.error;

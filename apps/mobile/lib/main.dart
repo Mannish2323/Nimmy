@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import 'core/bootstrap/app_bootstrap.dart';
@@ -91,7 +90,7 @@ class _NimmyApplicationState extends State<NimmyApplication> {
     try {
       final next = await AppBootstrap.create(existingAuth: _auth);
       if (_disposed) {
-        await next.closeOwnerSession();
+        await next.closeOwnerSession(revokeReminders: false);
         return;
       }
       _auth ??= next.authService;
@@ -110,8 +109,7 @@ class _NimmyApplicationState extends State<NimmyApplication> {
       if (!_disposed) {
         setState(() {
           _loading = false;
-          _error =
-              'Nimmy could not open protected local data. Existing data has not been reset. Restore the original app data/key or retry.';
+          _error = 'Nimmy could not open protected local data. Existing data has not been reset. Restore the original app data/key or retry.';
         });
       }
     }
@@ -125,7 +123,8 @@ class _NimmyApplicationState extends State<NimmyApplication> {
     }
     if (_loading ||
         current == null ||
-        _auth!.currentUser.id == current.ownerId) {
+        (_auth!.currentUser.id == current.ownerId &&
+            !current.reminderSessionClosed)) {
       return;
     }
     current.controller.invalidateOwnerSession();
@@ -141,8 +140,7 @@ class _NimmyApplicationState extends State<NimmyApplication> {
         if (!_disposed) {
           setState(() {
             _loading = false;
-            _error =
-                'The previous owner session could not close cleanly. Private data stays hidden. Retry opening Nimmy.';
+            _error = 'The previous owner session could not close cleanly. Private data stays hidden. Retry opening Nimmy.';
           });
         }
       }
@@ -155,7 +153,13 @@ class _NimmyApplicationState extends State<NimmyApplication> {
     _auth?.removeListener(_identityChanged);
     final current = _bootstrap;
     if (current != null) {
-      unawaited(current.closeOwnerSession().catchError((Object _) {}));
+      // Closing the app is not an account transition. Already accepted alarms
+      // remain owner-bound and may deliver while Flutter is not running.
+      unawaited(
+        current
+            .closeOwnerSession(revokeReminders: false)
+            .catchError((Object _) {}),
+      );
     }
     super.dispose();
   }
@@ -205,9 +209,8 @@ class _NimmyApplicationState extends State<NimmyApplication> {
 }
 
 class NimmyApp extends StatelessWidget {
-  const NimmyApp({super.key, required this.bootstrap, this.router});
+  const NimmyApp({super.key, required this.bootstrap});
   final AppBootstrap bootstrap;
-  final GoRouter? router;
   @override
   Widget build(BuildContext context) => MultiProvider(
     providers: [
@@ -233,7 +236,7 @@ class NimmyApp extends StatelessWidget {
       title: 'Nimmy',
       debugShowCheckedModeBanner: false,
       theme: JadugarTheme.magicalTheme,
-      routerConfig: router ?? NimmyRouter.router,
+      routerConfig: NimmyRouter.router,
       builder: (context, child) {
         final lock = bootstrap.ownerLock;
         final routed = child ?? const SizedBox.shrink();
@@ -243,7 +246,7 @@ class NimmyApp extends StatelessWidget {
           controller: bootstrap.controller,
           ownerLock: lock,
           voice: bootstrap.voiceService,
-          router: router ?? NimmyRouter.router,
+          router: NimmyRouter.router,
           child: lock == null
               ? routed
               : OwnerLockGate(

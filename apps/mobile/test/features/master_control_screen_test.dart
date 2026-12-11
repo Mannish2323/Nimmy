@@ -11,6 +11,7 @@ import 'package:nimmy/core/theme/jadugar_theme.dart';
 import 'package:nimmy/features/control/control_catalog.dart';
 import 'package:nimmy/features/control/master_control_screen.dart';
 import 'package:nimmy/models/task.dart';
+import 'package:nimmy/models/tool_action.dart';
 import 'package:nimmy/models/wake_word.dart';
 import 'package:nimmy/services/ai/intent_parser.dart';
 import 'package:nimmy/services/auth/owner_lock_service.dart';
@@ -345,8 +346,8 @@ void main() {
     expect(_module('habits'), findsOneWidget);
     expect(_module('tasks'), findsNothing);
     await _tapVisible(tester, _module('habits'));
-    expect(app.router.state.uri.toString(), '/control/tasks?tab=habits');
-    expect(find.text('/control/tasks?tab=habits'), findsOneWidget);
+    expect(app.router.state.uri.toString(), '/tasks?tab=habits');
+    expect(find.text('/tasks?tab=habits'), findsOneWidget);
   });
 
   testWidgets('multiword search and empty results can be cleared', (
@@ -644,6 +645,9 @@ void main() {
     await app.mount(tester);
     await app.controller.submitCommand('add task buy milk');
     expect(app.controller.pendingProposal, isNotNull);
+    final reviewedInput =
+        app.controller.pendingProposal!.input as CreateTaskInput;
+    expect(reviewedInput.title, 'Buy milk');
     final confirmation = app.controller.confirmPending();
     await repository.entered.future;
     await tester.pumpAndSettle();
@@ -655,8 +659,7 @@ void main() {
     repository.release.complete();
     await confirmation;
     await tester.pumpAndSettle();
-    // The production intent parser normalizes the task title's initial case.
-    expect((await repository.listTasks()).single.title, 'Buy milk');
+    expect((await repository.listTasks()).single.title, reviewedInput.title);
   });
 
   for (final layout in const [
@@ -687,7 +690,7 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(_module('goals'), findsOneWidget);
       await _tapVisible(tester, _module('goals'));
-      expect(app.router.state.uri.toString(), '/control/tasks?tab=goals');
+      expect(app.router.state.uri.toString(), '/tasks?tab=goals');
       expect(tester.takeException(), isNull);
     });
   }

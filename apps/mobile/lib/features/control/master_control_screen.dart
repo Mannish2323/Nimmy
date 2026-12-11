@@ -193,6 +193,13 @@ class _MasterControlScreenState extends State<MasterControlScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: ModalRoute.of(context)?.canPop == true
+            ? null
+            : IconButton(
+                tooltip: 'Home',
+                onPressed: () => context.go('/home'),
+                icon: const Icon(Icons.home_outlined),
+              ),
         title: const Text(
           'Master Control',
           style: TextStyle(fontSize: 20, height: 1.15),

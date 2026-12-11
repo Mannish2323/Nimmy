@@ -142,3 +142,21 @@ def test_chat_redacts_secrets_from_turn_history_and_audits_injection():
 
     audits = nimmy_store.list_audit_logs("local-sec_audit_dev", limit=10)
     assert any(a["action_type"] == "security_injection_flag" and a["status"] == "flagged" for a in audits)
+
+
+def test_rotating_device_ids_and_bearer_strings_cannot_reset_request_limit():
+    api_rate_limiter.reconfigure(RateLimitConfig(requests_per_minute=1, burst_size=1))
+    try:
+        client = TestClient(app)
+        response = client.get("/api/v1/tasks", headers={"X-Nimmy-Device-Id": "first-device"})
+        assert response.status_code == 200
+        for index in range(3):
+            response = client.get("/api/v1/tasks", headers={
+                "X-Nimmy-Device-Id": f"rotated-device-{index}",
+                "Authorization": f"Bearer rotated-unverified-token-{index}",
+                "X-Forwarded-For": f"198.51.100.{index + 1}",
+            })
+            assert response.status_code == 429
+            assert int(response.headers["retry-after"]) > 0
+    finally:
+        api_rate_limiter.reconfigure(RateLimitConfig())

@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 import 'package:nimmy/core/bootstrap/app_bootstrap.dart';
 import 'package:nimmy/core/config/app_config.dart';
 import 'package:nimmy/core/router/app_router.dart';
@@ -99,12 +98,12 @@ class _NavigationPermissions extends PermissionService {
 }
 
 class _NavigationApp {
-  _NavigationApp(this.bootstrap, this.platform, this.router);
+  _NavigationApp(this.bootstrap, this.platform);
 
-  final GoRouter router;
   final AppBootstrap bootstrap;
   final _NavigationWakePlatform platform;
   static const bridge = MethodChannel('ai.nimmy.nimmy/bridge');
+  bool _disposed = false;
 
   static Future<_NavigationApp> mount(
     WidgetTester tester, {
@@ -163,25 +162,34 @@ class _NavigationApp {
       wakeWordService: WakeWordService(platform: platform),
       companionSettings: companion,
     );
-    final router = NimmyRouter.createRouter(initialLocation: route);
-    final app = _NavigationApp(bootstrap, platform, router);
-    await tester.pumpWidget(NimmyApp(bootstrap: bootstrap, router: router));
+    final app = _NavigationApp(bootstrap, platform);
+    // Register before the first frame as well as disposing in each test's
+    // finally block: a mount failure must not leak the shared router's tree.
+    addTearDown(() => app.dispose(tester));
+    NimmyRouter.router.go(route);
+    await tester.pumpWidget(NimmyApp(bootstrap: bootstrap));
     await _finishRouteTransition(tester);
+    expect(tester.takeException(), isNull);
     return app;
   }
 
   Future<void> dispose(WidgetTester tester) async {
+    if (_disposed) return;
+    _disposed = true;
     // Unmount the coordinator first, so listeners cannot outlive their owners.
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump();
-    router.dispose();
-    bootstrap.controller.dispose();
-    bootstrap.wakeWordService.dispose();
-    bootstrap.authService.dispose();
-    bootstrap.companionSettings.dispose();
-    await platform.eventsController.close();
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(bridge, null);
+    try {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+    } finally {
+      NimmyRouter.router.go('/home');
+      bootstrap.controller.dispose();
+      bootstrap.wakeWordService.dispose();
+      bootstrap.authService.dispose();
+      bootstrap.companionSettings.dispose();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(bridge, null);
+      await platform.eventsController.close();
+    }
   }
 }
 
@@ -193,14 +201,8 @@ Future<void> _finishRouteTransition(WidgetTester tester) async {
   await tester.pump();
 }
 
-void _expectProductivityTab(
-  WidgetTester tester,
-  GoRouter router,
-  int index,
-  String emptyState, {
-  String path = '/tasks',
-}) {
-  expect(router.state.uri.path, path);
+void _expectProductivityTab(WidgetTester tester, int index, String emptyState) {
+  expect(NimmyRouter.router.state.uri.path, '/tasks');
   expect(find.byType(TasksScreen), findsOneWidget);
   expect(tester.widget<TabBar>(find.byType(TabBar)).controller?.index, index);
   expect(find.text(emptyState).hitTestable(), findsOneWidget);
@@ -221,15 +223,18 @@ void main() {
       await tester.tap(entry);
       await _finishRouteTransition(tester);
 
-      expect(app.router.state.uri.path, '/control');
+      expect(NimmyRouter.router.state.uri.path, '/control');
       expect(find.widgetWithText(AppBar, 'Master Control'), findsOneWidget);
+      expect(find.widgetWithText(InkResponse, 'Home'), findsNothing);
       expect(tester.takeException(), isNull);
 
       await tester.pageBack();
       await _finishRouteTransition(tester);
-      expect(app.router.state.uri.path, '/home');
+      expect(NimmyRouter.router.state.uri.path, '/home');
       expect(find.byKey(const Key('home_master_control')), findsOneWidget);
       expect(find.widgetWithText(AppBar, 'Master Control'), findsNothing);
+      expect(find.widgetWithText(InkResponse, 'Home'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     } finally {
       await app.dispose(tester);
     }
@@ -240,25 +245,27 @@ void main() {
     try {
       await tester.tap(find.widgetWithText(InkResponse, 'More'));
       await _finishRouteTransition(tester);
-      expect(app.router.state.uri.path, '/more');
+      expect(NimmyRouter.router.state.uri.path, '/more');
       expect(find.text('Master Control').hitTestable(), findsOneWidget);
 
       await tester.tap(find.text('Master Control'));
       await _finishRouteTransition(tester);
-      expect(app.router.state.uri.path, '/control');
+      expect(NimmyRouter.router.state.uri.path, '/control');
       expect(find.widgetWithText(AppBar, 'Master Control'), findsOneWidget);
+      expect(find.widgetWithText(InkResponse, 'More'), findsNothing);
 
       await tester.pageBack();
       await _finishRouteTransition(tester);
-      expect(app.router.state.uri.path, '/more');
+      expect(NimmyRouter.router.state.uri.path, '/more');
       expect(find.text('Master Control').hitTestable(), findsOneWidget);
+      expect(find.widgetWithText(InkResponse, 'More'), findsOneWidget);
       expect(tester.takeException(), isNull);
     } finally {
       await app.dispose(tester);
     }
   });
 
-  testWidgets('Master Control opens a productivity module and Back restores search', (
+  testWidgets('Master Control opens a shell module and Back restores search', (
     tester,
   ) async {
     final app = await _NavigationApp.mount(tester);
@@ -271,7 +278,7 @@ void main() {
       );
       await tester.tap(homeEntry);
       await _finishRouteTransition(tester);
-      expect(app.router.state.uri.path, '/control');
+      expect(NimmyRouter.router.state.uri.path, '/control');
 
       final search = find.byKey(const Key('master-control-search'));
       await tester.enterText(search, 'projects');
@@ -286,23 +293,84 @@ void main() {
       await tester.tap(projects);
       await _finishRouteTransition(tester);
 
-      _expectProductivityTab(
-        tester,
-        app.router,
-        1,
-        'No projects yet',
-        path: '/control/tasks',
-      );
+      _expectProductivityTab(tester, 1, 'No projects yet');
+      expect(find.widgetWithText(InkResponse, 'Tasks'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
-      // Exercise system Back across the real root modal navigator. The search
-      // must survive rather than rebuilding Master Control from scratch.
+      // Both pages share the shell navigator, while only Tasks shows its bar.
+      // Exercise the real system Back dispatcher, retaining directory state.
       await tester.binding.handlePopRoute();
       await _finishRouteTransition(tester);
-      expect(app.router.state.uri.path, '/control');
+      expect(NimmyRouter.router.state.uri.path, '/control');
       expect(find.widgetWithText(AppBar, 'Master Control'), findsOneWidget);
       expect(tester.widget<TextField>(search).controller?.text, 'projects');
       expect(projects.hitTestable(), findsOneWidget);
+      expect(find.widgetWithText(InkResponse, 'Tasks'), findsNothing);
+
+      await tester.pageBack();
+      await _finishRouteTransition(tester);
+      expect(NimmyRouter.router.state.uri.path, '/home');
+      expect(find.byKey(const Key('home_master_control')), findsOneWidget);
+      expect(find.widgetWithText(InkResponse, 'Home'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    } finally {
+      await app.dispose(tester);
+    }
+  });
+
+  testWidgets('direct Master Control keeps search across a root modal', (
+    tester,
+  ) async {
+    final app = await _NavigationApp.mount(tester, route: '/control');
+    try {
+      expect(find.widgetWithText(AppBar, 'Master Control'), findsOneWidget);
+      expect(find.widgetWithText(InkResponse, 'Home'), findsNothing);
+      expect(find.byTooltip('Home'), findsOneWidget);
+      final search = find.byKey(const Key('master-control-search'));
+      await tester.enterText(search, 'audit');
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pump();
+      final audit = find.byKey(const Key('control-module-audit'));
+      await tester.scrollUntilVisible(
+        audit,
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(audit);
+      await _finishRouteTransition(tester);
+      expect(NimmyRouter.router.state.uri.path, '/audit');
+      expect(find.widgetWithText(AppBar, 'Activity'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await tester.pageBack();
+      await _finishRouteTransition(tester);
+      expect(NimmyRouter.router.state.uri.path, '/control');
+      expect(tester.widget<TextField>(search).controller?.text, 'audit');
+      expect(audit.hitTestable(), findsOneWidget);
+      expect(find.widgetWithText(InkResponse, 'Home'), findsNothing);
+
+      // A direct link has no Home page below it. It can still push a shell
+      // destination after dismissing a root modal, and Back returns here.
+      await tester.enterText(search, 'projects');
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('control-module-projects')));
+      await _finishRouteTransition(tester);
+      _expectProductivityTab(tester, 1, 'No projects yet');
+      expect(tester.takeException(), isNull);
+
+      await tester.binding.handlePopRoute();
+      await _finishRouteTransition(tester);
+      expect(NimmyRouter.router.state.uri.path, '/control');
+      expect(tester.widget<TextField>(search).controller?.text, 'projects');
+      expect(find.widgetWithText(InkResponse, 'Home'), findsNothing);
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.byTooltip('Home'));
+      await _finishRouteTransition(tester);
+      expect(NimmyRouter.router.state.uri.path, '/home');
+      expect(find.byKey(const Key('home_master_control')), findsOneWidget);
+      expect(find.widgetWithText(InkResponse, 'Home'), findsOneWidget);
       expect(tester.takeException(), isNull);
     } finally {
       await app.dispose(tester);
@@ -328,7 +396,7 @@ void main() {
         route: '/tasks?tab=${destination.$1}',
       );
       try {
-        _expectProductivityTab(tester, app.router, destination.$2, destination.$3);
+        _expectProductivityTab(tester, destination.$2, destination.$3);
         await tester.tap(find.byTooltip('Create new item'));
         await _finishRouteTransition(tester);
 
@@ -350,7 +418,7 @@ void main() {
         );
         await _finishRouteTransition(tester);
         expect(find.byType(NimmyDialog), findsNothing);
-        _expectProductivityTab(tester, app.router, destination.$2, destination.$3);
+        _expectProductivityTab(tester, destination.$2, destination.$3);
         expect(app.bootstrap.controller.projects, isEmpty);
         expect(app.bootstrap.controller.goals, isEmpty);
         expect(app.bootstrap.controller.habits, isEmpty);
@@ -369,19 +437,19 @@ void main() {
       route: '/tasks?tab=projects',
     );
     try {
-      _expectProductivityTab(tester, app.router, 1, 'No projects yet');
-      app.router.go('/tasks?tab=goals');
+      _expectProductivityTab(tester, 1, 'No projects yet');
+      NimmyRouter.router.go('/tasks?tab=goals');
       await _finishRouteTransition(tester);
-      _expectProductivityTab(tester, app.router, 2, 'No active goals');
+      _expectProductivityTab(tester, 2, 'No active goals');
 
-      app.router.go('/tasks?tab=habits');
+      NimmyRouter.router.go('/tasks?tab=habits');
       await _finishRouteTransition(tester);
-      _expectProductivityTab(tester, app.router, 3, 'No habits tracked');
+      _expectProductivityTab(tester, 3, 'No habits tracked');
 
       // An invalid query must also reset a previously selected non-task tab.
-      app.router.go('/tasks?tab=not-a-tab');
+      NimmyRouter.router.go('/tasks?tab=not-a-tab');
       await _finishRouteTransition(tester);
-      _expectProductivityTab(tester, app.router, 0, 'No tasks found');
+      _expectProductivityTab(tester, 0, 'No tasks found');
       expect(tester.takeException(), isNull);
     } finally {
       await app.dispose(tester);
@@ -396,7 +464,7 @@ void main() {
       route: '/tasks?tab=not-a-tab',
     );
     try {
-      _expectProductivityTab(tester, app.router, 0, 'No tasks found');
+      _expectProductivityTab(tester, 0, 'No tasks found');
       expect(find.text('Create Task').hitTestable(), findsOneWidget);
       expect(tester.takeException(), isNull);
     } finally {

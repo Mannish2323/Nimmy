@@ -57,6 +57,22 @@ class SettingsScreen extends StatelessWidget {
       }
     }
 
+    Future<void> closeCloudSession() async {
+      try {
+        await authService.signOut();
+        if (context.mounted) {
+          NimmySnackbar.showSuccess(context, 'Signed out on this device.');
+        }
+      } catch (_) {
+        if (context.mounted) {
+          NimmySnackbar.showError(
+            context,
+            authService.sessionWarning ?? 'The session is closed, but saved sign-in data could not be fully cleared.',
+          );
+        }
+      }
+    }
+
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
       body: ListView(
@@ -127,6 +143,21 @@ class SettingsScreen extends StatelessWidget {
           ),
           const SizedBox(height: NimmySpacing.xl),
 
+          if (authService.sessionWarning != null)
+            ListTile(
+              leading: const Icon(Icons.info_outline_rounded),
+              title: Text(
+                authService.sessionWarning!,
+                key: const Key('auth-session-warning'),
+              ),
+              subtitle: TextButton(
+                onPressed: authService.isOperationPending
+                    ? null
+                    : closeCloudSession,
+                child: const Text('Clear saved sign-in data'),
+              ),
+            ),
+
           if (isAuthenticated)
             _Section(
               title: 'Account',
@@ -134,25 +165,17 @@ class SettingsScreen extends StatelessWidget {
                 _SettingsTile(
                   icon: Icons.logout_rounded,
                   title: 'Sign Out',
-                  subtitle:
-                      'Close this owner session; open the separate local profile',
+                  subtitle: 'Close this owner session; open the separate local profile',
                   onTap: () async {
                     final confirm = await NimmyDialog.showConfirmation(
                       context,
                       title: 'Sign Out',
-                      message:
-                          'Your account vault stays on this device. Signing out closes its session and opens the separate local profile.',
+                      message: 'Your account vault stays on this device. Signing out closes its session and opens the separate local profile.',
                       confirmLabel: 'Sign Out',
                       isDestructive: false,
                     );
                     if (confirm == true && context.mounted) {
-                      await authService.signOut();
-                      if (context.mounted) {
-                        NimmySnackbar.showSuccess(
-                          context,
-                          'Signed out. Running in local mode.',
-                        );
-                      }
+                      await closeCloudSession();
                     }
                   },
                 ),
@@ -314,25 +337,34 @@ class SettingsScreen extends StatelessWidget {
                   onTap: () async {
                     final connection = controller.personalAi!;
                     final generation = controller.interactionGeneration;
-                    bool current() => controller.sessionActive &&
+                    bool current() =>
+                        controller.sessionActive &&
                         controller.interactionGeneration == generation &&
-                        !controller.isBusy && !controller.isExecuting;
+                        !controller.isBusy &&
+                        !controller.isExecuting;
                     if (!current()) return;
                     PersonalAiSettings? initial;
                     try {
                       initial = await connection.readSettings();
                     } on PersonalAiException catch (e) {
-                      if (context.mounted) NimmySnackbar.showError(context, e.message);
+                      if (context.mounted) {
+                        NimmySnackbar.showError(context, e.message);
+                      }
                     }
                     if (!context.mounted || !current()) return;
                     final saved = await showDialog<bool>(
                       context: context,
-                      builder: (_) => PersonalAiDialog(connection: connection,
-                        initial: initial, sessionCurrent: current),
+                      builder: (_) => PersonalAiDialog(
+                        connection: connection,
+                        initial: initial,
+                        sessionCurrent: current,
+                      ),
                     );
                     if (saved == true && context.mounted && current()) {
-                      NimmySnackbar.showSuccess(context,
-                        'AI settings updated. A live response is needed to verify the connection.');
+                      NimmySnackbar.showSuccess(
+                        context,
+                        'AI settings updated. A live response is needed to verify the connection.',
+                      );
                     }
                   },
                 ),
@@ -617,10 +649,8 @@ class _Section extends StatelessWidget {
             padding: const EdgeInsets.only(left: 2, bottom: NimmySpacing.xs),
             child: Text(
               title.toUpperCase(),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                letterSpacing: 1.1,
-                fontWeight: FontWeight.w700,
-              ),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(letterSpacing: 1.1, fontWeight: FontWeight.w700),
             ),
           ),
           GlassCard(

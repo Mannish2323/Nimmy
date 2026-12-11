@@ -34,11 +34,13 @@ class AppBootstrap {
     this.ownerId = 'local-user',
     this.ownerLock,
     this.voicePreferences,
+    OwnerReminderSession? reminderSession,
     HiveNimmyRepository? ownedRepository,
   }) : wakeWordService =
            wakeWordService ??
            WakeWordService(platform: NimmyNativeWakeWordPlatform()),
        companionSettings = companionSettings ?? CompanionSettingsController(),
+       _reminderSession = reminderSession,
        _ownedRepository = ownedRepository;
   final AppConfig config;
   final NimmyController controller;
@@ -52,6 +54,8 @@ class AppBootstrap {
   final OwnerLockService? ownerLock;
   final VoicePreferenceStore? voicePreferences;
   final HiveNimmyRepository? _ownedRepository;
+  final OwnerReminderSession? _reminderSession;
+  bool get reminderSessionClosed => _reminderSession?.isClosed ?? false;
 
   static Future<AppBootstrap> create({AuthService? existingAuth}) async {
     final config = AppConfig.fromEnvironment();
@@ -71,13 +75,23 @@ class AppBootstrap {
     final repository = HiveNimmyRepository.encrypted(ownerId: owner);
     await repository
         .initialize(); // Key loss/migration failure is a blocking error.
+    NativeReminderScheduler? ownedScheduler;
     try {
       final companion = CompanionSettingsController();
       await companion.initialize();
-      final scheduler = NativeReminderScheduler(
+      late final NativeReminderScheduler scheduler;
+      scheduler = NativeReminderScheduler(
+        ownerId: owner,
+        repository: repository,
         configuredTimezone: config.defaultTimezone,
         alertsEnabled: () => companion.config.reminderAlertsEnabled,
+        ownerActive: () => auth.currentUser.id == owner,
+        onOwnerBound: () => auth.bindOwnerTransitionCleanup(
+          ownerId: owner,
+          cleanup: scheduler.closeOwnerSession,
+        ),
       );
+      ownedScheduler = scheduler;
       await scheduler.initialize();
       final timezone = scheduler.timezone == 'UTC'
           ? config.defaultTimezone
@@ -149,6 +163,7 @@ class AppBootstrap {
       final voice = await createVoiceGateway(config: config, authService: auth);
       final startupWarnings = <String>[
         if (aiConfigurationWarning != null) aiConfigurationWarning,
+        if (scheduler.startupWarning != null) scheduler.startupWarning!,
         if (config.hasSupabaseConfiguration)
           CloudSyncUnavailableException.message,
       ];
@@ -163,21 +178,35 @@ class AppBootstrap {
         ownerId: owner,
         ownerLock: OwnerLockService(),
         voicePreferences: preferences,
+        reminderSession: scheduler,
         ownedRepository: repository,
         startupWarning: startupWarnings.isEmpty
             ? null
             : startupWarnings.join(' '),
       );
     } catch (_) {
-      await repository.close();
+      try {
+        // A later voice/controller/bootstrap failure must not leave a lease
+        // from a workspace that was never admitted to the user interface.
+        await ownedScheduler?.closeOwnerSession();
+      } finally {
+        await repository.close();
+      }
       rethrow;
     }
   }
 
-  Future<void> closeOwnerSession() async {
+  Future<void> closeOwnerSession({bool revokeReminders = true}) async {
     controller.invalidateOwnerSession();
-    await ownerLock?.lock();
     var failed = false;
+    if (revokeReminders) {
+      try {
+        await _reminderSession?.closeOwnerSession();
+      } catch (_) {
+        failed = true;
+      }
+    }
+    await ownerLock?.lock();
     for (final close in <Future<void> Function()>[
       () async {
         await voiceService.stopSpeaking();

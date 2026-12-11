@@ -1,0 +1,20 @@
+Command: python3 scripts/test_build_cloud_apk.py -v
+Working directory: /workspace/scratch/7d6c49325954/Nimmy
+Exit code: 0
+
+test_ci_writer_creates_private_file_without_running_build_or_requests (__main__.CloudBuildConfigTests.test_ci_writer_creates_private_file_without_running_build_or_requests) ... ok
+test_ci_writer_does_not_replace_existing_file_or_follow_symlink (__main__.CloudBuildConfigTests.test_ci_writer_does_not_replace_existing_file_or_follow_symlink) ... ok
+test_ci_writer_rejects_server_key_before_creating_file (__main__.CloudBuildConfigTests.test_ci_writer_rejects_server_key_before_creating_file) ... ok
+test_cloud_build_is_chat_only_and_excludes_server_secrets (__main__.CloudBuildConfigTests.test_cloud_build_is_chat_only_and_excludes_server_secrets) ... ok
+test_https_origin_only (__main__.CloudBuildConfigTests.test_https_origin_only) ... ok
+test_legacy_anon (__main__.CloudBuildConfigTests.test_legacy_anon) ... ok
+test_malformed_key_payloads_fail_without_echoing_input (__main__.CloudBuildConfigTests.test_malformed_key_payloads_fail_without_echoing_input) ... ok
+test_no_cleartext_credentials_or_path (__main__.CloudBuildConfigTests.test_no_cleartext_credentials_or_path) ... ok
+test_publishable_key (__main__.CloudBuildConfigTests.test_publishable_key) ... ok
+test_service_role_and_secret_key_rejected (__main__.CloudBuildConfigTests.test_service_role_and_secret_key_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.029s
+
+OK
+Cloud build configuration prepared: chat_only; public values only.

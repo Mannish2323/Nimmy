@@ -1,0 +1,20 @@
+Command: /workspace/scratch/7d6c49325954/flutter-sdk/bin/cache/dart-sdk/bin/dart format --output=none --set-exit-if-changed apps/mobile/lib/core/bootstrap/app_bootstrap.dart apps/mobile/lib/core/native/nimmy_bridge.dart apps/mobile/lib/features/notes/notes_screen.dart apps/mobile/lib/features/settings/settings_screen.dart apps/mobile/lib/main.dart apps/mobile/lib/services/auth/auth_service.dart apps/mobile/lib/services/notifications/notification_service.dart apps/mobile/test/services/auth_service_test.dart apps/mobile/test/services/notification_outcomes_test.dart apps/mobile/test/services/owner_reminder_session_test.dart apps/mobile/test/services/reminder_bootstrap_lifecycle_test.dart
+Exit: 0
+
+Formatted 11 files (0 changed) in 0.29 seconds.
+Warning: Package resolution error when reading "analysis_options.yaml" file for "apps/mobile/lib/core/bootstrap/app_bootstrap.dart":
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "/workspace/scratch/7d6c49325954/Nimmy/apps/mobile/analysis_options.yaml".
+Warning: Package resolution error when reading "analysis_options.yaml" file for "apps/mobile/lib/core/native/nimmy_bridge.dart":
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "/workspace/scratch/7d6c49325954/Nimmy/apps/mobile/analysis_options.yaml".
+Warning: Package resolution error when reading "analysis_options.yaml" file for "apps/mobile/lib/features/notes/notes_screen.dart":
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "/workspace/scratch/7d6c49325954/Nimmy/apps/mobile/analysis_options.yaml".
+Warning: Package resolution error when reading "analysis_options.yaml" file for "apps/mobile/lib/features/settings/settings_screen.dart":
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "/workspace/scratch/7d6c49325954/Nimmy/apps/mobile/analysis_options.yaml".
+Warning: Package resolution error when reading "analysis_options.yaml" file for "apps/mobile/lib/main.dart":
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "/workspace/scratch/7d6c49325954/Nimmy/apps/mobile/analysis_options.yaml".
+Warning: Package resolution error when reading "analysis_options.yaml" file for "apps/mobile/lib/services/auth/auth_service.dart":
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "/workspace/scratch/7d6c49325954/Nimmy/apps/mobile/analysis_options.yaml".
+Warning: Package resolution error when reading "analysis_options.yaml" file for "apps/mobile/lib/services/notifications/notification_service.dart":
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "/workspace/scratch/7d6c49325954/Nimmy/apps/mobile/analysis_options.yaml".
+Warning: Package resolution error when reading "analysis_options.yaml" file for "apps/mobile/test/services/auth_service_test.dart":
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "/workspace/scratch/7d6c49325954/Nimmy/apps/mobile/analysis_options.yaml".

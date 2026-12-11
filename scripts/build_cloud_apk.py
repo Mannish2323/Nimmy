@@ -66,14 +66,31 @@ def public_configuration():
     }
 
 
+def write_public_configuration(path, public):
+    """Create the selected public Dart defines without replacing existing files."""
+    # Exclusive creation avoids accidentally following a symlink in a shared
+    # build directory. Server credentials are never read by this writer.
+    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(descriptor, "w", encoding="utf-8") as output:
+        json.dump(public, output, sort_keys=True)
+        output.write("\n")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check-config", action="store_true",
-                        help="Validate public configuration without building or making requests")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check-config", action="store_true",
+                      help="Validate public configuration without building or making requests")
+    mode.add_argument("--write-config", type=Path, metavar="PATH",
+                      help="Write validated public Dart defines for the verified CI build; no requests")
     args = parser.parse_args()
     public = public_configuration()
     if args.check_config:
         print("Cloud build configuration valid: chat_only; public values only.")
+        return
+    if args.write_config is not None:
+        write_public_configuration(args.write_config, public)
+        print("Cloud build configuration prepared: chat_only; public values only.")
         return
     version = json.loads(subprocess.check_output(["flutter", "--version", "--machine"], text=True))
     if version.get("frameworkVersion") != "3.47.2" or version.get("frameworkRevision") != "d3b14c876900e553bc736ca19295fc09e3853e8e":
@@ -88,8 +105,7 @@ def main():
     run("flutter", "--suppress-analytics", "test", "--no-pub")
     with tempfile.TemporaryDirectory(prefix="nimmy-public-config-") as tmp:
         path = Path(tmp) / "public.json"
-        path.write_text(json.dumps(public), encoding="utf-8")
-        path.chmod(0o600)
+        write_public_configuration(path, public)
         run("flutter", "--suppress-analytics", "build", "apk", "--debug", "--no-pub", f"--dart-define-from-file={path}")
     apk = MOBILE / "build/app/outputs/flutter-apk/app-debug.apk"
     with apk.open("rb") as file:

@@ -23,7 +23,6 @@ Run locally (requires LiveKit credentials in the environment):
 from __future__ import annotations
 
 import asyncio
-import json
 import logging
 from typing import Any
 
@@ -52,6 +51,7 @@ from .protocol import (
     ProtocolError,
     decode_client_message,
     error_event,
+    serialize_server_event,
     speech_done_event,
     speech_started_event,
     state_event,
@@ -131,7 +131,7 @@ class SessionBridge:
             return
         try:
             await self._room.local_participant.publish_data(
-                json.dumps(payload, separators=(",", ":")),
+                serialize_server_event(payload),
                 reliable=True,
                 topic=TOPIC,
             )
