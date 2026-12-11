@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-enum NimmyOrbStyle { droplets, companion }
+enum NimmyOrbStyle { droplets, companion, purpleModel }
 
 enum SlimeTheme { magicBlue, purpleMagic, aquaGreen, darkNeon }
 
@@ -56,7 +56,7 @@ extension SlimeThemePalette on SlimeTheme {
 
 class NimmyCompanionConfig {
   const NimmyCompanionConfig({
-    this.orbStyle = NimmyOrbStyle.droplets,
+    this.orbStyle = NimmyOrbStyle.purpleModel,
     this.theme = SlimeTheme.magicBlue,
     this.hat = SlimeHat.auto,
     this.eyeStyle = SlimeEyeStyle.starry,
@@ -205,7 +205,7 @@ class NimmyCompanionConfig {
       orbStyle: enumValue(
         NimmyOrbStyle.values,
         json['orbStyle'],
-        NimmyOrbStyle.droplets,
+        NimmyOrbStyle.purpleModel,
       ),
       theme: enumValue(SlimeTheme.values, json['theme'], SlimeTheme.magicBlue),
       hat: enumValue(SlimeHat.values, json['hat'], SlimeHat.auto),

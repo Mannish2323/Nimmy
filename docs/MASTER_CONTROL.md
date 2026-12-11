@@ -40,7 +40,8 @@ as a working bypass: the execution system does not consume that setting.
 | Automations | `/tools/automations` | Full AI Brain rules and manual due-run controls. Not supported by the stateless chat-only service. |
 | Analytics | `/tools/analytics` | Counts from current local productivity records. |
 | Activity | `/audit` | Recorded tool/action history. |
-| Bubble Studio | `/bubble-studio` | Existing appearance, theme, motion and companion customization. |
+| Purple AI companion | `/companion` | The uploaded character in an offline Android 3D viewer; rotate, zoom, reset, loading/error portrait and retry. |
+| Bubble Studio | `/bubble-studio` | Select Purple AI or classic appearance and adjust effective motion/companion settings. |
 | Permissions | `/permissions` | Read status, then request a permission only from an explicit user action. |
 | Account and Settings | `/auth`, `/settings` | Existing owner login, lock and effective app settings. |
 

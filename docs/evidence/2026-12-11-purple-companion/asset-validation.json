@@ -1,0 +1,54 @@
+{
+  "result": "PASS",
+  "filesChecked": 8,
+  "modelBytes": 6140260,
+  "runtime": {
+    "vertices": 111826,
+    "triangles": 99998,
+    "bounds": {
+      "min": [
+        -0.17019528150558472,
+        0.0,
+        -0.1088019460439682
+      ],
+      "max": [
+        0.17019528150558472,
+        0.9811204075813293,
+        0.1088019460439682
+      ]
+    },
+    "textures": [
+      {
+        "name": "NormalGL_51bacd52-4760-4c7f-8ce0-ff7ad72e082e",
+        "mimeType": "image/png",
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "bytes": 603327
+      },
+      {
+        "name": "Color_51bacd52-4760-4c7f-8ce0-ff7ad72e082e",
+        "mimeType": "image/jpeg",
+        "dimensions": [
+          2048,
+          2048
+        ],
+        "bytes": 497428
+      },
+      {
+        "name": "ORM_51bacd52-4760-4c7f-8ce0-ff7ad72e082e",
+        "mimeType": "image/jpeg",
+        "dimensions": [
+          1024,
+          1024
+        ],
+        "bytes": 259143
+      }
+    ],
+    "rigged": false,
+    "animationClips": 0,
+    "requiredExtensions": []
+  },
+  "sourceSha256": "221862ad63caf391d8f8fcd3a05d7ba8fc806a468d7f9c088a504d0fa53fc27b"
+}

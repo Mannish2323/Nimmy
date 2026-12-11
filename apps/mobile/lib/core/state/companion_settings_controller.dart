@@ -109,6 +109,7 @@ class CompanionSettingsController extends ChangeNotifier {
       await NimmyNativeBridge.startFloatingBubbleOverlay(
         theme: next.theme.name,
         hat: next.hat.name,
+        style: next.orbStyle.name,
       );
     }
   }
@@ -138,6 +139,7 @@ class CompanionSettingsController extends ChangeNotifier {
     final started = await NimmyNativeBridge.startFloatingBubbleOverlay(
       theme: _config.theme.name,
       hat: _config.hat.name,
+      style: _config.orbStyle.name,
     );
     _systemOverlayRunning = started;
     if (!started) {

@@ -1,0 +1,17 @@
+{
+  "outcome": "blocked",
+  "browserExecuted": false,
+  "environment": "Local headless Chromium with SwiftShader software WebGL; not physical device/GPU evidence",
+  "runtimeSha256": "dd5b8046f38486f01169d22ee1b88430591fd428e6cbd1799c96fdaba5992813",
+  "modelSha256": "c97da14054c156b805e82119aa866d90232af0c9784d33c72a69b1642890ae42",
+  "checks": [
+    {
+      "name": "Browser regression",
+      "passed": false,
+      "error": "Chrome exited before connecting (127); set NIMMY_CHROMIUM_PATH to an existing executable"
+    }
+  ],
+  "uncaughtExceptions": [],
+  "assetResponses": [],
+  "screenshotDirectory": "/workspace/scratch/7d6c49325954/nimmy-purple-web-evidence"
+}

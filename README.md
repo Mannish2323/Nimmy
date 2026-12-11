@@ -4,6 +4,13 @@
 
 ## Current development review — 11 December 2026
 
+**Purple AI companion:** the supplied character is integrated as a real 3D model
+on the web and in an offline Android viewer, with matching portraits for small
+controls. Open **Master Control → Purple AI companion** or **Studio → View 3D
+companion**. See the [model and runtime guide](docs/PURPLE_AI_COMPANION.md) and
+[current model verification](docs/evidence/2026-12-11-purple-companion/README.md).
+Earlier APKs linked below predate the model integration.
+
 Start with the [Hinglish practical project guide](docs/PROJECT_OVERVIEW_HINGLISH.md)
 for what Nimmy does, how it works, the function dictionary and remaining work.
 The [project guide and function dictionary](docs/PROJECT_GUIDE.md) maps the
@@ -15,7 +22,7 @@ an earlier build; it does not automatically include PR changes.
 
 The upgraded PR code at `cf63379` passed the full **395-case Flutter suite**,
 analyzer, native checks and Android debug build. Download its
-[current development APK artifact](https://github.com/Mannish2323/Nimmy/actions/runs/48711187077/artifacts/16486488012)
+[earlier Master Control APK artifact](https://github.com/Mannish2323/Nimmy/actions/runs/48711187077/artifacts/16486488012)
 or read the [verified upgrade evidence](docs/evidence/2026-12-11-project-upgrade/README.md).
 The artifact uses local configuration and expires on 18 December 2026.
 Live-provider and physical-phone acceptance remain open; this is a PR artifact,

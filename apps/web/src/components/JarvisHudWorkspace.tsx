@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
   Activity,
@@ -30,7 +30,10 @@ import {
 } from "lucide-react";
 import AudioVisualizerHUD from "@/components/AudioVisualizerHUD";
 import AutomationsHudPanel from "@/components/AutomationsHudPanel";
-import NimmyOrb3D, { OrbState } from "@/components/NimmyOrb3D";
+import NimmyOrb3D from "@/components/NimmyOrb3D";
+import type { PurpleCompanionViewHandle } from "@/components/PurpleCompanionView";
+import type { OrbState } from "@/lib/orbState";
+import { DEFAULT_HYDRO_STUDIO_CONFIG, readHydroStudioConfig, subscribeHydroStudioConfig, writeHydroStudioConfig } from "@/lib/hydroStudioConfig";
 import { NimmyFeedbackModal } from "@/components/NimmyFeedbackModal";
 import {
   ApiRequestError,
@@ -103,6 +106,7 @@ interface SpeechRecognitionInstance {
 }
 
 type SpeechRecognitionCtor = new () => SpeechRecognitionInstance;
+const getCompanionServerSnapshot = () => DEFAULT_HYDRO_STUDIO_CONFIG;
 
 export default function JarvisHudWorkspace() {
   const [dataTab, setDataTab] = useState<DataCenterTab>("controls");
@@ -114,8 +118,8 @@ export default function JarvisHudWorkspace() {
   const [hudHue, setHudHue] = useState<number>(DEFAULT_HUD_HUE);
   const [powerSave, setPowerSave] = useState<boolean>(false);
   const [visualizerMode, setVisualizerMode] = useState<VisualizerMode>("spectrum");
-  const [rotationSpeed, setRotationSpeed] = useState<number>(1.0);
-  const [distortion, setDistortion] = useState<number>(1.0);
+  const companionConfig = useSyncExternalStore(subscribeHydroStudioConfig, readHydroStudioConfig, getCompanionServerSnapshot);
+  const companionRef = useRef<PurpleCompanionViewHandle>(null);
   const [sensitivity, setSensitivity] = useState<number>(1.0);
 
   // Voice & Audio
@@ -375,8 +379,8 @@ export default function JarvisHudWorkspace() {
 
   const handleResetHud = () => {
     handleSelectHue(DEFAULT_HUD_HUE);
-    setRotationSpeed(1.0);
-    setDistortion(1.0);
+    writeHydroStudioConfig({ sleepMode: false });
+    companionRef.current?.resetView();
     setSensitivity(1.0);
     if (powerSave) handleTogglePowerSave();
   };
@@ -615,15 +619,10 @@ export default function JarvisHudWorkspace() {
             />
           </div>
           <NimmyOrb3D
+            ref={companionRef}
             state={orbState}
-            onStateChange={(st) => setOrbState(st)}
-            size="md"
-            interactive={true}
-            hudMode={true}
             powerSave={powerSave}
-            hudAccentColor={palette.primaryHex}
-            rotationSpeed={rotationSpeed}
-            distortion={distortion}
+            motionEnabled={!companionConfig.sleepMode}
             audioLevel={audioLevel}
           />
         </div>
@@ -826,38 +825,17 @@ export default function JarvisHudWorkspace() {
           <div className="flex-1 overflow-y-auto pr-1 space-y-3 text-xs">
             {dataTab === "controls" && (
               <div className="space-y-3 font-hud-mono">
-                <div className="space-y-1">
-                  <div className="flex justify-between text-[11px]">
-                    <span className="text-slate-400">ROTATION SPEED</span>
-                    <span className="hud-accent-text">{rotationSpeed.toFixed(1)}</span>
+                <div className="space-y-2">
+                  <div className="text-[11px] text-slate-400">NIMMY VIEW</div>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" onClick={() => companionRef.current?.rotate(-30)} className="min-h-10 rounded border border-white/15 px-2 hover:bg-white/5 cursor-pointer">Turn left</button>
+                    <button type="button" onClick={() => companionRef.current?.rotate(30)} className="min-h-10 rounded border border-white/15 px-2 hover:bg-white/5 cursor-pointer">Turn right</button>
+                    <button type="button" onClick={() => companionRef.current?.zoom(-0.15)} className="min-h-10 rounded border border-white/15 px-2 hover:bg-white/5 cursor-pointer">Zoom out</button>
+                    <button type="button" onClick={() => companionRef.current?.zoom(0.15)} className="min-h-10 rounded border border-white/15 px-2 hover:bg-white/5 cursor-pointer">Zoom in</button>
+                    <button type="button" onClick={() => companionRef.current?.resetView()} className="min-h-10 rounded border border-white/15 px-2 hover:bg-white/5 cursor-pointer">Reset view</button>
                   </div>
-                  <input
-                    type="range"
-                    min="0.2"
-                    max="2.5"
-                    step="0.1"
-                    value={rotationSpeed}
-                    onChange={(e) => setRotationSpeed(Number(e.target.value))}
-                    aria-label="Rotation Speed"
-                    className="w-full accent-current hud-accent-text cursor-pointer"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <div className="flex justify-between text-[11px]">
-                    <span className="text-slate-400">DISTORTION</span>
-                    <span className="hud-accent-text">{distortion.toFixed(1)}</span>
-                  </div>
-                  <input
-                    type="range"
-                    min="0.2"
-                    max="2.5"
-                    step="0.1"
-                    value={distortion}
-                    onChange={(e) => setDistortion(Number(e.target.value))}
-                    aria-label="Distortion"
-                    className="w-full accent-current hud-accent-text cursor-pointer"
-                  />
+                  <label className="flex min-h-10 items-center justify-between gap-2 text-slate-300">Companion motion<input type="checkbox" checked={!companionConfig.sleepMode} onChange={(event) => writeHydroStudioConfig({ sleepMode: !event.target.checked })} className="h-4 w-4 accent-violet-400" /></label>
+                  <Link href="/studio" className="inline-block py-2 text-violet-300 underline">Open Companion Studio</Link>
                 </div>
 
                 <div className="space-y-1">
@@ -929,7 +907,7 @@ export default function JarvisHudWorkspace() {
                       ) : (
                         <Zap className="w-3 h-3" />
                       )}
-                      {powerSave ? "ECO" : "60FPS"}
+                      {powerSave ? "ECO" : "NORMAL"}
                     </button>
                     <button
                       type="button"
@@ -942,7 +920,7 @@ export default function JarvisHudWorkspace() {
                 </div>
 
                 <div className="pt-1">
-                  <div className="text-[11px] text-slate-400 mb-1.5">ORB STATE TEST</div>
+                  <div className="text-[11px] text-slate-400 mb-1.5">COMPANION STATE PREVIEW</div>
                   <div className="grid grid-cols-4 gap-1 text-[10px]">
                     {(["idle", "listening", "thinking", "speaking"] as OrbState[]).map((st) => (
                       <button

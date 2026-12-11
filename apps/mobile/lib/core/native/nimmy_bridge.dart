@@ -268,11 +268,12 @@ class NimmyNativeBridge {
   static Future<bool> startFloatingBubbleOverlay({
     String theme = 'magicBlue',
     String hat = 'auto',
+    String style = 'purpleModel',
   }) async {
     try {
       final result = await _channel.invokeMethod<bool>(
         'startFloatingBubbleOverlay',
-        {'theme': theme, 'hat': hat},
+        {'theme': theme, 'hat': hat, 'style': style},
       );
       return result ?? false;
     } catch (_) {

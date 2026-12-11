@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "generator": "packages/companion-viewer/build.cjs",
+  "runtime_source": "apps/web/src/lib/purpleCompanionRuntime.ts",
+  "tools": {
+    "next": "16.3.5",
+    "webpack": "5.98.0",
+    "typescript": "5.9.3",
+    "three": "0.186.0"
+  },
+  "origin": "https://nimmy-companion.local",
+  "served_files": [
+    "index.html",
+    "viewer.js",
+    "nimmy-purple-ai.glb",
+    "nimmy-purple-ai-poster.webp"
+  ],
+  "initial_active": false,
+  "status_limit_bytes": 256,
+  "inputs": {
+    "apps/mobile/android/app/src/main/assets/companion/nimmy-purple-ai-poster.webp": {
+      "sha256": "17bf33d21b4084f57eb8fbd68b999b6d8d5b88ed0f84310d95c5192969cf85e0",
+      "bytes": 57166
+    },
+    "apps/mobile/android/app/src/main/assets/companion/nimmy-purple-ai.glb": {
+      "sha256": "c97da14054c156b805e82119aa866d90232af0c9784d33c72a69b1642890ae42",
+      "bytes": 6140260
+    },
+    "apps/web/node_modules/next/dist/compiled/webpack/LICENSE": {
+      "sha256": "9068a8782d2fb4c6e432cfa25334efa56f722822180570802bf86e71b6003b1e",
+      "bytes": 1071
+    },
+    "apps/web/node_modules/three/LICENSE": {
+      "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc",
+      "bytes": 1081
+    },
+    "apps/web/node_modules/three/build/three.core.js": {
+      "sha256": "9edde002b066a9a05676a6127f67735b62baf399bdea529f2f7e31657da769e6",
+      "bytes": 1458113
+    },
+    "apps/web/node_modules/three/build/three.module.js": {
+      "sha256": "9052042d676cb0fdc1ddfefe193053f34b7ac0513a616fdac4535d49987812ea",
+      "bytes": 662772
+    },
+    "apps/web/node_modules/three/examples/jsm/environments/RoomEnvironment.js": {
+      "sha256": "55f466192cc84298755a424c5e040345006b2ee1455589b3b54126c2ea4123f4",
+      "bytes": 4960
+    },
+    "apps/web/node_modules/three/examples/jsm/loaders/GLTFLoader.js": {
+      "sha256": "131c0f78c01d19368ae495caa65b3adaa10487810a36a05bb5901b769a35ac16",
+      "bytes": 117570
+    },
+    "apps/web/node_modules/three/examples/jsm/utils/BufferGeometryUtils.js": {
+      "sha256": "9fb63427ce6641fa14fd0baff9cc4d1b5f9c3d85fd084bf2e90e803c44ec1797",
+      "bytes": 37712
+    },
+    "apps/web/node_modules/three/examples/jsm/utils/SkeletonUtils.js": {
+      "sha256": "b1632a703206c3d830de9fcbe515696770d04b71a15ee6b50afa6d2c3298c86f",
+      "bytes": 11535
+    },
+    "apps/web/package-lock.json": {
+      "sha256": "dbd01de41712dbc3c89f523ee7edfbd8169aff359b81aa70d5c21716345c1115",
+      "bytes": 241996
+    },
+    "apps/web/package.json": {
+      "sha256": "dc7883d3d6c07a68d2aaadc68da009dd495cde52f7fbf009b0bba7b245e91a56",
+      "bytes": 738
+    },
+    "apps/web/src/lib/orbState.ts": {
+      "sha256": "d89f918ad6711c679fe6fe7eeb6fbe2ed1ce697baae29dca849b30b40d2bfaf9",
+      "bytes": 831
+    },
+    "apps/web/src/lib/purpleCompanionRuntime.ts": {
+      "sha256": "dd5b8046f38486f01169d22ee1b88430591fd428e6cbd1799c96fdaba5992813",
+      "bytes": 16940
+    },
+    "packages/companion-viewer/build.cjs": {
+      "sha256": "385b1d0bf14d11b7c534211a9782dc812cfe9a798aa5cc7042941919a1211865",
+      "bytes": 10994
+    },
+    "packages/companion-viewer/index.html": {
+      "sha256": "496dee1b85a2557e089ac65d63c589478c3e7f28c30aa234b927d2e79b43b809",
+      "bytes": 4981
+    },
+    "packages/companion-viewer/src/protocol.ts": {
+      "sha256": "002817e634b4ef82f7136405a1154945ee848b85350ea72b27e4d59bea6c0916",
+      "bytes": 4278
+    },
+    "packages/companion-viewer/src/viewer.ts": {
+      "sha256": "d22df6dbabce1f2aef7ae1357d7a24e37158f18006fa43073aff8372f6b22922",
+      "bytes": 3696
+    },
+    "packages/companion-viewer/typescript-loader.cjs": {
+      "sha256": "72f3c2243c68db649403fe5ed27e9d54ef256cf49e073810f6cced600ef829b1",
+      "bytes": 885
+    }
+  },
+  "outputs": {
+    "viewer.js": {
+      "sha256": "07ad4dc377f775c67a2e9d4c45d3264d1e2bd859cd96ef0ff91f64f7782cc690",
+      "bytes": 639315
+    },
+    "index.html": {
+      "sha256": "1262db7ec5737f8949afef73628af66b4bfcde9c1d9cfb580d506ce7b57b5596",
+      "bytes": 5018
+    },
+    "THIRD_PARTY_NOTICES.txt": {
+      "sha256": "cb399ee0b40b1790ce0efdf0f552402a3329c3ef166e7edebe7a8bc81e3d4354",
+      "bytes": 2212
+    }
+  }
+}

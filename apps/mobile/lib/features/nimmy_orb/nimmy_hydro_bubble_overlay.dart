@@ -213,7 +213,7 @@ class _NimmyHydroBubbleOverlayState extends State<NimmyHydroBubbleOverlay>
     final bubbleSize = companionConfig.bubbleSize;
     _bubbleSize = bubbleSize;
     _haptics = companionConfig.vibrationHaptics;
-    _companionStyle = companionConfig.orbStyle == NimmyOrbStyle.companion;
+    _companionStyle = companionConfig.orbStyle != NimmyOrbStyle.droplets;
     _reducedMotion =
         MediaQuery.disableAnimationsOf(context) ||
         companionConfig.batterySaverAnimation ||
@@ -276,15 +276,13 @@ class _NimmyHydroBubbleOverlayState extends State<NimmyHydroBubbleOverlay>
                           ),
                           borderRadius: BorderRadius.circular(999),
                           border: Border.all(
-                            color: const Color(
-                              0xFF38BDF8,
-                            ).withValues(alpha: 0.55),
+                            color: const Color(0xFF38BDF8)
+                                .withValues(alpha: 0.55),
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(
-                                0xFF38BDF8,
-                              ).withValues(alpha: 0.25),
+                              color: const Color(0xFF38BDF8)
+                                  .withValues(alpha: 0.25),
                               blurRadius: 16,
                             ),
                           ],
@@ -738,8 +736,7 @@ class _HydroQuickAssistantSheetState extends State<_HydroQuickAssistantSheet>
       if (mounted) {
         setState(() {
           _audioFailed = true;
-          _voiceWarning =
-              'Voice cleanup was not confirmed. Use text or close this session before retrying audio.';
+          _voiceWarning = 'Voice cleanup was not confirmed. Use text or close this session before retrying audio.';
         });
       }
     } finally {
@@ -797,8 +794,7 @@ class _HydroQuickAssistantSheetState extends State<_HydroQuickAssistantSheet>
       if (mounted) {
         setState(() {
           _audioFailed = true;
-          _voiceWarning =
-              'Audio cleanup was not confirmed. Use text or close this session before retrying audio.';
+          _voiceWarning = 'Audio cleanup was not confirmed. Use text or close this session before retrying audio.';
         });
       }
     } finally {
@@ -815,8 +811,7 @@ class _HydroQuickAssistantSheetState extends State<_HydroQuickAssistantSheet>
     if (_audioFailed) {
       controller.setOrbState(
         NimmyOrbState.error,
-        message:
-            'Voice cleanup is unconfirmed. Type below or close and reopen this session.',
+        message: 'Voice cleanup is unconfirmed. Type below or close and reopen this session.',
       );
       return;
     }
@@ -859,8 +854,7 @@ class _HydroQuickAssistantSheetState extends State<_HydroQuickAssistantSheet>
         setState(() => _startingMic = false);
         controller.setOrbState(
           NimmyOrbState.error,
-          message:
-              'Microphone access is off. Type below or enable it in Permissions.',
+          message: 'Microphone access is off. Type below or enable it in Permissions.',
         );
         return;
       }
@@ -1004,8 +998,7 @@ class _HydroQuickAssistantSheetState extends State<_HydroQuickAssistantSheet>
       if (_captureCurrent(finishedEpoch, session)) {
         _controller!.setOrbState(
           NimmyOrbState.error,
-          message:
-              'The transcript could not be finalized. Edit the text and send it again.',
+          message: 'The transcript could not be finalized. Edit the text and send it again.',
         );
         await _releaseAfterCaptureFailure();
       }

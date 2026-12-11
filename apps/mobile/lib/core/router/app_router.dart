@@ -9,6 +9,7 @@ import '../../features/auth/auth_screen.dart';
 import '../../features/bubble_studio/bubble_studio_screen.dart';
 import '../../features/calendar/calendar_screen.dart';
 import '../../features/control/master_control_screen.dart';
+import '../../features/companion/companion_screen.dart';
 import '../../features/dashboard/dashboard_screen.dart';
 import '../../features/memory/memory_screen.dart';
 import '../../features/more/more_screen.dart';
@@ -114,6 +115,7 @@ class NimmyRouter {
       _modalRoute('/permissions', const PermissionCenterScreen()),
       _modalRoute('/notes', const NotesScreen()),
       _modalRoute('/bubble-studio', const BubbleStudioScreen()),
+      _modalRoute('/companion', const CompanionScreen()),
       GoRoute(
         path: '/missions',
         parentNavigatorKey: _rootNavigatorKey,

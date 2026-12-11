@@ -52,8 +52,8 @@ import {
   type ShatterParticle,
   type ViewportBounds,
 } from "@/lib/hydroBubblePhysics";
-import { ORB_STATE_CONFIG, type OrbState } from "@/components/NimmyOrb3D";
-import HydroSlimeMascot from "@/components/HydroSlimeMascot";
+import { ORB_STATE_CONFIG, type OrbState } from "@/lib/orbState";
+import PurpleCompanionPoster from "@/components/PurpleCompanionPoster";
 import {
   DEFAULT_HYDRO_STUDIO_CONFIG,
   readHydroStudioConfig,
@@ -188,7 +188,6 @@ export default function HydroAssistantBubble() {
   const [ttsEnabled, setTtsEnabled] = useState(true);
   const [voiceNotice, setVoiceNotice] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [hatOverride, setHatOverride] = useState<boolean | null>(null);
   const [messages, setMessages] = useState<BubbleFeedMessage[]>(loadInitialMessages);
   const studioCfg = useSyncExternalStore(
     subscribeHydroStudioConfig,
@@ -813,31 +812,15 @@ export default function HydroAssistantBubble() {
         </div>
       )}
 
-      {/* AI Assistant Translucent Water-Glass Card with Peeking Hydro Slime */}
+      {/* The same uploaded companion as the 3D stage, without another WebGL context. */}
       {!isDismissed && isOpen && (
         <section
-          aria-label="Nimmy Hydro Assistant Panel"
+          aria-label="Nimmy Assistant Panel"
           style={panelStyle}
           className="fixed z-[64] flex flex-col overflow-visible"
         >
-          {/* Peeking Nimmy Jadugar Water Slime with Gripping Paws (Image 1 & 2) */}
-          <div className="relative flex justify-center -mb-[14px] z-20 pointer-events-none">
-            <HydroSlimeMascot
-              state={
-                studioCfg.sleepMode && orbState === "idle"
-                  ? "sleeping"
-                  : orbState === "idle"
-                  ? studioCfg.mood
-                  : orbState
-              }
-              size={146}
-              peeking
-              showHat={hatOverride ?? orbState !== "idle"}
-              hatMode={hatOverride !== null ? undefined : studioCfg.hat}
-              slimeTheme={studioCfg.theme}
-              eyeStyle={studioCfg.eyeStyle}
-              animationSpeed={studioCfg.animationSpeed}
-            />
+          <div className="relative mx-auto h-[128px] w-[146px] -mb-[14px] z-20 pointer-events-none">
+            <PurpleCompanionPoster portrait alt="" />
           </div>
 
           {/* Translucent Glossy Ice-Blue Water-Glass Shell */}
@@ -857,7 +840,7 @@ export default function HydroAssistantBubble() {
             <div className="px-4 pt-3 pb-2 border-b border-white/15 flex items-center justify-between gap-2 pr-11">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="text-xs font-bold tracking-tight text-white truncate">
-                  Nimmy Jadugar
+                  Nimmy
                 </span>
                 <span
                   className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-mono ${
@@ -876,22 +859,6 @@ export default function HydroAssistantBubble() {
               </div>
 
               <div className="flex items-center gap-1 shrink-0">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setHatOverride((prev) =>
-                      prev === null ? orbState === "idle" : !prev
-                    )
-                  }
-                  title="Toggle Jadugar Wizard Hat"
-                  className={`p-1.5 rounded-xl transition-colors cursor-pointer ${
-                    (hatOverride ?? orbState !== "idle")
-                      ? "text-amber-200 bg-amber-400/20"
-                      : "text-sky-100/80 hover:text-white hover:bg-white/15"
-                  }`}
-                >
-                  <Sparkles className="w-3.5 h-3.5" />
-                </button>
                 <button
                   type="button"
                   onClick={() => void refreshHealth()}
@@ -1187,7 +1154,7 @@ export default function HydroAssistantBubble() {
         <div
           role="button"
           tabIndex={0}
-          aria-label={`Open Nimmy Hydro AI Assistant (${currentConfig.label})`}
+          aria-label={`Open Nimmy AI Assistant (${currentConfig.label})`}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
@@ -1226,22 +1193,7 @@ export default function HydroAssistantBubble() {
           }}
           className="fixed z-[65] rounded-full cursor-grab active:cursor-grabbing select-none focus:outline-none focus:ring-2 focus:ring-sky-400 flex items-center justify-center"
         >
-          <HydroSlimeMascot
-            state={
-              studioCfg.sleepMode && orbState === "idle"
-                ? "sleeping"
-                : orbState === "idle"
-                ? studioCfg.mood
-                : orbState
-            }
-            size={bubbleDiameter}
-            showHat={hatOverride ?? (orbState !== "idle" || isHovering || isOpen)}
-            hatMode={hatOverride !== null ? undefined : studioCfg.hat}
-            slimeTheme={studioCfg.theme}
-            eyeStyle={studioCfg.eyeStyle}
-            animationSpeed={studioCfg.animationSpeed}
-            inBinZone={inBinZone}
-          />
+          <PurpleCompanionPoster portrait alt="" />
           <span
             className="absolute bottom-1 right-1 w-3 h-3 rounded-full border-2 border-[#060a14] shadow-sm"
             style={{ backgroundColor: currentConfig.primaryColor }}

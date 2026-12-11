@@ -1,5 +1,12 @@
 # Nimmy: project ka poora practical guide
 
+**Purple AI update:** aapka uploaded 3D character ab web HUD/Studio aur Android
+companion flow mein integrated hai. Master Control → **Purple AI companion**
+se 3D screen khulti hai. Chhote bubbles isi model ka portrait use karte hain.
+[Model details aur file dictionary](PURPLE_AI_COMPANION.md) aur
+[is revision ke checks](evidence/2026-12-11-purple-companion/README.md) alag hain;
+neeche diya purana APK/status is naye model ka proof nahi hai.
+
 **Status: 11 December 2026 — verified code `cf63379`.** Android, server aur web
 software checks aur Android debug build pass hain. Live cloud, actual phone
 behavior aur poora roadmap abhi alag acceptance steps hain.

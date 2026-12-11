@@ -10,6 +10,24 @@
 
 ## Current development verification
 
+### Purple AI uploaded companion (F43)
+
+- [x] Source/optimized frontal renders and final portrait visually inspected.
+- [x] Eight packaged model/poster/portrait copies match the reviewed SHA-256 manifest.
+- [ ] Current web/offline real-browser rendering, controls, reduced motion,
+  hidden/offscreen pause, fallback/retry and disposal evidence reviewed.
+- [ ] Current native resource policy, Flutter regressions, analyzer and APK inspected.
+- [ ] Phone: cold-load the 3D view in airplane mode, rotate/zoom/reset, and return
+  through Back to Master Control/Studio without losing navigation state.
+- [ ] Phone: test reduced motion, battery setting, background/resume and lock;
+  confirm no microphone or assistant action starts just by opening the viewer.
+- [ ] Phone: disabled/failed System WebView shows the portrait and Retry without
+  trapping navigation; retained classic styles and Purple AI overlay render.
+- [ ] Phone: record memory/battery behavior and install/update result.
+
+Exact commands and source revision belong to
+[Purple AI evidence](evidence/2026-12-11-purple-companion/README.md).
+
 ### Android Master Control
 
 - [ ] Home/More entry points and Back navigation verified with the real router.

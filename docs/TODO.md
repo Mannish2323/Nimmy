@@ -9,11 +9,14 @@ A checked software subtask does not complete its whole feature or phase.
 
 ## BLOCKING
 
-- [ ] Master Control: obtain explicit authorization to publish the reviewed
-  local changes to PR #8's `feat/live-chat-supabase-vercel` branch, then run the
-  existing exact-revision Android analyzer/regressions/debug build. Automatic
-  approval review rejected the initial source export; no alternate upload was
-  attempted. [Prepared implementation and evidence](evidence/2026-12-11-master-control/README.md).
+- [x] Master Control publication and software gates: user explicitly authorized
+  publication to PR #8; code `cf63379` passed analyzer, 395 Flutter tests and the
+  debug APK build. [Verified upgrade evidence](evidence/2026-12-11-project-upgrade/README.md).
+- [x] F43: prepare and integrate the uploaded Purple AI model and matching
+  portraits, with asset provenance and identical web/mobile copies.
+- [ ] F43: complete/review the current hosted model-rendering and Android gates;
+  then collect physical phone WebView, touch, lock/lifecycle, overlay, memory and
+  battery evidence. [Model evidence](evidence/2026-12-11-purple-companion/README.md).
 - [ ] F31 cloud chat: inspect the existing Vercel/Supabase configuration after
   connection, restore a reachable deployment (previous origin returns 404),
   verify a configured owner and explicit model with a real provider response,

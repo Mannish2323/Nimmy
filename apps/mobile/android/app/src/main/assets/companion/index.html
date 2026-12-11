@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; script-src 'self'; style-src 'sha256-tDnOulb3OE5WAhLz6lxjJFfCZYU8ZIipdEOc+Efv2/U='; img-src 'self' blob:; connect-src 'self' blob:; font-src 'none'; media-src 'none'; worker-src 'none'">
+  <meta name="color-scheme" content="dark">
+  <title>Nimmy purple companion</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { width: 100%; min-height: 100%; margin: 0; background: #0b0814; color: #f5efff; font-family: system-ui, sans-serif; }
+    body { min-height: 100dvh; }
+    .stage { position: relative; width: 100%; height: 100vh; height: 100dvh; overflow: hidden; background: radial-gradient(ellipse at 50% 45%, #251638, #0b0814 72%); }
+    .surface, .poster { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .surface { visibility: hidden; }
+    .surface canvas { display: block; width: 100%; height: 100%; }
+    .poster { object-fit: contain; padding: 4%; }
+    .stage[data-status="ready"] .surface { visibility: visible; }
+    .stage[data-status="ready"] .poster { visibility: hidden; }
+    .status { position: absolute; z-index: 2; bottom: max(16px, env(safe-area-inset-bottom)); left: 16px; right: 16px; margin: 0 auto; width: fit-content; max-width: calc(100% - 32px); border-radius: 12px; padding: 10px 14px; color: #f5efff; background: #160e22ee; text-align: center; font-size: 14px; line-height: 1.45; }
+    .stage[data-status="ready"] .status { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+    [hidden] { display: none !important; }
+    body[data-mode="preview"] { display: flex; flex-direction: column; }
+    body[data-mode="preview"] .stage { height: min(76dvh, 900px); min-height: 280px; }
+    .controls { padding: 16px; max-width: 760px; width: 100%; margin: 0 auto; }
+    .controls h1 { font-size: 1.05rem; margin: 0 0 8px; }
+    .controls p { color: #c8b8df; font-size: .9rem; line-height: 1.5; margin: 8px 0 12px; }
+    fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    button, select { min-height: 44px; background: #2f1d45; color: #f5efff; border: 1px solid #80649d; border-radius: 8px; padding: 8px 12px; font: inherit; }
+    button { cursor: pointer; }
+    button:disabled, fieldset:disabled { opacity: .6; cursor: default; }
+    button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid #e0baff; outline-offset: 3px; }
+    label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+    input[type="checkbox"] { width: 20px; height: 20px; accent-color: #c99aff; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  </style>
+  <script src="./viewer.js" defer></script>
+</head>
+<body data-mode="native">
+  <main id="companion-stage" class="stage" data-status="loading" aria-label="Nimmy purple AI companion">
+    <img class="poster" src="./nimmy-purple-ai-poster.webp" alt="Your purple Nimmy AI companion" draggable="false">
+    <div id="companion-surface" class="surface" role="img" aria-label="Interactive 3D view of your purple Nimmy AI companion"></div>
+    <p id="companion-status" class="status" role="status" aria-live="polite">Loading your purple companion…</p>
+    <noscript><p class="status">The 3D view requires JavaScript. Your companion preview remains available.</p></noscript>
+  </main>
+  <section id="preview-controls" class="controls" aria-label="Browser preview controls" hidden>
+    <h1>Purple companion · local preview</h1>
+    <p>Rotate and zoom to inspect the uploaded model. Animation starts only when enabled below. The speaking preview uses a fixed animation level and does not access the microphone.</p>
+    <fieldset id="preview-fields" disabled>
+      <legend class="visually-hidden">View and animation controls</legend>
+      <button id="rotate-left" type="button" aria-label="Rotate left 15 degrees">Rotate left</button>
+      <button id="rotate-right" type="button" aria-label="Rotate right 15 degrees">Rotate right</button>
+      <button id="zoom-out" type="button">Zoom out</button>
+      <button id="zoom-in" type="button">Zoom in</button>
+      <button id="reset-view" type="button">Reset view</button>
+      <label><input id="animation-enabled" type="checkbox">Animate</label>
+      <label>State <select id="preview-state"><option value="idle">Idle</option><option value="listening">Listening</option><option value="thinking">Thinking</option><option value="speaking">Speaking preview</option></select></label>
+    </fieldset>
+    <button id="preview-retry" type="button" hidden>Reload 3D view</button>
+  </section>
+</body>
+</html>

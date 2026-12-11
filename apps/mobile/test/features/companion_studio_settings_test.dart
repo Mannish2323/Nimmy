@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,6 +37,22 @@ Widget _reduceMotion(BuildContext context, Widget? child) => MediaQuery(
   data: MediaQuery.of(context).copyWith(disableAnimations: true),
   child: child!,
 );
+
+class _WaitingConfigStore implements CompanionConfigStore {
+  String? raw;
+  int writes = 0;
+  Completer<void>? pending;
+
+  @override
+  Future<String?> readRaw() async => raw;
+
+  @override
+  Future<void> writeRaw(String value) async {
+    writes++;
+    if (pending != null) await pending!.future;
+    raw = value;
+  }
+}
 
 void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
@@ -79,19 +97,23 @@ void main() {
       expect(restored.sleepModeEnabled, isTrue);
     });
 
-    test(
-      'missing or unknown style selects droplets without deleting accessories',
-      () {
-        expect(const NimmyCompanionConfig().orbStyle, NimmyOrbStyle.droplets);
-        final old = NimmyCompanionConfig.fromJson({'hat': 'crown'});
-        expect(old.orbStyle, NimmyOrbStyle.droplets);
-        expect(old.hat, SlimeHat.crown);
+    test('missing or unknown style selects purple model without deleting accessories', () {
+      expect(const NimmyCompanionConfig().orbStyle, NimmyOrbStyle.purpleModel);
+      final old = NimmyCompanionConfig.fromJson({'hat': 'crown'});
+      expect(old.orbStyle, NimmyOrbStyle.purpleModel);
+      expect(old.hat, SlimeHat.crown);
+      expect(
+        NimmyCompanionConfig.fromJson({'orbStyle': 'future'}).orbStyle,
+        NimmyOrbStyle.purpleModel,
+      );
+      for (final style in NimmyOrbStyle.values) {
         expect(
-          NimmyCompanionConfig.fromJson({'orbStyle': 'future'}).orbStyle,
-          NimmyOrbStyle.droplets,
+          NimmyCompanionConfig.fromJson({'orbStyle': style.name}).orbStyle,
+          style,
+          reason: 'Explicit saved styles remain valid',
         );
-      },
-    );
+      }
+    });
 
     test('persists and reloads state via store', () async {
       final store = InMemoryCompanionConfigStore();
@@ -112,6 +134,60 @@ void main() {
   });
 
   group('BubbleStudioScreen & SettingsScreen', () {
+    for (final fail in [false, true]) {
+      testWidgets(
+        'style save awaits persistence and ${fail ? 'shows failure' : 'reloads the accepted selection'}',
+        (tester) async {
+          final store = _WaitingConfigStore();
+          final companion = CompanionSettingsController(store: store);
+          await companion.initialize();
+          addTearDown(companion.dispose);
+          await tester.pumpWidget(
+            ChangeNotifierProvider.value(
+              value: companion,
+              child: MaterialApp(
+                theme: JadugarTheme.magicalTheme,
+                builder: _reduceMotion,
+                home: const BubbleStudioScreen(),
+              ),
+            ),
+          );
+          await tester.pump();
+          await tester.ensureVisible(find.text('Character'));
+          await tester.pump();
+          store.pending = Completer<void>();
+          await tester.tap(find.text('Character'));
+          await tester.pump();
+          final other = find.widgetWithText(ChoiceChip, 'Water droplets');
+          expect(tester.widget<ChoiceChip>(other).onSelected, isNull);
+          await tester.tap(other);
+          expect(store.writes, 1);
+          if (fail) {
+            store.pending!.completeError(StateError('fixture write failure'));
+          } else {
+            store.pending!.complete();
+          }
+          await tester.pump();
+          await tester.pump();
+          if (fail) {
+            await tester.scrollUntilVisible(
+              find.byKey(const Key('companion-settings-error')),
+              -250,
+            );
+            expect(find.textContaining('could not be saved'), findsOneWidget);
+            expect(store.raw, isNull);
+          } else {
+            final restored = CompanionSettingsController(store: store);
+            await restored.initialize();
+            expect(restored.config.orbStyle, NimmyOrbStyle.companion);
+            restored.dispose();
+          }
+          expect(tester.takeException(), isNull);
+          await tester.pumpWidget(const SizedBox.shrink());
+        },
+      );
+    }
+
     testWidgets(
       'Bubble Studio switches theme and hat and persists selections',
       (tester) async {
@@ -143,17 +219,19 @@ void main() {
         await tester.pump();
         expect(nimmy.orbState, NimmyOrbState.idle);
         expect(find.text('Microphone off'), findsOneWidget);
+        expect(find.text('COLOR THEME'), findsNothing);
+        expect(find.text('Royal Crown'), findsNothing);
+        await tester.ensureVisible(find.text('Character'));
+        await tester.pump();
+        await tester.tap(find.text('Character'));
+        await tester.pump();
+        expect(companion.config.orbStyle, NimmyOrbStyle.companion);
         await tester.ensureVisible(find.text('Purple Magic'));
         await tester.pump();
         await tester.tap(find.text('Purple Magic'));
         await tester.pump();
         expect(companion.config.theme, SlimeTheme.purpleMagic);
 
-        await tester.ensureVisible(find.text('Character'));
-        await tester.pump();
-        await tester.tap(find.text('Character'));
-        await tester.pump();
-        expect(companion.config.orbStyle, NimmyOrbStyle.companion);
         await tester.ensureVisible(find.text('Royal Crown'));
         await tester.pump();
         await tester.tap(find.text('Royal Crown'));

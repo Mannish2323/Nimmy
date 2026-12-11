@@ -15,6 +15,13 @@ targets are proposed acceptance targets, not results already achieved.
 
 ## Current development slice
 
+**F43 — user-requested Purple AI model integration:** actual uploaded GLB,
+shared web/offline Android renderer, model-derived small portraits, effective
+camera/motion controls, real assistant-state mapping and explicit failure/retry.
+Software/build evidence is tracked in [Purple AI evidence](evidence/2026-12-11-purple-companion/README.md).
+Phone WebView, touch, lifecycle/lock, overlay, memory and battery acceptance keep
+this feature `IN_PROGRESS`. Rigging and lip sync are not present in the source.
+
 | ID | Kind / priority | Work | Acceptance gate | Status |
 | --- | --- | --- | --- | --- |
 | F01 | FIX / P0 | Primary Android build and CI | Locked dependency resolution, analyzer, full Flutter tests, debug APK on this revision; logs/artifact retained | IN_PROGRESS |

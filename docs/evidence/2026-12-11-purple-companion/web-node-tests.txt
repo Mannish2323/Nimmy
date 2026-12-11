@@ -1,0 +1,95 @@
+(node:12) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/7d6c49325954/Nimmy/apps/web/tests/apiFailures.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/7d6c49325954/Nimmy/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ HTTP 401 remains distinct from offline and does not expose the response body (58.898464ms)
+✔ HTTP 403 remains distinct from offline and does not expose the response body (2.865285ms)
+✔ HTTP 429 remains distinct from offline and does not expose the response body (1.106245ms)
+✔ network failures and timeouts are separately reported without raw errors (3.41962ms)
+✔ malformed success data is not labeled a successful chat connection (4.139374ms)
+✔ a valid cancellation acknowledges the same request (2.289044ms)
+✔ unverified cancellation response stays unconfirmed: {"status":"cancelled","request_id":"another-request"} (1.027057ms)
+✔ unverified cancellation response stays unconfirmed: {"success":true,"request_id":"cancel-unknown"} (1.217814ms)
+✔ unverified cancellation response stays unconfirmed: {"status":"executed","request_id":"cancel-unknown"} (0.958568ms)
+✔ a cancellation conflict cannot report that nothing changed (1.354771ms)
+✔ unacknowledged cancellation retains the original uncertain-execution approval (2.045146ms)
+(node:13) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/7d6c49325954/Nimmy/apps/web/tests/apiResponseContracts.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/7d6c49325954/Nimmy/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ only a valid assistant response for this session is labeled live (103.434729ms)
+✔ malformed or unrelated execution responses cannot claim success (16.617388ms)
+✔ a non-string approval token never reaches execution (0.982463ms)
+✔ checking an exact review recovers final and pending states with GET only (2.07925ms)
+✔ status from another request, tool, hash or arguments stays unconfirmed (1.817148ms)
+✔ unverified status result cannot establish that execution succeeded (6.250003ms)
+✔ a status check without the original review hash sends no request (0.365867ms)
+(node:14) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/7d6c49325954/Nimmy/apps/web/tests/apiToolApproval.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/7d6c49325954/Nimmy/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ review approval precedes execution and the nonce stays out of arguments (38.049397ms)
+✔ legacy cards and unconfirmed calls cannot send execution requests (0.556474ms)
+✔ an uncertain execution retry reuses the original nonce (1.726308ms)
+✔ denied approval never falls through to execution (0.678904ms)
+(node:15) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/7d6c49325954/Nimmy/apps/web/tests/hudTheme.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/7d6c49325954/Nimmy/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ sanitizeHudHue wraps angles and falls back to default for invalid inputs (24.603287ms)
+✔ hslToRgb and computeHudPalette produce valid hex and rgb strings (2.47401ms)
+✔ computeFrameIntervalMs throttles cleanly in power-save and reduced-motion modes (12.558826ms)
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/7d6c49325954/Nimmy/apps/web/tests/hydroBubblePhysics.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/7d6c49325954/Nimmy/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ clampBubblePosition keeps bubble inside viewport safe bounds (2.625654ms)
+✔ snapBubbleToHorizontalEdge snaps to closer left or right edge (0.696767ms)
+✔ computeBinProximity enters capture zone when dragged near bottom bin (0.380394ms)
+✔ shatter particles burst radially and dissolve cleanly over simulation steps (13.16885ms)
+(node:22) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/7d6c49325954/Nimmy/apps/web/tests/hydroStudioConfig.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/7d6c49325954/Nimmy/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ sanitizeHydroStudioConfig falls back to safe defaults for invalid fields (1.817519ms)
+✔ sanitizeHydroStudioConfig preserves valid customization selections (1.038778ms)
+(node:28) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/7d6c49325954/Nimmy/apps/web/tests/paperNotes.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/7d6c49325954/Nimmy/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ preparing a note creates a server review without approval or execution (22.865608ms)
+✔ blank and oversized note drafts never send a request (5.791663ms)
+✔ a changed or unsupported proposal cannot become a note review (2.139242ms)
+✔ confirmation uses the reviewed note and reloads real server records (4.452081ms)
+✔ an uncertain note save preserves the draft, request and approval on retry (5.140071ms)
+✔ auth failure leaves the input draft intact and never attempts execution (0.505739ms)
+✔ a changed review cannot send approval or execution (0.248787ms)
+✔ an execution response without its saved record cannot claim a saved note (1.390248ms)
+✔ invalid agenda data is an error rather than sample notes or an empty success (0.69831ms)
+(node:35) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/7d6c49325954/Nimmy/apps/web/tests/purpleCompanionRuntime.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/7d6c49325954/Nimmy/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ an embedded GLB loads with the real loader and preserves its material (14.625222ms)
+✔ malformed, oversized, external-resource and decoder-dependent assets are rejected (1.49277ms)
+✔ full-body framing fits tall, wide and narrow surfaces with turning room (1.46579ms)
+✔ inactive startup returns a handle immediately, draws once and supports bounded view controls (29.393862ms)
+✔ reduced motion, inactivity, hidden document and offscreen/zero-size surfaces stop all animation frames (4.661804ms)
+✔ frequent audio updates cannot bypass the frame cap; battery saver lowers DPR and draw frequency (4.065184ms)
+✔ dispose aborts loading, releases owned resources exactly once and preserves caller poster (4.303191ms)
+✔ late decoded resources are disposed after unmount without reporting ready (6.299135ms)
+✔ a second viewer in the same container disposes the first before allocating one canvas (6.255032ms)
+✔ context loss reports error, retains poster, and stops the disposed renderer (6.703153ms)
+✔ HTTP failure and invalid model fail closed without calling the decoder (5.759413ms)
+✔ first-frame failure reports error without a later false ready status (2.44144ms)
+✔ disposing during a pending fetch aborts it without posting an error after unmount (1.956219ms)
+✔ streaming model byte budget stops and cancels an oversized body before decode (4.317909ms)
+✔ shared geometries, materials, textures and decoded images are disposed only once (0.964699ms)
+ℹ tests 55
+ℹ suites 0
+ℹ pass 55
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 788.112282

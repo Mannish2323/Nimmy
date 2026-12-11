@@ -501,6 +501,7 @@ class NimmyBridgeChannel(private val context: Context) :
             action = NimmyFloatingBubbleService.ACTION_START
             putExtra(NimmyFloatingBubbleService.EXTRA_THEME, call.argument<String>("theme") ?: "magicBlue")
             putExtra(NimmyFloatingBubbleService.EXTRA_HAT, call.argument<String>("hat") ?: "auto")
+            putExtra(NimmyFloatingBubbleService.EXTRA_STYLE, call.argument<String>("style") ?: "purpleModel")
         }
         context.startService(intent)
         result.success(true)

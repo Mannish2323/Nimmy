@@ -7,6 +7,17 @@
 
 ## Current development review
 
+### Purple AI uploaded model, 11 December 2026
+
+The user-supplied model is reduced to 99,998 triangles / 6,140,260 bytes, with
+its actual PBR material, a full-body poster and a bust portrait. The same GLB is
+integrated into the web HUD/Studio and an offline Android viewer; compact
+surfaces use the portrait. Master Control includes a direct `/companion` entry.
+The model has no rig or animation clips. The software/render/build evidence
+and remaining physical-device gates are recorded in
+[Purple AI evidence](evidence/2026-12-11-purple-companion/README.md).
+Feature F43 remains `IN_PROGRESS` until applicable phone acceptance is observed.
+
 ### Android Master Control, 11 December 2026
 
 Status: **IN_PROGRESS**. A central `/control` surface brings existing modules,

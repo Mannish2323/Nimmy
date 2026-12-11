@@ -197,8 +197,9 @@ class SettingsScreen extends StatelessWidget {
               _SettingsTile(
                 icon: Icons.palette_outlined,
                 title: 'Open Bubble Studio',
-                subtitle:
-                    '${cfg.theme.label} • ${cfg.hat.name} • ${cfg.bubbleSize.round()} px',
+                subtitle: cfg.orbStyle == NimmyOrbStyle.purpleModel
+                    ? 'Purple AI • ${cfg.bubbleSize.round()} px'
+                    : '${cfg.theme.label} • ${cfg.hat.name} • ${cfg.bubbleSize.round()} px',
                 badge: 'STUDIO',
                 onTap: () => context.push('/bubble-studio'),
               ),
@@ -228,9 +229,15 @@ class SettingsScreen extends StatelessWidget {
                 ),
               SwitchListTile(
                 secondary: const Icon(Icons.water_drop_outlined),
-                title: const Text('Idle Bounce & Ripple'),
-                subtitle: const Text(
-                  'Soft liquid breathing and bobbing motion',
+                title: Text(
+                  cfg.orbStyle == NimmyOrbStyle.purpleModel
+                      ? 'Companion Motion'
+                      : 'Idle Bounce & Ripple',
+                ),
+                subtitle: Text(
+                  cfg.orbStyle == NimmyOrbStyle.purpleModel
+                      ? 'Gentle model movement; reduced motion and battery saver pause it'
+                      : 'Soft liquid breathing and bobbing motion',
                 ),
                 value: cfg.bounceEnabled,
                 onChanged: (v) => save(cfg.copyWith(bounceEnabled: v)),
@@ -250,13 +257,16 @@ class SettingsScreen extends StatelessWidget {
           _Section(
             title: '3. Behavior',
             children: [
-              SwitchListTile(
-                secondary: const Icon(Icons.touch_app_outlined),
-                title: const Text('Follow Finger Touch'),
-                subtitle: const Text('Deform droplets as you move your finger'),
-                value: cfg.followTouch,
-                onChanged: (v) => save(cfg.copyWith(followTouch: v)),
-              ),
+              if (cfg.orbStyle != NimmyOrbStyle.purpleModel)
+                SwitchListTile(
+                  secondary: const Icon(Icons.touch_app_outlined),
+                  title: const Text('Follow Finger Touch'),
+                  subtitle: const Text(
+                    'Deform droplets as you move your finger',
+                  ),
+                  value: cfg.followTouch,
+                  onChanged: (v) => save(cfg.copyWith(followTouch: v)),
+                ),
               SwitchListTile(
                 secondary: const Icon(Icons.dock_rounded),
                 title: const Text('Auto Edge-Snap'),
