@@ -34,7 +34,7 @@ The Supabase issues tool returned no warnings and reported complete health/secur
 | Build command | No custom command; no npm/Next.js build |
 | Output directory | Unset |
 | Function maximum duration | 60 seconds, explicitly verified in deployed function configuration |
-| Source | A full, reviewed, published commit SHA on `feat/live-chat-supabase-vercel`; verify the returned deployment source SHA before accepting it |
+| Source | Reviewed, published `91bceb2d82be7b7bf6b1dc3e0a49ea2d83746dac` on `feat/live-chat-supabase-vercel`; all three hosted workflows passed. Verify the actual deployment source SHA. |
 | Production URL | Use the actual domain returned for this new project; verify TLS and both health paths before using it in the APK |
 | Deployment protection | Production API must be reachable by the mobile client without a Vercel browser login. Preserve the application's Supabase bearer and owner checks. Review preview protection separately. |
 
@@ -42,7 +42,15 @@ Vercel documents the `app.py`/`app` entrypoint, requirements-based dependency ha
 
 Do not use an import operation that silently deploys an unreviewed default branch. Create/configure the intended project, then deploy the selected Git source. The Vercel Git deployment shape supports an explicit source `sha` alongside the repository and branch; metadata-only `commitSha` is not a substitute for pinning the actual source.
 
-The gateway files were rechecked unchanged at published snapshot `43affc6b8f15c056b082b2eae1d126db0db72ca2`. This is an inventory reference, not the final deployment selection: the next reviewed, published SHA with its actual CI evidence must be recorded before deployment. The gateway itself last changed at `fecec511eacf42c8ab6dd0d6fc99fb5660a6b7c0`. Before deployment, root should select the final published and reviewed SHA and compare these gateway file hashes:
+The selected deployment source is `91bceb2d82be7b7bf6b1dc3e0a49ea2d83746dac`.
+General run `48750371444`, gateway run `48750371438` and Android run
+`48750371435` passed. The current local-mode APK passed 436 Flutter tests,
+compiled, passed hosted signature verification and matched independently
+downloaded source/model hashes. This establishes the reviewed client/service
+source and build, not a live gateway deployment. See the
+[final evidence](evidence/2026-12-11-purple-companion/README.md).
+The gateway files remain unchanged from their earlier reviewed implementation;
+confirm these hashes when deploying the selected source:
 
 | File | SHA-256 |
 | --- | --- |
@@ -145,7 +153,7 @@ The current Android bootstrap constructs the pure Dart `SupabaseClient` without 
 
 Android currently has no Auth `VIEW`/`BROWSABLE` intent filter, URI scheme, app-link declaration, or callback route. The router has `/auth` for its account form. There is no `getSessionFromUrl`, `exchangeCodeForSession`, or email-verification handler. Do not configure a custom mobile callback URI and assume it works.
 
-A concrete UI defect was found: the published form displayed a welcome success and closed even when signup returned no session. The next Android candidate includes a bounded fix: `SignUpOutcome` distinguishes an authenticated, securely persisted session from pending confirmation; the pending form stays open on Sign In, keeps the email, clears the password, and conditionally explains opening a confirmation email and returning. It does not claim email delivery or account admission. Five service and three widget regressions were added; they were parsed/formatted locally, not executed with Flutter. This candidate must be reviewed and pass CI before its behavior is included in a deployed APK claim.
+The earlier form displayed a welcome success and closed even when signup returned no session. Published source `91bceb2` fixes that behavior: `SignUpOutcome` distinguishes an authenticated, securely persisted session from pending confirmation; the pending form stays open on Sign In, keeps the email, clears the password, and conditionally explains opening a confirmation email and returning. It does not claim email delivery or account admission. Five service and three widget regressions were added, preserving the existing widget cases. These passed in the full 436-test hosted Flutter suite, and the corrected client compiled into the verified local-mode APK. Live Supabase signup and confirmation delivery still require the cloud configuration and phone steps above.
 
 **Live Auth metadata remains unverified:** Site URL, redirect allowlist, confirmation/signups settings, confirmation email template, and SMTP/send-hook delivery configuration. The connected Supabase tools expose project/database metadata but no Auth-configuration read endpoint. The read-only dashboard attempt redirected to its sign-in page; no login, email, account, token, or setting change was attempted. Do not substitute documented defaults for this project's observed settings.
 

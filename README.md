@@ -9,7 +9,8 @@ on the web and in an offline Android viewer, with matching portraits for small
 controls. Open **Master Control → Purple AI companion** or **Studio → View 3D
 companion**. See the [model and runtime guide](docs/PURPLE_AI_COMPANION.md) and
 [current model verification](docs/evidence/2026-12-11-purple-companion/README.md).
-Earlier APKs linked below predate the model integration.
+The [current PR APK](https://github.com/Mannish2323/Nimmy/actions/runs/48750371435/artifacts/16503831115)
+contains this model, direct Home and the corrected sign-up flow.
 
 Start with the [Hinglish practical project guide](docs/PROJECT_OVERVIEW_HINGLISH.md)
 for what Nimmy does, how it works, the function dictionary and remaining work.
@@ -20,13 +21,20 @@ records the upgrade work, verification and remaining integration gates on
 [Master Control](docs/MASTER_CONTROL.md). The downloaded 1.2.0 preview below is
 an earlier build; it does not automatically include PR changes.
 
-The upgraded PR code at `cf63379` passed the full **395-case Flutter suite**,
-analyzer, native checks and Android debug build. Download its
-[earlier Master Control APK artifact](https://github.com/Mannish2323/Nimmy/actions/runs/48711187077/artifacts/16486488012)
-or read the [verified upgrade evidence](docs/evidence/2026-12-11-project-upgrade/README.md).
-The artifact uses local configuration and expires on 18 December 2026.
-Live-provider and physical-phone acceptance remain open; this is a PR artifact,
-not a newly published release or a verified in-place update.
+The current code at `91bceb2` passed **436 Flutter tests**, clean analysis,
+native checks and the debug APK build. Web tests, 12 actual browser checks,
+the offline viewer and all general/gateway workflow jobs passed. The downloaded
+**272,723,659-byte** APK matches the CI digest and all nine packaged companion
+files match source. Hosted `apksigner` verified its v2 signature. See
+[final evidence and APK hash](docs/evidence/2026-12-11-purple-companion/README.md).
+
+This is a **local-mode PR debug artifact**, expiring **18 December 2026 at
+14:41:04 IST**. Live-provider and physical-phone acceptance remain open.
+Its signing certificate differs from the compared older previews, so a normal
+in-place update over those builds is unsupported. Preserve an old installation
+containing valuable local data; see the [current installation guidance](DOWNLOAD_APK.md).
+The PR remains draft and unmerged. The earlier Master Control checkpoint is
+retained in the [historical upgrade evidence](docs/evidence/2026-12-11-project-upgrade/README.md).
 
 ## Earlier published preview: [Nimmy 1.2.0 for Android](https://github.com/Mannish2323/Nimmy/releases/download/v1.2.0-preview.1/NIMMY-1.2.0-Android-debug.apk)
 
@@ -44,7 +52,7 @@ cloud AI is not configured, and physical-phone acceptance is pending.
 > test installation if its local data is expendable; there is no verified
 > export/restore migration. See the [installation guidance](DOWNLOAD_APK.md#installing-over-preview-110).
 
-## Android preview
+## Earlier published 1.2.0 package
 
 | Item | Verified package |
 | --- | --- |
@@ -67,7 +75,7 @@ APK SHA-256:
 f83f27c461bb36900b98b4b0821e8e498bcf19f4081b59bac0790811b50e742c
 ```
 
-## Try Nimmy
+## Try the current PR build
 
 Install the APK and open Nimmy on your unlocked Android phone. It enters Home
 directly; there is no separate Nimmy password or repeated introductory tour.

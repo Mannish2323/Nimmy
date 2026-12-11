@@ -1,11 +1,61 @@
 # NIMMY — Implementation Status
 
-> Current development update (11 December 2026): see [the project audit](PROJECT_AUDIT_2026-12-11.md), [function guide](PROJECT_GUIDE.md), and [fresh upgrade evidence](evidence/2026-12-11-project-upgrade/README.md). Earlier phase/test records below apply to their stated revisions.
+> Current development update (11 December 2026): see [the project audit](PROJECT_AUDIT_2026-12-11.md), [function guide](PROJECT_GUIDE.md), and [Purple AI/direct-Home evidence](evidence/2026-12-11-purple-companion/README.md). Earlier phase/test records below apply to their stated revisions.
 
-> Last updated: 2026-12-10 (experimental wake model, owner startup repair and current verification gates)
+> Last updated: 2026-12-11 (Purple AI, direct Home, sign-up, hosted gates, APK integrity and signature evidence)
 > Rule: Use exact states only — `NOT_STARTED`, `IN_PROGRESS`, `BLOCKED`, `VERIFIED`, `COMPLETE`
 
 ## Current development review
+
+### Current software verification, 11 December 2026
+
+Source: `91bceb2d82be7b7bf6b1dc3e0a49ea2d83746dac`. Software gates:
+**VERIFIED** for the results below. APK build, downloaded integrity and hosted
+signature verification: **VERIFIED**. Physical/live acceptance remains
+**IN_PROGRESS**.
+The [source snapshot](evidence/2026-12-11-purple-companion/final-source-inventory.json)
+contains **748 tracked files** and **110 changed paths** against `d813114`.
+These are repository/change counts, not a completion percentage.
+
+- All seven general workflow jobs passed: AI Brain **231**, web **55**, offline
+  bridge **10**, actual web browser **12**, voice **26**, Rust **13**, and
+  database **4** static checks plus actual migrations and two-owner/anonymous
+  RLS execution. The complete offline viewer browser check is **VERIFIED**.
+  Web lint/production build, Go compilation and Compose configuration passed;
+  Go has no test files, and Compose validation did not start the containers.
+- The gateway workflow passed **97 gateway, 10 public-config and 9 probe-helper
+  tests**. These do not establish a live authenticated provider call.
+- Android analysis was clean and **436 Flutter tests** passed in
+  [run `48750371435`](https://github.com/Mannish2323/Nimmy/actions/runs/48750371435).
+  Native results: **47 wake/audio checks**, reminder **16 cases/150 assertions**,
+  companion **112 assertions**, and owner access **8 cases/62 assertions**.
+  All **12 Android build-helper cases** passed. The APK built on its first
+  attempt in **314 seconds**; hosted `apksigner` verified its v2 signature
+  (v3-family verification was false).
+
+The [current APK artifact](https://github.com/Mannish2323/Nimmy/actions/runs/48750371435/artifacts/16503831115)
+is a **local-mode PR debug build**, not a promoted or cloud-configured release.
+It expires **18 December 2026 at 14:41:04 IST (09:11:04 UTC)**. The downloaded
+APK is **272,723,659 bytes**, SHA-256
+`9429875ffc51b3629964dd356ff48725645e8f499de1fb2ec86eb0048d06206e`,
+matching CI. All nine packaged companion/viewer/Flutter portrait files match
+the source, including the actual GLB. Source/mode provenance and the downloaded
+artifact archives were independently checked.
+
+The hosted signer certificate SHA-256 is
+`9b240726a389972820d70fb8d49e6efed026b17840197e88d6a66ab6bea7f02b`.
+Local public-certificate extraction agrees; no local `apksigner` or
+cryptographic verification is claimed. This differs from the certificates
+recorded for the verified 1.2.0 preview and the 1.1 preview, and from the public
+certificate extracted from the `cf63379` APK. Normal in-place updating over
+those builds is unsupported. Keep an existing installation with valuable data;
+do not uninstall it solely to try this build. A supported migration has not
+been verified.
+
+The [current evidence index](evidence/2026-12-11-purple-companion/README.md)
+retains the successive runs and corrections. Physical installation, live
+provider calls and cloud acceptance remain unverified. Earlier APK artifacts
+predate Purple AI and the direct-Home continuation.
 
 ### Direct Home and cloud sign-up, 11 December 2026
 
@@ -46,15 +96,16 @@ and sensitive-action review remain in place. See the
 Software and physical-device acceptance remain separate.
 
 The earlier publication block was resolved by explicit user authorization.
-Master Control and the project upgrade were published in draft PR #8; the
-verified upgrade run passed the analyzer, 395 Flutter tests and APK build.
+Master Control and the project upgrade were published in draft PR #8. At the
+historical 11 December `cf63379` checkpoint, the analyzer, 395 Flutter tests and
+APK build passed.
 See [revision-specific hosted evidence](evidence/2026-12-11-project-upgrade/README.md).
 That older APK predates Purple AI and the direct-Home continuation.
 
 ### Cloud chat integration, 10 December 2026
 
-Status: **IN_PROGRESS**. The current PR #8 continuation hardens the stateless
-Vercel gateway and mobile `chat_only` boundary. Local verification records
+Status: **IN_PROGRESS**. The 10 December PR #8 continuation hardened the stateless
+Vercel gateway and mobile `chat_only` boundary. Its historical local verification records
 **97 gateway tests, 7 public-build configuration tests and 9 deployment-probe
 tests passing**. Upstream Supabase/Gemini HTTP is mocked in gateway tests.
 See [commands, raw results and remaining gates](evidence/2026-12-10-cloud-chat-readiness/README.md)
@@ -63,12 +114,12 @@ and the [deployment/build guide](../services/nimmy-cloud-gateway/README.md).
 The mobile changes isolate general-chat history from local records/actions,
 reject remote action responses, cancel in-flight chats and bind tokens to the
 active owner. Local analysis/test setup was blocked by automatic approval review of an
-unexpected metadata request. The existing GitHub workflow subsequently verified
-the exact pushed mobile tree: analyzer clean, **308 Flutter tests**, **47 native
+unexpected metadata request. At the historical 10 December `410f58b` checkpoint,
+the GitHub workflow verified that exact mobile tree: analyzer clean, **308 Flutter tests**, **47 native
 checks** and **10 build-helper tests** passed; the debug APK was built and
 uploaded. [Hosted output and source provenance](evidence/2026-12-10-cloud-chat-readiness/hosted-ci.json)
 record code commit `410f58b`. No local Android result is inferred from formatting. The previously reported gateway
-origin currently returns HTTP 404. No live provider, cloud-configured APK,
+origin returned HTTP 404 at the recorded check. No live provider, cloud-configured APK,
 cloud record sync or physical phone acceptance is certified.
 
 ### Earlier foundation review
@@ -76,9 +127,10 @@ cloud record sync or physical phone acceptance is certified.
 This slice builds on `93388452ceaa732f7ea7c925dc0b203982d68a14` on
 `codex/nimmy-foundation-roadmap`. An environment reset required source recovery;
 pre-reset results do not certify the reconstructed files. The
-[current master-build evidence](evidence/2026-12-10-master-build.md) is the
-current verification index, including exact software results and gates still
-open. See also the [feature checklist](FEATURE_CHECKLIST.md),
+[historical master-build evidence](evidence/2026-12-10-master-build.md) records
+that foundation checkpoint's software results and open gates. Use the
+[Purple AI/direct-Home index](evidence/2026-12-11-purple-companion/README.md) for
+the current source. See also the [feature checklist](FEATURE_CHECKLIST.md),
 [development roadmap](DEVELOPMENT_ROADMAP.md), [API contracts](API.md),
 [controlled tools](AI_TOOLS.md) and
 [fresh backend/web recovery evidence](evidence/2026-12-10-action-runtime.md).
@@ -128,7 +180,7 @@ classifier, native runtime, owner-startup regression and app-wide activation wor
 - No phase is `COMPLETE`. Historical counts below do not establish the current
   build, Android behavior, live provider integration or data security.
 
-### Current wake software evidence
+### Experimental wake software evidence — 10 December 2026 checkpoint
 
 The frozen `nimmy-experimental-20261210-v3` classifier passed its documented
 experimental integration gate. Fresh synthetic speakers produced **350/400
@@ -139,7 +191,8 @@ and zero in 1.111111 hours of ESC-50 environmental clips. These were separately
 primed recordings; artificial context was excluded from exposure. They are not a
 continuous household test. No owner recordings or physical-phone results exist.
 
-Current Flutter output is **281 tests passed** and **No issues found**. The
+The historical 10 December wake checkpoint reported **281 Flutter tests passed**
+and **No issues found**. The
 approved bundled v3 assets passed **47 native host checks**, including real ONNX
 streaming parity, using the normal activation gate without an inspection
 override. This is host evidence, not an Android APK/device result. The rejected
@@ -169,13 +222,13 @@ acceptance targets remain open. Phase 6 remains `IN_PROGRESS`.
 
 | Phase | Name | Status | Blocker / Notes |
 |-------|------|--------|-----------------|
-| 0 | Foundation + Architecture | IN_PROGRESS | Recovered source and current local/CI gates are tracked in the master-build evidence. Pre-reset build/test results are historical; physical and release gates remain separate. |
-| 1 | Design System + App Shell | IN_PROGRESS | Existing shell retained; microdroplet orb and interaction recovery are part of this slice. Current software evidence, physical accessibility and measured performance remain separate gates. |
-| 2 | Authentication + User + Security | IN_PROGRESS | API auth is required by default, with optional verified-owner allowlist. Device-credential gate, per-owner encrypted vault and fail-closed migration source exist. Physical owner lifecycle, secure-key recovery and live Supabase RLS still require verification. |
+| 0 | Foundation + Architecture | IN_PROGRESS | Current source and hosted gates are tracked in the Purple AI/direct-Home evidence. Earlier master-build/pre-reset results are historical; physical and release gates remain separate. |
+| 1 | Design System + App Shell | IN_PROGRESS | Existing shell retained; actual Purple AI companion, direct Home and interaction recovery are verified in software/build gates. Physical accessibility and measured performance remain separate gates. |
+| 2 | Authentication + User + Security | IN_PROGRESS | API auth is required by default, with optional verified-owner allowlist. Direct Home, optional OS app lock, per-owner encrypted vault and fail-closed migration source exist. Physical owner lifecycle, secure-key recovery and live Supabase RLS still require verification. |
 | 3 | Tasks + Projects + Goals + Habits | IN_PROGRESS | Owner-local productivity source and typed action mapping exist. Cloud goals/habits are explicitly unsupported; safe cloud schema/sync and device workflows remain open. |
 | 4 | Calendar + Reminders + Scheduling | IN_PROGRESS | Registry outcomes distinguish local persistence, native acceptance and audit warnings. Recurrence schedules one occurrence; reboot reconciliation, exact/inexact policy and physical delivery/cancellation remain open. |
 | 5 | AI Brain + Tool System | IN_PROGRESS | Trusted runtime context, bound proposal lifecycle, target-version checks and atomic SQLite execution/result/audit are reconstructed and covered by fresh backend tests. Direct CRUD is not wholly approval-gated; live provider validation and deprecated-default migration remain open. |
-| 6 | Voice + STT + TTS + Nimmy Orb | IN_PROGRESS | Experimental v3 classifier and foreground, owner-unlocked app-wide wake/ACK handoff are implemented. Fresh held-out evaluation and 281 Flutter tests are recorded in wake evidence. Owner pronunciation, physical microphone/TTS/lifecycle, latency and battery gates remain open; background wake is unsupported. |
+| 6 | Voice + STT + TTS + Nimmy Orb | IN_PROGRESS | Experimental v3 classifier and foreground, owner-unlocked app-wide wake/ACK handoff are implemented. Held-out evaluation and the historical 10 December 281-test Flutter checkpoint are recorded in wake evidence. Owner pronunciation, physical microphone/TTS/lifecycle, latency and battery gates remain open; background wake is unsupported. |
 | 7 | Memory + Learning + Corrections | IN_PROGRESS | FTS5/RRF retrieval and corrections exist. Explicit tool saves no longer silently merge similar memories; retrieval evaluation, comprehensive provenance/conflict review and cloud vector parity remain open. |
 | 7B | Correction Engine | IN_PROGRESS | Pending action correction produces a new bound review. Committed/expired actions require clarification or a new targeted proposal. Existing feedback/candidate persistence has backend tests; end-to-end owner/device correction behavior remains open. |
 | 8 | Recording + Transcription + AI Summary | IN_PROGRESS | Foreground Android recorder source exists. Actual audio-to-text processing, reviewed outputs and supported screen-off/interruption lifecycle remain incomplete or unverified. |
@@ -186,7 +239,7 @@ acceptance targets remain open. Phase 6 remains `IN_PROGRESS`.
 | 11 | Messaging + App Launcher + Integrations | IN_PROGRESS | Device app-launch path exists; the backend explicitly rejects device-only launch execution. Package visibility, physical behavior and supported messaging integrations remain open. |
 | 12 | Offline-first + Sync + Conflict Resolution | IN_PROGRESS | Per-owner local vault retained; unsafe cloud sync remains disabled. Local-success receipts do not synchronize business records. Durable outbox, revisions, tombstones, conflict handling and actual reconnect demonstration remain incomplete. |
 | 13 | Analytics + Daily Briefing + Focus | IN_PROGRESS | Database-based planning, briefing and trace statistics exist in the backend/web HUD. Mobile charts and current end-to-end behavior remain open. |
-| 14 | Web Control Center | IN_PROGRESS | Existing HUD/chat/library/tools retained. Updated callers send canonical hashes and follow approve/token/execute, with retry binding and fresh helper tests. Current TypeScript/lint/production build results must come from master-build/CI evidence; the device-header client is not production web login. |
+| 14 | Web Control Center | IN_PROGRESS | Existing HUD/chat/library/tools retained. Updated callers send canonical hashes and follow approve/token/execute, with retry binding. Current web tests, lint, production build and actual companion rendering passed in the Purple AI evidence; the device-header client is not production web login. |
 | 15 | Security + Privacy + Data Controls | IN_PROGRESS | Default auth, owner allowlist, encrypted owner vault, bound actions, MCP policy and sanitized provider logs exist. Direct-write coverage, DNS connection race, physical owner lifecycle, live RLS, export/deletion and secure recovery remain release gates. |
 | 16 | Performance + Native Optimization | NOT_STARTED | No target-device startup, latency, animation, thermal or battery benchmark has established performance. |
 | 17 | Testing + Real Device QA | IN_PROGRESS | Current recovered-source software/CI results are recorded separately from historical runs. The physical Android matrix and live-service evidence remain open. |
@@ -194,9 +247,13 @@ acceptance targets remain open. Phase 6 remains `IN_PROGRESS`.
 
 ## Immediate blocking gaps
 
-1. Inspect the latest Purple AI/direct-Home analyzer, tests, browser rendering
-   and Android artifact in the [current evidence](evidence/2026-12-11-purple-companion/README.md).
-   The previous upgrade passed its recorded gates; its APK predates these changes.
+1. Establish a supported installation/data-migration path. The `91bceb2` APK,
+   integrity and hosted signature checks passed, but its different signer does
+   not support a normal in-place update over the earlier previews. Preserve
+   valuable existing app data. The analyzer, 436 Flutter tests, native gates,
+   general/gateway workflows and actual browser checks are recorded in the
+   [current evidence](evidence/2026-12-11-purple-companion/README.md); physical
+   installation and migration remain separate acceptance steps.
 2. Record the physical Android matrix: device unlock/background lock, account
    switch, encrypted-vault migration/key loss, wake, STT/TTS, interruption,
    notification delivery/cancellation, recorder lifecycle and accessibility.

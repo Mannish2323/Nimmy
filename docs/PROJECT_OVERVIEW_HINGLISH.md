@@ -4,14 +4,19 @@
 companion flow mein integrated hai. Master Control → **Purple AI companion**
 se 3D screen khulti hai. Chhote bubbles isi model ka portrait use karte hain.
 [Model details aur file dictionary](PURPLE_AI_COMPANION.md) aur
-[is revision ke checks](evidence/2026-12-11-purple-companion/README.md) alag hain;
-neeche diya purana APK/status is naye model ka proof nahi hai.
+[is revision ke checks](evidence/2026-12-11-purple-companion/README.md) available
+hain. Naye APK ka hosted build/signature aur downloaded files verify ho gaye
+hain; purane APK mein yeh model aur direct-Home changes nahi hain.
 
-**Status: 11 December 2026 — verified code `cf63379`.** Android, server aur web
-software checks aur Android debug build pass hain. Live cloud, actual phone
-behavior aur poora roadmap abhi alag acceptance steps hain.
+**Status: 11 December 2026 — source
+`91bceb2d82be7b7bf6b1dc3e0a49ea2d83746dac`.** General workflow ke saare saat jobs,
+gateway checks, clean Android analyzer, native checks aur **436 Flutter tests**
+pass hain. Android debug APK pehli attempt mein **314 seconds** mein bana;
+hosted v2 signature verification aur downloaded artifact/model checks pass
+hain. Live cloud, actual phone behavior aur poora roadmap alag acceptance
+steps hain.
 
-Exact proof [current evidence](evidence/2026-12-11-project-upgrade/README.md)
+Exact proof [current evidence](evidence/2026-12-11-purple-companion/README.md)
 aur [dated audit](PROJECT_AUDIT_2026-12-11.md) mein hai.
 
 ## 1. Project kya hai aur kyun banaya ja raha hai?
@@ -172,33 +177,60 @@ text ho sakta hai. [Reminder contract](REMINDER_OWNERSHIP.md) OS boundaries bata
 
 ## 8. Kitna kaam hua, aur kya actually test hua?
 
-`cf63379` par pre-Master-Control `c40b4d5` ke comparison mein **120 unique files
-badle**, aur repository mein **678 tracked files** hain. Yeh size/change counts
-hain; completion percentage nahi.
+`91bceb2` ke [source snapshot](evidence/2026-12-11-purple-companion/final-source-inventory.json)
+mein **748 tracked files** aur `d813114` ke comparison mein **110 changed paths**
+hain. Ismein code, tests, assets, tools aur documentation sab shamil hain. Yeh
+size/change counts hain; completion percentage nahi.
 
 | Hosted check | Verified result |
 | --- | --- |
-| Android analyzer / Flutter | Clean analyzer; **395 tests passed**. |
-| Native wake/audio | **47 host checks**, including ONNX parity. |
-| Java reminder authority | **16 cases, 150 assertions**, strict JDK17. |
+| Android analyzer / Flutter | Clean analyzer; **436 tests passed**. |
+| Native wake/audio | **47 host checks** passed; actual phone behavior ka proof nahi. |
+| Java native policies | Reminder **16 cases / 150 assertions**, companion **112 assertions**, owner access **8 cases / 62 assertions** passed. |
 | AI Brain / stateless gateway | **231 / 97 tests passed**. |
-| Web | **40 tests**, lint aur Next.js/TypeScript build passed. |
+| Web | **55 tests**, lint aur Next.js/TypeScript production build passed. |
+| Real browser / offline viewer | **12 browser checks**, **10 bridge tests**, aur complete offline viewer check **VERIFIED**; actual GLB software-WebGL mein render hua. |
 | Voice / Rust / Go | **26 / 13 tests**; Go compiled, test files nahi. |
 | Database / Compose | Migrations, four static checks, two-owner/anonymous RLS passed; Compose configuration valid, images started nahi. |
-| Build/probe helpers | **10 cloud-config, 9 probe, 12 Android build-helper cases passed**. |
-| Android artifact | Debug APK first build attempt par bana. |
+| Gateway build/probe helpers | **10 cloud-config aur 9 probe cases passed**. |
+| Android build helpers | **12 cases passed**. |
+| Android artifact | Pehli build attempt **314 seconds** mein pass; hosted `apksigner` v2, downloaded integrity aur packaged companion assets verified. |
 
 Counts overall completion score nahi hain. Host tests phone ke microphone ya notification delivery ka
 proof nahi hain. Live owner login/model reply, reboot/Doze, permission denial,
 account switching aur recording behavior ko device/integration evidence chahiye.
 
-[APK archive download](https://github.com/Mannish2323/Nimmy/actions/runs/48711187077/artifacts/16486488012)
-mein `app-debug.apk` hai. Yeh **local-mode PR debug artifact** hai: cloud AI
-configured nahi, live provider tested nahi, promoted release nahi. Actions
-artifact 18 December 2026 ko expire hota hai. Signature validity, in-place
-update compatibility aur physical installation is pass mein independently
-verified nahi hain. Hash/source records [evidence index](evidence/2026-12-11-project-upgrade/README.md)
-mein dekho; archive hash aur APK hash alag hain.
+**Naya APK:** Android run
+[`48750371435`](https://github.com/Mannish2323/Nimmy/actions/runs/48750371435) ka
+[APK archive download](https://github.com/Mannish2323/Nimmy/actions/runs/48750371435/artifacts/16503831115)
+available hai. Yeh **local-mode PR debug artifact** hai: cloud AI configured
+nahi, live provider tested nahi, promoted release nahi. Recorded expiry
+**18 December 2026, 14:41:04 IST (09:11:04 UTC)** hai.
+
+APK **272,723,659 bytes** ka hai; SHA-256
+`9429875ffc51b3629964dd356ff48725645e8f499de1fb2ec86eb0048d06206e`
+CI ke record se match karta hai. Downloaded APK ke saare **9 packaged
+companion/viewer/Flutter portrait files** source se byte-match hue. Signature
+hosted `apksigner` ne v2 se verify ki; local inspection ne bytes aur public
+certificate metadata check kiya, local signature tool nahi chalaya.
+
+**Purane app ka data sambhal kar rakho.** Naya signer recorded 1.2.0/1.1 previews
+aur `cf63379` APK se extracted certificate se alag hai, isliye unke upar normal
+in-place update supported nahi. Valuable local data wale purane app ko sirf
+yeh build try karne ke liye uninstall mat karo; supported data migration abhi
+verify nahi hui. Physical installation, phone STT/TTS, wake aur live cloud
+conversation ke acceptance checks abhi baaki hain.
+
+**Historical checkpoint — 11 December 2026, `cf63379`:** 395 Flutter tests aur
+uska debug build pass tha; us snapshot mein 678 tracked files aur `c40b4d5` se
+120 changed paths the. Uske
+[purane APK archive](https://github.com/Mannish2323/Nimmy/actions/runs/48711187077/artifacts/16486488012)
+mein `app-debug.apk` hai, lekin Purple AI aur direct Home nahi. Yeh local-mode PR
+debug artifact hai, promoted release nahi, aur recorded expiry 18 December 2026
+hai. Uski signature validity, in-place update compatibility aur physical
+installation independently verified nahi hain. Purane hash/source records
+[historical evidence](evidence/2026-12-11-project-upgrade/README.md) mein hain;
+archive hash aur APK hash alag hain.
 
 ## 9. Ab kitna baaki hai, aur kis order mein karna hai?
 
@@ -215,7 +247,9 @@ mein dekho; archive hash aur APK hash alag hain.
 6. **Daily-use release:** signing/update plan, physical-device matrix aur seven-day
    owner-use report ke baad release acceptance decide karo.
 
-Software upgrade ka verified slice ready hai; poora roadmap **IN_PROGRESS** hai.
+Is source ke software checks, APK build, hosted signature aur downloaded
+artifact checks pass hain; physical/live acceptance aur poora roadmap abhi
+**IN_PROGRESS** hain.
 Exact finish date ya percentage dene ke liye agreed release scope, working
 deployment aur target phone evidence chahiye.
 
@@ -225,5 +259,5 @@ Architecture/functions ke liye [PROJECT_GUIDE](PROJECT_GUIDE.md), fixes/gaps ke
 liye [AUDIT](PROJECT_AUDIT_2026-12-11.md), daily navigation ke liye
 [MASTER_CONTROL](MASTER_CONTROL.md), aur reminder ownership/recovery ke liye
 [REMINDER_OWNERSHIP](REMINDER_OWNERSHIP.md) kholo. Test/build proof ka source
-[current evidence](evidence/2026-12-11-project-upgrade/README.md) hai. Purane
+[current evidence](evidence/2026-12-11-purple-companion/README.md) hai. Purane
 downloaded APK mein naye source changes apne aap nahi aa jaate.

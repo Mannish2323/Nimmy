@@ -3,15 +3,42 @@
 For the practical Hinglish explanation, see
 [Nimmy: project ka poora practical guide](PROJECT_OVERVIEW_HINGLISH.md).
 
-Reviewed for the 11 December 2026 development upgrade on PR #8. This describes
+Reviewed for the 11 December 2026 development continuation on draft PR #8. This describes
 the repository and implemented contracts, not a claim that every roadmap item
 or the previously downloadable APK is current. Use the accompanying
 [audit and status report](PROJECT_AUDIT_2026-12-11.md) for exact verification.
 
-The reviewed code revision `cf63379` now has passing hosted checks and a
-local-configured debug APK. The [current evidence index](evidence/2026-12-11-project-upgrade/README.md)
-records its 395-case Flutter result, other component suites, source trees and
-download integrity. The earlier published 1.2.0 release is a separate artifact.
+Current source: `91bceb2d82be7b7bf6b1dc3e0a49ea2d83746dac`. The general
+workflow's seven jobs and the gateway workflow passed. Android analysis was
+clean, all **436 Flutter tests** and the native checks passed, and the debug
+APK built on its first attempt in **314 seconds**. The
+[current evidence index](evidence/2026-12-11-purple-companion/README.md) records
+the Purple AI, direct-Home and sign-up continuation alongside its earlier runs.
+
+**Current APK:** the
+[local-mode PR debug artifact](https://github.com/Mannish2323/Nimmy/actions/runs/48750371435/artifacts/16503831115)
+from Android run
+[`48750371435`](https://github.com/Mannish2323/Nimmy/actions/runs/48750371435)
+passed hosted `apksigner` v2 verification. Its downloaded size/hash match CI,
+and all nine packaged companion/viewer/Flutter portrait files match the source.
+The APK is **272,723,659 bytes**, SHA-256
+`9429875ffc51b3629964dd356ff48725645e8f499de1fb2ec86eb0048d06206e`.
+The artifact expires **18 December 2026 at 14:41:04 IST (09:11:04 UTC)**.
+This is not a promoted release or a cloud-configured build; live-provider and
+physical-phone acceptance remain open.
+
+Its signer differs from the recorded 1.2.0/1.1 preview certificates and the
+certificate extracted from the older `cf63379` APK. A normal in-place update
+over those builds is unsupported. **Keep an older installation if it contains
+valuable data; do not uninstall it merely to try this build.** A supported data
+migration has not been verified. Signature verification ran in hosted CI;
+local checks independently verified the downloaded bytes and certificate
+metadata, without a local `apksigner` run.
+
+The 11 December `cf63379` checkpoint, with 395 Flutter tests and its older local
+debug APK, remains
+[historical evidence](evidence/2026-12-11-project-upgrade/README.md); that APK
+predates Purple AI and direct Home. The published 1.2.0 release is also separate.
 
 ## 1. What the project is for
 
@@ -53,10 +80,13 @@ operational integration.
 | `scripts`, `.github/workflows` | Build, verification, cloud config, preview promotion and CI | Reproducible evidence and controlled delivery |
 | `docs`, `releases` | Architecture, API, checklists, evidence and selected preview manifest | Explain behavior and distinguish source, build and device acceptance |
 
-The audit baseline has **627 tracked files**, including **192 mobile files**,
-**46 web files** and **207 documentation/evidence files**. File count measures
-repository size; it does not measure feature completion. The baseline inventory
-is retained in the project-upgrade evidence folder.
+The `91bceb2` [source snapshot](evidence/2026-12-11-purple-companion/final-source-inventory.json)
+contains **748 tracked files**, with **110 changed paths** against `d813114`.
+These measure repository size and change scope, not completion percentage or
+roadmap acceptance. The earlier project-upgrade audit baseline recorded **627
+tracked files**, including **192 mobile files**, **46 web files** and **207
+documentation/evidence files**; its inventory remains in the historical
+project-upgrade evidence folder.
 
 ## 3. How a request moves through Nimmy
 
@@ -272,8 +302,10 @@ volume if it contains useful development records.
 | `PROJECT_AUDIT_2026-12-11.md` | Current upgrade, evidence and outstanding gaps |
 | `MASTER_CONTROL.md` | Exact central-panel modules, routes and effective controls |
 | `REMINDER_OWNERSHIP.md` | Owner/epoch scheduling, startup recovery and Android acceptance boundaries |
+| `PURPLE_AI_COMPANION.md` | Actual uploaded model, shared renderer, offline Android viewer and remaining device checks |
+| `evidence/2026-12-11-purple-companion/README.md` | Current source, hosted software/rendering checks, APK integrity and signature evidence |
 | `API.md` | Server endpoint/request contracts |
-| `FEATURE_CHECKLIST.md` | F01–F42 acceptance backlog |
+| `FEATURE_CHECKLIST.md` | F01–F43 acceptance backlog |
 | `DEVELOPMENT_ROADMAP.md` | Dependency order for remaining engineering work |
 | `QA_CHECKLIST.md` | Failure, device and release acceptance scenarios |
 | `WAKE_WORD_MODEL.md` | Actual model provenance/evaluation and unsupported behavior |

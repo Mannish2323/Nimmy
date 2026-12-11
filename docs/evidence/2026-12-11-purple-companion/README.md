@@ -4,6 +4,23 @@ Scope: integrate the user's actual uploaded GLB as Nimmy's visual companion on
 web and Android, with derived posters on compact surfaces. This is independent
 of the earlier Master Control/service-upgrade evidence.
 
+**Final verified source: `91bceb2d82be7b7bf6b1dc3e0a49ea2d83746dac`.** All three
+hosted workflows passed, including **436 Flutter tests**, actual browser
+rendering and the Android debug build. The downloadable APK contains Purple AI,
+direct Home and the corrected sign-up flow. Its downloaded bytes, packaged
+companion files and source match the recorded build; hosted `apksigner` verified
+its v2 signature. Physical-phone and live-cloud acceptance remain open.
+
+[Download the current APK archive](https://github.com/Mannish2323/Nimmy/actions/runs/48750371435/artifacts/16503831115)
+· [Final hosted results](final-hosted-results.json)
+· [APK inspection](apk-inspection.json)
+· [Signer comparison](apk-signer-comparison.json)
+
+This is a **local-mode PR debug artifact**. Its signer differs from the compared
+older previews, so normal in-place updating over them is unsupported. Preserve
+an existing installation containing valuable local data. The archive expires
+**18 December 2026 at 14:41:04 IST**.
+
 ## Source and asset checks
 
 - Source: `tripo_pbr_model_51bacd52-4760-4c7f-8ce0-ff7ad72e082e_meshopt.glb`.
@@ -55,7 +72,7 @@ General run `48745475602`, gateway run `48745475604`, Android run
   change gate failed (`57 != 55` GPU draws). The test used a fixed sleep without
   acknowledging the document's asynchronous media-change event. The correction waits for the
   real MediaQueryList event and rendering observers, then retains the strict
-  no-extra-draw and restart assertions. It needs a fresh hosted run.
+  no-extra-draw and restart assertions. Subsequent passing runs are recorded below.
 - Android: analyzer, 47 native wake checks, 112 companion-resource assertions,
   and 150 reminder assertions passed. Flutter reported **403 passed / 5 failed**;
   APK generation was correctly skipped. Test fixes use the real route animation
@@ -156,8 +173,8 @@ Source `fefaad98bcb1b61be124a12df4e9d9e75dc12cb5` and PR checkout
   assertions remain. No production code changed for these test corrections.
 
 See [third-run metadata](third-hosted-results.json) and
-[exact Android failure excerpts](third-android-failures.txt). The corrected
-Flutter tests require a new hosted run before claiming success.
+[exact Android failure excerpts](third-android-failures.txt). The subsequent
+hosted runs below record verification of those corrections.
 
 ## Fourth hosted run
 
@@ -187,21 +204,72 @@ The subsequent test correction observes `TransitionRoute.completed` while
 advancing a bounded fake clock, then retains the exact removal, single-dispose
 and absent-subtree assertions. Flutter completes this future only after the
 outgoing overlay is removed and the route is disposed; the router path and a
-fixed animation duration did not establish that event. It still requires a
-fresh hosted pass.
+fixed animation duration did not establish that event. The final run below
+passed this test with all cleanup assertions intact.
 
 The [source inventory](source-inventory.json) records 741 tracked files and 103
 changed paths against the previous upgrade documentation snapshot at this code
 revision. These are file/change counts, not a completion percentage.
 
-## Final Android verification pending
+## Final passing source and downloadable APK
 
-The general workflow now requires actual Chromium software-WebGL checks for
-the web and offline viewer, retaining screenshot/JSON artifacts. The Android
-workflow requires the strict Java policy check, analyzer, full Flutter suite
-and debug build. Final Android results will be recorded against the published source.
-Earlier APK artifacts predate this model and must not be described as containing
-Purple AI.
+Published source `91bceb2d82be7b7bf6b1dc3e0a49ea2d83746dac` and PR merge checkout
+`132f12855904ac3b12817f13714d62ed688909cf` have the same complete tree:
+`6d7312ddae77a3868c6859cea6cf7d14b5a3a3c6`. The built mobile tree is
+`73ac5966b180e9a80dcd53be034ab0c2e4b874cf`.
+
+| Gate | Actual result |
+| --- | --- |
+| Android analyzer / Flutter | Clean; **436 passed, 0 failed** |
+| Native wake and audio | **47 checks**, including real ONNX streaming parity |
+| Strict Java 17 policies | Reminder **16 cases / 150 assertions**; companion **112 assertions**; owner **8 cases / 62 assertions** |
+| Android build helper | **12 passed**; actual debug APK compiled on attempt **1**, Gradle **314.0 seconds** |
+| APK signature | Hosted `apksigner` verifies **v2**, one Android Debug RSA-2048 signer |
+| Web / offline | **55 Node + 10 bridge tests**, lint, production build, **12 browser checks** and complete offline browser verification passed |
+| AI Brain / cloud gateway | **231 / 97 passed**; config/probe helpers **10 / 9 passed** |
+| Voice / Rust / Go | **26 / 13 passed**; Go builds, with no test files |
+| Database / Compose | Four policy tests and actual PostgreSQL RLS assertions passed; Compose configuration passed |
+
+[Android run](https://github.com/Mannish2323/Nimmy/actions/runs/48750371435)
+· [General CI](https://github.com/Mannish2323/Nimmy/actions/runs/48750371444)
+· [Gateway CI](https://github.com/Mannish2323/Nimmy/actions/runs/48750371438)
+
+The independently downloaded APK archive is **272,723,799 bytes** and matches
+GitHub SHA-256 `2d66e6d503b98b33ce87cebd1e2aceb5f24e1845b4c6976efdf46302e49a1839`.
+Its inner `app-debug.apk` is **272,723,659 bytes**, with SHA-256:
+
+```text
+9429875ffc51b3629964dd356ff48725645e8f499de1fb2ec86eb0048d06206e
+```
+
+This matches CI's APK digest. The verification ZIP also matches its GitHub
+digest. All **nine packaged companion/viewer/Flutter portrait files** match
+source bytes, including the actual GLB. See [APK inspection](apk-inspection.json)
+and [build configuration](android/build-source.json): `build_mode=local`,
+`cloud_ai_configured=false`, `live_provider_tested=false`.
+
+[Full Flutter output](android/tests.log), [analyzer](android/analyze.log),
+[native wake](android/wake-native-tests.log), [build](android/build-debug.log)
+and [signature output](android/apk-signature.txt) are retained. Trailing line
+whitespace is normalized in copied logs; original/retained hashes are recorded
+in [final hosted results](final-hosted-results.json). The original verification
+archive remains linked there.
+
+The public signer certificate is
+`9b240726a389972820d70fb8d49e6efed026b17840197e88d6a66ab6bea7f02b`.
+Independent extraction from the downloaded file agrees with CI. This extraction
+does not repeat signature cryptography locally; the hosted verifier and matching
+downloaded APK digest establish that result. The certificate differs from the
+compared `cf63379` APK and recorded 1.2/1.1 preview certificates; v3-family
+schemes are absent. Normal in-place updating over those builds is unsupported.
+Use a separate test device or a fresh installation without discarding valuable
+old local data; no verified export/restore migration exists yet.
+
+The final general run's browser artifact is `16502827880`; its digest is recorded
+as metadata-only. The independently downloaded screenshots/results retained
+above come from `3fd2fa8`, whose web and offline-viewer source trees are identical
+to this final source. Final CI also passed the same browser checks. No phone
+GPU, battery or physical lifecycle result is inferred from software WebGL.
 
 ## Acceptance boundaries
 

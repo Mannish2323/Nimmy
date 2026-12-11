@@ -1,6 +1,6 @@
 # NIMMY — Master QA Checklist
 
-> Current development update (11 December 2026): see [the project audit](PROJECT_AUDIT_2026-12-11.md), [function guide](PROJECT_GUIDE.md), and [fresh upgrade evidence](evidence/2026-12-11-project-upgrade/README.md). Earlier phase/test records below apply to their stated revisions.
+> Current development update (11 December 2026): see [the project audit](PROJECT_AUDIT_2026-12-11.md), [function guide](PROJECT_GUIDE.md), and [Purple AI/direct-Home evidence](evidence/2026-12-11-purple-companion/README.md). Earlier phase/test records below apply to their stated revisions.
 
 > Every page, workflow, and phase must be tracked here.
 > Status: ⬜ Not Tested | 🟡 Partial | ✅ Pass | ❌ Fail | 🚫 N/A
@@ -14,9 +14,9 @@
 
 - [x] Source/optimized frontal renders and final portrait visually inspected.
 - [x] Eight packaged model/poster/portrait copies match the reviewed SHA-256 manifest.
-- [ ] Current web/offline real-browser rendering, controls, reduced motion,
+- [x] Current web/offline real-browser rendering, controls, reduced motion,
   hidden/offscreen pause, fallback/retry and disposal evidence reviewed.
-- [ ] Current native resource policy, Flutter regressions, analyzer and APK inspected.
+- [x] Current native resource policy, 436 Flutter regressions, analyzer and APK inspected at `91bceb2`.
 - [ ] Phone: cold-load the 3D view in airplane mode, rotate/zoom/reset, and return
   through Back to Master Control/Studio without losing navigation state.
 - [ ] Phone: test reduced motion, battery setting, background/resume and lock;
@@ -30,13 +30,13 @@ Exact commands and source revision belong to
 
 ### Android Master Control
 
-- [ ] Home/More entry points and Back navigation verified with the real router.
-- [ ] Tasks/Projects/Goals/Habits query routes and creation forms select correctly.
-- [ ] Search, empty state and configured/unconfigured/chat-only capability states pass.
-- [ ] Real preference persistence, operation failures and duplicate taps verified.
-- [ ] Opening the panel does not start audio, request permission or execute tools.
-- [ ] Narrow layout, large text and reduced-motion host checks pass.
-- [ ] Current full mobile analyzer/regressions/debug APK recorded at the exact source.
+- [x] Home/More entry points and Back navigation verified with the real router in Flutter tests.
+- [x] Tasks/Projects/Goals/Habits query routes and creation forms select correctly in Flutter tests.
+- [x] Search, empty state and configured/unconfigured/chat-only capability states pass.
+- [x] Preference persistence, operation failures and duplicate taps verified in software tests.
+- [x] Host checks show opening the panel does not start audio, request permission or execute tools.
+- [x] Narrow layout, large text and reduced-motion host checks pass.
+- [x] Current full mobile analyzer/regressions/debug APK recorded at the exact source `91bceb2`.
 - [ ] Owner-phone navigation, voice/wake/bubble behavior and installation/update verified.
 
 See [Master Control evidence](evidence/2026-12-11-master-control/README.md).
@@ -61,7 +61,7 @@ The source-only review and Dart formatting do not close Android acceptance.
 
 ### Foundation and device gates
 
-- [ ] F01 current primary analyzer, full tests and APK build evidence reviewed.
+- [x] F01 current primary analyzer, full tests, APK build, hosted signature and downloaded-model evidence reviewed at `91bceb2`.
 - [ ] F02–F03 voice cancellation and passive permission behavior checked on Android.
 - [ ] F04–F06 authenticated deployment, live provider failures and network egress checked.
 - [ ] F07–F09 local-data preservation and sync-paused UI checked on a real device.
