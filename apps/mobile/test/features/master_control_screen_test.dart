@@ -345,8 +345,8 @@ void main() {
     expect(_module('habits'), findsOneWidget);
     expect(_module('tasks'), findsNothing);
     await _tapVisible(tester, _module('habits'));
-    expect(app.router.state.uri.toString(), '/tasks?tab=habits');
-    expect(find.text('/tasks?tab=habits'), findsOneWidget);
+    expect(app.router.state.uri.toString(), '/control/tasks?tab=habits');
+    expect(find.text('/control/tasks?tab=habits'), findsOneWidget);
   });
 
   testWidgets('multiword search and empty results can be cleared', (
@@ -655,7 +655,8 @@ void main() {
     repository.release.complete();
     await confirmation;
     await tester.pumpAndSettle();
-    expect((await repository.listTasks()).single.title, 'buy milk');
+    // The production intent parser normalizes the task title's initial case.
+    expect((await repository.listTasks()).single.title, 'Buy milk');
   });
 
   for (final layout in const [

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import 'core/bootstrap/app_bootstrap.dart';
@@ -204,8 +205,9 @@ class _NimmyApplicationState extends State<NimmyApplication> {
 }
 
 class NimmyApp extends StatelessWidget {
-  const NimmyApp({super.key, required this.bootstrap});
+  const NimmyApp({super.key, required this.bootstrap, this.router});
   final AppBootstrap bootstrap;
+  final GoRouter? router;
   @override
   Widget build(BuildContext context) => MultiProvider(
     providers: [
@@ -231,7 +233,7 @@ class NimmyApp extends StatelessWidget {
       title: 'Nimmy',
       debugShowCheckedModeBanner: false,
       theme: JadugarTheme.magicalTheme,
-      routerConfig: NimmyRouter.router,
+      routerConfig: router ?? NimmyRouter.router,
       builder: (context, child) {
         final lock = bootstrap.ownerLock;
         final routed = child ?? const SizedBox.shrink();
@@ -241,7 +243,7 @@ class NimmyApp extends StatelessWidget {
           controller: bootstrap.controller,
           ownerLock: lock,
           voice: bootstrap.voiceService,
-          router: NimmyRouter.router,
+          router: router ?? NimmyRouter.router,
           child: lock == null
               ? routed
               : OwnerLockGate(

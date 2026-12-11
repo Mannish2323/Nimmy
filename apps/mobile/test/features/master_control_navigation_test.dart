@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:nimmy/core/bootstrap/app_bootstrap.dart';
 import 'package:nimmy/core/config/app_config.dart';
 import 'package:nimmy/core/router/app_router.dart';
@@ -98,8 +99,9 @@ class _NavigationPermissions extends PermissionService {
 }
 
 class _NavigationApp {
-  _NavigationApp(this.bootstrap, this.platform);
+  _NavigationApp(this.bootstrap, this.platform, this.router);
 
+  final GoRouter router;
   final AppBootstrap bootstrap;
   final _NavigationWakePlatform platform;
   static const bridge = MethodChannel('ai.nimmy.nimmy/bridge');
@@ -161,9 +163,9 @@ class _NavigationApp {
       wakeWordService: WakeWordService(platform: platform),
       companionSettings: companion,
     );
-    final app = _NavigationApp(bootstrap, platform);
-    NimmyRouter.router.go(route);
-    await tester.pumpWidget(NimmyApp(bootstrap: bootstrap));
+    final router = NimmyRouter.createRouter(initialLocation: route);
+    final app = _NavigationApp(bootstrap, platform, router);
+    await tester.pumpWidget(NimmyApp(bootstrap: bootstrap, router: router));
     await _finishRouteTransition(tester);
     return app;
   }
@@ -172,7 +174,7 @@ class _NavigationApp {
     // Unmount the coordinator first, so listeners cannot outlive their owners.
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
-    NimmyRouter.router.go('/home');
+    router.dispose();
     bootstrap.controller.dispose();
     bootstrap.wakeWordService.dispose();
     bootstrap.authService.dispose();
@@ -191,8 +193,14 @@ Future<void> _finishRouteTransition(WidgetTester tester) async {
   await tester.pump();
 }
 
-void _expectProductivityTab(WidgetTester tester, int index, String emptyState) {
-  expect(NimmyRouter.router.state.uri.path, '/tasks');
+void _expectProductivityTab(
+  WidgetTester tester,
+  GoRouter router,
+  int index,
+  String emptyState, {
+  String path = '/tasks',
+}) {
+  expect(router.state.uri.path, path);
   expect(find.byType(TasksScreen), findsOneWidget);
   expect(tester.widget<TabBar>(find.byType(TabBar)).controller?.index, index);
   expect(find.text(emptyState).hitTestable(), findsOneWidget);
@@ -213,13 +221,13 @@ void main() {
       await tester.tap(entry);
       await _finishRouteTransition(tester);
 
-      expect(NimmyRouter.router.state.uri.path, '/control');
+      expect(app.router.state.uri.path, '/control');
       expect(find.widgetWithText(AppBar, 'Master Control'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       await tester.pageBack();
       await _finishRouteTransition(tester);
-      expect(NimmyRouter.router.state.uri.path, '/home');
+      expect(app.router.state.uri.path, '/home');
       expect(find.byKey(const Key('home_master_control')), findsOneWidget);
       expect(find.widgetWithText(AppBar, 'Master Control'), findsNothing);
     } finally {
@@ -232,17 +240,17 @@ void main() {
     try {
       await tester.tap(find.widgetWithText(InkResponse, 'More'));
       await _finishRouteTransition(tester);
-      expect(NimmyRouter.router.state.uri.path, '/more');
+      expect(app.router.state.uri.path, '/more');
       expect(find.text('Master Control').hitTestable(), findsOneWidget);
 
       await tester.tap(find.text('Master Control'));
       await _finishRouteTransition(tester);
-      expect(NimmyRouter.router.state.uri.path, '/control');
+      expect(app.router.state.uri.path, '/control');
       expect(find.widgetWithText(AppBar, 'Master Control'), findsOneWidget);
 
       await tester.pageBack();
       await _finishRouteTransition(tester);
-      expect(NimmyRouter.router.state.uri.path, '/more');
+      expect(app.router.state.uri.path, '/more');
       expect(find.text('Master Control').hitTestable(), findsOneWidget);
       expect(tester.takeException(), isNull);
     } finally {
@@ -250,7 +258,7 @@ void main() {
     }
   });
 
-  testWidgets('Master Control opens a shell module and Back restores search', (
+  testWidgets('Master Control opens a productivity module and Back restores search', (
     tester,
   ) async {
     final app = await _NavigationApp.mount(tester);
@@ -263,7 +271,7 @@ void main() {
       );
       await tester.tap(homeEntry);
       await _finishRouteTransition(tester);
-      expect(NimmyRouter.router.state.uri.path, '/control');
+      expect(app.router.state.uri.path, '/control');
 
       final search = find.byKey(const Key('master-control-search'));
       await tester.enterText(search, 'projects');
@@ -278,14 +286,20 @@ void main() {
       await tester.tap(projects);
       await _finishRouteTransition(tester);
 
-      _expectProductivityTab(tester, 1, 'No projects yet');
+      _expectProductivityTab(
+        tester,
+        app.router,
+        1,
+        'No projects yet',
+        path: '/control/tasks',
+      );
       expect(tester.takeException(), isNull);
 
-      // Tasks lives in ShellRoute and has no AppBar Back button. Exercise the
-      // system Back dispatcher across the real root/shell navigator boundary.
+      // Exercise system Back across the real root modal navigator. The search
+      // must survive rather than rebuilding Master Control from scratch.
       await tester.binding.handlePopRoute();
       await _finishRouteTransition(tester);
-      expect(NimmyRouter.router.state.uri.path, '/control');
+      expect(app.router.state.uri.path, '/control');
       expect(find.widgetWithText(AppBar, 'Master Control'), findsOneWidget);
       expect(tester.widget<TextField>(search).controller?.text, 'projects');
       expect(projects.hitTestable(), findsOneWidget);
@@ -314,7 +328,7 @@ void main() {
         route: '/tasks?tab=${destination.$1}',
       );
       try {
-        _expectProductivityTab(tester, destination.$2, destination.$3);
+        _expectProductivityTab(tester, app.router, destination.$2, destination.$3);
         await tester.tap(find.byTooltip('Create new item'));
         await _finishRouteTransition(tester);
 
@@ -336,7 +350,7 @@ void main() {
         );
         await _finishRouteTransition(tester);
         expect(find.byType(NimmyDialog), findsNothing);
-        _expectProductivityTab(tester, destination.$2, destination.$3);
+        _expectProductivityTab(tester, app.router, destination.$2, destination.$3);
         expect(app.bootstrap.controller.projects, isEmpty);
         expect(app.bootstrap.controller.goals, isEmpty);
         expect(app.bootstrap.controller.habits, isEmpty);
@@ -355,19 +369,19 @@ void main() {
       route: '/tasks?tab=projects',
     );
     try {
-      _expectProductivityTab(tester, 1, 'No projects yet');
-      NimmyRouter.router.go('/tasks?tab=goals');
+      _expectProductivityTab(tester, app.router, 1, 'No projects yet');
+      app.router.go('/tasks?tab=goals');
       await _finishRouteTransition(tester);
-      _expectProductivityTab(tester, 2, 'No active goals');
+      _expectProductivityTab(tester, app.router, 2, 'No active goals');
 
-      NimmyRouter.router.go('/tasks?tab=habits');
+      app.router.go('/tasks?tab=habits');
       await _finishRouteTransition(tester);
-      _expectProductivityTab(tester, 3, 'No habits tracked');
+      _expectProductivityTab(tester, app.router, 3, 'No habits tracked');
 
       // An invalid query must also reset a previously selected non-task tab.
-      NimmyRouter.router.go('/tasks?tab=not-a-tab');
+      app.router.go('/tasks?tab=not-a-tab');
       await _finishRouteTransition(tester);
-      _expectProductivityTab(tester, 0, 'No tasks found');
+      _expectProductivityTab(tester, app.router, 0, 'No tasks found');
       expect(tester.takeException(), isNull);
     } finally {
       await app.dispose(tester);
@@ -382,7 +396,7 @@ void main() {
       route: '/tasks?tab=not-a-tab',
     );
     try {
-      _expectProductivityTab(tester, 0, 'No tasks found');
+      _expectProductivityTab(tester, app.router, 0, 'No tasks found');
       expect(find.text('Create Task').hitTestable(), findsOneWidget);
       expect(tester.takeException(), isNull);
     } finally {
