@@ -1,5 +1,7 @@
 # Nimmy — master TODO
 
+> Current development update (11 December 2026): see [the project audit](PROJECT_AUDIT_2026-12-11.md), [function guide](PROJECT_GUIDE.md), and [fresh upgrade evidence](evidence/2026-12-11-project-upgrade/README.md). Earlier phase/test records below apply to their stated revisions.
+
 Reviewed: **2026-12-10**. Use [FEATURE_CHECKLIST.md](FEATURE_CHECKLIST.md) for
 F01–F42 and explicit acceptance criteria, [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md)
 for order, and [current evidence](evidence/2026-12-10-foundation.md) for results.
@@ -7,6 +9,17 @@ A checked software subtask does not complete its whole feature or phase.
 
 ## BLOCKING
 
+- [ ] Master Control: obtain explicit authorization to publish the reviewed
+  local changes to PR #8's `feat/live-chat-supabase-vercel` branch, then run the
+  existing exact-revision Android analyzer/regressions/debug build. Automatic
+  approval review rejected the initial source export; no alternate upload was
+  attempted. [Prepared implementation and evidence](evidence/2026-12-11-master-control/README.md).
+- [ ] F31 cloud chat: inspect the existing Vercel/Supabase configuration after
+  connection, restore a reachable deployment (previous origin returns 404),
+  verify a configured owner and explicit model with a real provider response,
+  and build/test an APK using those verified public settings. [Current code and
+  test evidence](evidence/2026-12-10-cloud-chat-readiness/README.md) does not close
+  the live-service/device gate. Keep PR #6 streaming disabled for this gateway.
 - [ ] F01: review current-revision primary analyzer/test/debug-APK results and CI run.
 - [ ] F10–F11: implement owner lock, protected account-scoped local data and a
   recoverable migration; current local storage is device-scoped.
@@ -29,6 +42,14 @@ A checked software subtask does not complete its whole feature or phase.
 
 ## HIGH
 
+- [ ] Master Control: verify the central panel on the owner's Android device,
+  including large text, direct preference changes, wake lifecycle, module Back
+  navigation and safe installation/update. [Current software evidence](evidence/2026-12-11-master-control/README.md)
+  does not certify physical-device behavior or make unavailable integrations live.
+- [ ] Auth: persist rotated/restored Supabase refresh tokens through supported
+  auth-state events and verify sign-out/account changes plus app restarts.
+- [ ] Cloud chat: enforce and verify deployment-wide/provider usage limits;
+  the gateway's 20/minute owner limiter is per process only.
 - [ ] F02–F03/F09: device verification of voice cancellation, permission reads and
   truthful account/sync status, following the software regressions in this slice.
 - [ ] F16–F18: verify the implemented foreground, owner-unlocked activation
@@ -74,6 +95,11 @@ A checked software subtask does not complete its whole feature or phase.
 - [ ] Desktop and wearable support are outside the current Android-only goal.
 
 ## Current development records
+
+- [Cloud chat software/CI evidence](evidence/2026-12-10-cloud-chat-readiness/README.md):
+  97 gateway, 16 helper and 308 Flutter tests passed; 47 native checks, clean
+  analyzer and debug APK build verified on code `410f58b`. Live deployment and
+  phone acceptance remain open.
 
 - [Wake model contract and remaining acceptance](WAKE_WORD_MODEL.md).
 - [Wake model, native runtime and Flutter evidence](evidence/2026-12-10-wake-model/README.md):

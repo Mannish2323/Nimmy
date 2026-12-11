@@ -2,7 +2,26 @@
 
 **A personal Android assistant with voice commands, a private workspace and actions you review.**
 
-## [Download Nimmy 1.2.0 for Android](https://github.com/Mannish2323/Nimmy/releases/download/v1.2.0-preview.1/NIMMY-1.2.0-Android-debug.apk)
+## Current development review — 11 December 2026
+
+Start with the [Hinglish practical project guide](docs/PROJECT_OVERVIEW_HINGLISH.md)
+for what Nimmy does, how it works, the function dictionary and remaining work.
+The [project guide and function dictionary](docs/PROJECT_GUIDE.md) maps the
+existing applications, data flow and controls. The [project audit](docs/PROJECT_AUDIT_2026-12-11.md)
+records the upgrade work, verification and remaining integration gates on
+[PR #8](https://github.com/Mannish2323/Nimmy/pull/8), including the new
+[Master Control](docs/MASTER_CONTROL.md). The downloaded 1.2.0 preview below is
+an earlier build; it does not automatically include PR changes.
+
+The upgraded PR code at `cf63379` passed the full **395-case Flutter suite**,
+analyzer, native checks and Android debug build. Download its
+[current development APK artifact](https://github.com/Mannish2323/Nimmy/actions/runs/48711187077/artifacts/16486488012)
+or read the [verified upgrade evidence](docs/evidence/2026-12-11-project-upgrade/README.md).
+The artifact uses local configuration and expires on 18 December 2026.
+Live-provider and physical-phone acceptance remain open; this is a PR artifact,
+not a newly published release or a verified in-place update.
+
+## Earlier published preview: [Nimmy 1.2.0 for Android](https://github.com/Mannish2323/Nimmy/releases/download/v1.2.0-preview.1/NIMMY-1.2.0-Android-debug.apk)
 
 [Installation guide](DOWNLOAD_APK.md) · [Release and assets](https://github.com/Mannish2323/Nimmy/releases/tag/v1.2.0-preview.1) · [APK inspection](docs/evidence/2026-12-10-apk-1.2.0/README.md) · [Model report](docs/WAKE_WORD_MODEL.md)
 
@@ -128,11 +147,14 @@ The standard APK has an empty `NIMMY_AI_BASE_URL`. General cloud answers require
 a deployed, authenticated AI backend and a rebuilt app. There is no backend-URL
 editor in Settings, and a server `.env` does not configure an installed APK.
 
-Follow the [API setup and authentication contract](docs/API.md#setup-and-authentication)
-and [environment template](.env.example). Supply public client configuration
-with `--dart-define`; keep provider keys, service-role credentials and signing
-secrets outside the client. Account sign-in does not enable cloud record sync.
-Live provider and login acceptance remain separate work.
+Follow the [API setup and authentication contract](docs/API.md#setup-and-authentication),
+[environment template](.env.example), and [cloud gateway review and build procedure](docs/CLOUD_GATEWAY_REVIEW.md).
+The proposed Vercel chat-only build uses `scripts/build_cloud_apk.py` with public
+HTTPS/Supabase configuration only. The persistent Full AI Brain streaming
+transport is a separate explicit `full_stream` staging mode. Provider keys,
+service-role credentials and signing secrets
+stay outside the client. Account sign-in does not enable cloud record sync.
+Live provider, login, APK and physical-device acceptance remain separate work.
 
 ## Verification and provenance
 

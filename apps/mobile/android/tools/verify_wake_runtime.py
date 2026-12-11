@@ -7,12 +7,12 @@ uploaded. Android microphone/foreground-service behavior still requires a device
 from __future__ import annotations
 
 import argparse
-import hashlib
 import os
 from pathlib import Path
 import subprocess
 import tempfile
-import urllib.request
+
+from pinned_maven import ensure_artifact
 
 
 ARTIFACTS = {
@@ -33,16 +33,7 @@ def main() -> None:
     assets = args.assets or android / "app/src/main/assets"
     args.cache.mkdir(parents=True, exist_ok=True)
     for name, (path, expected) in ARTIFACTS.items():
-        destination = args.cache / name
-        if not destination.exists():
-            temporary = destination.with_suffix(".download")
-            with urllib.request.urlopen("https://repo.maven.apache.org/maven2/" + path, timeout=45) as response, temporary.open("wb") as output:
-                while chunk := response.read(1024 * 1024):
-                    output.write(chunk)
-            temporary.replace(destination)
-        actual = hashlib.sha256(destination.read_bytes()).hexdigest()
-        if actual != expected:
-            raise RuntimeError(f"Pinned dependency checksum mismatch: {name}")
+        ensure_artifact(args.cache, name, path, expected)
     environment = dict(os.environ, ORT_DISABLE_TELEMETRY="1")
     with tempfile.TemporaryDirectory(prefix="nimmy-wake-classes-") as directory:
         jars = os.pathsep.join(str(args.cache / name) for name in ARTIFACTS if not name.startswith("ecj-"))

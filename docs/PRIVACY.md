@@ -74,6 +74,22 @@ Bluetooth/audio-routing declarations.
 
 ## Network and execution
 
+The stateless `chat_only` gateway sends only successful general-chat history
+and the current question. Private local task/memory/calendar records, local
+command transcripts, local advice and correction records are excluded. The
+gateway verifies an explicitly allowed Supabase owner before sending messages
+to Gemini. It performs no record mutations or cloud sync, rejects anonymous
+accounts and returns no executable tools. Stopping or changing owner cancels
+the client request and discards late results; this cannot retract a request
+already received by a provider. [Verification scope](evidence/2026-12-10-cloud-chat-readiness/README.md)
+includes mocked upstream tests; deployed-provider and phone checks remain open.
+
+The separate optional [personal AI connection](PERSONAL_AI_CONNECTIONS.md)
+stores an explicitly supplied personal provider key through owner-scoped secure
+storage and sends the chosen question directly to that provider. Optional shared
+response preferences require opt-in. This does not authorize embedding shared
+deployment secrets in the APK, and it does not retrain a foundation model.
+
 The APK defaults to no AI endpoint, Asia/Kolkata and device speech transport. A
 configured AI request can transmit its conversation and selected personal context
 to the authenticated backend/provider. Paused repository sync does not prevent

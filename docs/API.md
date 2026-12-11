@@ -15,6 +15,25 @@ routes do not all share the strict action schema or uniform error envelope.
 
 ## Setup and authentication
 
+### Stateless Vercel chat alternative
+
+`services/nimmy-cloud-gateway` is a separate `chat_only` deployment. Its
+`NIMMY_OWNER_SUBJECTS` and `GEMINI_MODEL` are **required**; it does not expose the
+full AI Brain's tools, memory, corrections, planning or streaming routes. It
+validates the owner's Supabase bearer session and returns conversation text with
+empty tool lists. No workspace context or local-action history is sent by the
+chat-only client. Requests allow 12 messages of up to 4,000 Unicode code points
+and return at most 4,000 code points. The current mobile conversation uses up to
+11 alternating turns, ending with the user.
+
+`GET /health` is liveness. `GET /ready` checks configuration syntax only and
+explicitly returns `live_dependencies_verified: false`. Only an authenticated
+real provider request verifies live integration. See the
+[deployment and build contract](../services/nimmy-cloud-gateway/README.md).
+The full AI Brain settings and route catalog below remain separate.
+
+### Full AI Brain
+
 From `services/ai-brain`:
 
 ```bash
@@ -291,10 +310,15 @@ spoken approval, playback stop or background recording outcome. See
 Adapters support configured Ollama, OpenAI-compatible and Gemini endpoints with
 a limited deterministic fallback. Settings include OLLAMA_HOST/OLLAMA_MODEL,
 OPENAI_COMPAT_HOST/OPENAI_COMPAT_MODEL/OPENAI_COMPAT_API_KEY, and
-GEMINI_API_KEY/GEMINI_MODEL. The existing `gemini-2.5-flash` default retains its
-documented provider-lifecycle release blocker; recovery did not migrate or make
-live calls to a new model. Tutor is a separate tool-free generation/fixed-template
-path, not universal application of the chat runtime policy.
+GEMINI_API_KEY/GEMINI_MODEL. Select a supported model explicitly; the legacy
+default is removed. Full AI Brain supports authenticated
+`POST /api/v1/chat/stream` (NDJSON general-answer deltas or a controlled final
+response). Use explicit mobile `full_stream` mode only with the separate
+persistent Full AI Brain service. The Vercel `chat_only` builder stays buffered.
+Local actions are reviewed locally first; streaming omits local records and
+local-action history. See [cloud gateway review](CLOUD_GATEWAY_REVIEW.md).
+Tutor remains a separate tool-free generation/fixed-template path. Live
+provider and tool contracts require staging acceptance.
 
 No model web-search, general file/image analysis, autonomous messaging, or full
 audio-transcription worker contract is provided. Paused repository sync does not

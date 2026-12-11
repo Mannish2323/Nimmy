@@ -1,5 +1,18 @@
 # NIMMY — Phase 1: Design System + Complete App Shell
 
+## Current Master Control update — 11 December 2026
+
+Phase status remains **IN_PROGRESS**. The new `/control` route centralizes
+existing tools and effective preferences, with Home/More access and direct
+productivity-tab routing. Full-backend-only tools are gated by configured
+capability; no live connectivity is inferred from a saved setting. Existing
+owner/session checks and sensitive-action review remain applicable.
+
+No backend schema/API or Android permission was added. See
+[Master Control's module and function dictionary](../MASTER_CONTROL.md) and
+[the exact current evidence](../evidence/2026-12-11-master-control/README.md).
+Older command outputs below remain historical and do not certify this revision.
+
 ## GOAL
 
 Establish a complete, accessible, production-grade Design System component library, structured logging framework with automatic secret redaction, and a resilient, verified App Shell with seamless navigation, tactile haptic feedback, and full accessibility semantics across all application destinations.

@@ -1,0 +1,10 @@
+Command: /workspace/scratch/7d6c49325954/nimmy-gateway-venv/bin/python -m pytest tests -q
+Working directory: /workspace/scratch/7d6c49325954/Nimmy/services/ai-brain
+Exit code: 4
+
+ImportError while loading conftest '/workspace/scratch/7d6c49325954/Nimmy/services/ai-brain/tests/conftest.py'.
+tests/conftest.py:12: in <module>
+    from app.config import settings
+app/config.py:12: in <module>
+    from dotenv import load_dotenv
+E   ModuleNotFoundError: No module named 'dotenv'

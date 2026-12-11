@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import sqlite3
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
@@ -99,59 +100,72 @@ class AutomationEngine:
 
         next_run_at = compute_next_run(trigger_type, trigger_config, now=now)
         rule_id = f"auto-{uuid.uuid4()}"
-        record = self._store.upsert_automation(
-            {
-                "id": rule_id,
-                "user_id": user_id,
-                "name": name.strip(),
-                "description": description.strip(),
-                "trigger_type": trigger_type,
-                "trigger_config": trigger_config,
-                "action_type": action_type,
-                "action_config": action_config,
-                "status": "active",
-                "next_run_at": next_run_at,
-                "last_run_at": None,
-                "run_count": 0,
-            }
-        )
-        self._store.append_audit(
-            user_id=user_id,
-            request_id=rule_id,
-            action_type="create_automation",
-            tool_name="automation_scheduler",
-            source="automation",
-            status="executed",
-            metadata={"name": name, "trigger_type": trigger_type, "action_type": action_type},
-        )
+        with self._store.transaction():
+            record = self._store.upsert_automation(
+                {
+                    "id": rule_id,
+                    "user_id": user_id,
+                    "name": name.strip(),
+                    "description": description.strip(),
+                    "trigger_type": trigger_type,
+                    "trigger_config": trigger_config,
+                    "action_type": action_type,
+                    "action_config": action_config,
+                    "status": "active",
+                    "next_run_at": next_run_at,
+                    "last_run_at": None,
+                    "run_count": 0,
+                }
+            )
+            self._store.append_audit(
+                user_id=user_id,
+                request_id=rule_id,
+                action_type="create_automation",
+                tool_name="automation_scheduler",
+                source="automation",
+                status="executed",
+                metadata={"name": name, "trigger_type": trigger_type, "action_type": action_type},
+            )
         return record
 
     def set_status(self, user_id: str, rule_id: str, status: str) -> Optional[Dict[str, Any]]:
-        rule = self._store.get_automation(user_id, rule_id)
-        if not rule:
-            return None
-        rule["status"] = status
-        if status == "active" and not rule.get("next_run_at"):
-            rule["next_run_at"] = compute_next_run(rule["trigger_type"], rule["trigger_config"])
-        return self._store.upsert_automation(rule)
-
-    def run_due(self, *, user_id: str, now: Optional[datetime] = None) -> List[Dict[str, Any]]:
+        if status not in {"active", "paused"}:
+            raise ValueError("Unsupported automation status")
         with self._store.transaction():
-            return self._run_due_locked(user_id=user_id, now=now)
+            rule = self._store.get_automation(user_id, rule_id)
+            if not rule:
+                return None
+            rule["status"] = status
+            if status == "active" and not rule.get("next_run_at"):
+                rule["next_run_at"] = compute_next_run(rule["trigger_type"], rule["trigger_config"])
+            return self._store.upsert_automation(rule)
+
+    def run_due(
+        self, *, user_id: str, now: Optional[datetime] = None, max_runs: int = 50,
+    ) -> List[Dict[str, Any]]:
+        """Claim and commit a bounded batch inside one SQLite write transaction."""
+        if type(max_runs) is not int or not 1 <= max_runs <= 100:
+            raise ValueError("max_runs must be an integer between 1 and 100")
+        with self._store.transaction():
+            return self._run_due_locked(user_id=user_id, now=now, max_runs=max_runs)
 
     def _run_due_locked(
         self,
         *,
         user_id: str,
         now: Optional[datetime] = None,
+        max_runs: int = 50,
     ) -> List[Dict[str, Any]]:
-        """Execute all active rules for *user_id* whose `next_run_at <= now`."""
+        """Run due reads/reviews only; never execute a proposed business action."""
         ref = now or datetime.now(timezone.utc)
         if ref.tzinfo is None:
             ref = ref.replace(tzinfo=timezone.utc)
         now_iso = ref.astimezone(timezone.utc).isoformat()
 
-        due_rules = self._store.list_due_automations(user_id=user_id, now_iso=now_iso)
+        due_rules = self._store.list_due_automations(
+            user_id=user_id, now_iso=now_iso, limit=max_runs,
+            read_only_only=self._tools.ledger.has_live_review(user_id),
+        )
         runs: List[Dict[str, Any]] = []
 
         for rule in due_rules:
@@ -163,40 +177,61 @@ class AutomationEngine:
             status = "executed"
             error_msg = None
 
+            next_run = None
             try:
-                action_type = rule["action_type"]
-                cfg = rule["action_config"]
-                if action_type == "daily_briefing":
-                    output = self._tools.execute_read_only(
-                        user_id=user_id,
-                        tool_name="daily_briefing",
-                        arguments={},
-                    )
-                elif action_type == "propose_tool":
-                    prop = self._tools.build_proposal(
-                        user_id=user_id,
-                        tool_name=str(cfg["tool_name"]),
-                        intent=f"automation:{rule['name']}",
-                        arguments=dict(cfg.get("arguments") or {}),
-                        summary=str(cfg.get("summary") or f"Scheduled: {rule['name']}"),
-                        source="automation",
-                    )
-                    proposals.append(prop.model_dump())
-                    output = {"proposed_request_id": prop.request_id}
-                elif action_type == "skill":
-                    manifest = parse_skill_toml(str(cfg.get("toml", "")))
-                    res = execute_skill_manifest(
-                        manifest,
-                        dict(cfg.get("variables") or {}),
-                        user_id=user_id,
-                        source="automation",
-                        executor=self._tools,
-                    )
-                    output = {**res["outputs"], "deferred_steps": res["deferred_steps"], "continuation": res["continuation"]}
-                    proposals.extend(res["tool_proposals"])
+                # Roll back any partial proposal or audit written by a failing rule.
+                # The outer transaction also serializes competing API/worker runners.
+                with self._store.transaction():
+                    if rule["trigger_type"] != "once":
+                        next_run = compute_next_run(
+                            rule["trigger_type"], rule["trigger_config"], now=ref
+                        )
+                    action_type = rule["action_type"]
+                    cfg = rule["action_config"]
+                    if action_type == "daily_briefing":
+                        output = self._tools.execute_read_only(
+                            user_id=user_id,
+                            tool_name="daily_briefing",
+                            arguments={},
+                        )
+                    elif action_type == "propose_tool":
+                        prop = self._tools.build_proposal(
+                            user_id=user_id,
+                            tool_name=str(cfg["tool_name"]),
+                            intent=f"automation:{rule['name']}",
+                            arguments=dict(cfg.get("arguments") or {}),
+                            summary=str(cfg.get("summary") or f"Scheduled: {rule['name']}"),
+                            source="automation",
+                        )
+                        if not prop.execution_supported or not prop.requires_confirmation:
+                            raise ValueError("Unsupported scheduled proposal")
+                        proposals.append(prop.model_dump())
+                        output = {"proposed_request_id": prop.request_id}
+                    elif action_type == "skill":
+                        manifest = parse_skill_toml(str(cfg.get("toml", "")))
+                        res = execute_skill_manifest(
+                            manifest,
+                            dict(cfg.get("variables") or {}),
+                            user_id=user_id,
+                            source="automation",
+                            executor=self._tools,
+                        )
+                        output = {**res["outputs"], "deferred_steps": res["deferred_steps"], "continuation": res["continuation"]}
+                        if any(not p.get("execution_supported", True) or not p.get("requires_confirmation")
+                               for p in res["tool_proposals"]):
+                            raise ValueError("Unsupported scheduled skill proposal")
+                        proposals.extend(res["tool_proposals"])
+                    else:
+                        raise ValueError("Unsupported stored automation action")
+            except sqlite3.Error:
+                # Database failures are not rule failures. Roll back the entire batch
+                # and let the worker retry with backoff; never lose a due occurrence.
+                raise
             except Exception as exc:
                 status = "error"
                 error_msg = "Automation processing failed: " + type(exc).__name__
+                proposals = []
+                output = {}
 
             run_record = self._store.append_automation_run(
                 automation_id=rule["id"],
@@ -219,9 +254,7 @@ class AutomationEngine:
                 rule["status"] = "paused"
                 rule["next_run_at"] = None
             else:
-                rule["next_run_at"] = compute_next_run(
-                    rule["trigger_type"], rule["trigger_config"], now=ref
-                )
+                rule["next_run_at"] = next_run
             self._store.upsert_automation(rule)
 
         return runs

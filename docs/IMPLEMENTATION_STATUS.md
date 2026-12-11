@@ -1,9 +1,54 @@
 # NIMMY — Implementation Status
 
+> Current development update (11 December 2026): see [the project audit](PROJECT_AUDIT_2026-12-11.md), [function guide](PROJECT_GUIDE.md), and [fresh upgrade evidence](evidence/2026-12-11-project-upgrade/README.md). Earlier phase/test records below apply to their stated revisions.
+
 > Last updated: 2026-12-10 (experimental wake model, owner startup repair and current verification gates)
 > Rule: Use exact states only — `NOT_STARTED`, `IN_PROGRESS`, `BLOCKED`, `VERIFIED`, `COMPLETE`
 
 ## Current development review
+
+### Android Master Control, 11 December 2026
+
+Status: **IN_PROGRESS**. A central `/control` surface brings existing modules,
+search and effective voice/bubble preferences together. Home and More provide
+entry points. Productivity query routes select Tasks, Projects, Goals or Habits
+directly, with a Tasks fallback for an unknown value. Full-backend-only tools
+are distinguished from a configured chat-only gateway.
+
+This slice adds no backend, database schema, new platform permission or cloud
+integration. Routine controls reuse existing methods; owner/session boundaries
+and sensitive-action review remain in place. See the
+[feature/function dictionary](MASTER_CONTROL.md) and
+[current verification record](evidence/2026-12-11-master-control/README.md).
+Software and physical-device acceptance remain separate.
+
+Current-revision publication/hosted validation is **BLOCKED**: automatic
+approval review rejected GitHub source/documentation export without explicit
+user publication authorization. The reviewed local change contains 26 new
+cases, but they are unrun. Cached Dart parsed nine changed source/test files;
+that does not establish analyzer, runtime-test or APK success.
+
+### Cloud chat integration, 10 December 2026
+
+Status: **IN_PROGRESS**. The current PR #8 continuation hardens the stateless
+Vercel gateway and mobile `chat_only` boundary. Local verification records
+**97 gateway tests, 7 public-build configuration tests and 9 deployment-probe
+tests passing**. Upstream Supabase/Gemini HTTP is mocked in gateway tests.
+See [commands, raw results and remaining gates](evidence/2026-12-10-cloud-chat-readiness/README.md)
+and the [deployment/build guide](../services/nimmy-cloud-gateway/README.md).
+
+The mobile changes isolate general-chat history from local records/actions,
+reject remote action responses, cancel in-flight chats and bind tokens to the
+active owner. Local analysis/test setup was blocked by automatic approval review of an
+unexpected metadata request. The existing GitHub workflow subsequently verified
+the exact pushed mobile tree: analyzer clean, **308 Flutter tests**, **47 native
+checks** and **10 build-helper tests** passed; the debug APK was built and
+uploaded. [Hosted output and source provenance](evidence/2026-12-10-cloud-chat-readiness/hosted-ci.json)
+record code commit `410f58b`. No local Android result is inferred from formatting. The previously reported gateway
+origin currently returns HTTP 404. No live provider, cloud-configured APK,
+cloud record sync or physical phone acceptance is certified.
+
+### Earlier foundation review
 
 This slice builds on `93388452ceaa732f7ea7c925dc0b203982d68a14` on
 `codex/nimmy-foundation-roadmap`. An environment reset required source recovery;

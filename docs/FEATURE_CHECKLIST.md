@@ -1,5 +1,7 @@
 # Nimmy — feature and development checklist
 
+> Current development update (11 December 2026): see [the project audit](PROJECT_AUDIT_2026-12-11.md), [function guide](PROJECT_GUIDE.md), and [fresh upgrade evidence](evidence/2026-12-11-project-upgrade/README.md). Earlier phase/test records below apply to their stated revisions.
+
 Reviewed: **2026-12-10**. Scope: existing Android Flutter/Kotlin application and
 FastAPI backend, with the master-prompt slice reconstructed from
 `93388452ceaa732f7ea7c925dc0b203982d68a14`. Pre-reset verification does not

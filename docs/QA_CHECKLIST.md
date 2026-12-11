@@ -1,5 +1,7 @@
 # NIMMY — Master QA Checklist
 
+> Current development update (11 December 2026): see [the project audit](PROJECT_AUDIT_2026-12-11.md), [function guide](PROJECT_GUIDE.md), and [fresh upgrade evidence](evidence/2026-12-11-project-upgrade/README.md). Earlier phase/test records below apply to their stated revisions.
+
 > Every page, workflow, and phase must be tracked here.
 > Status: ⬜ Not Tested | 🟡 Partial | ✅ Pass | ❌ Fail | 🚫 N/A
 > 2026-12-10: legacy per-page/workflow marks below are historical component
@@ -7,6 +9,39 @@
 > index and exact revision before certifying any workflow.
 
 ## Current development verification
+
+### Android Master Control
+
+- [ ] Home/More entry points and Back navigation verified with the real router.
+- [ ] Tasks/Projects/Goals/Habits query routes and creation forms select correctly.
+- [ ] Search, empty state and configured/unconfigured/chat-only capability states pass.
+- [ ] Real preference persistence, operation failures and duplicate taps verified.
+- [ ] Opening the panel does not start audio, request permission or execute tools.
+- [ ] Narrow layout, large text and reduced-motion host checks pass.
+- [ ] Current full mobile analyzer/regressions/debug APK recorded at the exact source.
+- [ ] Owner-phone navigation, voice/wake/bubble behavior and installation/update verified.
+
+See [Master Control evidence](evidence/2026-12-11-master-control/README.md).
+
+### Stateless cloud chat candidate
+
+- [x] Gateway negative auth/configuration, privacy, request/response, timeout and
+  per-process rate tests: 97 passed with simulated upstream HTTP.
+- [x] Public APK configuration validation: 7 passed; rejects privileged keys.
+- [x] Deployment probe safeguards: 9 passed; no real tokens in public-only mode,
+  no secret/answer text output, no live-provider claim from health alone.
+- [x] Code `410f58b`: Android analyzer clean; 308 Flutter tests, 47 native checks
+  and 10 build-helper tests passed; debug APK built and uploaded in
+  [run 48600024818](https://github.com/Mannish2323/Nimmy/actions/runs/48600024818).
+- [ ] Live Vercel deployment responds at the verified origin; previous origin 404.
+- [ ] Live owner login, other-owner rejection and real Gemini response.
+- [ ] Build with verified public settings and test chat/local tools on the phone.
+- [ ] Validate platform-wide quotas and refresh-token persistence across rotation.
+
+See [raw evidence and limitations](evidence/2026-12-10-cloud-chat-readiness/README.md).
+The source-only review and Dart formatting do not close Android acceptance.
+
+### Foundation and device gates
 
 - [ ] F01 current primary analyzer, full tests and APK build evidence reviewed.
 - [ ] F02–F03 voice cancellation and passive permission behavior checked on Android.

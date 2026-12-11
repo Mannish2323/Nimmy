@@ -117,6 +117,9 @@ async def run_due_automations(
 ) -> Dict[str, Any]:
     ref_dt = None
     if req and req.now_iso:
+        # Clock injection is for explicitly enabled local development tests only.
+        if not (settings.NIMMY_ALLOW_LOCAL_BRAIN and auth.auth_mode == "local" and not auth.is_authenticated):
+            raise HTTPException(status_code=400, detail="now_iso is only available in local development")
         try:
             ref_dt = datetime.fromisoformat(req.now_iso.replace("Z", "+00:00"))
         except ValueError as exc:

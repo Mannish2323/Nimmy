@@ -1,8 +1,6 @@
 package ai.nimmy.nimmy
 
 import android.Manifest
-import android.app.AlarmManager
-import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -75,10 +73,22 @@ class NimmyBridgeChannel(private val context: Context) :
         when (call.method) {
             "getDeviceInfo" -> getDeviceInfo(result)
             "launchApp" -> launchApp(call, result)
+            "deviceVoiceCommand" -> {
+                if (!WakeWordRuntime.captureAllowed || !OwnerAccessRuntime.unlocked) {
+                    result.success(mapOf("status" to "blocked", "message" to "Open and unlock Nimmy to use phone controls."))
+                } else {
+                    val text = (call.arguments as? Map<*, *>)?.get("text") as? String
+                    if (text == null) result.error("INVALID_ARGUMENT", "A phone command is required.", null)
+                    else result.success(DeviceVoiceIntentLauncher(context).handle(text))
+                }
+            }
             "checkPermissions" -> checkPermissions(result)
             "speak" -> speak(call, result)
             "stopSpeaking" -> stopSpeaking(result)
-            "scheduleAlarm" -> scheduleAlarm(call, result)
+            "activateReminderOwner" -> activateReminderOwner(call, result)
+            "deactivateReminderOwner" -> deactivateReminderOwner(call, result)
+            "scheduleAlarm" -> scheduleAlarm(call, result, false)
+            "restoreReminderAlarm" -> scheduleAlarm(call, result, true)
             "cancelAlarm" -> cancelAlarm(call, result)
             "setReminderAlertsEnabled" -> {
                 val enabled = call.argument<Boolean>("enabled")
@@ -370,58 +380,63 @@ class NimmyBridgeChannel(private val context: Context) :
     }
     fun dispose() { stopPrivateAudio(); WakeWordRuntime.unsubscribe(wakeEventListener); eventSink = null }
 
-    private fun scheduleAlarm(call: MethodCall, result: MethodChannel.Result) {
-        val alerts = context.getSharedPreferences("nimmy_notification_preferences", Context.MODE_PRIVATE).getBoolean("alerts_enabled", true)
-        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
-        if (!alerts || !hasNotificationPermission() || !manager.areNotificationsEnabled()) {
-            result.success(mapOf("scheduled" to false, "reason" to "notifications_disabled")); return
+    private fun activateReminderOwner(call: MethodCall, result: MethodChannel.Result) {
+        val ownerId = call.argument<String>("ownerId")
+        if (ownerId.isNullOrBlank()) {
+            result.error("INVALID_ARGUMENT", "ownerId is required", null); return
         }
+        try {
+            result.success(ReminderAlarms.activate(context, ownerId))
+        } catch (_: RuntimeException) {
+            result.error("REMINDER_OWNER_UNAVAILABLE", "Previous reminder ownership could not be closed safely.", null)
+        }
+    }
+
+    private fun deactivateReminderOwner(call: MethodCall, result: MethodChannel.Result) {
+        val ownerId = call.argument<String>("ownerId")
+        val epoch = call.argument<String>("epoch")
+        if (ownerId.isNullOrBlank() || epoch.isNullOrBlank()) {
+            result.error("INVALID_ARGUMENT", "ownerId and epoch are required", null); return
+        }
+        try {
+            result.success(ReminderAlarms.deactivate(context, ownerId, epoch))
+        } catch (_: RuntimeException) {
+            result.success(false)
+        }
+    }
+
+    private fun scheduleAlarm(call: MethodCall, result: MethodChannel.Result, restoreOnly: Boolean) {
+        val ownerId = call.argument<String>("ownerId")
+        val epoch = call.argument<String>("epoch")
+        val reminderId = call.argument<String>("reminderId")
         val title = call.argument<String>("title")?.trim()
         val body = call.argument<String>("body")?.trim()
         val triggerAtMillis = call.argument<Number>("triggerAtMillis")?.toLong()
-        val id = call.argument<Number>("id")?.toInt()
-        if (title.isNullOrEmpty() || body.isNullOrEmpty() || triggerAtMillis == null || id == null) {
-            result.error("INVALID_ARGUMENT", "title, body, triggerAtMillis and id are required", null)
+        if (ownerId.isNullOrBlank() || epoch.isNullOrBlank() || reminderId.isNullOrBlank() ||
+            title.isNullOrEmpty() || body.isNullOrEmpty() || triggerAtMillis == null) {
+            result.error("INVALID_ARGUMENT", "Owner lease, reminder identity, text and time are required", null)
             return
         }
-        if (triggerAtMillis <= System.currentTimeMillis()) {
-            result.success(mapOf("scheduled" to false, "reason" to "past"))
-            return
+        try {
+            result.success(ReminderAlarms.schedule(context, ownerId, epoch, reminderId, title, body, triggerAtMillis, restoreOnly))
+        } catch (_: RuntimeException) {
+            result.success(mapOf("scheduled" to false, "reason" to "registry_unavailable"))
         }
-
-        val intent = Intent(context, NimmyAlarmReceiver::class.java).apply {
-            putExtra(NimmyAlarmReceiver.EXTRA_TITLE, title)
-            putExtra(NimmyAlarmReceiver.EXTRA_BODY, body)
-            putExtra(NimmyAlarmReceiver.EXTRA_ID, id)
-        }
-        val pendingIntent = PendingIntent.getBroadcast(
-            context,
-            id,
-            intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pendingIntent)
-        result.success(mapOf("scheduled" to true))
     }
 
     private fun cancelAlarm(call: MethodCall, result: MethodChannel.Result) {
-        val id = call.argument<Number>("id")?.toInt()
-        if (id == null) {
-            result.error("INVALID_ARGUMENT", "id is required", null)
+        val ownerId = call.argument<String>("ownerId")
+        val epoch = call.argument<String>("epoch")
+        val reminderId = call.argument<String>("reminderId")
+        if (ownerId.isNullOrBlank() || epoch.isNullOrBlank() || reminderId.isNullOrBlank()) {
+            result.error("INVALID_ARGUMENT", "Owner lease and reminder identity are required", null)
             return
         }
-        val intent = Intent(context, NimmyAlarmReceiver::class.java)
-        val pendingIntent = PendingIntent.getBroadcast(
-            context,
-            id,
-            intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        alarmManager.cancel(pendingIntent)
-        pendingIntent.cancel()
-        result.success(true)
+        try {
+            result.success(ReminderAlarms.cancel(context, ownerId, epoch, reminderId))
+        } catch (_: RuntimeException) {
+            result.success(false)
+        }
     }
 
     private fun getDeviceInfo(result: MethodChannel.Result) {
