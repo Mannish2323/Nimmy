@@ -1,0 +1,9 @@
+Qwen3-0.6B by the Qwen Team, Alibaba Cloud
+LiteRT community conversion, unmodified, bundled as nimmy.litertlm.
+https://huggingface.co/Qwen/Qwen3-0.6B
+https://huggingface.co/litert-community/Qwen3-0.6B/tree/e6bb3e4a1eb3f663153f0c1c12b735d64be657a7
+LiteRT-LM by Google
+https://github.com/google-ai-edge/LiteRT-LM
+
+Licensed under the Apache License, Version 2.0.
+The complete license is included alongside this file in WAKEWORD_APACHE_2_0_LICENSE.txt.

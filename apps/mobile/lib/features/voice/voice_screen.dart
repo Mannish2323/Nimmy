@@ -26,9 +26,26 @@ import '../../widgets/reminder_review.dart';
 import '../nimmy_orb/nimmy_orb_widget.dart';
 import 'voice_approval_control.dart';
 
+/// One in-memory, user-initiated Talk tap. A recreated route must not
+/// reuse a previous tap to turn on the microphone after backgrounding.
+class VoiceLaunchRequest {
+  bool _consumed = false;
+  bool consume() {
+    if (_consumed) return false;
+    _consumed = true;
+    return true;
+  }
+}
+
 class VoiceScreen extends StatefulWidget {
-  const VoiceScreen({super.key, this.compose, this.cloudVoice = false});
+  const VoiceScreen({
+    super.key,
+    this.compose,
+    this.cloudVoice = false,
+    this.launchRequest,
+  });
   final bool cloudVoice;
+  final VoiceLaunchRequest? launchRequest;
   final String? compose;
   @override
   State<VoiceScreen> createState() => _VoiceScreenState();
@@ -85,6 +102,28 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
       'memory' => 'Remember that ',
       _ => '',
     };
+    // Only an explicit in-app Talk/orb tap supplies this extra. A URL or
+    // ordinary route entry cannot request microphone permission by itself.
+    if (!widget.cloudVoice &&
+        widget.compose == null &&
+        (widget.launchRequest?.consume() ?? false)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted &&
+            WidgetsBinding.instance.lifecycleState ==
+                AppLifecycleState.resumed &&
+            _controller?.sessionActive == true &&
+            _controller?.isBusy == false &&
+            ModalRoute.of(context)?.isCurrent == true &&
+            _voiceService != null &&
+            _voiceService is! LiveKitVoiceService &&
+            _wakeCoordinator?.pending == null &&
+            !_isStarting &&
+            !_isListening) {
+          unawaited(_toggleListening());
+        }
+      });
+    }
+    if (widget.compose == 'text') _typing = true;
     if (prefix.isNotEmpty) {
       _typing = true;
       _textController.value = TextEditingValue(
@@ -170,8 +209,9 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
       );
       if (token == null || coordinator == null) return;
       unawaited(
-        _captureCommand(wakeActivation: token)
-            .whenComplete(() => coordinator.completeActivation(token)),
+        _captureCommand(
+          wakeActivation: token,
+        ).whenComplete(() => coordinator.completeActivation(token)),
       );
     });
     // A reduced-motion/idle Voice page may have no ticker scheduling a frame.
@@ -251,7 +291,8 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
           });
           _controller?.setOrbState(
             NimmyOrbState.error,
-            message: 'Microphone stop was not confirmed. Tap Cancel capture to retry.',
+            message:
+                'Microphone stop was not confirmed. Tap Cancel capture to retry.',
           );
         }
         return false;
@@ -290,7 +331,8 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
           setState(() => _isSpeaking = true);
           _controller?.setOrbState(
             NimmyOrbState.error,
-            message: 'Voice stop was not confirmed. Tap Stop current interaction to retry.',
+            message:
+                'Voice stop was not confirmed. Tap Stop current interaction to retry.',
           );
         }
         return false;
@@ -358,7 +400,8 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
       setState(() => _isStarting = false);
       controller.setOrbState(
         NimmyOrbState.error,
-        message: 'Microphone handoff was not confirmed. Stop other audio or use text.',
+        message:
+            'Microphone handoff was not confirmed. Stop other audio or use text.',
       );
       return;
     }
@@ -510,7 +553,8 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
       if (!await _cancelCapture()) return;
       _controller?.setOrbState(
         NimmyOrbState.idle,
-        message: 'Capture cancelled. Nothing was submitted; you can edit the transcript.',
+        message:
+            'Capture cancelled. Nothing was submitted; you can edit the transcript.',
       );
       return;
     }
@@ -531,7 +575,8 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
         setState(() => _isStarting = false);
         controller.setOrbState(
           NimmyOrbState.error,
-          message: 'Microphone permission could not be checked. You can type instead.',
+          message:
+              'Microphone permission could not be checked. You can type instead.',
         );
       }
       return;
@@ -541,7 +586,8 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
     if (permission != NimmyPermissionStatus.allowed) {
       controller.setOrbState(
         NimmyOrbState.error,
-        message: 'Microphone access is off. You can type instead or enable it in Permissions.',
+        message:
+            'Microphone access is off. You can type instead or enable it in Permissions.',
       );
       return;
     }
@@ -582,7 +628,23 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
     _playbackAudioOwner = audioOwner;
     final owner = controller.sessionGeneration;
     final interaction = controller.interactionGeneration;
-    if (!await _wakeWordService!.acquireAudio(audioOwner)) return;
+    if (!await _wakeWordService!.acquireAudio(audioOwner)) {
+      if (identical(_playbackAudioOwner, audioOwner)) {
+        _playbackAudioOwner = null;
+      }
+      if (mounted &&
+          playback == _playbackGeneration &&
+          controller.sessionActive &&
+          owner == controller.sessionGeneration &&
+          interaction == controller.interactionGeneration) {
+        controller.setOrbState(
+          after,
+          message:
+              '$text Voice playback is unavailable while another audio session is active.',
+        );
+      }
+      return;
+    }
     if (!mounted ||
         playback != _playbackGeneration ||
         !controller.sessionActive ||
@@ -603,7 +665,23 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
     controller.setOrbState(NimmyOrbState.speaking);
     bool spoken;
     try {
-      spoken = await voice.speak(text);
+      spoken = await voice.speak(text).timeout(const Duration(seconds: 90));
+    } on TimeoutException {
+      // Do not release the lease until playback stop is acknowledged.
+      if (mounted && playback == _playbackGeneration) {
+        final stopped = await _cancelPlayback();
+        if (stopped &&
+            mounted &&
+            controller.sessionActive &&
+            owner == controller.sessionGeneration &&
+            interaction == controller.interactionGeneration) {
+          controller.setOrbState(
+            after,
+            message: '$text Voice playback timed out.',
+          );
+        }
+      }
+      return;
     } catch (_) {
       spoken = false;
     }
@@ -650,7 +728,8 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
     if (_phraseParser.isAffirmative(text)) {
       controller.setOrbState(
         NimmyOrbState.idle,
-        message: 'Use the confirmation microphone inside the current review, or its buttons.',
+        message:
+            'Use the confirmation microphone inside the current review, or its buttons.',
       );
       return;
     }
@@ -679,7 +758,12 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
     if (controller.pendingProposal == null) {
       if (source == InteractionSource.voice &&
           controller.assistantMessage.isNotEmpty) {
-        await _speak(controller.assistantMessage);
+        await _speak(
+          controller.assistantMessage,
+          after: controller.orbState == NimmyOrbState.error
+              ? NimmyOrbState.error
+              : NimmyOrbState.idle,
+        );
       }
       return;
     }
@@ -834,23 +918,23 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final controller = context.watch<NimmyController>();
     final scheme = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF87E9DF),
+      seedColor: const Color(0xFFC9B7FF),
       brightness: Brightness.dark,
-      surface: const Color(0xFF08151B),
+      surface: const Color(0xFF101016),
     );
     final voiceTheme = ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      scaffoldBackgroundColor: const Color(0xFF08151B),
+      scaffoldBackgroundColor: const Color(0xFF101016),
       appBarTheme: const AppBarTheme(
-        backgroundColor: Color(0xFF08151B),
-        foregroundColor: Color(0xFFE9F8F6),
+        backgroundColor: Color(0xFF101016),
+        foregroundColor: Color(0xFFF5F3FC),
         elevation: 0,
         scrolledUnderElevation: 0,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: const Color(0xFF12272D),
+        fillColor: const Color(0xFF282735),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(18),
           borderSide: BorderSide.none,
@@ -889,7 +973,7 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
               Text(
                 widget.cloudVoice || _voiceService is LiveKitVoiceService
                     ? 'Cloud voice · LiveKit'
-                    : 'Device speech · tap to talk',
+                    : 'Android voice',
                 textAlign: TextAlign.center,
                 style: voiceTheme.textTheme.labelMedium?.copyWith(
                   color: scheme.onSurfaceVariant,
@@ -898,7 +982,7 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
               const SizedBox(height: 20),
               Center(
                 child: NimmyOrbWidget(
-                  size: 220,
+                  size: _typing ? 96 : 200,
                   state: controller.orbState,
                   audioLevel: _isListening ? _level : null,
                 ),
@@ -912,10 +996,12 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
                       ? 'Listening…'
                       : controller.assistantMessage,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 22,
+                  style: TextStyle(
+                    fontSize: controller.assistantMessage.length > 100
+                        ? 17
+                        : 22,
                     height: 1.4,
-                    color: Color(0xFFE9F8F6),
+                    color: const Color(0xFFF5F3FC),
                   ),
                 ),
               ),
@@ -930,7 +1016,7 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
                   maxLines: 4,
                   decoration: InputDecoration(
                     filled: true,
-                    fillColor: const Color(0xFF12272D),
+                    fillColor: const Color(0xFF282735),
                     hintText: 'Type your request',
                     suffixIcon: IconButton(
                       tooltip: 'Send',
@@ -940,6 +1026,19 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
                           ? null
                           : () => _submit(_textController.text),
                     ),
+                  ),
+                ),
+              if (controller.conversationHistory.lastOrNull?.intent ==
+                      'on_device_chat' &&
+                  !controller.isBusy &&
+                  !_isStarting &&
+                  !_isListening)
+                const Padding(
+                  padding: EdgeInsets.only(top: 12),
+                  child: Text(
+                    'On-device reply · Check important details',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Color(0xffb0adbf), fontSize: 12),
                   ),
                 ),
               if (controller.warning != null) Text(controller.warning!),
@@ -970,19 +1069,36 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
                   icon: const Icon(Icons.stop),
                   label: const Text('Stop current interaction'),
                 ),
-              OutlinedButton.icon(
-                onPressed: () async {
-                  if (_isListening || _isStarting) await _cancelCapture();
-                  if (!mounted) return;
-                  setState(() => _typing = true);
-                  _focusNode.requestFocus();
-                },
-                icon: const Icon(Icons.keyboard),
-                label: const Text('Type instead'),
-              ),
+              if (!_typing)
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    if (_isListening || _isStarting) await _cancelCapture();
+                    if (!mounted) return;
+                    setState(() => _typing = true);
+                    _focusNode.requestFocus();
+                  },
+                  icon: const Icon(Icons.keyboard),
+                  label: const Text('Type instead'),
+                ),
+              if (_typing &&
+                  !_isListening &&
+                  !_isStarting &&
+                  !_isSpeaking &&
+                  !controller.isBusy &&
+                  _preferences.voiceTtsEnabled &&
+                  _voiceService is! LiveKitVoiceService &&
+                  controller.conversationHistory.lastOrNull?.intent ==
+                      'on_device_chat')
+                TextButton.icon(
+                  onPressed: () =>
+                      _speak(controller.conversationHistory.last.text),
+                  icon: const Icon(Icons.volume_up_outlined),
+                  label: const Text('Read reply aloud'),
+                ),
+              const SizedBox(height: 18),
               for (final turn in controller.conversationHistory.reversed)
                 Card(
-                  color: const Color(0xFF102229),
+                  color: const Color(0xFF1B1A25),
                   elevation: 0,
                   margin: const EdgeInsets.symmetric(vertical: 6),
                   child: ListTile(
@@ -995,8 +1111,6 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
                           ),
                   ),
                 ),
-              if (controller.isLocalOnly)
-                const Text('Local mode', textAlign: TextAlign.center),
             ],
           ),
         ),

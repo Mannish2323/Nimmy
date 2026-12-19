@@ -10,6 +10,11 @@
 
 ## Current development verification
 
+### F44 · Android 1.3.0 · 19 December 2026
+
+- [x] Check analyzer, 458 Flutter tests, native policies, real CPU model inference, APK signature, package and model digest.
+- [ ] Complete [physical Android, speech and lifecycle checks](evidence/2026-12-19-jelly-android.md#open-device-checks).
+
 ### Purple AI uploaded companion (F43)
 
 - [x] Source/optimized frontal renders and final portrait visually inspected.

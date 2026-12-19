@@ -106,6 +106,9 @@ class NimmyRouter {
         path: '/voice',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (_, state) => VoiceScreen(
+          launchRequest: state.extra is VoiceLaunchRequest
+              ? state.extra as VoiceLaunchRequest
+              : null,
           compose: state.uri.queryParameters['compose'],
           cloudVoice: state.uri.queryParameters['transport'] == 'livekit',
         ),

@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:supabase/supabase.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../services/ai/intent_parser.dart';
+import '../../services/ai/local_chat.dart';
 import '../../services/ai/personal_ai_connection.dart';
 import '../../services/auth/auth_service.dart';
 import '../../services/auth/owner_lock_service.dart';
@@ -119,12 +121,19 @@ class AppBootstrap {
       String? aiConfigurationWarning;
       if (config.aiBaseUrl.trim().isNotEmpty) {
         try {
+          if (!config.hasSecureAiEndpoint ||
+              !config.hasSupabaseConfiguration ||
+              !config.hasSupportedAiGatewayMode) {
+            throw const NimmyApiException('Invalid cloud configuration.');
+          }
           apiClient = NimmyApiClient(
             baseUrl: config.aiBaseUrl.trim(),
             chatOnly: config.usesChatOnlyGateway,
+            useStreaming: config.usesFullStreamingGateway,
           );
         } on NimmyApiException {
-          aiConfigurationWarning = 'Cloud AI configuration is invalid. Local tools remain available.';
+          aiConfigurationWarning =
+              'Cloud AI configuration is invalid. Local tools remain available.';
         }
       }
       final controller = NimmyController(
@@ -133,11 +142,16 @@ class AppBootstrap {
         toolRegistry: registry,
         apiClient: apiClient,
         accessTokenProvider: () =>
-            auth.currentUser.id == owner ? auth.accessToken : null,
+            auth.isAuthenticated && auth.currentUser.id == owner
+            ? auth.accessToken
+            : null,
         deviceId: deviceId,
         timezone: timezone,
         cloudConfigured: false,
         chatOnlyGateway: config.usesChatOnlyGateway,
+        localChat: !kIsWeb && defaultTargetPlatform == TargetPlatform.android
+            ? LocalChat()
+            : null,
         personalAi: PersonalAiConnection(
           ownerId: owner,
           ownerActive: () => auth.currentUser.id == owner,

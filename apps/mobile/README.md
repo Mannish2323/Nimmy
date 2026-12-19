@@ -4,12 +4,15 @@ Primary Android-first Flutter client for the personal Nimmy assistant. This is
 the app under development; `apps/android-native` is a separate experiment and
 does not supply capabilities to this runtime.
 
-The current source has a local command/review/tool path, device voice transport,
-optional cloud voice, an encrypted owner-scoped local repository, and a default
-Hydro Bubble made from individual aqua droplets. The project is `IN_PROGRESS`;
-host tests or a built APK do not certify physical-device readiness. Exact current
-checks belong in the [integration evidence](../../docs/evidence/2026-12-10-master-build.md)
-and [orb/quick-sheet evidence](../../docs/evidence/2026-12-10-microdroplet-orb.md).
+The Android review build opens on Jelly Home. Use **Talk to Nimmy** for a single
+device voice request or the keyboard button for silent chat. Open **Companion**
+to reach Bubble Studio and the Purple 3D viewer. Short questions can run on
+the phone without an AI service key. The AI has no access to the tool registry.
+Supported commands use the existing review flow or open Android's dialer,
+SMS draft, browser or app launcher.
+
+See [Android 1.3.0 verification](../../docs/evidence/2026-12-19-jelly-android.md)
+for scope, APK integrity, test results and pending physical phone checks.
 
 ## Run locally
 
@@ -19,13 +22,20 @@ checked-in Gradle configuration. The verification toolchain is Flutter 3.47.2 /
 Dart 3.13.2, and the current compile platform is Android 37.0. Inspect your own
 installation with `flutter doctor -v`.
 
+The Android build needs Python 3. The first build downloads the pinned
+[Qwen3 0.6B conversion](https://huggingface.co/litert-community/Qwen3-0.6B/tree/e6bb3e4a1eb3f663153f0c1c12b735d64be657a7).
+For a cached build set `NIMMY_LOCAL_MODEL_FILE` to the matching
+`Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm`. Both paths check size and SHA-256.
+The ARM64 APK includes the model. First use extracts it into private storage.
+Allow additional space for model and runtime caches.
+
 From `apps/mobile`, with Flutter on `PATH`:
 
 ```sh
 flutter --suppress-analytics pub get --enforce-lockfile
 flutter --suppress-analytics analyze --no-pub
 flutter --suppress-analytics test --no-pub
-flutter --suppress-analytics build apk --debug --no-pub
+flutter --suppress-analytics build apk --debug --no-pub --target-platform android-arm64 --split-per-abi
 flutter run
 ```
 
@@ -70,7 +80,9 @@ reported rather than opening another microphone session. See the [voice guide](.
 
 Default `NIMMY_VOICE_TRANSPORT=device` uses the installed Android recognizer
 through `speech_to_text` and native TextToSpeech. **No AI backend URL is
-configured by default.** Supported local commands need no AI server. Device
+configured by default.** A saved personal connection takes priority over the
+bundled local model. On this build, removing it in Settings restores local chat.
+The small model can give incorrect answers, especially in Hindi. Device
 recognition does not guarantee offline speech: engine, locale support and
 network behavior require a phone test.
 
@@ -90,7 +102,8 @@ prove live provider, login or language-quality results.
 
 ## Hydro Bubble and Studio
 
-Default `droplets` style is a translucent sphere of separate water droplets with
+The default voice companion uses the Purple model portrait. The optional
+`droplets` style is a translucent sphere of separate water droplets with
 transparent gaps, depth and touch spring-back. Voice and the quick sheet use
 available sound-level callbacks normalized relative to that capture. Without a
 sample, animation indicates activity only. Playback amplitude is not invented;

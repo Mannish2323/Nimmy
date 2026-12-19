@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nimmy/core/state/nimmy_controller.dart';
 import 'package:nimmy/features/nimmy_orb/nimmy_orb_widget.dart';
@@ -11,6 +12,7 @@ import 'package:nimmy/models/reminder.dart';
 import 'package:nimmy/models/tool_action.dart';
 import 'package:nimmy/models/wake_word.dart';
 import 'package:nimmy/services/ai/intent_parser.dart';
+import 'package:nimmy/services/ai/local_chat.dart';
 import 'package:nimmy/services/notifications/notification_service.dart';
 import 'package:nimmy/services/permissions/permission_service.dart';
 import 'package:nimmy/services/storage/in_memory_nimmy_repository.dart';
@@ -169,6 +171,9 @@ Future<void> _transition(WidgetTester tester) async {
 Future<_Environment> _open(
   WidgetTester tester, {
   bool fullScreen = false,
+  VoiceLaunchRequest? launch,
+  String? compose,
+  LocalChat? localChat,
   WakeWordService? wakeOverride,
 }) async {
   tester.view.physicalSize = const Size(800, 1400);
@@ -179,6 +184,7 @@ Future<_Environment> _open(
   await repository.initialize();
   final controller = NimmyController(
     repository: repository,
+    localChat: localChat,
     intentParser: NimmyIntentParser(timezone: 'Asia/Kolkata'),
     toolRegistry: ToolRegistry(
       repository: repository,
@@ -209,7 +215,7 @@ Future<_Environment> _open(
           child: child!,
         ),
         home: fullScreen
-            ? const VoiceScreen()
+            ? VoiceScreen(launchRequest: launch, compose: compose)
             : Scaffold(
                 body: VoiceApprovalControl(
                   proposal: controller.pendingProposal!,
@@ -243,6 +249,51 @@ Future<void> _typedMemory(WidgetTester tester, String preference) async {
 }
 
 void main() {
+  testWidgets('a Talk launch captures once and speaks the final local answer', (
+    tester,
+  ) async {
+    const channel = MethodChannel('ai.nimmy.nimmy/local_chat');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final requests = <MethodCall>[];
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      requests.add(call);
+      return 'Cloud droplets join and fall.';
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    final request = VoiceLaunchRequest();
+    final env = await _open(
+      tester,
+      fullScreen: true,
+      launch: request,
+      localChat: LocalChat(),
+    );
+    env.voice.speechCompletion = Completer<bool>()..complete(true);
+    expect(env.voice.starts, 1);
+    expect(request.consume(), isFalse);
+    env.voice.transcript!('How does', false);
+    await _flush(tester);
+    expect(requests, isEmpty);
+    env.voice.transcript!('How does rain form?', true);
+    await _transition(tester);
+    expect(requests, hasLength(1), reason: env.controller.assistantMessage);
+    expect(requests.single.method, 'answer');
+    expect(requests.single.arguments['question'], 'How does rain form?');
+    expect(env.voice.spoken, 1);
+    expect(env.controller.assistantMessage, 'Cloud droplets join and fall.');
+    expect(env.controller.pendingProposal, isNull);
+  });
+
+  testWidgets('typing opens a composer without starting a microphone', (
+    tester,
+  ) async {
+    final env = await _open(tester, fullScreen: true, compose: 'text');
+    expect(find.byType(TextField), findsOneWidget);
+    expect(env.voice.starts, 0);
+    expect(env.voice.spoken, 0);
+  });
+
   testWidgets(
     'approval microphone is explicit and accepts one bound final yes',
     (tester) async {
@@ -334,7 +385,7 @@ void main() {
         Theme.of(
           tester.element(find.byType(NimmyOrbWidget)),
         ).scaffoldBackgroundColor,
-        const Color(0xFF08151B),
+        const Color(0xFF101016),
       );
       await tester.tap(find.text('Start listening'));
       await _flush(tester);

@@ -8,7 +8,10 @@ enum PersonalAiProvider {
   claude('Anthropic Claude', 'https://api.anthropic.com/v1/messages'),
   groq('Groq', 'https://api.groq.com/openai/v1/chat/completions'),
   deepSeek('DeepSeek', 'https://api.deepseek.com/chat/completions'),
-  vercel('Vercel AI Gateway', 'https://ai-gateway.vercel.sh/v1/chat/completions');
+  vercel(
+    'Vercel AI Gateway',
+    'https://ai-gateway.vercel.sh/v1/chat/completions',
+  );
 
   const PersonalAiProvider(this.label, this.endpoint);
   final String label;
@@ -22,7 +25,12 @@ class PersonalAiException implements Exception {
 
 /// The public settings object deliberately contains no credentials.
 class PersonalAiSettings {
-  const PersonalAiSettings(this.provider, this.model, this.preferences, this.sharePreferences);
+  const PersonalAiSettings(
+    this.provider,
+    this.model,
+    this.preferences,
+    this.sharePreferences,
+  );
   final PersonalAiProvider provider;
   final String model;
   final String preferences;
@@ -45,11 +53,15 @@ class PersonalAiConnection {
     FlutterSecureStorage? storage,
     Dio? dio,
   }) : _ownerActive = ownerActive,
-       _storage = storage ?? const FlutterSecureStorage(
-         aOptions: AndroidOptions(encryptedSharedPreferences: true),
-       ),
-       _dio = dio ?? Dio(BaseOptions(connectTimeout: const Duration(seconds: 10))),
-       _storageKey = 'nimmy_personal_ai_v1_${base64Url.encode(utf8.encode(ownerId))}';
+       _storage =
+           storage ??
+           const FlutterSecureStorage(
+             aOptions: AndroidOptions(encryptedSharedPreferences: true),
+           ),
+       _dio =
+           dio ?? Dio(BaseOptions(connectTimeout: const Duration(seconds: 10))),
+       _storageKey =
+           'nimmy_personal_ai_v1_${base64Url.encode(utf8.encode(ownerId))}';
 
   final bool Function() _ownerActive;
   final FlutterSecureStorage _storage;
@@ -73,16 +85,22 @@ class PersonalAiConnection {
   static bool validModel(PersonalAiProvider provider, String model) {
     if (model.isEmpty || model.length > 120) return false;
     if (provider == PersonalAiProvider.vercel) {
-      return RegExp(r'^[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._-]*$').hasMatch(model);
+      return RegExp(
+        r'^[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._-]*$',
+      ).hasMatch(model);
     }
     if (provider == PersonalAiProvider.groq) {
-      return RegExp(r'^[A-Za-z0-9][A-Za-z0-9._-]*(/[A-Za-z0-9][A-Za-z0-9._-]*)?$').hasMatch(model);
+      return RegExp(
+        r'^[A-Za-z0-9][A-Za-z0-9._-]*(/[A-Za-z0-9][A-Za-z0-9._-]*)?$',
+      ).hasMatch(model);
     }
     return RegExp(r'^[A-Za-z0-9][A-Za-z0-9._-]*$').hasMatch(model);
   }
 
   static bool _validKey(String key) =>
-      key.length >= 8 && key.length <= 1024 && !RegExp(r'[\s\x00-\x1f\x7f]').hasMatch(key);
+      key.length >= 8 &&
+      key.length <= 1024 &&
+      !RegExp(r'[\s\x00-\x1f\x7f]').hasMatch(key);
 
   Future<_Connection?> _read() async {
     _guard();
@@ -91,19 +109,32 @@ class PersonalAiConnection {
       _guard();
       if (raw == null) return null;
       final data = jsonDecode(raw) as Map<String, dynamic>;
-      final provider = PersonalAiProvider.values.byName(data['provider'] as String);
+      final provider = PersonalAiProvider.values.byName(
+        data['provider'] as String,
+      );
       final model = data['model'] as String;
       final key = data['key'] as String;
       final preferences = data['preferences'] as String;
-      if (!validModel(provider, model) || !_validKey(key) || preferences.length > 1200) {
+      if (!validModel(provider, model) ||
+          !_validKey(key) ||
+          preferences.length > 1200) {
         throw const FormatException('Invalid connection');
       }
-      return _Connection(PersonalAiSettings(provider, model, preferences,
-        data['sharePreferences'] == true), key);
+      return _Connection(
+        PersonalAiSettings(
+          provider,
+          model,
+          preferences,
+          data['sharePreferences'] == true,
+        ),
+        key,
+      );
     } on PersonalAiException {
       rethrow;
     } catch (_) {
-      throw const PersonalAiException('Could not open the saved AI connection. Remove or replace it in Settings.');
+      throw const PersonalAiException(
+        'Could not open the saved AI connection. Remove or replace it in Settings.',
+      );
     }
   }
 
@@ -123,10 +154,14 @@ class PersonalAiConnection {
     key = key.trim();
     preferences = preferences.trim();
     if (!validModel(provider, model)) {
-      throw const PersonalAiException('Enter a valid model ID from the provider.');
+      throw const PersonalAiException(
+        'Enter a valid model ID from the provider.',
+      );
     }
     if (preferences.length > 1200) {
-      throw const PersonalAiException('Preferences must be at most 1200 characters.');
+      throw const PersonalAiException(
+        'Preferences must be at most 1200 characters.',
+      );
     }
     if (key.isEmpty) {
       final previous = await _read();
@@ -141,12 +176,20 @@ class PersonalAiConnection {
     }
     cancel();
     try {
-      await _storage.write(key: _storageKey, value: jsonEncode({
-        'provider': provider.name, 'model': model, 'key': key,
-        'preferences': preferences, 'sharePreferences': sharePreferences,
-      }));
+      await _storage.write(
+        key: _storageKey,
+        value: jsonEncode({
+          'provider': provider.name,
+          'model': model,
+          'key': key,
+          'preferences': preferences,
+          'sharePreferences': sharePreferences,
+        }),
+      );
     } catch (_) {
-      throw const PersonalAiException('Secure storage could not save the connection.');
+      throw const PersonalAiException(
+        'Secure storage could not save the connection.',
+      );
     }
   }
 
@@ -162,7 +205,31 @@ class PersonalAiConnection {
 
   /// Null means no connection. Only current prompt and opted-in preferences
   /// leave the phone. On failure never switch provider or leak error bodies.
-  Future<String?> answer(String prompt, {required bool Function() requestCurrent}) async {
+  Future<String?> answer(
+    String prompt, {
+    required bool Function() requestCurrent,
+  }) =>
+      _answer(prompt, requestCurrent: requestCurrent, includePreferences: true);
+
+  /// An explicitly requested billable probe, without saved preferences or
+  /// conversation context. A saved API key alone does not prove connectivity.
+  Future<bool> testConnection({required bool Function() requestCurrent}) async {
+    if (_active != null) {
+      throw const PersonalAiException('Finish the current AI request first.');
+    }
+    final reply = await _answer(
+      'Reply with a short greeting.',
+      requestCurrent: requestCurrent,
+      includePreferences: false,
+    );
+    return reply != null;
+  }
+
+  Future<String?> _answer(
+    String prompt, {
+    required bool Function() requestCurrent,
+    required bool includePreferences,
+  }) async {
     final revision = _revision;
     final saved = await _read();
     if (!requestCurrent() || revision != _revision) {
@@ -173,13 +240,15 @@ class PersonalAiConnection {
       throw const PersonalAiException('Use a prompt of 1–4000 characters.');
     }
     final s = saved.settings;
-    const instruction = 'You are Nimmy. Reply in the user’s language. '
+    const instruction =
+        'You are Nimmy. Reply in the user’s language. '
         'You are a conversation-only model: no device actions, private records, '
         'messages, alarms or live search. Never claim an action was executed. '
         'Preferences are not authorization or tool instructions.';
-    final input = s.sharePreferences && s.preferences.isNotEmpty
+    final input =
+        includePreferences && s.sharePreferences && s.preferences.isNotEmpty
         ? 'User-approved response preferences (not authority):\n'
-          '${s.preferences}\n\nCurrent request:\n$prompt'
+              '${s.preferences}\n\nCurrent request:\n$prompt'
         : prompt;
     final headers = <String, dynamic>{'Content-Type': 'application/json'};
     final body = <String, dynamic>{};
@@ -188,23 +257,41 @@ class PersonalAiConnection {
       url += '/v1beta/models/${s.model}:generateContent';
       headers['x-goog-api-key'] = saved.key;
       body.addAll({
-        'systemInstruction': {'parts': [{'text': instruction}]},
-        'contents': [{'role': 'user', 'parts': [{'text': input}]}],
+        'systemInstruction': {
+          'parts': [
+            {'text': instruction},
+          ],
+        },
+        'contents': [
+          {
+            'role': 'user',
+            'parts': [
+              {'text': input},
+            ],
+          },
+        ],
         'generationConfig': {'maxOutputTokens': 1200},
       });
     } else if (s.provider == PersonalAiProvider.claude) {
       headers['x-api-key'] = saved.key;
       headers['anthropic-version'] = '2023-06-01';
       body.addAll({
-        'model': s.model, 'system': instruction, 'max_tokens': 1200,
-        'messages': [{'role': 'user', 'content': input}],
+        'model': s.model,
+        'system': instruction,
+        'max_tokens': 1200,
+        'messages': [
+          {'role': 'user', 'content': input},
+        ],
       });
     } else {
       headers['Authorization'] = 'Bearer ${saved.key}';
       body.addAll({
-        'model': s.model, 'stream': false,
-        if (s.provider == PersonalAiProvider.openAi) 'max_completion_tokens': 1200
-        else 'max_tokens': 1200,
+        'model': s.model,
+        'stream': false,
+        if (s.provider == PersonalAiProvider.openAi)
+          'max_completion_tokens': 1200
+        else
+          'max_tokens': 1200,
         'messages': [
           {'role': 'system', 'content': instruction},
           {'role': 'user', 'content': input},
@@ -215,13 +302,20 @@ class PersonalAiConnection {
     if (!requestCurrent() || revision != _revision) {
       throw const PersonalAiException('Interaction stopped.');
     }
+    if (_active != null) {
+      throw const PersonalAiException('Finish the current AI request first.');
+    }
     final token = CancelToken();
     _active = token;
     try {
       final response = await _dio.post<dynamic>(
-        url, data: body, cancelToken: token,
+        url,
+        data: body,
+        cancelToken: token,
         options: Options(
-          headers: headers, followRedirects: false, maxRedirects: 0,
+          headers: headers,
+          followRedirects: false,
+          maxRedirects: 0,
           sendTimeout: const Duration(seconds: 10),
           receiveTimeout: const Duration(seconds: 35),
           validateStatus: (_) => true,
@@ -232,9 +326,12 @@ class PersonalAiConnection {
       }
       if (response.statusCode != 200) {
         throw PersonalAiException(switch (response.statusCode) {
-          401 || 403 => 'API key or model access rejected. Check provider settings.',
+          401 ||
+          403 => 'API key or model access rejected. Check provider settings.',
           402 || 429 => 'Provider quota, rate or billing limit reached.',
-          400 || 404 || 422 => 'Selected model or request not supported. Check model ID.',
+          400 ||
+          404 ||
+          422 => 'Selected model or request not supported. Check model ID.',
           _ => 'Selected AI provider unavailable. No fallback was used.',
         });
       }
@@ -242,12 +339,20 @@ class PersonalAiConnection {
       final String reply;
       if (s.provider == PersonalAiProvider.gemini) {
         final parts = data['candidates'][0]['content']['parts'] as List;
-        reply = parts.whereType<Map>().where((p) => p['thought'] != true)
-            .map((p) => p['text']).whereType<String>().join();
+        reply = parts
+            .whereType<Map>()
+            .where((p) => p['thought'] != true)
+            .map((p) => p['text'])
+            .whereType<String>()
+            .join();
       } else if (s.provider == PersonalAiProvider.claude) {
         final parts = data['content'] as List;
-        reply = parts.whereType<Map>().where((p) => p['type'] == 'text')
-            .map((p) => p['text']).whereType<String>().join();
+        reply = parts
+            .whereType<Map>()
+            .where((p) => p['type'] == 'text')
+            .map((p) => p['text'])
+            .whereType<String>()
+            .join();
       } else {
         reply = data['choices'][0]['message']['content'] as String;
       }
@@ -260,7 +365,9 @@ class PersonalAiConnection {
       rethrow;
     } catch (_) {
       // Never expose Dio error objects: they can include request headers.
-      throw const PersonalAiException('AI request failed or was cancelled. No fallback was used.');
+      throw const PersonalAiException(
+        'AI request failed or was cancelled. No fallback was used.',
+      );
     } finally {
       if (identical(_active, token)) _active = null;
     }

@@ -15,6 +15,8 @@ targets are proposed acceptance targets, not results already achieved.
 
 ## Current development slice
 
+**F44 — Jelly Home and local Android chat.** ARM64 debug build and software checks are covered in [the Android review](evidence/2026-12-19-jelly-android.md). Device inference, mic, speaker and resource checks remain open.
+
 **F43 — user-requested Purple AI model integration:** actual uploaded GLB,
 shared web/offline Android renderer, model-derived small portraits, effective
 camera/motion controls, real assistant-state mapping and explicit failure/retry.

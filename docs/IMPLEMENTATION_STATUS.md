@@ -2,10 +2,14 @@
 
 > Current development update (11 December 2026): see [the project audit](PROJECT_AUDIT_2026-12-11.md), [function guide](PROJECT_GUIDE.md), and [Purple AI/direct-Home evidence](evidence/2026-12-11-purple-companion/README.md). Earlier phase/test records below apply to their stated revisions.
 
-> Last updated: 2026-12-11 (Purple AI, direct Home, sign-up, hosted gates, APK integrity and signature evidence)
+> Previous verification: 2026-12-11 (Purple AI, direct Home, sign-up, hosted gates, APK integrity and signature evidence)
 > Rule: Use exact states only — `NOT_STARTED`, `IN_PROGRESS`, `BLOCKED`, `VERIFIED`, `COMPLETE`
 
 ## Current development review
+
+### 19 December 2026 · Jelly and on-device chat
+
+**IN_PROGRESS.** Android 1.3.0 includes local Qwen chat, one-tap device voice and a new Home screen. A signed ARM64 debug APK was built. All 458 Flutter tests passed and the shared Kotlin model ran on a Linux CPU. Physical Android, real speech, live cloud and release gates remain open. See [reproduction and limitations](evidence/2026-12-19-jelly-android.md).
 
 ### Current software verification, 11 December 2026
 

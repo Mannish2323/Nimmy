@@ -10,7 +10,14 @@ class MainActivity : FlutterActivity() {
     private var nimmyBridge: NimmyBridgeChannel? = null
     private var companionViews: NimmyCompanionViewFactory? = null
     private var companionHostActive = false
-    private val ownerAccess by lazy { OwnerAccess(this) { nimmyBridge?.stopPrivateAudio(); personalTools.stopAudio() } }
+    private var localChat: LocalChatChannel? = null
+    private val ownerAccess by lazy {
+        OwnerAccess(this) {
+            localChat?.lock()
+            nimmyBridge?.stopPrivateAudio()
+            personalTools.stopAudio()
+        }
+    }
     override fun onResume() {
         super.onResume()
         ownerAccess.setForeground(true)
@@ -36,7 +43,16 @@ class MainActivity : FlutterActivity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (!ownerAccess.onActivityResult(requestCode, resultCode)) super.onActivityResult(requestCode, resultCode, data)
     }
-    override fun onDestroy() { companionViews?.dispose(); companionViews = null; ownerAccess.dispose(); nimmyBridge?.dispose(); nimmyBridge = null; super.onDestroy() }
+    override fun onDestroy() {
+        localChat?.dispose()
+        localChat = null
+        companionViews?.dispose()
+        companionViews = null
+        ownerAccess.dispose()
+        nimmyBridge?.dispose()
+        nimmyBridge = null
+        super.onDestroy()
+    }
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val companionFactory = NimmyCompanionViewFactory(flutterEngine.dartExecutor.binaryMessenger)
@@ -49,6 +65,7 @@ class MainActivity : FlutterActivity() {
                 else personalTools.onMethodCall(call, result)
             }
         io.flutter.plugin.common.MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "ai.nimmy.nimmy/owner_access").setMethodCallHandler(ownerAccess)
+        localChat = LocalChatChannel(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         nimmyBridge = NimmyBridgeChannel.register(flutterEngine.dartExecutor.binaryMessenger, applicationContext)
     }
 }

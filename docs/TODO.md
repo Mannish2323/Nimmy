@@ -9,6 +9,8 @@ A checked software subtask does not complete its whole feature or phase.
 
 ## BLOCKING
 
+- [ ] F44 · Verify on-device chat, cold and warm latency, Hindi accuracy, mic and speaker behavior, low storage, locking and 3D rendering on a physical ARM64 device. See [the checklist](evidence/2026-12-19-jelly-android.md#open-device-checks).
+
 - [x] Master Control publication and software gates: user explicitly authorized
   publication to PR #8; code `cf63379` passed analyzer, 395 Flutter tests and the
   debug APK build. [Verified upgrade evidence](evidence/2026-12-11-project-upgrade/README.md).

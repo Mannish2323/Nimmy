@@ -13,7 +13,18 @@ if (gradle.startParameter.taskNames.any { it.contains("release", ignoreCase = tr
     check(releaseConfigured) { "Release signing requires NIMMY_KEYSTORE_PATH, NIMMY_KEYSTORE_PASSWORD, NIMMY_KEY_ALIAS and NIMMY_KEY_PASSWORD." }
 }
 
+val chatAssets = layout.buildDirectory.dir("generated/nimmyChat/assets")
+val modelScript = rootProject.file("tools/prepare_chat_model.py")
+val prepareChatModel by tasks.registering(Exec::class) {
+    inputs.file(modelScript)
+    outputs.dir(chatAssets)
+    val python = if (System.getProperty("os.name").startsWith("Windows")) "python" else "python3"
+    commandLine(python, modelScript, chatAssets.get().asFile)
+}
+
 android {
+    sourceSets["main"].assets.srcDir(chatAssets.get().asFile)
+    androidResources.noCompress += "litertlm"
     namespace = "ai.nimmy.nimmy"
     compileSdk {
         version = release(37) {
@@ -58,13 +69,16 @@ android {
     }
 }
 
+tasks.named("preBuild") { dependsOn(prepareChatModel) }
+
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
     // App-owned PCM16 frontend and cached ONNX sessions. The former wrapper
     // normalized PCM amplitudes incorrectly and recreated feature sessions.
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.21.0")
     implementation("androidx.core:core-ktx:1.13.1")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
+    implementation("com.google.ai.edge.litertlm:litertlm-android:0.20.1")
 }
 
 kotlin {

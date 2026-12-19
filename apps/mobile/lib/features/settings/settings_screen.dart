@@ -339,6 +339,12 @@ class SettingsScreen extends StatelessWidget {
           _Section(
             title: '5. AI & Controlled Tools',
             children: [
+              if (controller.localChat != null && !controller.aiGatewayConfigured)
+                const ListTile(
+                  leading: Icon(Icons.phone_android_rounded),
+                  title: Text('On-device chat'),
+                  subtitle: Text('Qwen3 0.6B is included. A saved personal AI connection takes priority. Android speech recognition may use the internet.'),
+                ),
               if (controller.personalAi != null)
                 _SettingsTile(
                   icon: Icons.key_rounded,
@@ -645,7 +651,7 @@ class SettingsScreen extends StatelessWidget {
                 title: const Text('Developer Diagnostics'),
                 subtitle: Text(
                   cfg.developerDiagnostics
-                      ? 'AI Brain: ${controller.aiBrainReachable ? "live" : "offline"} • Overlay: ${companion?.systemOverlayRunning == true ? "on" : "off"} • User: ${controller.isLocalOnly ? "local" : "cloud"}'
+                      ? 'Cloud AI: ${controller.aiBrainReachable ? "live" : "offline"} • Overlay: ${companion?.systemOverlayRunning == true ? "on" : "off"} • User: ${controller.isLocalOnly ? "local" : "cloud"}'
                       : 'Show live runtime diagnostics & engine status',
                 ),
                 value: cfg.developerDiagnostics,

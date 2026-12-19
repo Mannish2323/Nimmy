@@ -65,7 +65,7 @@ class AppShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final selected = _selectedIndex(context);
     return Scaffold(
-      extendBody: true,
+      extendBody: selected != 0,
       body: !showBottomNavigation || selected == 0
           ? child
           : NimmyHydroBubbleOverlay(child: child),
@@ -95,27 +95,20 @@ class _NimmyBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: JadugarColors.creamPaper.withValues(alpha: 0.95),
-        border: Border(
-          top: BorderSide(
-            color: JadugarColors.magicalPurple.withValues(alpha: 0.3),
-            width: 1.5,
-          ),
+    final home = selectedIndex == 0;
+    final tint = home ? const Color(0xffc9b7ff) : JadugarColors.parchmentInk;
+    final muted = home ? const Color(0xff9996a9) : JadugarColors.parchmentMuted;
+    return Material(
+      color: home ? const Color(0xff15151e) : JadugarColors.creamPaper,
+      shape: Border(
+        top: BorderSide(
+          color: home ? const Color(0xff2b2937) : JadugarColors.lavender,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: JadugarColors.purpleGlow.withValues(alpha: 0.2),
-            blurRadius: 20,
-            spreadRadius: -4,
-          ),
-        ],
       ),
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 76,
+          height: 70,
           child: Row(
             children: List.generate(AppShell._destinations.length, (index) {
               final item = AppShell._destinations[index];
@@ -136,9 +129,7 @@ class _NimmyBottomBar extends StatelessWidget {
                           child: Icon(
                             active ? item.$2 : item.$3,
                             key: ValueKey(active),
-                            color: active
-                                ? JadugarColors.parchmentInk
-                                : JadugarColors.parchmentMuted,
+                            color: active ? tint : muted,
                             size: 22,
                           ),
                         ),
@@ -148,12 +139,11 @@ class _NimmyBottomBar extends StatelessWidget {
                           maxLines: 1,
                           style: TextStyle(
                             fontSize: 12,
+                            fontFamily: home ? 'Roboto' : null,
                             fontWeight: active
                                 ? FontWeight.w800
                                 : FontWeight.w600,
-                            color: active
-                                ? JadugarColors.parchmentInk
-                                : JadugarColors.parchmentMuted,
+                            color: active ? tint : muted,
                             letterSpacing: 0.3,
                           ),
                         ),
