@@ -133,6 +133,9 @@ class _PersonalAiDialogState extends State<PersonalAiDialog> {
           ),
         if (_profiles.isNotEmpty)
           Text('Active · #${_profiles.first.slot} ${_profiles.first.provider.label}'),
+        if (_profiles.isNotEmpty && _slot != 0)
+          TextButton.icon(onPressed: _busy ? null : () => setState(() => _select(0)),
+            icon: const Icon(Icons.add), label: const Text('Add another key')),
         if (_verified) const Text('Connection test passed. Active for chat.'),
         const SizedBox(height: 12),
         TextField(controller: _key, enabled: !_busy, obscureText: true,
@@ -162,6 +165,8 @@ class _PersonalAiDialogState extends State<PersonalAiDialog> {
         TextField(controller: _model, enabled: !_busy, maxLength: 120,
           autocorrect: false, onChanged: (_) => setState(_reset),
           decoration: const InputDecoration(labelText: 'Model ID', helperText: 'Editable model suggestion')),
+        if (_slot != 0 && _key.text.trim().isNotEmpty)
+          Text('A successful test will replace key #$_slot. Choose Add another key to keep both.'),
         if (_provider != null) Text('Direct API · ${Uri.parse(_provider!.endpoint).host}'),
         const Text('Use restricted personal keys only. Saved encrypted on this phone. '
           'A test sends a short greeting request. Failed tests keep the active key unchanged.'),

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -141,5 +143,22 @@ void main() {
     expect(seen.last, 'Bearer example-one');
     await ai.remove(slot: 2);
     expect((await ai.profiles()).single.slot, 1);
+  });
+
+  test('upgrades a single saved key without losing the original profile', () async {
+    final owner = base64Url.encode(utf8.encode('legacy'));
+    FlutterSecureStorage.setMockInitialValues({
+      'nimmy_personal_ai_v1_$owner': jsonEncode({
+        'provider': 'gemini', 'model': 'legacy-model', 'key': 'example-old',
+        'preferences': 'Hinglish', 'sharePreferences': false,
+      }),
+    });
+    final ai = PersonalAiConnection(ownerId: 'legacy', ownerActive: () => true);
+    await ai.save(slot: 0, provider: PersonalAiProvider.groq, model: 'test-model',
+      key: 'gsk_example', preferences: '', sharePreferences: false);
+    final profiles = await ai.profiles();
+    expect(profiles.length, 2);
+    expect(profiles.last.preferences, 'Hinglish');
+    expect(profiles.last.provider, PersonalAiProvider.gemini);
   });
 }

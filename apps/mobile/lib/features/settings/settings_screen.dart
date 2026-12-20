@@ -343,7 +343,7 @@ class SettingsScreen extends StatelessWidget {
                 _SettingsTile(
                   icon: Icons.key_rounded,
                   title: 'AI connections & learning',
-                  subtitle: 'Choose provider, personal API key and response preferences',
+                  subtitle: 'Add, test and switch personal API keys',
                   onTap: () async {
                     final connection = controller.personalAi!;
                     final generation = controller.interactionGeneration;
@@ -373,7 +373,7 @@ class SettingsScreen extends StatelessWidget {
                     if (saved == true && context.mounted && current()) {
                       NimmySnackbar.showSuccess(
                         context,
-                        'AI settings updated. A live response is needed to verify the connection.',
+                        'Connection verified. Nimmy will use this key for chat.',
                       );
                     }
                   },
