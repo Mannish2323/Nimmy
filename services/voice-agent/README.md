@@ -97,6 +97,11 @@ The unit tests cover the dependency-free protocol/config layer. A live agent
 session requires LiveKit Cloud credentials and has not been verified in this
 repository yet.
 
+## Natural speech
+
+For LiveKit rooms, configure NIMMY_ELEVEN_VOICE_ID with an authorized ElevenLabs voice ID and ELEVEN_API_KEY in worker secrets. Restart the worker. With an explicit ID and no key the session fails closed. Without an ID the existing LiveKit Inference engine remains selected. Check the room, worker dispatch and speech completion with a real device. Test interruption, cancellation, and a stale stop after a new request. Never put worker secrets in Flutter.
+
+For a phone without a voice backend, select Gemini in AI connections, enable Nimmy natural voice and choose Test & activate. The test checks text access. Ask a short question through Talk to Nimmy to verify speech access separately. The app submits only the active Gemini reply for expressive audio. This additional request can incur charges. Playback uses in-memory WAV on Android, with no Android system synthesis fallback on the Voice screen. Local tool results stay text-only in this mode. Voice input uses the phone recognizer and may require network access. This is turn-based conversation.
 
 ## Nimmy project launcher
 

@@ -162,4 +162,43 @@ void main() {
     expect(profiles.last.preferences, 'Hinglish');
     expect(profiles.last.provider, PersonalAiProvider.gemini);
   });
+
+  test('natural voice only renders an opted-in Gemini reply once', () async {
+    final dio = Dio();
+    var renders = 0;
+    final audio = base64Encode([...ascii.encode('RIFF0000WAVE'), ...List.filled(40, 0)]);
+    dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
+      if (options.uri.path.endsWith('/interactions')) {
+        renders++;
+        expect(options.followRedirects, isFalse);
+        expect(options.uri.host, 'generativelanguage.googleapis.com');
+        expect(options.data['store'], false);
+        expect(options.data.toString(), isNot(contains('private preference')));
+        handler.resolve(Response(requestOptions: options, statusCode: 200, data: {
+          'steps': [
+            {'type': 'model_output', 'content': [{'type': 'audio', 'data': audio}]}
+          ],
+        }));
+        return;
+      }
+      handler.resolve(Response(requestOptions: options, statusCode: 200, data: {
+        'candidates': [
+          {'content': {'parts': [{'text': 'Namaste'}]}}
+        ],
+      }));
+    }));
+    final ai = PersonalAiConnection(ownerId: 'voice-test', ownerActive: () => true, dio: dio);
+    Future<void> save(bool enabled) => ai.save(provider: PersonalAiProvider.gemini,
+      model: 'example', key: 'fake-test-key', preferences: 'private preference',
+      sharePreferences: false, naturalVoice: enabled);
+    await save(false);
+    await ai.answer('hi', requestCurrent: () => true);
+    expect(await ai.renderReply('Namaste', current: () => true), isNull);
+    await save(true);
+    await ai.answer('hi', requestCurrent: () => true);
+    expect(await ai.renderReply('private note', current: () => true), isNull);
+    expect(await ai.renderReply('Namaste', current: () => true), hasLength(52));
+    expect(await ai.renderReply('Namaste', current: () => true), isNull);
+    expect(renders, 1);
+  });
 }

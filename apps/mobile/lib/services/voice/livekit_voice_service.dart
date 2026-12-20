@@ -125,9 +125,7 @@ class LiveKitVoiceService implements VoiceGateway {
     } on VoiceTokenException catch (error) {
       if (!current()) return cancelled;
       final failure = VoiceCaptureError(
-        code: error.code == 'authentication_required'
-            ? VoiceFailureCode.micPermissionDenied
-            : VoiceFailureCode.networkError,
+        code: VoiceFailureCode.networkError,
         message: error.message,
         permanent: error.code == 'authentication_required',
       );
@@ -138,19 +136,25 @@ class LiveKitVoiceService implements VoiceGateway {
       );
     } catch (error) {
       if (!current()) return cancelled;
+      final openingMic = _microphoneLocal != null;
+      await _releaseMicrophone();
+      if (!current()) return cancelled;
       NimmyLogger.warn(
         'LiveKit voice connection failed',
         category: LogCategory.voice,
         error: error,
       );
-      const failure = VoiceCaptureError(
-        code: VoiceFailureCode.networkError,
-        message:
-            'Nimmy could not open the voice channel. Try again or type instead.',
+      final failure = VoiceCaptureError(
+        code: openingMic
+            ? VoiceFailureCode.micUnavailable
+            : VoiceFailureCode.networkError,
+        message: openingMic
+            ? 'Check microphone permission and availability, then retry.'
+            : 'Nimmy could not open the voice channel. Try again or type instead.',
         permanent: false,
       );
       onError(failure);
-      return const VoiceCaptureStartResult(
+      return VoiceCaptureStartResult(
         VoiceCaptureStartStatus.failed,
         error: failure,
       );
@@ -165,8 +169,8 @@ class LiveKitVoiceService implements VoiceGateway {
     final sent = await _publish(<String, Object?>{
       'type': VoiceClientMessage.captureStart,
       'request_id': _captureRequestId,
-    });
-    if (!current()) return cancelled;
+    }).timeout(connectTimeout, onTimeout: () => false);
+    if (!current() || !_isListening) return cancelled;
     if (!sent) {
       await cancelListening();
       const error = VoiceCaptureError(
@@ -184,22 +188,52 @@ class LiveKitVoiceService implements VoiceGateway {
     return const VoiceCaptureStartResult(VoiceCaptureStartStatus.started);
   }
 
+  // Release locally even if the control packet stalls. A failed mute must
+  // close the session before another capture can claim the microphone.
+  Future<void> _releaseMicrophone() async {
+    final local = _microphoneLocal;
+    if (local == null) return;
+    _microphoneLocal = null;
+    _captureCleanupCount++;
+    try {
+      await local.setMicrophoneEnabled(false).timeout(connectTimeout);
+    } catch (error) {
+      NimmyLogger.warn(
+        'Microphone mute failed. Closing the voice session.',
+        category: LogCategory.voice,
+        error: error,
+      );
+      if (identical(local, _room?.localParticipant)) await endSession();
+    } finally {
+      _captureCleanupCount--;
+    }
+  }
+
   @override
   Future<void> stopListening() async {
-    if (!_isListening && _captureRequestId == null) return;
+    if (_captureStarting) return cancelListening();
+    if (!_isListening) return;
     final requestId = _captureRequestId;
-    _isListening = false;
-    _onStatus?.call('notListening');
-    if (requestId != null) {
-      await _publish(<String, Object?>{
-        'type': VoiceClientMessage.captureStop,
-        'request_id': requestId,
-      });
-    }
-    await _room?.localParticipant?.setMicrophoneEnabled(false);
-    final partial = _partialTranscript.trim();
-    if (partial.isNotEmpty && !_finalDelivered) {
-      unawaited(_deliverFinalAfterGrace(requestId, partial));
+    _captureCleanupCount++;
+    try {
+      _isListening = false;
+      final release = _releaseMicrophone();
+      _onStatus?.call('notListening');
+      await Future.wait<void>([
+        release,
+        if (requestId != null && requestId == _captureRequestId)
+          _publish(<String, Object?>{
+            'type': VoiceClientMessage.captureStop,
+            'request_id': requestId,
+          }).timeout(connectTimeout, onTimeout: () => false).then<void>((_) {}),
+      ]);
+      if (requestId != _captureRequestId) return;
+      final partial = _partialTranscript.trim();
+      if (partial.isNotEmpty && !_finalDelivered) {
+        unawaited(_deliverFinalAfterGrace(requestId, partial));
+      }
+    } finally {
+      _captureCleanupCount--;
     }
   }
 
@@ -210,8 +244,6 @@ class LiveKitVoiceService implements VoiceGateway {
     _captureStarting = false;
     _captureCleanupCount++;
     final requestId = _captureRequestId;
-    final local = _microphoneLocal ?? _room?.localParticipant;
-    final enabling = _microphoneEnabling;
     _captureRequestId = null;
     _isListening = false;
     _finalDelivered = true;
@@ -222,20 +254,18 @@ class LiveKitVoiceService implements VoiceGateway {
     try {
       if (wasStarting) {
         await endSession();
-      } else if (requestId != null) {
-        await _publish(<String, Object?>{
-          'type': VoiceClientMessage.captureCancel,
-          'request_id': requestId,
-        });
+      } else {
+        await Future.wait<void>([
+          _releaseMicrophone(),
+          if (requestId != null)
+            _publish(<String, Object?>{
+                  'type': VoiceClientMessage.captureCancel,
+                  'request_id': requestId,
+                })
+                .timeout(connectTimeout, onTimeout: () => false)
+                .then<void>((_) {}),
+        ]);
       }
-      if (enabling != null) {
-        try {
-          await enabling;
-        } catch (_) {
-          /* Mute any created track. */
-        }
-      }
-      await local?.setMicrophoneEnabled(false);
     } finally {
       _captureCleanupCount--;
     }
@@ -584,15 +614,17 @@ class LiveKitVoiceService implements VoiceGateway {
 
   void _handleTranscript(Map<String, Object?> message) {
     final requestId = VoiceProtocol.stringField(message, 'request_id');
-    if (requestId == null || requestId != _captureRequestId) return;
+    if (_finalDelivered || requestId == null || requestId != _captureRequestId)
+      return;
     final text = VoiceProtocol.stringField(message, 'text') ?? '';
     if (text.isNotEmpty) _partialTranscript = text;
     final isFinal = VoiceProtocol.boolField(message, 'final') ?? false;
-    _onTranscript?.call(text.isEmpty ? _partialTranscript : text, isFinal);
     if (isFinal) {
       _finalDelivered = true;
       _isListening = false;
+      unawaited(_releaseMicrophone());
     }
+    _onTranscript?.call(text.isEmpty ? _partialTranscript : text, isFinal);
   }
 
   void _handleSpeechDone(Map<String, Object?> message) {

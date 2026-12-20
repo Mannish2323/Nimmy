@@ -1,5 +1,7 @@
 # NIMMY — Master QA Checklist
 
+- [ ] P01 · Verify Android mic release on slow stop/cancel, denial, final transcript and retry. [Evidence](phases/PHASE_PLAN0009.md)
+
 - [ ] P01 · Confirm private routes stay hidden on a real phone through manual lock and resume until native admission. [Plan0009 evidence](phases/PHASE_PLAN0009.md)
 
 > Current development update (11 December 2026): see [the project audit](PROJECT_AUDIT_2026-12-11.md), [function guide](PROJECT_GUIDE.md), and [Purple AI/direct-Home evidence](evidence/2026-12-11-purple-companion/README.md). Earlier phase/test records below apply to their stated revisions.

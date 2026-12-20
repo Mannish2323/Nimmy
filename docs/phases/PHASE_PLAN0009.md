@@ -68,3 +68,22 @@ restore direct access without prompting.
 
 Next P01 work is cold launch and repeated foreground changes on Android,
 including PIN cancellation, permission dialogs, keyboard and microphone recovery.
+
+### P01 microphone lifecycle · 20 December 2026
+
+Merged integration source fdbb9ed8 and working branch b29ccf6c. Preserved
+natural speech settings, owner snapshot handling and the LiveKit launcher.
+In the [capture fixture](../../apps/mobile/test/services/livekit_capture_lifecycle_test.dart),
+all four cases failed before the service change. Delayed stop and cancel
+left the mic enabled until the network completed, a duplicate final produced
+two callbacks, and a rejected enable did not attempt cleanup.
+
+After the change all four cases plus the two owner resume tests passed with
+the cached Flutter frontend and flutter_tester. The fake participant uses no
+real audio, credentials or network. Five Plan0009 Python contracts passed.
+Repeat in apps/mobile with
+`flutter test test/services/livekit_capture_lifecycle_test.dart test/services/owner_resume_version_test.dart`.
+
+P01 stays open. Next verify Android cold launch, PIN cancellation, system
+permission dialogs, mic indicator and retry on hardware. Full mobile CI,
+live dispatch, audio and release acceptance are still separate checks.

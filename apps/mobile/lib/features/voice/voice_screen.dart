@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show MethodChannel;
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -138,7 +139,7 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
       final config = context.read<AppConfig>();
       if (!config.hasSecureAiEndpoint || config.usesChatOnlyGateway ||
           !context.read<AuthService>().isAuthenticated) {
-        _transportNotice = 'LiveKit needs a signed-in voice backend. Device speech is selected.';
+        _transportNotice = 'LiveKit needs a signed-in voice backend. Use Gemini natural voice or text.';
         _voiceService = shared;
         _bindWakeWord();
         return;
@@ -316,6 +317,7 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
     bool update = true,
     bool resumeWake = true,
   }) async {
+    _controller?.personalAi?.stopVoice();
     final cancellation = ++_playbackGeneration;
     final audioOwner = _playbackAudioOwner;
     if (audioOwner != null &&
@@ -609,6 +611,13 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
     if (voice == null || !config.voiceTtsEnabled || !controller.sessionActive) {
       return;
     }
+    if (voice is VoiceService) {
+      final turns = controller.conversationHistory;
+      if (turns.isEmpty || turns.last.intent != 'personal_ai_conversation' ||
+          turns.last.isError || turns.last.text != text) {
+        return;
+      }
+    }
     final existingOwner = _playbackAudioOwner;
     if (existingOwner != null &&
         (_wakeWordService?.audioOwnedBy(existingOwner) ?? false)) {
@@ -654,7 +663,19 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
     controller.setOrbState(NimmyOrbState.speaking);
     bool spoken;
     try {
-      spoken = await voice.speak(text).timeout(const Duration(seconds: 90));
+      if (voice is VoiceService) {
+        bool current() => mounted && playback == _playbackGeneration &&
+            controller.sessionActive && owner == controller.sessionGeneration &&
+            interaction == controller.interactionGeneration;
+        final wav = await controller.personalAi?.renderReply(text, current: current);
+        spoken = wav != null && current() &&
+            (await const MethodChannel('ai.nimmy.nimmy/bridge')
+                .invokeMethod<bool>('playNaturalVoice', {
+                  'wav': wav, 'volume': config.voiceVolume.clamp(0.0, 1.0),
+                }).timeout(const Duration(seconds: 90)) ?? false);
+      } else {
+        spoken = await voice.speak(text).timeout(const Duration(seconds: 90));
+      }
     } on TimeoutException {
       // Do not release the lease until playback stop is acknowledged.
       if (mounted && playback == _playbackGeneration) {
@@ -679,6 +700,8 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
           after,
           message: spoken
               ? text
+              : voice is VoiceService
+              ? '$text\n\nAudio unavailable. Check Gemini natural voice in AI connections and your speech quota.'
               : '$text Voice playback did not complete; the text above is the result.',
         );
       }
@@ -952,7 +975,7 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
                 _transportNotice ?? (_initializing ? 'Preparing voice…' :
                     _voiceService is LiveKitVoiceService
                     ? 'Cloud voice · LiveKit'
-                    : 'Device speech · voice or text'),
+                    : 'Phone mic · Gemini natural voice or text'),
                 textAlign: TextAlign.center,
                 style: voiceTheme.textTheme.labelMedium?.copyWith(
                   color: scheme.onSurfaceVariant,

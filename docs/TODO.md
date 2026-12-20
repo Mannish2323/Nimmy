@@ -1,5 +1,7 @@
 # Nimmy — master TODO
 
+- [ ] P01 · Verify Android mic release on slow stop/cancel, denial, final transcript and retry. [Evidence](phases/PHASE_PLAN0009.md)
+
 - [ ] P01 · Run cold launch, background, PIN cancellation and microphone recovery on Android. [Plan0009 evidence](phases/PHASE_PLAN0009.md)
 
 > Current development update (11 December 2026): see [the project audit](PROJECT_AUDIT_2026-12-11.md), [function guide](PROJECT_GUIDE.md), and [fresh upgrade evidence](evidence/2026-12-11-project-upgrade/README.md). Earlier phase/test records below apply to their stated revisions.

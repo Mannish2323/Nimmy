@@ -1,5 +1,7 @@
 # NIMMY — Master Feature Matrix
 
+P01 · IN_PROGRESS · LiveKit capture cleanup and single final delivery passed fixture tests. [Evidence](phases/PHASE_PLAN0009.md)
+
 P01 · IN_PROGRESS · Owner access ignores older session snapshots on resume and refresh. Android device acceptance remains open. [Plan0009 evidence](phases/PHASE_PLAN0009.md)
 
 > Every feature must appear. No feature may exist only in UI without a corresponding status and evidence link.
