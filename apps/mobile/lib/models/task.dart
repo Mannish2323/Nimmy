@@ -97,6 +97,7 @@ class NimmyTask {
     TaskStatus? status,
     DateTime? dueDate,
     DateTime? completedAt,
+    bool clearCompletedAt = false,
     List<String>? tags,
     bool? isRecurring,
     String? recurrenceRule,
@@ -116,7 +117,7 @@ class NimmyTask {
       priority: priority ?? this.priority,
       status: status ?? this.status,
       dueDate: dueDate ?? this.dueDate,
-      completedAt: completedAt ?? this.completedAt,
+      completedAt: clearCompletedAt ? null : completedAt ?? this.completedAt,
       tags: tags ?? this.tags,
       isRecurring: isRecurring ?? this.isRecurring,
       recurrenceRule: recurrenceRule ?? this.recurrenceRule,
@@ -181,5 +182,6 @@ class NimmyTask {
   }
 
   @override
-  String toString() => 'NimmyTask(id: $id, title: $title, status: $status, priority: $priority)';
+  String toString() =>
+      'NimmyTask(id: $id, title: $title, status: $status, priority: $priority)';
 }

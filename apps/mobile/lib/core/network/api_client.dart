@@ -48,6 +48,8 @@ class AiChatResponse {
     this.clarification,
     this.knowledgeRoute,
     this.provider,
+    this.hasToolCalls = false,
+    this.actionsExecuted = false,
   });
 
   final String reply;
@@ -58,6 +60,17 @@ class AiChatResponse {
   final String? clarification;
   final String? knowledgeRoute;
   final String? provider;
+  final bool hasToolCalls;
+  final bool actionsExecuted;
+
+  bool get isChatOnlyReply =>
+      intent == 'general_conversation' &&
+      toolProposals.isEmpty &&
+      !hasToolCalls &&
+      !actionsExecuted &&
+      !requiresConfirmation &&
+      clarification == null &&
+      reply.trim().isNotEmpty;
 
   factory AiChatResponse.fromJson(Map<String, dynamic> json) {
     final rawProposals = (json['tool_proposals'] as List?) ?? const [];
@@ -77,6 +90,14 @@ class AiChatResponse {
       clarification: json['clarification'] as String?,
       knowledgeRoute: json['knowledge_route'] as String?,
       provider: meta?['provider'] as String?,
+      hasToolCalls:
+          rawProposals.length != proposals.length ||
+          (json['tool_calls'] != null &&
+              (json['tool_calls'] is! List ||
+                  (json['tool_calls'] as List).isNotEmpty)),
+      actionsExecuted:
+          meta?['actions_executed'] != null &&
+          meta?['actions_executed'] != false,
     );
   }
 }
@@ -86,22 +107,112 @@ class AiChatResponse {
 /// Never fabricates tool calls, memories, or server results when offline;
 /// callers fall back cleanly to the local intent parser and repository.
 class NimmyApiClient {
-  NimmyApiClient({required String baseUrl, Dio? dio})
-    : _dio =
+  NimmyApiClient({required String baseUrl, Dio? dio, bool chatOnly = false})
+    : _chatOnly = chatOnly,
+      _dio =
           dio ??
           Dio(
             BaseOptions(
               baseUrl: baseUrl,
               connectTimeout: const Duration(seconds: 5),
-              receiveTimeout: const Duration(seconds: 15),
+              receiveTimeout: const Duration(seconds: 40),
+              followRedirects: false,
+              maxRedirects: 0,
               headers: const {
                 'Content-Type': 'application/json',
                 'X-Client-ID': 'nimmy-flutter-mobile',
               },
             ),
-          );
+          ) {
+    _dio.options.baseUrl = _validatedBaseUrl(baseUrl, chatOnly: chatOnly);
+    _dio.options.followRedirects = false;
+    _dio.options.maxRedirects = 0;
+  }
 
   final Dio _dio;
+  final bool _chatOnly;
+  final Set<CancelToken> _chatRequests = {};
+
+  static String _validatedBaseUrl(String value, {required bool chatOnly}) {
+    final uri = Uri.tryParse(value.trim());
+    final loopback =
+        uri != null &&
+        const {'localhost', '127.0.0.1', '::1', '[::1]'}.contains(uri.host);
+    if (uri == null ||
+        !uri.hasAuthority ||
+        uri.host.isEmpty ||
+        uri.userInfo.isNotEmpty ||
+        uri.hasQuery ||
+        uri.hasFragment ||
+        (uri.path.isNotEmpty && uri.path != '/') ||
+        (uri.scheme != 'https' &&
+            !(uri.scheme == 'http' && loopback && !chatOnly))) {
+      throw const NimmyApiException(
+        'Configure a valid HTTPS AI service origin.',
+      );
+    }
+    return uri.replace(path: '').toString();
+  }
+
+  List<Map<String, dynamic>> _chatMessages(
+    List<Map<String, dynamic>> messages,
+    String? accessToken,
+  ) {
+    if (!_chatOnly) return messages;
+    if (accessToken == null || accessToken.trim().isEmpty) {
+      throw const NimmyApiException('Sign in to use cloud AI.');
+    }
+    if (messages.isEmpty || messages.length > 12) {
+      throw const NimmyApiException('Start a shorter cloud conversation.');
+    }
+    final safe = <Map<String, dynamic>>[];
+    for (var i = 0; i < messages.length; i++) {
+      final role = messages[i]['role'];
+      final content = messages[i]['content'];
+      if (role != (i.isEven ? 'user' : 'assistant') ||
+          content is! String ||
+          content.trim().isEmpty ||
+          content.runes.length > 4000) {
+        throw const NimmyApiException(
+          'Use alternating cloud messages of 1–4000 characters.',
+        );
+      }
+      safe.add({'role': role, 'content': content});
+    }
+    if (safe.last['role'] != 'user') {
+      throw const NimmyApiException('Send a user message to continue.');
+    }
+    return safe;
+  }
+
+  void cancelActiveChatRequests() {
+    for (final token in _chatRequests.toList()) {
+      token.cancel('Interaction stopped');
+    }
+  }
+
+  void _requireFullGateway() {
+    if (_chatOnly) {
+      throw const NimmyApiException(
+        'This AI connection supports conversation only. Use Nimmy’s local tools.',
+      );
+    }
+  }
+
+  NimmyApiException _chatError(DioException error) {
+    // Never retain upstream error objects: headers and bodies may be private.
+    return NimmyApiException(switch (error.type) {
+      DioExceptionType.cancel => 'Interaction stopped.',
+      _ => switch (error.response?.statusCode) {
+        401 => 'Sign in again to use cloud AI.',
+        403 => 'This account is not authorized for Nimmy cloud AI.',
+        429 => 'Cloud AI is busy. Wait a moment and try again.',
+        422 =>
+          'Cloud AI could not read this message. Shorten it and try again.',
+        _ => 'Nimmy’s AI service is temporarily unavailable. Try again.',
+      },
+    });
+  }
 
   Map<String, String> _authHeaders({String? accessToken, String? deviceId}) {
     final headers = <String, String>{};
@@ -120,6 +231,7 @@ class NimmyApiClient {
     String? accessToken,
     String? deviceId,
   }) async {
+    _requireFullGateway();
     final options = Options(
       headers: _authHeaders(accessToken: accessToken, deviceId: deviceId),
     );
@@ -139,32 +251,54 @@ class NimmyApiClient {
     String source = 'text',
     Map<String, dynamic>? context,
   }) async {
+    final token = CancelToken();
+    _chatRequests.add(token);
     try {
       final response = await _dio.post<Map<String, dynamic>>(
         '/api/v1/chat',
         data: jsonEncode({
-          'messages': messages,
+          'messages': _chatMessages(messages, accessToken),
           'session_id': sessionId,
           'timezone': timezone,
           'source': source,
-          if (context != null) 'context': context,
+          if (!_chatOnly && context != null) 'context': context,
         }),
+        cancelToken: token,
         options: Options(
-          headers: _authHeaders(accessToken: accessToken, deviceId: deviceId),
+          headers: _authHeaders(
+            accessToken: accessToken,
+            deviceId: _chatOnly ? null : deviceId,
+          ),
+          receiveTimeout: const Duration(seconds: 40),
+          followRedirects: false,
+          maxRedirects: 0,
         ),
       );
+      if (token.isCancelled) {
+        throw const NimmyApiException('Interaction stopped.');
+      }
       final data = response.data;
       if (response.statusCode == 200 && data != null) {
-        return AiChatResponse.fromJson(data);
+        final parsed = AiChatResponse.fromJson(data);
+        if (_chatOnly &&
+            (!parsed.isChatOnlyReply || data['role'] != 'assistant')) {
+          throw const NimmyApiException(
+            'Cloud AI returned an unsupported action response. Nothing was executed.',
+          );
+        }
+        return parsed;
       }
       throw const NimmyApiException(
         'The AI service returned an invalid response.',
       );
     } on DioException catch (error) {
-      throw NimmyApiException(
-        'Nimmy\'s AI service is temporarily unavailable.',
-        cause: error,
-      );
+      throw _chatError(error);
+    } on FormatException {
+      throw const NimmyApiException('Cloud AI returned an invalid response.');
+    } on TypeError {
+      throw const NimmyApiException('Cloud AI returned an invalid response.');
+    } finally {
+      _chatRequests.remove(token);
     }
   }
 
@@ -173,27 +307,50 @@ class NimmyApiClient {
     required String accessToken,
     String sessionId = 'mobile-session',
   }) async {
+    final token = CancelToken();
+    _chatRequests.add(token);
     try {
       final response = await _dio.post<Map<String, dynamic>>(
         '/api/v1/chat',
         data: jsonEncode({
-          'messages': [
+          'messages': _chatMessages([
             {'role': 'user', 'content': prompt},
-          ],
+          ], accessToken),
           'session_id': sessionId,
         }),
-        options: Options(headers: _authHeaders(accessToken: accessToken)),
+        cancelToken: token,
+        options: Options(
+          headers: _authHeaders(accessToken: accessToken),
+          receiveTimeout: const Duration(seconds: 40),
+          followRedirects: false,
+          maxRedirects: 0,
+        ),
       );
+      if (token.isCancelled) {
+        throw const NimmyApiException('Interaction stopped.');
+      }
       final data = response.data;
-      if (response.statusCode == 200 && data != null) return data;
+      if (response.statusCode == 200 && data != null) {
+        if (_chatOnly &&
+            (!AiChatResponse.fromJson(data).isChatOnlyReply ||
+                data['role'] != 'assistant')) {
+          throw const NimmyApiException(
+            'Cloud AI returned an unsupported action response. Nothing was executed.',
+          );
+        }
+        return data;
+      }
       throw const NimmyApiException(
         'The AI service returned an invalid response.',
       );
     } on DioException catch (error) {
-      throw NimmyApiException(
-        'Nimmy\'s AI service is temporarily unavailable.',
-        cause: error,
-      );
+      throw _chatError(error);
+    } on FormatException {
+      throw const NimmyApiException('Cloud AI returned an invalid response.');
+    } on TypeError {
+      throw const NimmyApiException('Cloud AI returned an invalid response.');
+    } finally {
+      _chatRequests.remove(token);
     }
   }
 
@@ -208,6 +365,7 @@ class NimmyApiClient {
     String? accessToken,
     String? deviceId,
   }) async {
+    _requireFullGateway();
     try {
       final response = await _dio.post<Map<String, dynamic>>(
         '/api/v1/tools/receipts',
@@ -239,6 +397,7 @@ class NimmyApiClient {
     String? accessToken,
     String? deviceId,
   }) async {
+    _requireFullGateway();
     try {
       await _dio.post<Map<String, dynamic>>(
         '/api/v1/tools/cancel',
@@ -265,6 +424,7 @@ class NimmyApiClient {
     String? accessToken,
     String? deviceId,
   }) async {
+    _requireFullGateway();
     try {
       final response = await _dio.post<Map<String, dynamic>>(
         '/api/v1/intelligence/correct',
@@ -292,6 +452,7 @@ class NimmyApiClient {
     String? accessToken,
     String? deviceId,
   }) async {
+    _requireFullGateway();
     try {
       final response = await _dio.post<Map<String, dynamic>>(
         '/api/v1/skills/plan-day',
@@ -318,6 +479,7 @@ class NimmyApiClient {
     String? accessToken,
     String? deviceId,
   }) async {
+    _requireFullGateway();
     try {
       final response = await _dio.post<Map<String, dynamic>>(
         '/api/v1/skills/daily-briefing',
@@ -343,6 +505,7 @@ class NimmyApiClient {
   }
 
   Future<Map<String, dynamic>> checkMood(String text) async {
+    _requireFullGateway();
     try {
       final response = await _dio.post<Map<String, dynamic>>(
         '/api/v1/skills/mood-check',

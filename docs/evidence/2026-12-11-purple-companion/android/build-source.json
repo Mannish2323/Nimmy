@@ -1,0 +1,12 @@
+{
+  "checkout_commit": "132f12855904ac3b12817f13714d62ed688909cf",
+  "mobile_tree": "73ac5966b180e9a80dcd53be034ab0c2e4b874cf",
+  "workflow_sha": "132f12855904ac3b12817f13714d62ed688909cf",
+  "event": "pull_request",
+  "run_id": "48750371435",
+  "run_attempt": "1",
+  "build_mode": "local",
+  "cloud_ai_configured": false,
+  "gateway_mode": null,
+  "live_provider_tested": false
+}

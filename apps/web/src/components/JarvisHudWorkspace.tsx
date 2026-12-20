@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
   Activity,
@@ -30,10 +30,17 @@ import {
 } from "lucide-react";
 import AudioVisualizerHUD from "@/components/AudioVisualizerHUD";
 import AutomationsHudPanel from "@/components/AutomationsHudPanel";
-import NimmyOrb3D, { OrbState } from "@/components/NimmyOrb3D";
+import NimmyOrb3D from "@/components/NimmyOrb3D";
+import type { PurpleCompanionViewHandle } from "@/components/PurpleCompanionView";
+import type { OrbState } from "@/lib/orbState";
+import { DEFAULT_HYDRO_STUDIO_CONFIG, readHydroStudioConfig, subscribeHydroStudioConfig, writeHydroStudioConfig } from "@/lib/hydroStudioConfig";
 import { NimmyFeedbackModal } from "@/components/NimmyFeedbackModal";
 import {
+  ApiRequestError,
+  apiErrorMessage,
+  brainStatusLabel,
   cancelToolProposal,
+  checkToolProposalOutcome,
   createMemory,
   createTask,
   deleteMemory,
@@ -99,6 +106,7 @@ interface SpeechRecognitionInstance {
 }
 
 type SpeechRecognitionCtor = new () => SpeechRecognitionInstance;
+const getCompanionServerSnapshot = () => DEFAULT_HYDRO_STUDIO_CONFIG;
 
 export default function JarvisHudWorkspace() {
   const [dataTab, setDataTab] = useState<DataCenterTab>("controls");
@@ -110,8 +118,8 @@ export default function JarvisHudWorkspace() {
   const [hudHue, setHudHue] = useState<number>(DEFAULT_HUD_HUE);
   const [powerSave, setPowerSave] = useState<boolean>(false);
   const [visualizerMode, setVisualizerMode] = useState<VisualizerMode>("spectrum");
-  const [rotationSpeed, setRotationSpeed] = useState<number>(1.0);
-  const [distortion, setDistortion] = useState<number>(1.0);
+  const companionConfig = useSyncExternalStore(subscribeHydroStudioConfig, readHydroStudioConfig, getCompanionServerSnapshot);
+  const companionRef = useRef<PurpleCompanionViewHandle>(null);
   const [sensitivity, setSensitivity] = useState<number>(1.0);
 
   // Voice & Audio
@@ -126,6 +134,7 @@ export default function JarvisHudWorkspace() {
   const audioRafRef = useRef<number>(0);
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const proposalRequestsRef = useRef(new Set<string>());
 
   // Backend Data
   const [backendOnline, setBackendOnline] = useState<boolean>(false);
@@ -141,14 +150,14 @@ export default function JarvisHudWorkspace() {
   });
   const [likedMessages, setLikedMessages] = useState<Record<string, boolean>>({});
   const [proposalStates, setProposalStates] = useState<
-    Record<string, { state: "pending" | "executed" | "cancelled" | "error"; note?: string }>
+    Record<string, { state: "pending" | "working" | "executed" | "cancelled" | "error" | "cancel_unconfirmed"; note?: string }>
   >({});
 
   const [messages, setMessages] = useState<ConsoleMessage[]>([
     {
       id: "nimmy-init",
       sender: "nimmy",
-      text: "SYSTEM INITIALIZED. NIMMY HUD ONLINE — TYPE OR SPEAK A COMMAND TO PROPOSE ACTIONS.",
+      text: "NIMMY CONSOLE READY. Backend access is checked separately; type or speak a command when your service is connected.",
       timestamp: "--:--",
     },
   ]);
@@ -179,25 +188,35 @@ export default function JarvisHudWorkspace() {
       setBackendOnline(online);
       if (!online) return;
 
-      const [tList, mList, agenda, auditList, tl, autoList, trList, vStatus] = await Promise.all([
-        fetchTasks(),
-        fetchMemories(memSearch || undefined),
-        fetchAgenda(),
-        fetchAuditLogs(25),
-        fetchTimeline("today"),
-        fetchAutomations().catch(() => []),
-        fetchTraces(trSearch, 25).catch(() => ({ traces: [], count: 0 })),
-        fetchVoiceStatus(),
-      ]);
-      setTasks(tList);
-      setMemories(mList);
-      setReminders(agenda.reminders);
-      setEvents(agenda.calendar_events);
-      setAudits(auditList);
-      setTimeline(tl);
-      setAutomations(autoList);
-      setTraces(trList.traces);
-      setVoiceStatus(vStatus);
+      try {
+        const [tList, mList, agenda, auditList, tl, autoList, trList, vStatus] = await Promise.all([
+          fetchTasks(),
+          fetchMemories(memSearch || undefined),
+          fetchAgenda(),
+          fetchAuditLogs(25),
+          fetchTimeline("today"),
+          fetchAutomations().catch(() => []),
+          fetchTraces(trSearch, 25).catch(() => ({ traces: [], count: 0 })),
+          fetchVoiceStatus(),
+        ]);
+        setTasks(tList);
+        setMemories(mList);
+        setReminders(agenda.reminders);
+        setEvents(agenda.calendar_events);
+        setAudits(auditList);
+        setTimeline(tl);
+        setAutomations(autoList);
+        setTraces(trList.traces);
+        setVoiceStatus(vStatus);
+      } catch (error: unknown) {
+        // A failed refresh must not overwrite a confirmed action outcome.
+        setBackendOnline(false);
+        setTelemetry({
+          ...tel,
+          status: error instanceof ApiRequestError ? error.code : "request_failed",
+          error_message: apiErrorMessage(error, "Saved data could not be refreshed. Retry loading the workspace."),
+        });
+      }
     },
     [memoryQuery, traceQuery]
   );
@@ -360,8 +379,8 @@ export default function JarvisHudWorkspace() {
 
   const handleResetHud = () => {
     handleSelectHue(DEFAULT_HUD_HUE);
-    setRotationSpeed(1.0);
-    setDistortion(1.0);
+    writeHydroStudioConfig({ sleepMode: false });
+    companionRef.current?.resetView();
     setSensitivity(1.0);
     if (powerSave) handleTogglePowerSave();
   };
@@ -431,6 +450,9 @@ export default function JarvisHudWorkspace() {
   };
 
   const handleConfirmProposal = async (prop: ToolProposal) => {
+    if (proposalRequestsRef.current.has(prop.request_id)) return;
+    proposalRequestsRef.current.add(prop.request_id);
+    setProposalStates((prev) => ({ ...prev, [prop.request_id]: { state: "working", note: "Submitting the reviewed action…" } }));
     try {
       const res = await executeToolProposal({
         request_id: prop.request_id,
@@ -452,22 +474,48 @@ export default function JarvisHudWorkspace() {
           note: err instanceof Error ? err.message : "Execution failed.",
         },
       }));
+    } finally {
+      proposalRequestsRef.current.delete(prop.request_id);
     }
   };
 
   const handleCancelProposal = async (prop: ToolProposal) => {
+    if (proposalRequestsRef.current.has(prop.request_id)) return;
+    proposalRequestsRef.current.add(prop.request_id);
+    setProposalStates((prev) => ({ ...prev, [prop.request_id]: { state: "working", note: "Waiting for cancellation confirmation…" } }));
     try {
-      await cancelToolProposal({
+      const result = await cancelToolProposal({
         request_id: prop.request_id,
         tool_name: prop.tool_name,
         reason: "user_cancelled_in_hud",
       });
-    } catch {}
-    setProposalStates((prev) => ({
-      ...prev,
-      [prop.request_id]: { state: "cancelled", note: "Cancelled. Nothing changed." },
-    }));
-    await loadHudData();
+      setProposalStates((prev) => ({
+        ...prev,
+        [prop.request_id]: { state: result.synced ? "cancelled" : "cancel_unconfirmed", note: result.message },
+      }));
+      if (result.synced) await loadHudData();
+    } finally {
+      proposalRequestsRef.current.delete(prop.request_id);
+    }
+  };
+
+  const handleCheckProposal = async (prop: ToolProposal) => {
+    if (proposalRequestsRef.current.has(prop.request_id)) return;
+    proposalRequestsRef.current.add(prop.request_id);
+    setProposalStates((prev) => ({ ...prev, [prop.request_id]: { state: "working", note: "Checking this review's saved status…" } }));
+    try {
+      const outcome = await checkToolProposalOutcome(prop);
+      setProposalStates((prev) => ({
+        ...prev,
+        [prop.request_id]: {
+          state: outcome.state === "executed" || outcome.state === "cancelled" ? outcome.state : outcome.state === "failed" ? "error" : "cancel_unconfirmed",
+          note: outcome.message,
+        },
+      }));
+      if (outcome.state === "executed") await loadHudData();
+    } finally {
+      proposalRequestsRef.current.delete(prop.request_id);
+    }
   };
 
   const handleAddNewTask = async (e: React.FormEvent) => {
@@ -513,6 +561,7 @@ export default function JarvisHudWorkspace() {
 
   const vizActive = micActive || orbState === "speaking" || orbState === "thinking";
   const pendingTasks = tasks.filter((t) => t.status !== "done").length;
+  const backendLabel = brainStatusLabel(telemetry?.status);
 
   return (
     <div className="relative min-h-screen lg:h-screen w-full overflow-x-hidden lg:overflow-hidden hud-grid-bg text-slate-100">
@@ -535,7 +584,7 @@ export default function JarvisHudWorkspace() {
             }`}
           />
           <span className="text-slate-400 truncate">
-            {backendOnline ? "ONLINE" : "OFFLINE"} • T:{pendingTasks} • M:{memories.length}
+            {backendLabel} • T:{pendingTasks} • M:{memories.length}
           </span>
         </div>
         <div className="flex items-center gap-2 shrink-0">
@@ -570,15 +619,10 @@ export default function JarvisHudWorkspace() {
             />
           </div>
           <NimmyOrb3D
+            ref={companionRef}
             state={orbState}
-            onStateChange={(st) => setOrbState(st)}
-            size="md"
-            interactive={true}
-            hudMode={true}
             powerSave={powerSave}
-            hudAccentColor={palette.primaryHex}
-            rotationSpeed={rotationSpeed}
-            distortion={distortion}
+            motionEnabled={!companionConfig.sleepMode}
             audioLevel={audioLevel}
           />
         </div>
@@ -593,7 +637,7 @@ export default function JarvisHudWorkspace() {
             </span>
             <span className="text-slate-500">•</span>
             <span className={backendOnline ? "text-emerald-300" : "text-amber-300"}>
-              {backendOnline ? "ONLINE" : "OFFLINE"}
+              {backendLabel}
             </span>
           </div>
           <p className="hidden sm:block text-[11px] text-slate-400 tracking-wider">
@@ -663,7 +707,7 @@ export default function JarvisHudWorkspace() {
             <div className="flex justify-between">
               <span className="text-slate-400">BRAIN:</span>
               <span className={backendOnline ? "text-emerald-300" : "text-amber-300"}>
-                {backendOnline ? "ONLINE" : "OFFLINE"}
+                {backendLabel}
               </span>
             </div>
             <div className="flex justify-between">
@@ -700,7 +744,7 @@ export default function JarvisHudWorkspace() {
               <span className="text-slate-200">
                 {telemetry?.ollama_configured
                   ? "OLLAMA LOCAL"
-                  : telemetry?.model_in_use || "OFFLINE CORE"}
+                  : telemetry?.model_in_use || "NOT CONFIRMED"}
               </span>
             </span>
             <button
@@ -781,38 +825,17 @@ export default function JarvisHudWorkspace() {
           <div className="flex-1 overflow-y-auto pr-1 space-y-3 text-xs">
             {dataTab === "controls" && (
               <div className="space-y-3 font-hud-mono">
-                <div className="space-y-1">
-                  <div className="flex justify-between text-[11px]">
-                    <span className="text-slate-400">ROTATION SPEED</span>
-                    <span className="hud-accent-text">{rotationSpeed.toFixed(1)}</span>
+                <div className="space-y-2">
+                  <div className="text-[11px] text-slate-400">NIMMY VIEW</div>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" onClick={() => companionRef.current?.rotate(-30)} className="min-h-10 rounded border border-white/15 px-2 hover:bg-white/5 cursor-pointer">Turn left</button>
+                    <button type="button" onClick={() => companionRef.current?.rotate(30)} className="min-h-10 rounded border border-white/15 px-2 hover:bg-white/5 cursor-pointer">Turn right</button>
+                    <button type="button" onClick={() => companionRef.current?.zoom(-0.15)} className="min-h-10 rounded border border-white/15 px-2 hover:bg-white/5 cursor-pointer">Zoom out</button>
+                    <button type="button" onClick={() => companionRef.current?.zoom(0.15)} className="min-h-10 rounded border border-white/15 px-2 hover:bg-white/5 cursor-pointer">Zoom in</button>
+                    <button type="button" onClick={() => companionRef.current?.resetView()} className="min-h-10 rounded border border-white/15 px-2 hover:bg-white/5 cursor-pointer">Reset view</button>
                   </div>
-                  <input
-                    type="range"
-                    min="0.2"
-                    max="2.5"
-                    step="0.1"
-                    value={rotationSpeed}
-                    onChange={(e) => setRotationSpeed(Number(e.target.value))}
-                    aria-label="Rotation Speed"
-                    className="w-full accent-current hud-accent-text cursor-pointer"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <div className="flex justify-between text-[11px]">
-                    <span className="text-slate-400">DISTORTION</span>
-                    <span className="hud-accent-text">{distortion.toFixed(1)}</span>
-                  </div>
-                  <input
-                    type="range"
-                    min="0.2"
-                    max="2.5"
-                    step="0.1"
-                    value={distortion}
-                    onChange={(e) => setDistortion(Number(e.target.value))}
-                    aria-label="Distortion"
-                    className="w-full accent-current hud-accent-text cursor-pointer"
-                  />
+                  <label className="flex min-h-10 items-center justify-between gap-2 text-slate-300">Companion motion<input type="checkbox" checked={!companionConfig.sleepMode} onChange={(event) => writeHydroStudioConfig({ sleepMode: !event.target.checked })} className="h-4 w-4 accent-violet-400" /></label>
+                  <Link href="/studio" className="inline-block py-2 text-violet-300 underline">Open Companion Studio</Link>
                 </div>
 
                 <div className="space-y-1">
@@ -884,7 +907,7 @@ export default function JarvisHudWorkspace() {
                       ) : (
                         <Zap className="w-3 h-3" />
                       )}
-                      {powerSave ? "ECO" : "60FPS"}
+                      {powerSave ? "ECO" : "NORMAL"}
                     </button>
                     <button
                       type="button"
@@ -897,7 +920,7 @@ export default function JarvisHudWorkspace() {
                 </div>
 
                 <div className="pt-1">
-                  <div className="text-[11px] text-slate-400 mb-1.5">ORB STATE TEST</div>
+                  <div className="text-[11px] text-slate-400 mb-1.5">COMPANION STATE PREVIEW</div>
                   <div className="grid grid-cols-4 gap-1 text-[10px]">
                     {(["idle", "listening", "thinking", "speaking"] as OrbState[]).map((st) => (
                       <button
@@ -1114,6 +1137,7 @@ export default function JarvisHudWorkspace() {
                 proposalStates={proposalStates}
                 onConfirmProposal={handleConfirmProposal}
                 onCancelProposal={handleCancelProposal}
+                onCheckProposal={handleCheckProposal}
                 onRefresh={() => loadHudData()}
               />
             )}
@@ -1193,14 +1217,14 @@ export default function JarvisHudWorkspace() {
                 backendOnline ? "text-emerald-300" : "text-amber-300"
               }`}
             >
-              {backendOnline ? "ONLINE" : "OFFLINE"}
+              {backendLabel}
             </span>
           </div>
 
           {!backendOnline && (
             <div className="mb-2 px-2.5 py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/30 text-[10px] text-amber-200 flex items-center gap-1.5">
               <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-              <span>Start services/ai-brain on :8000 for live AI &amp; persistence.</span>
+              <span>{telemetry?.error_message || "A configured backend and authorized owner session are required for live AI and saved data."}</span>
             </div>
           )}
 
@@ -1253,7 +1277,13 @@ export default function JarvisHudWorkspace() {
                             </button>
                           </div>
                         ) : (
-                          <div className="text-[10px] font-hud-mono text-emerald-300">{st.note}</div>
+                          <div className={`text-[10px] font-hud-mono ${st.state === "executed" ? "text-emerald-300" : "text-amber-200"}`}>{st.note}</div>
+                        )}
+                        {st.state === "cancel_unconfirmed" && (
+                          <div className="flex flex-wrap gap-2">
+                            <button type="button" onClick={() => handleCancelProposal(prop)} className="min-h-11 px-3 rounded border border-white/30 text-xs text-amber-100">Retry cancellation</button>
+                            <button type="button" onClick={() => handleCheckProposal(prop)} className="min-h-11 px-3 rounded border border-white/30 text-xs text-amber-100">Check saved status</button>
+                          </div>
                         )}
                       </div>
                     );

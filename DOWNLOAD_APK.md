@@ -1,6 +1,54 @@
 # Download Nimmy for Android
 
-## [Download NIMMY-1.2.0-Android-debug.apk](https://github.com/Mannish2323/Nimmy/releases/download/v1.2.0-preview.1/NIMMY-1.2.0-Android-debug.apk)
+## Current development APK: Purple AI and direct Home
+
+[Download the current APK archive](https://github.com/Mannish2323/Nimmy/actions/runs/48750371435/artifacts/16503831115)
+for source **`91bceb2d82be7b7bf6b1dc3e0a49ea2d83746dac`**. Extract
+`app-debug.apk` from the archive. This local-mode PR debug build includes the
+user's real Purple AI model, Master Control, direct Home and the corrected
+sign-up flow. It is separate from the earlier published 1.2.0 preview below.
+
+| Check | Current PR artifact |
+| --- | --- |
+| APK size | **272,723,659 bytes** (about 272.7 MB) |
+| Software | Clean analyzer, **436 Flutter tests**, native gates and all general/gateway workflows passed |
+| Package contents | Nine companion/viewer/portrait files match source bytes, including the actual GLB |
+| Signature | Hosted Android `apksigner` verified v2; downloaded APK matches CI SHA-256 |
+| Build mode | **Local**; cloud AI is not configured and a live provider was not tested |
+| Download expiry | **18 December 2026, 14:41:04 IST** |
+
+APK SHA-256:
+
+```text
+9429875ffc51b3629964dd356ff48725645e8f499de1fb2ec86eb0048d06206e
+```
+
+**Keep valuable old app data.** This debug APK has a different signer from the
+compared `cf63379`, 1.2.0 and 1.1 previews. A normal in-place update over those
+builds is unsupported. Use a separate test device or a fresh installation that
+does not discard an existing useful workspace. A verified export/restore
+migration is not yet available. Physical installation remains untested.
+
+On the current build, launch Nimmy on an unlocked foreground phone: it opens
+Home directly, with no separate Nimmy password. Optional app lock defaults off;
+Settings can enable it using the phone's existing verification. Open **Master
+Control → Purple AI companion** or **Studio → View 3D companion**. Try rotate,
+zoom, reset and Back. Fresh appearance settings default to Purple AI; a saved
+classic style remains selectable in Studio. Opening the model does not start
+the microphone.
+
+For wake, explicitly enable **Settings → Say “Nimmy”**, grant requested Android
+permissions and start the current listening session. Say **“Hey Nimmy”**, wait
+for **Listening**, then speak the command. Device recognition, TTS, wake,
+notification delivery, background/lock transitions and battery behavior still
+need the [phone checklist](docs/QA_CHECKLIST.md). General AI answers need a
+configured personal provider or the pending live cloud setup.
+
+[Full source/build/download evidence](docs/evidence/2026-12-11-purple-companion/README.md)
+· [Model guide](docs/PURPLE_AI_COMPANION.md)
+· [Project/function guide](docs/PROJECT_OVERVIEW_HINGLISH.md)
+
+## Earlier published preview: [NIMMY-1.2.0-Android-debug.apk](https://github.com/Mannish2323/Nimmy/releases/download/v1.2.0-preview.1/NIMMY-1.2.0-Android-debug.apk)
 
 **Version 1.2.0, build 3** · Android **7.0 / API 24 or newer** ·
 **267,643,141 bytes** (about 267.6 MB).

@@ -688,7 +688,11 @@ class LLMEngine:
 
                 parts = candidates[0].get("content", {}).get("parts", [])
                 fn_calls = [p["functionCall"] for p in parts if "functionCall" in p]
-                text_parts = [p.get("text", "") for p in parts if "text" in p and p.get("text")]
+                text_parts = [
+                    p["text"] for p in parts
+                    if isinstance(p, dict) and p.get("thought") is not True
+                    and isinstance(p.get("text"), str) and p["text"]
+                ]
 
                 if not fn_calls:
                     reply = "\n".join(text_parts).strip() or "How can I help you next?"

@@ -1,0 +1,368 @@
+{
+  "observed_at_utc": "2026-12-11T08:58:01.830Z",
+  "status": "VERIFIED",
+  "kind": "Chromium software WebGL over Node 24 CDP, not an Android device",
+  "build_manifest_sha256": "3e46544ada00c9c2c2e2ef919cb11ab5e648610affc0d2a6aa982932f740cc53",
+  "browser": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/158.0.8127.88",
+    "revision": "@0cefb18236a23db1ebb6b2bc040fbbaf8cbe759e",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "jsVersion": "15.8.62.31"
+  },
+  "webgl": [
+    {
+      "kind": "webgl2",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "vendor": "Google Inc. (Google)",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+    }
+  ],
+  "checks": {
+    "loading_then_ready": true,
+    "native_controls_hidden": true,
+    "initial_inactive_raf_callbacks": 0,
+    "rotation_changed_pixel_fraction": 0.26591746794871796,
+    "zoom_changed_pixel_fraction": 0.3222355769230769,
+    "reset_changed_pixel_fraction": 0,
+    "active_raf_callbacks": 2,
+    "paused_raf_callbacks": 0,
+    "motion_disabled_raf_callbacks": 0,
+    "disposed_raf_callbacks": 0,
+    "rendered_model_pixel_fraction": 0.2726201923076923,
+    "disposed_canvas_count": 0,
+    "model_error_poster_fallback": true,
+    "preview_active_raf_callbacks": 2,
+    "preview_paused_raf_callbacks": 0,
+    "browser_preview_controls": true,
+    "served_assets": [
+      "/index.html",
+      "/nimmy-purple-ai-poster.webp",
+      "/nimmy-purple-ai.glb",
+      "/viewer.js"
+    ],
+    "local_requests_only": true
+  },
+  "requests": [
+    "/favicon.ico",
+    "/index.html",
+    "/nimmy-purple-ai-poster.webp",
+    "/nimmy-purple-ai.glb",
+    "/viewer.js",
+    "blob:local-texture",
+    "blob:local-texture",
+    "blob:local-texture",
+    "blob:local-texture",
+    "blob:local-texture",
+    "blob:local-texture"
+  ],
+  "unexpected_requests": [],
+  "page_errors": [],
+  "screenshots": [
+    {
+      "name": "viewer-ready.png",
+      "bytes": 217493,
+      "sha256": "e9f1270af798853c8a598368db943ed0d7a1aa3f80e37811f228ab1d6665cbf0"
+    },
+    {
+      "name": "viewer-rotated.png",
+      "bytes": 214815,
+      "sha256": "41d7fec4640f27080220a1eea150a41e9b50efa7585020b0167d71f08344d70d"
+    },
+    {
+      "name": "viewer-zoomed.png",
+      "bytes": 248207,
+      "sha256": "91a70541100ece4b7d10ba1b80e4ac7c5aa7f79125dc2f77055bcdddebfc7f07"
+    },
+    {
+      "name": "viewer-reset.png",
+      "bytes": 217493,
+      "sha256": "e9f1270af798853c8a598368db943ed0d7a1aa3f80e37811f228ab1d6665cbf0"
+    },
+    {
+      "name": "viewer-disposed.png",
+      "bytes": 65878,
+      "sha256": "326cb6dc90e2da2778b1c6778be8001b0b0d002018c21c49eedd356fdf404707"
+    },
+    {
+      "name": "viewer-model-error.png",
+      "bytes": 160439,
+      "sha256": "b5be0585e5afda5435d1b1a654d90e0306ed90a5c169dd60b7dee71c9cf17064"
+    }
+  ],
+  "runtime_observations": [
+    {
+      "phase": "native-ready-navigation",
+      "visibility": "visible",
+      "hidden": false,
+      "focused": true,
+      "reducedMotion": false,
+      "viewerStatus": "ready",
+      "frameCount": 0,
+      "statuses": [
+        {
+          "type": "loading"
+        },
+        {
+          "type": "ready"
+        }
+      ],
+      "viewport": {
+        "width": 390,
+        "height": 640
+      },
+      "surface": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 640,
+        "bottom": 640,
+        "visibility": "visible"
+      },
+      "canvas": {
+        "width": 390,
+        "height": 640
+      },
+      "previewAnimationEnabled": false
+    },
+    {
+      "phase": "native-active-before",
+      "visibility": "visible",
+      "hidden": false,
+      "focused": true,
+      "reducedMotion": false,
+      "viewerStatus": "ready",
+      "frameCount": 0,
+      "statuses": [
+        {
+          "type": "loading"
+        },
+        {
+          "type": "ready"
+        }
+      ],
+      "viewport": {
+        "width": 390,
+        "height": 640
+      },
+      "surface": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 640,
+        "bottom": 640,
+        "visibility": "visible"
+      },
+      "canvas": {
+        "width": 390,
+        "height": 640
+      },
+      "previewAnimationEnabled": false
+    },
+    {
+      "phase": "native-active-after",
+      "visibility": "visible",
+      "hidden": false,
+      "focused": true,
+      "reducedMotion": false,
+      "viewerStatus": "ready",
+      "frameCount": 2,
+      "statuses": [
+        {
+          "type": "loading"
+        },
+        {
+          "type": "ready"
+        }
+      ],
+      "viewport": {
+        "width": 390,
+        "height": 640
+      },
+      "surface": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 640,
+        "bottom": 640,
+        "visibility": "visible"
+      },
+      "canvas": {
+        "width": 390,
+        "height": 640
+      },
+      "previewAnimationEnabled": false
+    },
+    {
+      "phase": "native-disposed",
+      "visibility": "visible",
+      "hidden": false,
+      "focused": true,
+      "reducedMotion": false,
+      "viewerStatus": "ready",
+      "frameCount": 2,
+      "statuses": [
+        {
+          "type": "loading"
+        },
+        {
+          "type": "ready"
+        }
+      ],
+      "viewport": {
+        "width": 390,
+        "height": 640
+      },
+      "surface": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 640,
+        "bottom": 640,
+        "visibility": "visible"
+      },
+      "canvas": null,
+      "previewAnimationEnabled": false
+    },
+    {
+      "phase": "native-error-navigation",
+      "visibility": "visible",
+      "hidden": false,
+      "focused": true,
+      "reducedMotion": false,
+      "viewerStatus": "error",
+      "frameCount": 0,
+      "statuses": [
+        {
+          "type": "loading"
+        },
+        {
+          "type": "error",
+          "message": "viewer_unavailable"
+        }
+      ],
+      "viewport": {
+        "width": 390,
+        "height": 640
+      },
+      "surface": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 640,
+        "bottom": 640,
+        "visibility": "hidden"
+      },
+      "canvas": null,
+      "previewAnimationEnabled": false
+    },
+    {
+      "phase": "preview-ready-navigation",
+      "visibility": "visible",
+      "hidden": false,
+      "focused": true,
+      "reducedMotion": false,
+      "viewerStatus": "ready",
+      "frameCount": 0,
+      "statuses": [],
+      "viewport": {
+        "width": 390,
+        "height": 640
+      },
+      "surface": {
+        "x": 0,
+        "y": 0,
+        "width": 375,
+        "height": 486.390625,
+        "bottom": 486.390625,
+        "visibility": "visible"
+      },
+      "canvas": {
+        "width": 375,
+        "height": 486
+      },
+      "previewAnimationEnabled": false
+    },
+    {
+      "phase": "preview-active-before",
+      "visibility": "visible",
+      "hidden": false,
+      "focused": true,
+      "reducedMotion": false,
+      "viewerStatus": "ready",
+      "frameCount": 0,
+      "statuses": [],
+      "viewport": {
+        "width": 390,
+        "height": 640
+      },
+      "surface": {
+        "x": 0,
+        "y": 0,
+        "width": 375,
+        "height": 486.390625,
+        "bottom": 486.390625,
+        "visibility": "visible"
+      },
+      "canvas": {
+        "width": 375,
+        "height": 486
+      },
+      "previewAnimationEnabled": false
+    },
+    {
+      "phase": "preview-active-after",
+      "visibility": "visible",
+      "hidden": false,
+      "focused": true,
+      "reducedMotion": false,
+      "viewerStatus": "ready",
+      "frameCount": 2,
+      "statuses": [],
+      "viewport": {
+        "width": 390,
+        "height": 640
+      },
+      "surface": {
+        "x": 0,
+        "y": 0,
+        "width": 375,
+        "height": 486.390625,
+        "bottom": 486.390625,
+        "visibility": "visible"
+      },
+      "canvas": {
+        "width": 375,
+        "height": 486
+      },
+      "previewAnimationEnabled": true
+    },
+    {
+      "phase": "final",
+      "visibility": "visible",
+      "hidden": false,
+      "focused": true,
+      "reducedMotion": false,
+      "viewerStatus": "ready",
+      "frameCount": 2,
+      "statuses": [],
+      "viewport": {
+        "width": 390,
+        "height": 640
+      },
+      "surface": {
+        "x": 0,
+        "y": 0,
+        "width": 375,
+        "height": 486.390625,
+        "bottom": 486.390625,
+        "visibility": "visible"
+      },
+      "canvas": {
+        "width": 375,
+        "height": 486
+      },
+      "previewAnimationEnabled": false
+    }
+  ]
+}

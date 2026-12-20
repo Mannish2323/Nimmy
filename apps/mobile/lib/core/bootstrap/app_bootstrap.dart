@@ -3,6 +3,7 @@ import 'package:supabase/supabase.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../services/ai/intent_parser.dart';
+import '../../services/ai/personal_ai_connection.dart';
 import '../../services/auth/auth_service.dart';
 import '../../services/auth/owner_lock_service.dart';
 import '../../services/notifications/notification_service.dart';
@@ -33,11 +34,13 @@ class AppBootstrap {
     this.ownerId = 'local-user',
     this.ownerLock,
     this.voicePreferences,
+    OwnerReminderSession? reminderSession,
     HiveNimmyRepository? ownedRepository,
   }) : wakeWordService =
            wakeWordService ??
            WakeWordService(platform: NimmyNativeWakeWordPlatform()),
        companionSettings = companionSettings ?? CompanionSettingsController(),
+       _reminderSession = reminderSession,
        _ownedRepository = ownedRepository;
   final AppConfig config;
   final NimmyController controller;
@@ -51,6 +54,8 @@ class AppBootstrap {
   final OwnerLockService? ownerLock;
   final VoicePreferenceStore? voicePreferences;
   final HiveNimmyRepository? _ownedRepository;
+  final OwnerReminderSession? _reminderSession;
+  bool get reminderSessionClosed => _reminderSession?.isClosed ?? false;
 
   static Future<AppBootstrap> create({AuthService? existingAuth}) async {
     final config = AppConfig.fromEnvironment();
@@ -70,13 +75,24 @@ class AppBootstrap {
     final repository = HiveNimmyRepository.encrypted(ownerId: owner);
     await repository
         .initialize(); // Key loss/migration failure is a blocking error.
+    NativeReminderScheduler? ownedScheduler;
+    OwnerLockService? ownedLock;
     try {
       final companion = CompanionSettingsController();
       await companion.initialize();
-      final scheduler = NativeReminderScheduler(
+      late final NativeReminderScheduler scheduler;
+      scheduler = NativeReminderScheduler(
+        ownerId: owner,
+        repository: repository,
         configuredTimezone: config.defaultTimezone,
         alertsEnabled: () => companion.config.reminderAlertsEnabled,
+        ownerActive: () => auth.currentUser.id == owner,
+        onOwnerBound: () => auth.bindOwnerTransitionCleanup(
+          ownerId: owner,
+          cleanup: scheduler.closeOwnerSession,
+        ),
       );
+      ownedScheduler = scheduler;
       await scheduler.initialize();
       final timezone = scheduler.timezone == 'UTC'
           ? config.defaultTimezone
@@ -99,18 +115,34 @@ class AppBootstrap {
       } catch (_) {
         deviceId = const Uuid().v4();
       }
+      NimmyApiClient? apiClient;
+      String? aiConfigurationWarning;
+      if (config.aiBaseUrl.trim().isNotEmpty) {
+        try {
+          apiClient = NimmyApiClient(
+            baseUrl: config.aiBaseUrl.trim(),
+            chatOnly: config.usesChatOnlyGateway,
+          );
+        } on NimmyApiException {
+          aiConfigurationWarning = 'Cloud AI configuration is invalid. Local tools remain available.';
+        }
+      }
       final controller = NimmyController(
         repository: repository,
         intentParser: NimmyIntentParser(timezone: timezone),
         toolRegistry: registry,
-        apiClient: config.aiBaseUrl.trim().isEmpty
-            ? null
-            : NimmyApiClient(baseUrl: config.aiBaseUrl.trim()),
+        apiClient: apiClient,
         accessTokenProvider: () =>
             auth.currentUser.id == owner ? auth.accessToken : null,
         deviceId: deviceId,
         timezone: timezone,
         cloudConfigured: false,
+        chatOnlyGateway: config.usesChatOnlyGateway,
+        personalAi: PersonalAiConnection(
+          ownerId: owner,
+          ownerActive: () => auth.currentUser.id == owner,
+          storage: secure,
+        ),
       );
       await controller.initialize();
       final wake = WakeWordService(platform: NimmyNativeWakeWordPlatform());
@@ -122,6 +154,15 @@ class AppBootstrap {
         wake.restoreOptIn(false);
       }
       final voice = await createVoiceGateway(config: config, authService: auth);
+      final ownerLock = OwnerLockService();
+      ownedLock = ownerLock;
+      await ownerLock.initialize();
+      final startupWarnings = <String>[
+        if (aiConfigurationWarning != null) aiConfigurationWarning,
+        if (scheduler.startupWarning != null) scheduler.startupWarning!,
+        if (config.hasSupabaseConfiguration)
+          CloudSyncUnavailableException.message,
+      ];
       return AppBootstrap(
         config: config,
         controller: controller,
@@ -131,23 +172,45 @@ class AppBootstrap {
         wakeWordService: wake,
         companionSettings: companion,
         ownerId: owner,
-        ownerLock: OwnerLockService(),
+        ownerLock: ownerLock,
         voicePreferences: preferences,
+        reminderSession: scheduler,
         ownedRepository: repository,
-        startupWarning: config.hasSupabaseConfiguration
-            ? CloudSyncUnavailableException.message
-            : null,
+        startupWarning: startupWarnings.isEmpty
+            ? null
+            : startupWarnings.join(' '),
       );
     } catch (_) {
-      await repository.close();
+      try {
+        // A later voice/controller/bootstrap failure must not leave a lease
+        // from a workspace that was never admitted to the user interface.
+        try {
+          await ownedLock?.closeOwnerSession();
+        } finally {
+          await ownedScheduler?.closeOwnerSession();
+        }
+      } finally {
+        await repository.close();
+      }
       rethrow;
     }
   }
 
-  Future<void> closeOwnerSession() async {
+  Future<void> closeOwnerSession({bool revokeReminders = true}) async {
     controller.invalidateOwnerSession();
-    await ownerLock?.lock();
     var failed = false;
+    if (revokeReminders) {
+      try {
+        await _reminderSession?.closeOwnerSession();
+      } catch (_) {
+        failed = true;
+      }
+    }
+    try {
+      await ownerLock?.closeOwnerSession();
+    } catch (_) {
+      failed = true;
+    }
     for (final close in <Future<void> Function()>[
       () async {
         await voiceService.stopSpeaking();

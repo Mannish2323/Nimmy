@@ -1,0 +1,30 @@
+# Fourth Android hosted run: 48749331630, job 149860841144
+# Source 3fd2fa8cb1d7113c18ca47a4eba35436d888d928; PR checkout de43468e53d4e4d5fb496acbde3a03b7ca3b7f43
+# Selected raw failure. APK/signature steps skipped.
+
+2026-12-11T08:57:53.7309233Z No issues found! (ran in 14.2s)
+2026-12-11T08:57:57.0286266Z PASS 47 native host checks including real ONNX streaming parity.
+2026-12-11T08:58:48.4616003Z 00:33 +364 -1: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/companion_screen_test.dart: Studio opens the real companion route and Back restores the preview [E]
+2026-12-11T08:59:03.3483591Z 00:48 +435 -1: Some tests failed.
+
+2026-12-11T08:58:48.4509352Z ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+2026-12-11T08:58:48.4510456Z The following TestFailure was thrown running a test:
+2026-12-11T08:58:48.4533683Z Expected: [1]
+2026-12-11T08:58:48.4554634Z   Actual: []
+2026-12-11T08:58:48.4584203Z    Which: at location [0] is [] which shorter than expected
+2026-12-11T08:58:48.4584824Z
+2026-12-11T08:58:48.4585167Z When the exception was thrown, this was the stack:
+2026-12-11T08:58:48.4602161Z #4      main.<anonymous closure> (file:///home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/companion_screen_test.dart:382:7)
+2026-12-11T08:58:48.4603493Z <asynchronous suspension>
+2026-12-11T08:58:48.4604385Z #5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+2026-12-11T08:58:48.4605394Z <asynchronous suspension>
+2026-12-11T08:58:48.4606192Z #6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+2026-12-11T08:58:48.4607051Z <asynchronous suspension>
+2026-12-11T08:58:48.4607471Z <asynchronous suspension>
+2026-12-11T08:58:48.4607916Z (elided one frame from package:stack_trace)
+2026-12-11T08:58:48.4608284Z
+2026-12-11T08:58:48.4608580Z This was caught by the test expectation on the following line:
+2026-12-11T08:58:48.4609620Z   file:///home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/companion_screen_test.dart line 382
+2026-12-11T08:58:48.4610502Z The test description was:
+2026-12-11T08:58:48.4611070Z   Studio opens the real companion route and Back restores the preview
+2026-12-11T08:58:48.4612293Z ════════════════════════════════════════════════════════════════════════════════════════════════════

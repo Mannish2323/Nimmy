@@ -1,0 +1,21 @@
+Command: python3 scripts/ci/test_build_android_debug.py
+Working directory: /workspace/scratch/7d6c49325954/Nimmy
+Exit code: 0
+
+test_cloud_config_is_one_literal_argument_on_every_retry (__main__.AndroidBuildRetryTest.test_cloud_config_is_one_literal_argument_on_every_retry) ... ok
+test_compiler_failure_returns_original_status_immediately (__main__.AndroidBuildRetryTest.test_compiler_failure_returns_original_status_immediately) ... ok
+test_earlier_internal_rate_limit_cannot_hide_final_compiler_failure (__main__.AndroidBuildRetryTest.test_earlier_internal_rate_limit_cannot_hide_final_compiler_failure) ... ok
+test_final_internal_rate_limit_can_recover (__main__.AndroidBuildRetryTest.test_final_internal_rate_limit_can_recover) ... ok
+test_interruption_does_not_retry_even_after_rate_limit (__main__.AndroidBuildRetryTest.test_interruption_does_not_retry_even_after_rate_limit) ... ok
+test_later_failure_block_without_rate_limit_is_not_retried (__main__.AndroidBuildRetryTest.test_later_failure_block_without_rate_limit_is_not_retried) ... ok
+test_missing_cloud_config_fails_before_flutter (__main__.AndroidBuildRetryTest.test_missing_cloud_config_fails_before_flutter) ... ok
+test_mixed_final_failure_is_not_retried (__main__.AndroidBuildRetryTest.test_mixed_final_failure_is_not_retried) ... ok
+test_rate_limit_exhaustion_fails_after_three_attempts (__main__.AndroidBuildRetryTest.test_rate_limit_exhaustion_fails_after_three_attempts) ... ok
+test_rate_limit_then_success_keeps_both_attempts (__main__.AndroidBuildRetryTest.test_rate_limit_then_success_keeps_both_attempts) ... ok
+test_success_does_not_retry (__main__.AndroidBuildRetryTest.test_success_does_not_retry) ... ok
+test_unrelated_host_rate_limit_does_not_retry (__main__.AndroidBuildRetryTest.test_unrelated_host_rate_limit_does_not_retry) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.643s
+
+OK

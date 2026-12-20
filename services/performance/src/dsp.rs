@@ -18,10 +18,11 @@ pub fn calculate_rms(samples: &[i16]) -> f64 {
 }
 
 /// Find peak absolute amplitude in sample buffer.
+/// The signed 16-bit ABI saturates the magnitude of i16::MIN to i16::MAX.
 pub fn find_peak(samples: &[i16]) -> i16 {
     let mut peak: i16 = 0;
     for &sample in samples {
-        let abs_val = sample.abs();
+        let abs_val = sample.saturating_abs();
         if abs_val > peak {
             peak = abs_val;
         }
@@ -34,8 +35,9 @@ pub fn find_peak(samples: &[i16]) -> i16 {
 /// Returns the count of zeroed samples.
 pub fn apply_noise_gate(samples: &mut [i16], threshold: i16) -> usize {
     let mut zeroed_count = 0;
+    let magnitude_threshold = threshold.max(0) as u16;
     for sample in samples.iter_mut() {
-        if sample.abs() < threshold {
+        if sample.unsigned_abs() < magnitude_threshold {
             *sample = 0;
             zeroed_count += 1;
         }
@@ -92,6 +94,23 @@ mod tests {
         let zeroed = apply_noise_gate(&mut samples, 100);
         assert_eq!(zeroed, 3);
         assert_eq!(samples, vec![0, 1500, 0, -2000, 0]);
+    }
+
+    #[test]
+    fn test_full_scale_negative_audio_does_not_overflow_or_get_muted() {
+        assert_eq!(find_peak(&[i16::MIN]), i16::MAX);
+        let mut samples = [i16::MIN, i16::MAX, -1, 0, 1];
+        assert_eq!(apply_noise_gate(&mut samples, 100), 3);
+        assert_eq!(samples, [i16::MIN, i16::MAX, 0, 0, 0]);
+    }
+
+    #[test]
+    fn test_non_positive_noise_threshold_leaves_audio_unchanged() {
+        for threshold in [0, -1, i16::MIN] {
+            let mut samples = [i16::MIN, -1, 0, 1, i16::MAX];
+            assert_eq!(apply_noise_gate(&mut samples, threshold), 0);
+            assert_eq!(samples, [i16::MIN, -1, 0, 1, i16::MAX]);
+        }
     }
 
     #[test]

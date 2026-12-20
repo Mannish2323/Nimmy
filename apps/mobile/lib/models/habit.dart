@@ -38,6 +38,7 @@ class NimmyHabit {
     int? streakCount,
     int? bestStreak,
     DateTime? lastCompletedAt,
+    bool clearLastCompletedAt = false,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -48,7 +49,9 @@ class NimmyHabit {
       frequency: frequency ?? this.frequency,
       streakCount: streakCount ?? this.streakCount,
       bestStreak: bestStreak ?? this.bestStreak,
-      lastCompletedAt: lastCompletedAt ?? this.lastCompletedAt,
+      lastCompletedAt: clearLastCompletedAt
+          ? null
+          : lastCompletedAt ?? this.lastCompletedAt,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -85,5 +88,6 @@ class NimmyHabit {
   }
 
   @override
-  String toString() => 'NimmyHabit(id: $id, title: $title, streak: $streakCount)';
+  String toString() =>
+      'NimmyHabit(id: $id, title: $title, streak: $streakCount)';
 }

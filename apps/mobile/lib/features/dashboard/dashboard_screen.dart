@@ -18,7 +18,9 @@ class DashboardScreen extends StatelessWidget {
     final controller = context.watch<NimmyController>();
     final now = DateTime.now();
 
-    final missions = controller.projects.where((p) => p.icon == 'mission' && !p.isArchived);
+    final missions = controller.projects.where(
+      (p) => p.icon == 'mission' && !p.isArchived,
+    );
     final ids = missions.map((p) => p.id).toSet();
     final steps = controller.tasks.where((t) => ids.contains(t.projectId));
     return PaperSurface(
@@ -49,11 +51,25 @@ class DashboardScreen extends StatelessWidget {
                 icon: const Icon(Icons.mic_none),
                 label: const Text('Talk to Nimmy'),
               ),
+              const SizedBox(height: JadugarSpacing.sm),
+              OutlinedButton.icon(
+                key: const Key('home_master_control'),
+                onPressed: () => context.push('/control'),
+                icon: const Icon(Icons.dashboard_customize_outlined),
+                label: const Text('Master Control'),
+              ),
               const SizedBox(height: 24),
-              ListTile(leading: const Icon(Icons.flag_outlined), title: const Text('Missions'),
-                subtitle: Text(missions.isEmpty ? 'Create your first mission' :
-                  '${missions.length} missions · ${steps.where((t) => t.isCompleted).length}/${steps.length} steps complete'),
-                trailing: const Icon(Icons.chevron_right), onTap: () => context.push('/missions')),
+              ListTile(
+                leading: const Icon(Icons.flag_outlined),
+                title: const Text('Missions'),
+                subtitle: Text(
+                  missions.isEmpty
+                      ? 'Create your first mission'
+                      : '${missions.length} missions · ${steps.where((t) => t.isCompleted).length}/${steps.length} steps complete',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/missions'),
+              ),
               _NextUp(reminder: controller.nextReminder),
               const SizedBox(height: 12),
               Wrap(
@@ -76,10 +92,13 @@ class DashboardScreen extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Recent activity',
-                    style: Theme.of(context).textTheme.titleLarge,
+                  Expanded(
+                    child: Text(
+                      'Recent activity',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
                   ),
+                  const SizedBox(width: JadugarSpacing.sm),
                   TextButton(
                     onPressed: () => context.push('/audit'),
                     child: const Text('View all'),

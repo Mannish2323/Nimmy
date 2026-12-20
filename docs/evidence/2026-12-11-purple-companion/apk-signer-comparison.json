@@ -1,0 +1,30 @@
+{
+  "new_source_commit": "91bceb2d82be7b7bf6b1dc3e0a49ea2d83746dac",
+  "new_apk_sha256": "9429875ffc51b3629964dd356ff48725645e8f499de1fb2ec86eb0048d06206e",
+  "new_apk_bytes": 272723659,
+  "new_certificate_sha256": "9b240726a389972820d70fb8d49e6efed026b17840197e88d6a66ab6bea7f02b",
+  "comparison_certificates": [
+    {
+      "checkpoint": "cf63379",
+      "evidence": "public certificate extracted locally from previous APK; signature cryptography not verified locally",
+      "certificate_sha256": "95baae9ff32f6da04d558c0147ec6d004d8723149cd0b6f4945997c4e800825f",
+      "same_as_new": false
+    },
+    {
+      "checkpoint": "1.2.0 preview",
+      "evidence": "previously recorded verified certificate in docs/evidence/2026-12-10-apk-1.2.0/README.md, supplied by parent review",
+      "certificate_sha256": "d28e620472406006b6cb915d70850ef95de729863dac6d1e406b492b102d0b64",
+      "same_as_new": false
+    },
+    {
+      "checkpoint": "1.1 preview",
+      "evidence": "previously recorded certificate supplied by parent review",
+      "certificate_sha256": "5ddb98586c8a6afce9cfafa64c7d100ec44cabc8f36ec620c47560e1260c4316",
+      "same_as_new": false
+    }
+  ],
+  "local_signature_validation": "NOT_PERFORMED",
+  "hosted_signature_evidence": "Android run 48750371435 / job149864329296: apksigner v2 verifies; v3-family schemes false. Retained output: android/apk-signature.txt.",
+  "installation_tested": false,
+  "interpretation": "New signer differs from all compared older previews. Normal in-place updating over those builds is unsupported; preserve valuable old app data. No local apksigner or cryptographic signature verification was performed."
+}

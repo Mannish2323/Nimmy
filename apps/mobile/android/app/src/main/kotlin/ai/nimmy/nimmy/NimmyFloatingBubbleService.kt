@@ -4,6 +4,8 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.graphics.Canvas
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.PixelFormat
@@ -28,6 +30,7 @@ class NimmyFloatingBubbleService : Service() {
         const val ACTION_STOP = "ai.nimmy.nimmy.FLOATING_STOP"
         const val EXTRA_THEME = "theme"
         const val EXTRA_HAT = "hat"
+        const val EXTRA_STYLE = "style"
 
         @Volatile
         var isRunning: Boolean = false
@@ -55,18 +58,19 @@ class NimmyFloatingBubbleService : Service() {
 
         val themeName = intent?.getStringExtra(EXTRA_THEME) ?: "magicBlue"
         val hatName = intent?.getStringExtra(EXTRA_HAT) ?: "auto"
+        val styleName = intent?.getStringExtra(EXTRA_STYLE) ?: "purpleModel"
 
         if (bubbleView == null) {
-            attachBubble(themeName, hatName)
+            attachBubble(themeName, hatName, styleName)
         } else {
-            bubbleView?.updateAppearance(themeName, hatName)
+            bubbleView?.updateAppearance(themeName, hatName, styleName)
         }
 
         isRunning = true
         return START_STICKY
     }
 
-    private fun attachBubble(themeName: String, hatName: String) {
+    private fun attachBubble(themeName: String, hatName: String, styleName: String) {
         val wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
         windowManager = wm
 
@@ -92,7 +96,7 @@ class NimmyFloatingBubbleService : Service() {
         }
         layoutParams = params
 
-        val view = HydroSlimeOverlayView(this, themeName, hatName)
+        val view = HydroSlimeOverlayView(this, themeName, hatName, styleName)
         var initialX = 0
         var initialY = 0
         var touchX = 0f
@@ -154,10 +158,14 @@ class NimmyFloatingBubbleService : Service() {
 private class HydroSlimeOverlayView(
     context: Context,
     private var themeName: String,
-    private var hatName: String
+    private var hatName: String,
+    private var styleName: String
 ) : View(context) {
 
     private val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val portraitPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private var portrait: Bitmap? = null
+    private var portraitAttempted = false
     private val rimPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 4f
@@ -173,14 +181,52 @@ private class HydroSlimeOverlayView(
         color = Color.rgb(49, 46, 129)
     }
 
-    fun updateAppearance(theme: String, hat: String) {
+    fun updateAppearance(theme: String, hat: String, style: String) {
         themeName = theme
         hatName = hat
+        styleName = style
+        if (style != "purpleModel") {
+            portrait?.recycle()
+            portrait = null
+            portraitAttempted = false
+        }
         invalidate()
+    }
+
+    private fun loadPortrait(): Bitmap? {
+        if (portraitAttempted) return portrait
+        portraitAttempted = true
+        portrait = runCatching {
+            val path = "companion/nimmy-purple-ai-avatar.webp"
+            val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            context.assets.open(path).use { BitmapFactory.decodeStream(it, null, options) }
+            var sample = 1
+            while (maxOf(options.outWidth, options.outHeight) / sample > 320) sample *= 2
+            options.inJustDecodeBounds = false
+            options.inSampleSize = sample
+            context.assets.open(path).use { BitmapFactory.decodeStream(it, null, options) }
+        }.getOrNull()
+        return portrait
+    }
+
+    override fun onDetachedFromWindow() {
+        portrait?.recycle()
+        portrait = null
+        portraitAttempted = false
+        super.onDetachedFromWindow()
     }
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        if (styleName == "purpleModel") {
+            loadPortrait()?.let { bitmap ->
+                val size = minOf(width, height).toFloat()
+                val left = (width - size) / 2f
+                val top = (height - size) / 2f
+                canvas.drawBitmap(bitmap, null, RectF(left, top, left + size, top + size), portraitPaint)
+                return
+            }
+        }
         val cx = width / 2f
         val cy = height / 2f
         val r = (minOf(width, height) * 0.41f)

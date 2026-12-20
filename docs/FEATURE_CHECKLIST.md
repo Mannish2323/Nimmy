@@ -1,5 +1,7 @@
 # Nimmy — feature and development checklist
 
+> Current development update (11 December 2026): see [the project audit](PROJECT_AUDIT_2026-12-11.md), [function guide](PROJECT_GUIDE.md), and [fresh upgrade evidence](evidence/2026-12-11-project-upgrade/README.md). Earlier phase/test records below apply to their stated revisions.
+
 Reviewed: **2026-12-10**. Scope: existing Android Flutter/Kotlin application and
 FastAPI backend, with the master-prompt slice reconstructed from
 `93388452ceaa732f7ea7c925dc0b203982d68a14`. Pre-reset verification does not
@@ -12,6 +14,13 @@ Nimmy useful daily. P2 adds intelligence and integrations. Suggested measurement
 targets are proposed acceptance targets, not results already achieved.
 
 ## Current development slice
+
+**F43 — user-requested Purple AI model integration:** actual uploaded GLB,
+shared web/offline Android renderer, model-derived small portraits, effective
+camera/motion controls, real assistant-state mapping and explicit failure/retry.
+Software/build evidence is tracked in [Purple AI evidence](evidence/2026-12-11-purple-companion/README.md).
+Phone WebView, touch, lifecycle/lock, overlay, memory and battery acceptance keep
+this feature `IN_PROGRESS`. Rigging and lip sync are not present in the source.
 
 | ID | Kind / priority | Work | Acceptance gate | Status |
 | --- | --- | --- | --- | --- |
@@ -39,9 +48,13 @@ APK verification and personal-device acceptance separate.
 
 ## Before trusting personal data or external actions
 
-- [ ] **F10 — FINISH / P0: Owner app lock.** `OwnerLockService`, `OwnerLockGate`
-  and Android `OwnerAccess` now provide device-credential/available strong-biometric
-  review, lifecycle relocking and stale-unlock rejection. The backend supports an
+- [ ] **F10 — FINISH / P0: Direct Home and optional owner app lock.** Startup
+  enters Home on an unlocked foreground phone; app lock defaults off and there
+  is no separate Nimmy password. `OwnerLockService`, `OwnerLockGate` and Android
+  `OwnerAccess` provide optional device-credential/strong-biometric verification,
+  versioned native admission and stale-result rejection. Inactive/background
+  content is concealed; resume reads the current bound session. Lock changes
+  require OS verification and acknowledged persistence. The backend supports an
   optional verified-subject allowlist (`NIMMY_OWNER_SUBJECTS`), which deployment
   must configure when required. Still test failed unlock, process restart,
   interrupted credential UI, lock-screen previews and credential lifecycle on

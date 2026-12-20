@@ -20,11 +20,11 @@ import re
 from dataclasses import dataclass
 from typing import Optional
 
-import httpx
 from fastapi import HTTPException, Request
 from jose import JWTError, jwt
 
 from ..config import settings
+from .supabase_auth import verify_supabase_user
 
 _SAFE_DEVICE_ID = re.compile(r"^[A-Za-z0-9_-]{4,64}$")
 
@@ -52,41 +52,11 @@ def enforce_owner_policy(context: AuthContext) -> AuthContext:
 
 
 async def _verify_supabase_token(access_token: str) -> str:
-    try:
-        async with httpx.AsyncClient(timeout=8.0) as client:
-            response = await client.get(
-                f"{settings.SUPABASE_URL.rstrip('/')}/auth/v1/user",
-                headers={
-                    "apikey": settings.SUPABASE_ANON_KEY,
-                    "Authorization": f"Bearer {access_token}",
-                },
-            )
-    except httpx.HTTPError as exc:
-        raise HTTPException(
-            status_code=503,
-            detail=_detail("auth_unreachable", "Could not verify the user with Supabase."),
-        ) from exc
-
-    if response.status_code != 200:
-        raise HTTPException(
-            status_code=401,
-            detail=_detail("invalid_access_token", "The access token was rejected."),
-        )
-
-    try:
-        user_id = response.json().get("id")
-    except ValueError as exc:
-        raise HTTPException(
-            status_code=502,
-            detail=_detail("auth_bad_response", "Supabase returned an invalid user."),
-        ) from exc
-
-    if not isinstance(user_id, str) or not user_id.strip():
-        raise HTTPException(
-            status_code=502,
-            detail=_detail("auth_bad_response", "Supabase returned no user id."),
-        )
-    return user_id.strip()
+    return await verify_supabase_user(
+        access_token,
+        supabase_url=settings.SUPABASE_URL,
+        public_key=settings.SUPABASE_ANON_KEY,
+    )
 
 
 def _verify_local_jwt(access_token: str) -> str:

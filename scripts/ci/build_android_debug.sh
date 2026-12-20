@@ -8,6 +8,14 @@ mkdir -p "$NIMMY_LOG_DIR"
 nimmy_combined_log="$NIMMY_LOG_DIR/build-debug.log"
 : > "$nimmy_combined_log"
 
+# The manual cloud workflow provides one validated public JSON file. Preserve
+# it as one argument, including when the runner directory contains spaces.
+nimmy_build_arguments=(--suppress-analytics build apk --debug --no-pub)
+if [[ -n "${NIMMY_PUBLIC_CONFIG_FILE:-}" ]]; then
+  test -s "$NIMMY_PUBLIC_CONFIG_FILE"
+  nimmy_build_arguments+=("--dart-define-from-file=$NIMMY_PUBLIC_CONFIG_FILE")
+fi
+
 nimmy_is_retryable_rate_limit() {
   local nimmy_rate_limit_regex="^[[:space:]>]*Could not (GET|HEAD) 'https://(repo[.]maven[.]apache[.]org/maven2|plugins[.]gradle[.]org/m2)/[^']+'[.] Received status code 429 from server: Too Many Requests[[:space:]]*$"
   # Flutter can invoke Gradle again inside one command. A previous invocation's
@@ -35,7 +43,7 @@ for nimmy_attempt in 1 2 3; do
 
   # Capture both exit codes immediately: tee must not turn a failed build green.
   set +e
-  flutter --suppress-analytics build apk --debug --no-pub 2>&1 | tee "$nimmy_attempt_log"
+  flutter "${nimmy_build_arguments[@]}" 2>&1 | tee "$nimmy_attempt_log"
   nimmy_pipeline_status=("${PIPESTATUS[@]}")
   set -e
   cat "$nimmy_attempt_log" >> "$nimmy_combined_log"

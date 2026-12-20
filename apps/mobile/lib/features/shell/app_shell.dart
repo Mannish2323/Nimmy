@@ -7,14 +7,31 @@ import '../../core/theme/jadugar_theme.dart';
 import '../nimmy_orb/nimmy_hydro_bubble_overlay.dart';
 
 class AppShell extends StatelessWidget {
-  const AppShell({super.key, required this.child});
+  const AppShell({
+    super.key,
+    required this.child,
+    this.showBottomNavigation = true,
+  });
 
   final Widget child;
+  final bool showBottomNavigation;
 
   /// Bottom navigation destinations matching each route screen.
   static const _destinations = [
-    ('/home', Icons.home_rounded, Icons.home_outlined, 'Home', JadugarColors.magicalPurple),
-    ('/tasks', Icons.check_circle_rounded, Icons.check_circle_outline_rounded, 'Tasks', JadugarColors.lavender),
+    (
+      '/home',
+      Icons.home_rounded,
+      Icons.home_outlined,
+      'Home',
+      JadugarColors.magicalPurple,
+    ),
+    (
+      '/tasks',
+      Icons.check_circle_rounded,
+      Icons.check_circle_outline_rounded,
+      'Tasks',
+      JadugarColors.lavender,
+    ),
     (
       '/calendar',
       Icons.calendar_month_rounded,
@@ -29,7 +46,13 @@ class AppShell extends StatelessWidget {
       'Memory',
       JadugarColors.magicalPurple,
     ),
-    ('/more', Icons.grid_view_rounded, Icons.grid_view_outlined, 'More', JadugarColors.goldenAccent),
+    (
+      '/more',
+      Icons.grid_view_rounded,
+      Icons.grid_view_outlined,
+      'More',
+      JadugarColors.goldenAccent,
+    ),
   ];
 
   int _selectedIndex(BuildContext context) {
@@ -43,19 +66,23 @@ class AppShell extends StatelessWidget {
     final selected = _selectedIndex(context);
     return Scaffold(
       extendBody: true,
-      body: selected == 0 ? child : NimmyHydroBubbleOverlay(child: child),
-      bottomNavigationBar: _NimmyBottomBar(
-        selectedIndex: selected,
-        onSelect: (index) {
-          HapticFeedback.selectionClick();
-          final target = _destinations[index].$1;
-          NimmyLogger.debug(
-            'Navigating to destination: $target',
-            category: LogCategory.ui,
-          );
-          context.go(target);
-        },
-      ),
+      body: !showBottomNavigation || selected == 0
+          ? child
+          : NimmyHydroBubbleOverlay(child: child),
+      bottomNavigationBar: showBottomNavigation
+          ? _NimmyBottomBar(
+              selectedIndex: selected,
+              onSelect: (index) {
+                HapticFeedback.selectionClick();
+                final target = _destinations[index].$1;
+                NimmyLogger.debug(
+                  'Navigating to destination: $target',
+                  category: LogCategory.ui,
+                );
+                context.go(target);
+              },
+            )
+          : null,
     );
   }
 }
@@ -109,7 +136,9 @@ class _NimmyBottomBar extends StatelessWidget {
                           child: Icon(
                             active ? item.$2 : item.$3,
                             key: ValueKey(active),
-                            color: active ? JadugarColors.parchmentInk : JadugarColors.parchmentMuted,
+                            color: active
+                                ? JadugarColors.parchmentInk
+                                : JadugarColors.parchmentMuted,
                             size: 22,
                           ),
                         ),
@@ -122,7 +151,9 @@ class _NimmyBottomBar extends StatelessWidget {
                             fontWeight: active
                                 ? FontWeight.w800
                                 : FontWeight.w600,
-                            color: active ? JadugarColors.parchmentInk : JadugarColors.parchmentMuted,
+                            color: active
+                                ? JadugarColors.parchmentInk
+                                : JadugarColors.parchmentMuted,
                             letterSpacing: 0.3,
                           ),
                         ),

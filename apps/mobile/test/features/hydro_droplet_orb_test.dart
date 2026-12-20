@@ -7,6 +7,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nimmy/features/nimmy_orb/hydro_droplet_motion.dart';
 import 'package:nimmy/features/nimmy_orb/nimmy_orb_widget.dart';
+import 'package:nimmy/models/companion_config.dart';
 
 const _captureKey = Key('droplet_test_capture');
 Widget _scene({
@@ -25,7 +26,12 @@ Widget _scene({
         enabled: ticker,
         child: RepaintBoundary(
           key: _captureKey,
-          child: NimmyOrbWidget(size: 240, state: state, audioLevel: level),
+          child: NimmyOrbWidget(
+            size: 240,
+            state: state,
+            audioLevel: level,
+            style: NimmyOrbStyle.droplets,
+          ),
         ),
       ),
     ),
@@ -44,9 +50,8 @@ Future<Uint8List> _pixels(WidgetTester tester, {String? preview}) async {
       if (directory != null && preview != null) {
         final png = await image.toByteData(format: ui.ImageByteFormat.png);
         await Directory(directory).create(recursive: true);
-        await File(
-          '$directory/$preview',
-        ).writeAsBytes(png!.buffer.asUint8List());
+        await File('$directory/$preview')
+            .writeAsBytes(png!.buffer.asUint8List());
       }
       return Uint8List.fromList(raw!.buffer.asUint8List());
     } finally {

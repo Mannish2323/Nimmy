@@ -18,7 +18,7 @@ RATE_LIMIT = (
 
 
 class AndroidBuildRetryTest(unittest.TestCase):
-    def run_build(self, outcomes):
+    def run_build(self, outcomes, *, cloud_config=False, missing_config=False):
         with tempfile.TemporaryDirectory(prefix="nimmy-build-retry-") as tmp:
             root = Path(tmp)
             bin_dir = root / "bin"
@@ -31,7 +31,13 @@ class AndroidBuildRetryTest(unittest.TestCase):
             flutter = bin_dir / "flutter"
             flutter.write_text("""#!/usr/bin/env bash
 set -euo pipefail
-test "$*" = '--suppress-analytics build apk --debug --no-pub'
+test "${*:1:5}" = '--suppress-analytics build apk --debug --no-pub'
+if [[ -n "${NIMMY_TEST_PUBLIC_CONFIG_FILE:-}" ]]; then
+  test "$#" = 6
+  test "$6" = "--dart-define-from-file=$NIMMY_TEST_PUBLIC_CONFIG_FILE"
+else
+  test "$#" = 5
+fi
 nimmy_count=0
 if [[ -f "$NIMMY_TEST_ROOT/count" ]]; then
   nimmy_count=$(cat "$NIMMY_TEST_ROOT/count")
@@ -54,16 +60,24 @@ printf '%s\n' "$*" >> "$NIMMY_TEST_ROOT/delays"
 """)
             sleep.chmod(0o755)
             env = dict(os.environ)
+            env.pop("NIMMY_PUBLIC_CONFIG_FILE", None)
+            env.pop("NIMMY_TEST_PUBLIC_CONFIG_FILE", None)
             env.update(
                 PATH=str(bin_dir) + os.pathsep + env["PATH"],
                 NIMMY_LOG_DIR=str(root / "logs"),
                 NIMMY_TEST_ROOT=str(root),
             )
+            if cloud_config or missing_config:
+                public_config = root / "public config$(literal).json"
+                if not missing_config:
+                    public_config.write_text('{"NIMMY_AI_GATEWAY_MODE":"chat_only"}')
+                env["NIMMY_PUBLIC_CONFIG_FILE"] = str(public_config)
+                env["NIMMY_TEST_PUBLIC_CONFIG_FILE"] = str(public_config)
             result = subprocess.run(
                 ["bash", str(SCRIPT)], cwd=root, env=env,
                 text=True, capture_output=True, timeout=10,
             )
-            count = int((root / "count").read_text())
+            count = int((root / "count").read_text()) if (root / "count").exists() else 0
             delays_path = root / "delays"
             delays = delays_path.read_text().splitlines() if delays_path.exists() else []
             logs = {
@@ -78,6 +92,20 @@ printf '%s\n' "$*" >> "$NIMMY_TEST_ROOT/delays"
         self.assertEqual(count, 1)
         self.assertEqual(delays, [])
         self.assertIn("Built APK", logs["build-debug-attempt-1.log"])
+
+    def test_cloud_config_is_one_literal_argument_on_every_retry(self):
+        result, count, delays, _ = self.run_build(
+            [(1, RATE_LIMIT), (0, "Built APK")], cloud_config=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(count, 2)
+        self.assertEqual(delays, ["30"])
+
+    def test_missing_cloud_config_fails_before_flutter(self):
+        result, count, delays, _ = self.run_build([(0, "Built APK")], missing_config=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(count, 0)
+        self.assertEqual(delays, [])
 
     def test_rate_limit_then_success_keeps_both_attempts(self):
         result, count, delays, logs = self.run_build([(1, RATE_LIMIT), (0, "Built APK")])

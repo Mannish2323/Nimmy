@@ -1,0 +1,8 @@
+Command: python3 -B apps/mobile/android/tools/verify_reminder_authority.py
+Exit: 1
+
+Compiling production ReminderAuthority and host tests with the local JDK compiler (--release 17).
+error: release version 17 not supported
+Usage: javac <options> <source files>
+use --help for a list of possible options
+FAIL: reminder authority compiler/test process exited with code 2.

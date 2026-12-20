@@ -47,11 +47,11 @@ app.state.rate_limiter = api_rate_limiter
 @app.middleware("http")
 async def enforce_api_rate_limit(request: Request, call_next):
     if request.url.path.startswith("/api/v1/"):
-        device_id = request.headers.get("x-nimmy-device-id", "").strip()
-        auth_header = request.headers.get("authorization", "").strip()
+        # Pre-authentication admission uses the connection address supplied by
+        # ASGI, not caller-controlled device IDs or unverified bearer strings.
+        # Deployments must configure their trusted proxy boundary separately.
         client_host = request.client.host if request.client else "unknown"
-        bucket_key = device_id or (f"auth:{hash(auth_header)}" if auth_header else client_host)
-        allowed, retry_after = api_rate_limiter.check(bucket_key)
+        allowed, retry_after = api_rate_limiter.check(client_host)
         if not allowed:
             return JSONResponse(
                 status_code=429,

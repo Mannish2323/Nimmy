@@ -8,16 +8,23 @@ import io.flutter.embedding.engine.FlutterEngine
 class MainActivity : FlutterActivity() {
     private val personalTools by lazy { PersonalTools(this) }
     private var nimmyBridge: NimmyBridgeChannel? = null
+    private var companionViews: NimmyCompanionViewFactory? = null
+    private var companionHostActive = false
     private val ownerAccess by lazy { OwnerAccess(this) { nimmyBridge?.stopPrivateAudio(); personalTools.stopAudio() } }
     override fun onResume() {
         super.onResume()
+        ownerAccess.setForeground(true)
+        companionHostActive = true
+        companionViews?.setHostActive(true)
         WakeWordRuntime.setForeground(true)
     }
     override fun onPause() {
+        companionHostActive = false
+        companionViews?.setHostActive(false)
         WakeWordRuntime.setForeground(false)
         nimmyBridge?.stopWakeForOwnerBoundary("app_backgrounded")
         personalTools.stopAudio()
-        if (!ownerAccess.authenticating) ownerAccess.lock()
+        ownerAccess.setForeground(false)
         super.onPause()
     }
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -29,9 +36,13 @@ class MainActivity : FlutterActivity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (!ownerAccess.onActivityResult(requestCode, resultCode)) super.onActivityResult(requestCode, resultCode, data)
     }
-    override fun onDestroy() { ownerAccess.lock(); nimmyBridge?.dispose(); nimmyBridge = null; super.onDestroy() }
+    override fun onDestroy() { companionViews?.dispose(); companionViews = null; ownerAccess.dispose(); nimmyBridge?.dispose(); nimmyBridge = null; super.onDestroy() }
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        val companionFactory = NimmyCompanionViewFactory(flutterEngine.dartExecutor.binaryMessenger)
+        companionViews = companionFactory
+        companionFactory.setHostActive(companionHostActive)
+        flutterEngine.platformViewsController.registry.registerViewFactory("ai.nimmy.nimmy/companion", companionFactory)
         io.flutter.plugin.common.MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "ai.nimmy.nimmy/personal_tools")
             .setMethodCallHandler { call, result ->
                 if (call.method != "closeAudio" && !OwnerAccessRuntime.unlocked) result.error("OWNER_LOCKED", "Unlock Nimmy before using private tools.", null)

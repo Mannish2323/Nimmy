@@ -1,0 +1,648 @@
+{
+  "source_commit": "3fd2fa8cb1d7113c18ca47a4eba35436d888d928",
+  "source_tree": "a0b8b61ef8caf25e8f0db24bbe7ff84da1f4d7fb",
+  "comparison_base": "d8131141ca7307cb590dfd72dea521fcf3e59f2e",
+  "total_tracked_files": 741,
+  "tracked_by_directory": {
+    "(root files)": 18,
+    ".agent/rules": 1,
+    ".github/workflows": 4,
+    "apps/mobile": 223,
+    "apps/web": 61,
+    "database/migrations": 16,
+    "database/tests": 3,
+    "docs": 247,
+    "packages/companion-viewer": 8,
+    "releases": 2,
+    "scripts": 11,
+    "services/ai-brain": 65,
+    "services/gateway": 9,
+    "services/nimmy-cloud-gateway": 6,
+    "services/performance": 5,
+    "services/voice-agent": 8,
+    "tools/companion": 7,
+    "tools/wakeword": 47
+  },
+  "changed_files": 103,
+  "changes": [
+    {
+      "status": "M",
+      "paths": [
+        ".github/workflows/android-primary.yml"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        ".github/workflows/ci.yml"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "README.md"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "apps/mobile/android/app/src/main/assets/companion/THIRD_PARTY_NOTICES.txt"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "apps/mobile/android/app/src/main/assets/companion/index.html"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "apps/mobile/android/app/src/main/assets/companion/nimmy-purple-ai-avatar.webp"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "apps/mobile/android/app/src/main/assets/companion/nimmy-purple-ai-poster.webp"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "apps/mobile/android/app/src/main/assets/companion/nimmy-purple-ai.glb"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "apps/mobile/android/app/src/main/assets/companion/viewer-build.json"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "apps/mobile/android/app/src/main/assets/companion/viewer.js"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "apps/mobile/android/app/src/main/java/ai/nimmy/nimmy/companion/CompanionAssetPolicy.java"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "apps/mobile/android/app/src/main/java/ai/nimmy/nimmy/security/OwnerAccessPolicy.java"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/MainActivity.kt"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/NimmyBridgeChannel.kt"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/NimmyCompanionView.kt"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/NimmyFloatingBubbleService.kt"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "apps/mobile/android/app/src/main/kotlin/ai/nimmy/nimmy/OwnerAccess.kt"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "apps/mobile/android/host-tests/CompanionAssetPolicyHostTest.java"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "apps/mobile/android/host-tests/OwnerAccessPolicyHostTest.java"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "apps/mobile/android/tools/verify_companion_assets.py"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "apps/mobile/android/tools/verify_owner_access.py"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "apps/mobile/assets/companion/nimmy-purple-ai-avatar.webp"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "apps/mobile/assets/companion/nimmy-purple-ai-poster.webp"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "apps/mobile/lib/core/bootstrap/app_bootstrap.dart"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "apps/mobile/lib/core/native/nimmy_bridge.dart"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "apps/mobile/lib/core/router/app_router.dart"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "apps/mobile/lib/core/state/companion_settings_controller.dart"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "apps/mobile/lib/features/auth/auth_screen.dart"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "apps/mobile/lib/features/auth/owner_lock_gate.dart"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "apps/mobile/lib/features/bubble_studio/bubble_studio_screen.dart"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "apps/mobile/lib/features/companion/companion_screen.dart"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "apps/mobile/lib/features/companion/companion_view_controller.dart"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "apps/mobile/lib/features/control/control_catalog.dart"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "apps/mobile/lib/features/nimmy_orb/nimmy_hydro_bubble_overlay.dart"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "apps/mobile/lib/features/nimmy_orb/nimmy_orb_widget.dart"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "apps/mobile/lib/features/nimmy_orb/purple_companion_portrait.dart"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "apps/mobile/lib/features/onboarding/splash_screen.dart"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "apps/mobile/lib/features/settings/settings_screen.dart"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "apps/mobile/lib/features/voice/voice_screen.dart"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "apps/mobile/lib/models/companion_config.dart"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "apps/mobile/lib/services/auth/auth_service.dart"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "apps/mobile/lib/services/auth/owner_lock_service.dart"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "apps/mobile/pubspec.yaml"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "apps/mobile/test/features/auth_screen_test.dart"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "apps/mobile/test/features/companion_screen_test.dart"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "apps/mobile/test/features/companion_studio_settings_test.dart"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "apps/mobile/test/features/direct_home_access_test.dart"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "apps/mobile/test/features/hydro_droplet_orb_test.dart"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "apps/mobile/test/features/owner_startup_regression_test.dart"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "apps/mobile/test/helpers/fake_owner_session_platform.dart"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "apps/mobile/test/services/auth_service_test.dart"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "apps/web/public/models/nimmy-purple-ai-avatar.webp"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "apps/web/public/models/nimmy-purple-ai-poster.webp"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "apps/web/public/models/nimmy-purple-ai.glb"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "apps/web/src/app/studio/page.tsx"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "apps/web/src/components/HydroAssistantBubble.tsx"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "apps/web/src/components/HydroSlimeMascot.tsx"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "apps/web/src/components/JarvisHudWorkspace.tsx"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "apps/web/src/components/Navbar.tsx"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "apps/web/src/components/NimmyOrb3D.tsx"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "apps/web/src/components/PurpleCompanionPoster.tsx"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "apps/web/src/components/PurpleCompanionView.tsx"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "apps/web/src/lib/orbState.ts"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "apps/web/src/lib/purpleCompanionRuntime.ts"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "apps/web/tests/purpleCompanion.browser.mjs"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "apps/web/tests/purpleCompanionRuntime.test.ts"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "docs/CLOUD_GATEWAY_DEPLOYMENT_PLAN.md"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "docs/FEATURE_CHECKLIST.md"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "docs/FEATURE_MATRIX.md"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "docs/IMPLEMENTATION_STATUS.md"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "docs/MASTER_CONTROL.md"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "docs/PROJECT_GUIDE.md"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "docs/PROJECT_OVERVIEW_HINGLISH.md"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "docs/PURPLE_AI_COMPANION.md"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "docs/QA_CHECKLIST.md"
+      ]
+    },
+    {
+      "status": "M",
+      "paths": [
+        "docs/TODO.md"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "docs/evidence/2026-12-11-purple-companion/README.md"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "docs/evidence/2026-12-11-purple-companion/asset-validation.json"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "docs/evidence/2026-12-11-purple-companion/browser-software-webgl.json"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "docs/evidence/2026-12-11-purple-companion/first-hosted-failures.txt"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "docs/evidence/2026-12-11-purple-companion/offline-bridge-tests.txt"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "docs/evidence/2026-12-11-purple-companion/second-hosted-results.json"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "docs/evidence/2026-12-11-purple-companion/third-android-failures.txt"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "docs/evidence/2026-12-11-purple-companion/third-hosted-results.json"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "docs/evidence/2026-12-11-purple-companion/web-browser-local.json"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "docs/evidence/2026-12-11-purple-companion/web-build.txt"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "docs/evidence/2026-12-11-purple-companion/web-lint.txt"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "docs/evidence/2026-12-11-purple-companion/web-node-tests.txt"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "packages/companion-viewer/README.md"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "packages/companion-viewer/build.cjs"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "packages/companion-viewer/index.html"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "packages/companion-viewer/src/protocol.ts"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "packages/companion-viewer/src/viewer.ts"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "packages/companion-viewer/tests/bridge_protocol.test.ts"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "packages/companion-viewer/typescript-loader.cjs"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "packages/companion-viewer/verify-browser.cjs"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "tools/companion/cdp_client.mjs"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "tools/companion/decode_meshopt.mjs"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "tools/companion/finalize_model.py"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "tools/companion/install_assets.py"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "tools/companion/model-manifest.json"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "tools/companion/prepare_model.py"
+      ]
+    },
+    {
+      "status": "A",
+      "paths": [
+        "tools/companion/verify_assets.py"
+      ]
+    }
+  ],
+  "interpretation": "Inventory of tracked files and continuation changes, not a completion percentage or claim that every roadmap feature is implemented."
+}

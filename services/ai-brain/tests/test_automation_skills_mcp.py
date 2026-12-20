@@ -15,6 +15,29 @@ from app.main import app
 client = TestClient(app)
 
 
+@pytest.mark.parametrize("template_line", ["", "arguments_template = '{}'", "arguments_template = '{{}}'"])
+def test_skill_default_empty_arguments_execute_reads_without_writes(template_line):
+    manifest = '[skill]\nname = "empty_arguments"\n[[skill.steps]]\ntool_name = "search_tasks"\n' + template_line
+    response = client.post(
+        "/api/v1/automations/skills/preview", json={"toml": manifest},
+        headers={"X-Nimmy-Device-Id": "skill-default"},
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["outputs"] == {"search_tasks": {"tasks": [], "count": 0}}
+    assert response.json()["tool_proposals"] == []
+    assert response.json()["requires_confirmation"] is False
+
+
+def test_invalid_positional_skill_template_is_client_error():
+    manifest = '[skill]\nname = "bad_arguments"\n[[skill.steps]]\ntool_name = "search_tasks"\narguments_template = "{0}"'
+    response = client.post(
+        "/api/v1/automations/skills/preview", json={"toml": manifest},
+        headers={"X-Nimmy-Device-Id": "skill-default"},
+    )
+    assert response.status_code == 400
+    assert "Invalid skill argument template" in response.json()["detail"]
+
+
 def test_automation_scheduler_run_due_proposes_tool_without_direct_mutation():
     user_a = {"X-Nimmy-Device-Id": "auto_user_a"}
     user_b = {"X-Nimmy-Device-Id": "auto_user_b"}

@@ -6,7 +6,6 @@ this service and is never returned to a client.
 
 from __future__ import annotations
 
-import httpx
 from fastapi import APIRouter, HTTPException, Request
 
 from ..config import settings
@@ -19,6 +18,7 @@ from ..services.livekit_tokens import (
 )
 
 from ..services.auth_guard import AuthContext, enforce_owner_policy
+from ..services.supabase_auth import verify_supabase_user
 
 router = APIRouter()
 
@@ -84,43 +84,11 @@ async def _resolve_supabase_user(request: Request) -> str | None:
             ),
         )
 
-    try:
-        async with httpx.AsyncClient(timeout=8.0) as client:
-            response = await client.get(
-                f"{settings.SUPABASE_URL.rstrip('/')}/auth/v1/user",
-                headers={
-                    "apikey": settings.SUPABASE_ANON_KEY,
-                    "Authorization": f"Bearer {access_token}",
-                },
-            )
-    except httpx.HTTPError as exc:
-        raise HTTPException(
-            status_code=503,
-            detail=_detail(
-                "auth_unreachable", "Could not verify the user with Supabase."
-            ),
-        ) from exc
-
-    if response.status_code != 200:
-        raise HTTPException(
-            status_code=401,
-            detail=_detail("invalid_access_token", "The access token was rejected."),
-        )
-
-    try:
-        user_id = response.json().get("id")
-    except ValueError as exc:
-        raise HTTPException(
-            status_code=502,
-            detail=_detail("auth_bad_response", "Supabase returned an invalid user."),
-        ) from exc
-
-    if not isinstance(user_id, str) or not user_id:
-        raise HTTPException(
-            status_code=502,
-            detail=_detail("auth_bad_response", "Supabase returned no user id."),
-        )
-    return user_id
+    return await verify_supabase_user(
+        access_token,
+        supabase_url=settings.SUPABASE_URL,
+        public_key=settings.SUPABASE_ANON_KEY,
+    )
 
 
 @router.post("/token", response_model=VoiceTokenResponse)

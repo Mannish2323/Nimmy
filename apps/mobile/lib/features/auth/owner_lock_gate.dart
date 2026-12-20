@@ -21,18 +21,58 @@ class OwnerLockGate extends StatefulWidget {
 class _OwnerLockGateState extends State<OwnerLockGate>
     with WidgetsBindingObserver {
   late bool _wasUnlocked;
+  late bool _foreground;
+  late bool _awaitingAdmission;
+  int _syncGeneration = 0;
+
+  // Android onPause is reported as inactive, before hidden/paused. Conceal
+  // private content then too; the service preserves pending OS verification.
+  bool _isForeground(AppLifecycleState? state) =>
+      state == null || state == AppLifecycleState.resumed;
+
+  bool get _showPrivate =>
+      _foreground && !_awaitingAdmission && widget.service.unlocked;
   @override
   void initState() {
     super.initState();
-    _wasUnlocked = widget.service.unlocked;
+    _foreground = _isForeground(WidgetsBinding.instance.lifecycleState);
+    _awaitingAdmission = widget.service.supportsAppLockPreference;
+    _wasUnlocked = _showPrivate;
     WidgetsBinding.instance.addObserver(this);
     widget.service.addListener(_changed);
+    _queueReconcile();
   }
 
   void _changed() {
-    if (_wasUnlocked && !widget.service.unlocked) widget.onLock?.call();
-    _wasUnlocked = widget.service.unlocked;
+    final admitted = _showPrivate;
+    if (_wasUnlocked && !admitted) widget.onLock?.call();
+    _wasUnlocked = admitted;
     if (mounted) setState(() {});
+  }
+
+  void _queueReconcile() {
+    final generation = ++_syncGeneration;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && generation == _syncGeneration) {
+        unawaited(_reconcile(generation));
+      }
+    });
+  }
+
+  Future<void> _reconcile(int generation) async {
+    final service = widget.service;
+    if (_foreground) {
+      await service.resume();
+    } else {
+      await service.suspend();
+    }
+    if (!mounted ||
+        generation != _syncGeneration ||
+        !identical(service, widget.service)) {
+      return;
+    }
+    _awaitingAdmission = false;
+    _changed();
   }
 
   @override
@@ -40,18 +80,21 @@ class _OwnerLockGateState extends State<OwnerLockGate>
     super.didUpdateWidget(oldWidget);
     if (oldWidget.service != widget.service) {
       oldWidget.service.removeListener(_changed);
-      _wasUnlocked = widget.service.unlocked;
+      _foreground = _isForeground(WidgetsBinding.instance.lifecycleState);
+      _awaitingAdmission = widget.service.supportsAppLockPreference;
+      _wasUnlocked = _showPrivate;
       widget.service.addListener(_changed);
+      _queueReconcile();
     }
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if ((state == AppLifecycleState.paused ||
-            state == AppLifecycleState.detached) &&
-        !widget.service.authenticating) {
-      unawaited(widget.service.lock());
-    }
+    _foreground = _isForeground(state);
+    _awaitingAdmission =
+        _foreground && widget.service.supportsAppLockPreference;
+    _changed();
+    unawaited(_reconcile(++_syncGeneration));
   }
 
   @override
@@ -63,52 +106,66 @@ class _OwnerLockGateState extends State<OwnerLockGate>
 
   @override
   Widget build(BuildContext context) {
-    if (widget.service.unlocked) return widget.child;
+    if (_showPrivate) return widget.child;
     return Theme(
       data: ThemeData.dark(useMaterial3: true),
       child: Scaffold(
         body: SafeArea(
           child: Center(
-            child: Padding(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.all(28),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.lock_outline, size: 48),
-                  const SizedBox(height: 20),
-                  const Text(
-                    'Nimmy is locked',
-                    style: TextStyle(fontSize: 24),
-                  ),
-                  const SizedBox(height: 12),
-                  const Text(
-                    'Use your fingerprint or phone PIN.',
-                    textAlign: TextAlign.center,
-                  ),
-                  if (widget.service.error != null)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 440),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.lock_outline, size: 48),
+                    const SizedBox(height: 20),
+                    Text(
+                      widget.service.appLockEnabled
+                          ? 'Nimmy is locked'
+                          : 'Open Nimmy',
+                      style: const TextStyle(fontSize: 24),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      widget.service.appLockEnabled
+                          ? 'Use your fingerprint or phone PIN.'
+                          : 'Unlock your phone and return to Nimmy.',
+                      textAlign: TextAlign.center,
+                    ),
+                    if (widget.service.error != null)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        child: Text(
+                          widget.service.error!,
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    const SizedBox(height: 20),
+                    FilledButton(
+                      onPressed:
+                          widget.service.authenticating || _awaitingAdmission
+                          ? null
+                          : widget.service.appLockEnabled
+                          ? widget.service.unlock
+                          : widget.service.refresh,
                       child: Text(
-                        widget.service.error!,
-                        textAlign: TextAlign.center,
+                        _awaitingAdmission
+                            ? 'Checking access…'
+                            : widget.service.authenticating
+                            ? 'Verifying…'
+                            : widget.service.appLockEnabled
+                            ? 'Unlock Nimmy'
+                            : 'Retry',
                       ),
                     ),
-                  const SizedBox(height: 20),
-                  FilledButton(
-                    onPressed: widget.service.authenticating
-                        ? null
-                        : widget.service.unlock,
-                    child: Text(
-                      widget.service.authenticating
-                          ? 'Verifying…'
-                          : 'Unlock Nimmy',
+                    TextButton(
+                      onPressed: widget.service.openSecuritySettings,
+                      child: const Text('Phone security settings'),
                     ),
-                  ),
-                  TextButton(
-                    onPressed: widget.service.openSecuritySettings,
-                    child: const Text('Phone security settings'),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

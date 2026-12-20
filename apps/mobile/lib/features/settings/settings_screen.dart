@@ -14,6 +14,8 @@ import '../../widgets/glass_card.dart';
 import '../../widgets/nimmy_dialog.dart';
 import '../../widgets/nimmy_snackbar.dart';
 import '../../widgets/status_badge.dart';
+import '../../services/ai/personal_ai_connection.dart';
+import 'personal_ai_dialog.dart';
 
 /// Complete 10-section Settings screen backed by persisted Hive companion config,
 /// live permission/overlay bridges, and cloud account controls.
@@ -52,6 +54,22 @@ class SettingsScreen extends StatelessWidget {
       await companion?.update(next);
       if (context.mounted && companion?.settingsError != null) {
         NimmySnackbar.showError(context, companion!.settingsError!);
+      }
+    }
+
+    Future<void> closeCloudSession() async {
+      try {
+        await authService.signOut();
+        if (context.mounted) {
+          NimmySnackbar.showSuccess(context, 'Signed out on this device.');
+        }
+      } catch (_) {
+        if (context.mounted) {
+          NimmySnackbar.showError(
+            context,
+            authService.sessionWarning ?? 'The session is closed, but saved sign-in data could not be fully cleared.',
+          );
+        }
       }
     }
 
@@ -125,6 +143,21 @@ class SettingsScreen extends StatelessWidget {
           ),
           const SizedBox(height: NimmySpacing.xl),
 
+          if (authService.sessionWarning != null)
+            ListTile(
+              leading: const Icon(Icons.info_outline_rounded),
+              title: Text(
+                authService.sessionWarning!,
+                key: const Key('auth-session-warning'),
+              ),
+              subtitle: TextButton(
+                onPressed: authService.isOperationPending
+                    ? null
+                    : closeCloudSession,
+                child: const Text('Clear saved sign-in data'),
+              ),
+            ),
+
           if (isAuthenticated)
             _Section(
               title: 'Account',
@@ -132,25 +165,17 @@ class SettingsScreen extends StatelessWidget {
                 _SettingsTile(
                   icon: Icons.logout_rounded,
                   title: 'Sign Out',
-                  subtitle:
-                      'Close this owner session; open the separate local profile',
+                  subtitle: 'Close this owner session; open the separate local profile',
                   onTap: () async {
                     final confirm = await NimmyDialog.showConfirmation(
                       context,
                       title: 'Sign Out',
-                      message:
-                          'Your account vault stays on this device. Signing out closes its session and opens the separate local profile.',
+                      message: 'Your account vault stays on this device. Signing out closes its session and opens the separate local profile.',
                       confirmLabel: 'Sign Out',
                       isDestructive: false,
                     );
                     if (confirm == true && context.mounted) {
-                      await authService.signOut();
-                      if (context.mounted) {
-                        NimmySnackbar.showSuccess(
-                          context,
-                          'Signed out. Running in local mode.',
-                        );
-                      }
+                      await closeCloudSession();
                     }
                   },
                 ),
@@ -172,8 +197,9 @@ class SettingsScreen extends StatelessWidget {
               _SettingsTile(
                 icon: Icons.palette_outlined,
                 title: 'Open Bubble Studio',
-                subtitle:
-                    '${cfg.theme.label} • ${cfg.hat.name} • ${cfg.bubbleSize.round()} px',
+                subtitle: cfg.orbStyle == NimmyOrbStyle.purpleModel
+                    ? 'Purple AI • ${cfg.bubbleSize.round()} px'
+                    : '${cfg.theme.label} • ${cfg.hat.name} • ${cfg.bubbleSize.round()} px',
                 badge: 'STUDIO',
                 onTap: () => context.push('/bubble-studio'),
               ),
@@ -203,9 +229,15 @@ class SettingsScreen extends StatelessWidget {
                 ),
               SwitchListTile(
                 secondary: const Icon(Icons.water_drop_outlined),
-                title: const Text('Idle Bounce & Ripple'),
-                subtitle: const Text(
-                  'Soft liquid breathing and bobbing motion',
+                title: Text(
+                  cfg.orbStyle == NimmyOrbStyle.purpleModel
+                      ? 'Companion Motion'
+                      : 'Idle Bounce & Ripple',
+                ),
+                subtitle: Text(
+                  cfg.orbStyle == NimmyOrbStyle.purpleModel
+                      ? 'Gentle model movement; reduced motion and battery saver pause it'
+                      : 'Soft liquid breathing and bobbing motion',
                 ),
                 value: cfg.bounceEnabled,
                 onChanged: (v) => save(cfg.copyWith(bounceEnabled: v)),
@@ -225,13 +257,16 @@ class SettingsScreen extends StatelessWidget {
           _Section(
             title: '3. Behavior',
             children: [
-              SwitchListTile(
-                secondary: const Icon(Icons.touch_app_outlined),
-                title: const Text('Follow Finger Touch'),
-                subtitle: const Text('Deform droplets as you move your finger'),
-                value: cfg.followTouch,
-                onChanged: (v) => save(cfg.copyWith(followTouch: v)),
-              ),
+              if (cfg.orbStyle != NimmyOrbStyle.purpleModel)
+                SwitchListTile(
+                  secondary: const Icon(Icons.touch_app_outlined),
+                  title: const Text('Follow Finger Touch'),
+                  subtitle: const Text(
+                    'Deform droplets as you move your finger',
+                  ),
+                  value: cfg.followTouch,
+                  onChanged: (v) => save(cfg.copyWith(followTouch: v)),
+                ),
               SwitchListTile(
                 secondary: const Icon(Icons.dock_rounded),
                 title: const Text('Auto Edge-Snap'),
@@ -304,6 +339,45 @@ class SettingsScreen extends StatelessWidget {
           _Section(
             title: '5. AI & Controlled Tools',
             children: [
+              if (controller.personalAi != null)
+                _SettingsTile(
+                  icon: Icons.key_rounded,
+                  title: 'AI connections & learning',
+                  subtitle: 'Choose provider, personal API key and response preferences',
+                  onTap: () async {
+                    final connection = controller.personalAi!;
+                    final generation = controller.interactionGeneration;
+                    bool current() =>
+                        controller.sessionActive &&
+                        controller.interactionGeneration == generation &&
+                        !controller.isBusy &&
+                        !controller.isExecuting;
+                    if (!current()) return;
+                    PersonalAiSettings? initial;
+                    try {
+                      initial = await connection.readSettings();
+                    } on PersonalAiException catch (e) {
+                      if (context.mounted) {
+                        NimmySnackbar.showError(context, e.message);
+                      }
+                    }
+                    if (!context.mounted || !current()) return;
+                    final saved = await showDialog<bool>(
+                      context: context,
+                      builder: (_) => PersonalAiDialog(
+                        connection: connection,
+                        initial: initial,
+                        sessionCurrent: current,
+                      ),
+                    );
+                    if (saved == true && context.mounted && current()) {
+                      NimmySnackbar.showSuccess(
+                        context,
+                        'AI settings updated. A live response is needed to verify the connection.',
+                      );
+                    }
+                  },
+                ),
               _SettingsTile(
                 icon: Icons.record_voice_over_outlined,
                 title: 'Voice Transport & Wake Detection',
@@ -439,11 +513,47 @@ class SettingsScreen extends StatelessWidget {
             title: '7. Privacy & Data Control',
             children: [
               if (ownerLock != null)
+                SwitchListTile(
+                  secondary: const Icon(Icons.phonelink_lock_outlined),
+                  title: const Text('App lock'),
+                  subtitle: const Text(
+                    'Optional phone PIN or biometric check when Nimmy opens. No separate app password.',
+                  ),
+                  value: ownerLock.appLockEnabled,
+                  onChanged:
+                      !ownerLock.supportsAppLockPreference ||
+                          ownerLock.authenticating
+                      ? null
+                      : (enabled) async {
+                          final accepted = await ownerLock.setAppLockEnabled(
+                            enabled,
+                          );
+                          if (!accepted && context.mounted) {
+                            NimmySnackbar.showError(
+                              context,
+                              ownerLock.error ??
+                                  'App lock was not changed. Try again.',
+                            );
+                          }
+                        },
+                ),
+              if (ownerLock?.error != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  child: Text(
+                    ownerLock!.error!,
+                    key: const Key('app-lock-error'),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ),
+              if (ownerLock?.appLockEnabled == true)
                 _SettingsTile(
                   icon: Icons.lock_outline,
                   title: 'Lock Nimmy now',
                   subtitle: 'Hide private data and stop this voice interaction',
-                  onTap: ownerLock.lock,
+                  onTap: ownerLock!.lock,
                 ),
               _SettingsTile(
                 icon: Icons.shield_outlined,
@@ -585,10 +695,8 @@ class _Section extends StatelessWidget {
             padding: const EdgeInsets.only(left: 2, bottom: NimmySpacing.xs),
             child: Text(
               title.toUpperCase(),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                letterSpacing: 1.1,
-                fontWeight: FontWeight.w700,
-              ),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(letterSpacing: 1.1, fontWeight: FontWeight.w700),
             ),
           ),
           GlassCard(
