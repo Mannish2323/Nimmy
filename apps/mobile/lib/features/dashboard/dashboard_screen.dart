@@ -361,7 +361,9 @@ Future<void> _showChecks(BuildContext context) async {
     microphone = 'Check Android permission settings';
   }
   if (!context.mounted || !controller.sessionActive ||
-      controller.sessionGeneration != owner || access?.unlocked == false) return;
+      controller.sessionGeneration != owner || access?.unlocked == false) {
+    return;
+  }
   final backend = config?.hasSecureAiEndpoint == true && config?.usesChatOnlyGateway == false;
   final voice = !backend ? 'Voice backend missing · use device speech'
       : auth?.isAuthenticated != true ? 'Sign in to request a voice token'
