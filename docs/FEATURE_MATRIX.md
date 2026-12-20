@@ -1,5 +1,7 @@
 # NIMMY — Master Feature Matrix
 
+P05/P06 · IN_PROGRESS · Aurora Bloom Home/Voice mascot, PCM-following Aoede expression, natural-only quick-sheet replies. [Evidence and remaining gates](phases/PHASE_PLAN0009.md)
+
 P02 · IN_PROGRESS · Gemini model listing, optional same-key backup and session usage. [Evidence](phases/PHASE_PLAN0009.md)
 
 P01 · IN_PROGRESS · LiveKit capture cleanup and single final delivery passed fixture tests. [Evidence](phases/PHASE_PLAN0009.md)

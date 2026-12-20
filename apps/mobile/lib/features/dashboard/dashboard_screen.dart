@@ -263,7 +263,7 @@ class _AssistantConsoleState extends State<_AssistantConsole> {
           topRight: Radius.circular(8), bottomLeft: Radius.circular(12), bottomRight: Radius.circular(30)),
         border: Border.all(color: const Color(0xFF534971)),
         gradient: const RadialGradient(center: Alignment(0, -.35), radius: .85,
-          colors: [Color(0xFF54417F), Color(0xFF2C254C), Color(0xFF201E36)])),
+          colors: [Color(0xFF483571), Color(0xFF252443), Color(0xFF17192F)])),
 
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -275,7 +275,7 @@ class _AssistantConsoleState extends State<_AssistantConsole> {
           Center(
             child: NimmyOrbWidget(
                 size: 156,
-                holographic: true,
+                auroraBloom: true,
                 state: listening && controller.orbState == NimmyOrbState.idle
                     ? NimmyOrbState.wakeDetected : controller.orbState,
                 onTap: () => context.push('/voice', extra: VoiceLaunchRequest()),

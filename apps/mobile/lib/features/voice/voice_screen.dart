@@ -20,6 +20,7 @@ import '../../services/voice/livekit_voice_service.dart';
 import '../../services/voice/wake_word_service.dart';
 import '../../services/voice/wake_activation_coordinator.dart';
 import '../../services/voice/speech_level_normalizer.dart';
+import '../../services/voice/natural_voice_envelope.dart';
 import '../../services/voice/voice_approval_session.dart';
 import '../../services/voice/wake_phrase_parser.dart';
 import '../../widgets/confirmation_sheet.dart';
@@ -71,6 +72,7 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
   final _phraseParser = const WakePhraseParser();
   Future<VoiceCaptureStartResult>? _pendingStart;
   Timer? _captureDeadline;
+  Timer? _playbackMeter;
   bool _finalTranscriptHandled = false;
   VoiceGateway? _voiceService;
   bool _initializing = false;
@@ -234,6 +236,7 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     _captureGeneration++;
     _playbackGeneration++;
+    _playbackMeter?.cancel();
     _captureDeadline?.cancel();
     final owned = _ownedInteractionGeneration;
     if (owned != null) {
@@ -319,6 +322,8 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
   }) async {
     _controller?.personalAi?.stopVoice();
     final cancellation = ++_playbackGeneration;
+    _playbackMeter?.cancel();
+    _playbackMeter = null;
     final audioOwner = _playbackAudioOwner;
     if (audioOwner != null &&
         (_wakeWordService?.audioOwnedBy(audioOwner) ?? false)) {
@@ -344,7 +349,10 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
     }
     if (identical(_playbackAudioOwner, audioOwner)) _playbackAudioOwner = null;
     if (mounted && update && cancellation == _playbackGeneration) {
-      setState(() => _isSpeaking = false);
+      setState(() {
+        _isSpeaking = false;
+        _level = null;
+      });
     }
     return true;
   }
@@ -668,11 +676,42 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
             controller.sessionActive && owner == controller.sessionGeneration &&
             interaction == controller.interactionGeneration;
         final wav = await controller.personalAi?.renderReply(text, current: current);
-        spoken = wav != null && current() &&
-            (await const MethodChannel('ai.nimmy.nimmy/bridge')
-                .invokeMethod<bool>('playNaturalVoice', {
-                  'wav': wav, 'volume': config.voiceVolume.clamp(0.0, 1.0),
-                }).timeout(const Duration(seconds: 90)) ?? false);
+        if (wav == null || !current()) {
+          spoken = false;
+        } else {
+          const bridge = MethodChannel('ai.nimmy.nimmy/bridge');
+          final envelope = NaturalVoiceEnvelope.parse(wav);
+          final playbackResult = bridge.invokeMethod<bool>('playNaturalVoice', {
+            'wav': wav, 'volume': config.voiceVolume.clamp(0.0, 1.0),
+          });
+          Timer? meter;
+          var waiting = false;
+          if (envelope != null) {
+            meter = Timer.periodic(const Duration(milliseconds: 80), (_) async {
+              if (!current() || waiting) return;
+              waiting = true;
+              try {
+                final position = await bridge.invokeMethod<int>('naturalVoicePosition');
+                if (current() && _isSpeaking) {
+                  final level = position == null ? null : envelope.levelAt(position);
+                  if (_level != level) setState(() => _level = level);
+                }
+              } catch (_) {
+                // Missing clock or unsupported platform: no invented mouth motion.
+                if (current() && _level != null) setState(() => _level = null);
+              } finally {
+                waiting = false;
+              }
+            });
+            _playbackMeter = meter;
+          }
+          try {
+            spoken = await playbackResult.timeout(const Duration(seconds: 90)) ?? false;
+          } finally {
+            meter?.cancel();
+            if (identical(_playbackMeter, meter)) _playbackMeter = null;
+          }
+        }
       } else {
         spoken = await voice.speak(text).timeout(const Duration(seconds: 90));
       }
@@ -919,23 +958,23 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final controller = context.watch<NimmyController>();
     final scheme = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF87E9DF),
+      seedColor: const Color(0xFFBFA4FF),
       brightness: Brightness.dark,
-      surface: const Color(0xFF08151B),
+      surface: const Color(0xFF131124),
     );
     final voiceTheme = ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      scaffoldBackgroundColor: const Color(0xFF08151B),
+      scaffoldBackgroundColor: const Color(0xFF131124),
       appBarTheme: const AppBarTheme(
-        backgroundColor: Color(0xFF08151B),
+        backgroundColor: Color(0xFF131124),
         foregroundColor: Color(0xFFE9F8F6),
         elevation: 0,
         scrolledUnderElevation: 0,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: const Color(0xFF12272D),
+        fillColor: const Color(0xFF29243F),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(18),
           borderSide: BorderSide.none,
@@ -985,9 +1024,9 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
               Center(
                 child: NimmyOrbWidget(
                   size: 220,
-                  holographic: true,
+                  auroraBloom: true,
                   state: controller.orbState,
-                  audioLevel: _isListening ? _level : null,
+                  audioLevel: (_isListening || _isSpeaking) ? _level : null,
                 ),
               ),
               Semantics(
@@ -1017,7 +1056,7 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
                   maxLines: 4,
                   decoration: InputDecoration(
                     filled: true,
-                    fillColor: const Color(0xFF12272D),
+                    fillColor: const Color(0xFF29243F),
                     hintText: 'Type your request',
                     suffixIcon: IconButton(
                       tooltip: 'Send',

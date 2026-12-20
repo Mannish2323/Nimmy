@@ -9,7 +9,7 @@ provider quality, wake accuracy, latency or battery use.
 
 ## Default setup and transport selection
 
-A normal build uses device speech and has **no AI backend URL by default**.
+A normal build uses the device recognizer and has **no AI backend URL by default**. Opted-in Gemini connections can generate natural speech directly in the app; no Android TTS fallback is used for the main voice screen or quick sheet.
 `AppConfig.fromEnvironment()` defaults `NIMMY_VOICE_TRANSPORT` to `device` and
 `NIMMY_AI_BASE_URL` to the empty string. Bootstrap creates no AI API client when
 the URL is empty; supported local commands use the parser and controlled tools.
@@ -17,15 +17,14 @@ A general cloud answer requires an explicitly configured service.
 
 | Selection | Recognition | Speech output | Requirements |
 | --- | --- | --- | --- |
-| `device` (default) | `speech_to_text`, using the installed Android recognizer | Android `TextToSpeech` through `NimmyNativeBridge` | Mic permission and installed speech/language support |
+| `device` (default) | `speech_to_text`, using the installed Android recognizer | Gemini Aoede for the latest opted-in personal AI reply; otherwise text | Mic permission and installed recognition support; configured Gemini key and supported speech model for cloud audio |
 | `livekit`, or an explicitly opened cloud voice route | LiveKit room and configured STT provider | LiveKit agent/provider TTS | AI brain URL, authorized token issuance, LiveKit credentials and running worker |
 
 “Device” identifies the gateway, not a guarantee of offline recognition.
 `VoiceService.startCommandCapture` defaults `onDevice` to false; engine behavior
 and offline language availability require checks on the intended phone. Device
 English selects `en_IN`; Hindi/Hinglish select `hi_IN`. Device voice volume and
-response-speech enablement are applied before speech. Cloud language and voice
-are server-managed, not changed by the device locale controls.
+response-speech enablement are applied before speech. LiveKit language and voice are server-managed, not changed by the device locale controls. The Aurora Bloom Home/Voice mascot uses real assistant state, recognition level, and for supported local Gemini WAV playback, samples at Android's reported playback position. It does not fabricate audio for unknown levels.
 
 Sources: [AppConfig](../apps/mobile/lib/core/config/app_config.dart),
 [bootstrap](../apps/mobile/lib/core/bootstrap/app_bootstrap.dart),

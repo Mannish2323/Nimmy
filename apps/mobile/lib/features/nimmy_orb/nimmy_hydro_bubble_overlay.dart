@@ -707,6 +707,7 @@ class _HydroQuickAssistantSheetState extends State<_HydroQuickAssistantSheet>
           }
           if (wake == null || !wake.audioOwnedBy(_audioOwner)) return;
           await voice?.cancelListening();
+          if (voice is VoiceService) controller?.personalAi?.stopVoice();
           final speechStopped = await voice?.stopSpeaking() ?? true;
           if (!speechStopped) {
             // Keep the lease while cleanup is unconfirmed; text stays available.
@@ -1026,6 +1027,16 @@ class _HydroQuickAssistantSheetState extends State<_HydroQuickAssistantSheet>
     final voice = _voice;
     final wake = _wake;
     if (voice == null || wake == null) return;
+    if (voice is VoiceService) {
+      final turns = _controller!.conversationHistory;
+      if (turns.isEmpty ||
+          turns.last.intent != 'personal_ai_conversation' ||
+          turns.last.isError || turns.last.text != text) {
+        // Local actions remain readable; never upload their private content or
+        // fall back to the device's robotic speech engine.
+        return;
+      }
+    }
     final acquired = await _acquireAudio();
     if (!_requestCurrent(request, session)) {
       if (acquired) await wake.releaseAudio(_audioOwner, resumeWake: false);
@@ -1045,7 +1056,19 @@ class _HydroQuickAssistantSheetState extends State<_HydroQuickAssistantSheet>
           volume: cfg.voiceVolume,
         );
         if (_requestCurrent(request, session)) {
-          completed = await voice.speak(text);
+          if (voice is VoiceService) {
+            bool current() => _requestCurrent(request, session);
+            final wav = await _controller?.personalAi?.renderReply(
+              text, current: current,
+            );
+            completed = wav != null && current() &&
+                (await const MethodChannel('ai.nimmy.nimmy/bridge')
+                    .invokeMethod<bool>('playNaturalVoice', {
+                      'wav': wav, 'volume': cfg.voiceVolume.clamp(0.0, 1.0),
+                    }) ?? false);
+          } else {
+            completed = await voice.speak(text);
+          }
         }
       } catch (_) {
         completed = false;

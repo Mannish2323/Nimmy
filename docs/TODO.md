@@ -1,5 +1,7 @@
 # Nimmy — master TODO
 
+- [ ] P05/P06 · Collect APK/CI evidence and physical Android visual/audio timing for Aurora Bloom; keep LiveKit voice acceptance separate. [Evidence](phases/PHASE_PLAN0009.md)
+
 - [ ] P02 · Verify live model access and usage reporting. Add provider-specific cost and quota data where available. [Evidence](phases/PHASE_PLAN0009.md)
 
 - [ ] P01 · Verify Android mic release on slow stop/cancel, denial, final transcript and retry. [Evidence](phases/PHASE_PLAN0009.md)

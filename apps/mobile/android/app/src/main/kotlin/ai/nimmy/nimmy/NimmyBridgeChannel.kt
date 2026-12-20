@@ -84,6 +84,15 @@ class NimmyBridgeChannel(private val context: Context) :
             }
             "checkPermissions" -> checkPermissions(result)
             "playNaturalVoice" -> playNaturalVoice(call, result)
+            "naturalVoicePosition" -> {
+                // No microphone access: report only the active owner's playback clock.
+                val position = try {
+                    val player = naturalPlayer
+                    if (OwnerAccessRuntime.unlocked && player?.isPlaying == true)
+                        player.currentPosition else null
+                } catch (_: Exception) { null }
+                result.success(position)
+            }
             "speak" -> speak(call, result)
             "stopSpeaking" -> stopSpeaking(result)
             "activateReminderOwner" -> activateReminderOwner(call, result)

@@ -1,5 +1,7 @@
 # NIMMY — Master QA Checklist
 
+- [ ] P05/P06 · Build and install Aurora Bloom; verify actual state expressions, Aoede playback sync, interruption, reduced motion, narrow layout and background/resume. [Evidence](phases/PHASE_PLAN0009.md)
+
 - [ ] P02 · Verify a scoped Gemini account, Hindi/English chat, voice activation, and provider usage on Android. [Evidence](phases/PHASE_PLAN0009.md)
 
 - [ ] P01 · Verify Android mic release on slow stop/cancel, denial, final transcript and retry. [Evidence](phases/PHASE_PLAN0009.md)

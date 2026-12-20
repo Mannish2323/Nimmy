@@ -110,3 +110,26 @@ import deprecation notices and no errors or warnings.
 
 Next P02 work is scoped live Hinglish chat and voice, provider quota and cost
 verification, and validation on a phone. P01 hardware checks remain open.
+
+### P05/P06 · Aurora Bloom mascot and Aoede · IN_PROGRESS
+
+Owner selected the combination of Aurora Glass and Paper Bloom. The original
+Flutter-drawn mascot replaces the wire sphere on Home and voice; the native
+3D companion and saved bubble styles remain independently available. It
+uses real controller state and real microphone capture levels. Local Gemini
+speech uses existing Aoede configuration; the visible mouth follows RMS
+from PCM WAV samples near the Android player's current playback position.
+Unsupported audio and LiveKit without an output-level signal remain
+state-only. No audio is recorded for animation. The quick-sheet production
+voice path now uses the same opted-in Gemini reply and does not silently use
+Android TTS. Local action receipts remain text-only.
+
+Verification commands (CI required):
+- `flutter analyze --no-pub`
+- `flutter test test/widgets/aurora_bloom_orb_test.dart test/services/natural_voice_envelope_test.dart`
+- `flutter test --no-pub --reporter expanded`
+- Primary Android checks builds and signature-verifies a debug APK.
+
+Still required: CI result, actual Android render/frame timing, Aoede playback
+and interruption, microphone/device acceptance. No live room or backend
+deployment was performed for this design change.
