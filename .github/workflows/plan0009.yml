@@ -1,0 +1,24 @@
+name: Plan0009
+"on":
+  workflow_dispatch:
+  push:
+    paths:
+      - Plan0009.md
+      - scripts/plan0009.py
+      - .github/workflows/plan0009.yml
+permissions:
+  contents: read
+jobs:
+  start:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Start Plan0009 and verify voice protocol
+        shell: bash
+        run: |
+          set -eo pipefail
+          echo "Revision $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          python3 scripts/plan0009.py 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
