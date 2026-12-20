@@ -22,7 +22,8 @@ class PersonalAiException implements Exception {
 
 /// The public settings object deliberately contains no credentials.
 class PersonalAiSettings {
-  const PersonalAiSettings(this.provider, this.model, this.preferences, this.sharePreferences);
+  const PersonalAiSettings(this.provider, this.model, this.preferences, this.sharePreferences, [this.slot = 1]);
+  final int slot;
   final PersonalAiProvider provider;
   final String model;
   final String preferences;
@@ -84,26 +85,86 @@ class PersonalAiConnection {
   static bool _validKey(String key) =>
       key.length >= 8 && key.length <= 1024 && !RegExp(r'[\s\x00-\x1f\x7f]').hasMatch(key);
 
-  Future<_Connection?> _read() async {
+  static PersonalAiProvider? detect(String value) {
+    final key = value.trim();
+    if (key.startsWith('sk-ant-')) return PersonalAiProvider.claude;
+    if (key.startsWith('sk-proj-')) return PersonalAiProvider.openAi;
+    if (key.startsWith('gsk_')) return PersonalAiProvider.groq;
+    if (key.startsWith('AIza')) return PersonalAiProvider.gemini;
+    if (key.startsWith('vck_')) return PersonalAiProvider.vercel;
+    return null; // A generic sk- prefix does not identify the destination.
+  }
+
+  static String suggestion(PersonalAiProvider p) => switch (p) {
+    PersonalAiProvider.openAi => 'gpt-4o-mini',
+    PersonalAiProvider.gemini => 'gemini-2.5-flash',
+    PersonalAiProvider.claude => 'claude-haiku-4-5',
+    PersonalAiProvider.groq => 'llama-3.1-8b-instant',
+    PersonalAiProvider.deepSeek => 'deepseek-chat',
+    PersonalAiProvider.vercel => 'openai/gpt-4o-mini',
+  };
+
+  _Connection _decode(Map<String, dynamic> data) {
+    final provider = PersonalAiProvider.values.byName(data['provider'] as String);
+    final model = data['model'] as String;
+    final key = data['key'] as String;
+    final preferences = data['preferences'] as String;
+    if (!validModel(provider, model) || !_validKey(key) || preferences.length > 1200) {
+      throw const FormatException('Invalid connection');
+    }
+    return _Connection(PersonalAiSettings(provider, model, preferences,
+        data['sharePreferences'] == true, data['slot'] as int? ?? 1), key);
+  }
+
+  Future<List<_Connection>> _all() async {
     _guard();
     try {
       final raw = await _storage.read(key: _storageKey);
       _guard();
-      if (raw == null) return null;
+      if (raw == null) return [];
       final data = jsonDecode(raw) as Map<String, dynamic>;
-      final provider = PersonalAiProvider.values.byName(data['provider'] as String);
-      final model = data['model'] as String;
-      final key = data['key'] as String;
-      final preferences = data['preferences'] as String;
-      if (!validModel(provider, model) || !_validKey(key) || preferences.length > 1200) {
-        throw const FormatException('Invalid connection');
-      }
-      return _Connection(PersonalAiSettings(provider, model, preferences,
-        data['sharePreferences'] == true), key);
+      if (data['profiles'] == null) return [_decode(data)];
+      return (data['profiles'] as List).cast<Map<String, dynamic>>().map(_decode).toList();
     } on PersonalAiException {
       rethrow;
     } catch (_) {
       throw const PersonalAiException('Could not open the saved AI connection. Remove or replace it in Settings.');
+    }
+  }
+
+  Future<_Connection?> _read() async {
+    final all = await _all();
+    return all.isEmpty ? null : all.first;
+  }
+
+  Future<List<PersonalAiSettings>> profiles() async =>
+      (await _all()).map((c) => c.settings).toList();
+
+  bool _writing = false;
+  Future<void> _commit(List<_Connection> rows, int revision, bool Function()? current) async {
+    _guard();
+    if (_writing || revision != _revision || current?.call() == false) {
+      throw const PersonalAiException('Session changed. Reopen AI connections.');
+    }
+    _writing = true;
+    cancel();
+    try {
+      if (rows.isEmpty) {
+        await _storage.delete(key: _storageKey);
+      } else {
+        await _storage.write(key: _storageKey, value: jsonEncode({
+          'profiles': [for (final c in rows) {
+            'slot': c.settings.slot, 'provider': c.settings.provider.name,
+            'model': c.settings.model, 'key': c.key,
+            'preferences': c.settings.preferences,
+            'sharePreferences': c.settings.sharePreferences,
+          }],
+        }));
+      }
+    } catch (_) {
+      throw const PersonalAiException('Could not update encrypted storage.');
+    } finally {
+      _writing = false;
     }
   }
 
@@ -116,6 +177,8 @@ class PersonalAiConnection {
     required String preferences,
     required bool sharePreferences,
     bool Function()? sessionCurrent,
+    int? slot,
+    bool verify = false,
   }) async {
     _guard();
     final revision = _revision;
@@ -128,36 +191,58 @@ class PersonalAiConnection {
     if (preferences.length > 1200) {
       throw const PersonalAiException('Preferences must be at most 1200 characters.');
     }
-    if (key.isEmpty) {
-      final previous = await _read();
-      if (previous?.settings.provider == provider) key = previous!.key;
+    final rows = await _all();
+    final selected = slot ?? (rows.isEmpty ? 0 : rows.first.settings.slot);
+    final matches = rows.where((c) => c.settings.slot == selected);
+    if (selected != 0 && matches.isEmpty) {
+      throw const PersonalAiException('Reopen AI connections to refresh saved keys.');
+    }
+    if (key.isEmpty && matches.isNotEmpty && matches.first.settings.provider == provider) {
+      key = matches.first.key;
     }
     if (!_validKey(key)) {
       throw const PersonalAiException('Enter a valid personal API key.');
     }
-    _guard();
-    if (revision != _revision || sessionCurrent?.call() == false) {
-      throw const PersonalAiException('Owner interaction ended.');
+    if (detect(key) != null && detect(key) != provider) {
+      throw const PersonalAiException('Key prefix and provider do not match.');
     }
-    cancel();
-    try {
-      await _storage.write(key: _storageKey, value: jsonEncode({
-        'provider': provider.name, 'model': model, 'key': key,
-        'preferences': preferences, 'sharePreferences': sharePreferences,
-      }));
-    } catch (_) {
-      throw const PersonalAiException('Secure storage could not save the connection.');
+    if (rows.any((c) => c.key == key && c.settings.slot != selected)) {
+      throw const PersonalAiException('This key is already saved. Select its profile.');
     }
+    if (selected == 0 && rows.length >= 12) {
+      throw const PersonalAiException('Remove a saved key first (12 maximum).');
+    }
+    var id = selected;
+    if (id == 0) {
+      id = 1;
+      while (rows.any((c) => c.settings.slot == id)) {
+        id++;
+      }
+    }
+    final candidate = _Connection(PersonalAiSettings(provider, model, preferences,
+        sharePreferences, id), key);
+    if (verify) {
+      if (revision != _revision) throw const PersonalAiException('Interaction stopped.');
+      await _answer('Reply with a short greeting.',
+        requestCurrent: sessionCurrent ?? () => true,
+        includePreferences: false, candidate: candidate);
+    }
+    rows.removeWhere((c) => c.settings.slot == selected);
+    await _commit([candidate, ...rows], revision, sessionCurrent);
   }
 
-  Future<void> remove() async {
-    _guard();
-    cancel();
-    try {
-      await _storage.delete(key: _storageKey);
-    } catch (_) {
-      throw const PersonalAiException('Saved connection could not be removed.');
+  Future<void> remove({int? slot, bool Function()? sessionCurrent}) async {
+    final revision = _revision;
+    if (slot == null) {
+      await _commit([], revision, sessionCurrent);
+      return;
     }
+    final rows = await _all();
+    if (rows.length > 1 && rows.first.settings.slot == slot) {
+      throw const PersonalAiException('Activate another saved key before removing the active one.');
+    }
+    rows.removeWhere((c) => c.settings.slot == slot);
+    await _commit(rows, revision, sessionCurrent);
   }
 
   /// Null means no connection. Only current prompt and opted-in preferences
@@ -179,9 +264,10 @@ class PersonalAiConnection {
   Future<String?> _answer(String prompt, {
     required bool Function() requestCurrent,
     required bool includePreferences,
+    _Connection? candidate,
   }) async {
     final revision = _revision;
-    final saved = await _read();
+    final saved = candidate ?? await _read();
     if (!requestCurrent() || revision != _revision) {
       throw const PersonalAiException('Interaction stopped.');
     }
@@ -247,6 +333,7 @@ class PersonalAiConnection {
           validateStatus: (_) => true,
         ),
       );
+      _guard();
       if (!requestCurrent() || revision != _revision || token.isCancelled) {
         throw const PersonalAiException('Interaction stopped.');
       }

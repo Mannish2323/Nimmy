@@ -13,135 +13,181 @@ class PersonalAiDialog extends StatefulWidget {
 }
 
 class _PersonalAiDialogState extends State<PersonalAiDialog> {
-  late PersonalAiProvider _provider = widget.initial?.provider ?? PersonalAiProvider.vercel;
-  late final _model = TextEditingController(text: widget.initial?.model ?? '');
+  final _model = TextEditingController();
   final _key = TextEditingController();
-  late final _preferences = TextEditingController(text: widget.initial?.preferences ?? '');
-  late bool _share = widget.initial?.sharePreferences ?? false;
-  bool _consent = false;
-  bool _busy = false;
+  final _preferences = TextEditingController();
+  PersonalAiProvider? _provider;
+  List<PersonalAiSettings> _profiles = [];
+  int _slot = 0;
+  bool _share = false, _consent = false, _busy = true, _verified = false;
   String? _error;
-  bool _verified = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load({bool verified = false}) async {
+    try {
+      final rows = await widget.connection.profiles();
+      if (!mounted) return;
+      setState(() {
+        _profiles = rows;
+        _select(rows.isEmpty ? 0 : rows.first.slot);
+        _busy = false;
+        _verified = verified;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = 'Could not open saved keys. Unlock the phone and try again.';
+      });
+    }
+  }
+
+  void _select(int slot) {
+    _slot = slot;
+    final profile = slot == 0 ? null : _profiles.firstWhere((s) => s.slot == slot);
+    _provider = profile?.provider;
+    _model.text = profile?.model ?? '';
+    _preferences.text = profile?.preferences ?? '';
+    _share = profile?.sharePreferences ?? false;
+    _key.clear();
+    _reset();
+  }
+
+  void _reset() {
+    _consent = false;
+    _error = null;
+    _verified = false;
+  }
 
   @override
   void dispose() {
-    _model.dispose();
+    _key.clear();
     _key.dispose();
     _preferences.dispose();
+    _model.dispose();
     super.dispose();
   }
 
-  Future<void> _save({bool remove = false, bool verify = false}) async {
-    if (_busy || !widget.sessionCurrent()) return;
-    setState(() { _busy = true; _error = null; _verified = false; });
-    var saved = false;
+  bool _current() => mounted && widget.sessionCurrent();
+
+  Future<void> _connect({bool remove = false}) async {
+    if (_busy || !_current()) return;
+    if (remove) {
+      final approved = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text('Delete key #$_slot from this phone?'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+            TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Delete')),
+          ],
+        ),
+      );
+      if (approved != true || !_current()) return;
+    }
+    setState(() { _busy = true; _verified = false; _error = null; });
     try {
       if (remove) {
-        await widget.connection.remove();
+        await widget.connection.remove(slot: _slot, sessionCurrent: _current);
       } else {
-        await widget.connection.save(provider: _provider, model: _model.text,
+        await widget.connection.save(
+          slot: _slot, provider: _provider!, model: _model.text,
           key: _key.text, preferences: _preferences.text, sharePreferences: _share,
-          sessionCurrent: widget.sessionCurrent);
-        saved = true;
-        if (verify) {
-          final connected = await widget.connection.testConnection(
-            requestCurrent: () => mounted && widget.sessionCurrent(),
-          );
-          if (!connected) throw const PersonalAiException('No usable AI response received.');
-        }
+          sessionCurrent: _current, verify: true,
+        );
       }
-      if (!mounted || !widget.sessionCurrent()) return;
-      if (verify) {
-        setState(() {
-          _busy = false;
-          _error = null;
-          // Retain the entered key until the dialog closes; clearing a new
-          // provider's key would make an immediate re-test fail validation.
-          _verified = true;
-        });
-      } else {
-        Navigator.of(context).pop(true);
-      }
-    } on PersonalAiException catch (e) {
-      if (mounted) {
-        setState(() {
-          _error = saved ? 'Connection saved, but test failed: ${e.message}' : e.message;
-          _busy = false;
-        });
-      }
-    } catch (_) {
-      if (mounted) setState(() { _error = 'Unable to change protected settings.'; _busy = false; });
+      if (mounted) await _load(verified: !remove);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = e is PersonalAiException ? e.message : 'Unable to update protected settings.';
+      });
     }
   }
 
   @override
   Widget build(BuildContext context) => AlertDialog(
     title: const Text('AI connections & learning'),
-    content: SizedBox(
-      width: 420,
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('Use your own restricted API key. One connection is active at a time. '
-              'Requests go directly to the selected provider and may incur charges. '
-              'Never enter a shared administrator or developer key. A compromised phone '
-              'may expose locally stored credentials.'),
-            const SizedBox(height: 12),
-            DropdownButtonFormField<PersonalAiProvider>(
-              initialValue: _provider,
-              isExpanded: true,
-              decoration: const InputDecoration(labelText: 'AI provider'),
-              items: PersonalAiProvider.values.map((p) =>
-                DropdownMenuItem(value: p, child: Text(p.label))).toList(),
-              onChanged: _busy ? null : (p) {
-                if (p != null && p != _provider) {
-                  setState(() { _provider = p; _model.clear(); _key.clear(); _consent = false; _verified = false; });
-                }
-              },
-            ),
-            TextField(controller: _model, enabled: !_busy, maxLength: 120,
-              onChanged: (_) { if (_verified) setState(() => _verified = false); },
-              decoration: InputDecoration(labelText: 'Model ID',
-                helperText: _provider == PersonalAiProvider.vercel
-                    ? 'Use provider/model from Gateway model list'
-                    : 'Use a model ID from your provider account'), autocorrect: false),
-            TextField(controller: _key, enabled: !_busy, obscureText: true,
-              onChanged: (_) { if (_verified) setState(() => _verified = false); },
-              autocorrect: false, enableSuggestions: false,
-              decoration: InputDecoration(labelText: 'Personal API key',
-                helperText: widget.initial?.provider == _provider
-                    ? 'Leave blank to keep existing key' : 'Required for new provider')),
-            const SizedBox(height: 12),
-            const Text('Teach Nimmy — your response preferences'),
-            TextField(controller: _preferences, enabled: !_busy, maxLength: 1200, maxLines: 4,
-              decoration: const InputDecoration(hintText: 'Example: reply in Hinglish and be concise.')),
-            CheckboxListTile(contentPadding: EdgeInsets.zero,
-              title: const Text('Share these preferences with the selected AI'),
-              subtitle: const Text('Optional. No automatic sharing of saved memories. Personalization, not model retraining.'),
-              value: _share, onChanged: _busy ? null : (v) => setState(() => _share = v ?? false)),
-            CheckboxListTile(contentPadding: EdgeInsets.zero,
-              title: const Text('I authorize this provider and understand API usage may cost money'),
-              value: _consent, onChanged: _busy ? null : (v) => setState(() => _consent = v ?? false)),
-            if (_error != null) Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-            if (_verified)
-              const Padding(
-                padding: EdgeInsets.only(top: 8),
-                child: Text('A live provider reply was received. Connection test passed.'),
-              ),
-            if (_busy) const LinearProgressIndicator(),
-          ],
+    content: SizedBox(width: 420, child: SingleChildScrollView(
+      child: Column(mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (_profiles.isNotEmpty)
+          DropdownButtonFormField<int>(
+            key: ValueKey('profile-$_slot'),
+            initialValue: _slot, isExpanded: true,
+            decoration: const InputDecoration(labelText: 'Saved keys'),
+            items: [
+              for (final s in _profiles)
+                DropdownMenuItem(value: s.slot, child: Text(
+                  '#${s.slot} · ${s.provider.label} · ${s.model}${s == _profiles.first ? " (active)" : ""}',
+                  overflow: TextOverflow.ellipsis)),
+              const DropdownMenuItem(value: 0, child: Text('+ Add another key')),
+            ],
+            onChanged: _busy ? null : (id) => setState(() => _select(id!)),
+          ),
+        if (_profiles.isNotEmpty)
+          Text('Active · #${_profiles.first.slot} ${_profiles.first.provider.label}'),
+        if (_verified) const Text('Connection test passed. Active for chat.'),
+        const SizedBox(height: 12),
+        TextField(controller: _key, enabled: !_busy, obscureText: true,
+          enableSuggestions: false, autocorrect: false, enableIMEPersonalizedLearning: false,
+          decoration: InputDecoration(labelText: 'Personal API key',
+            helperText: _slot == 0 ? 'Paste a key to detect the provider' : 'Leave blank to use the saved key'),
+          onChanged: (value) => setState(() {
+            _reset();
+            final detected = PersonalAiConnection.detect(value);
+            if (detected != _provider) {
+              _provider = detected;
+              _model.text = detected == null ? '' : PersonalAiConnection.suggestion(detected);
+            }
+          })),
+        DropdownButtonFormField<PersonalAiProvider>(
+          key: ValueKey(_provider), initialValue: _provider, isExpanded: true,
+          decoration: const InputDecoration(labelText: 'AI provider'),
+          hint: const Text('Select if not detected'),
+          items: [for (final p in PersonalAiProvider.values)
+            DropdownMenuItem(value: p, child: Text(p.label))],
+          onChanged: _busy ? null : (p) => setState(() {
+            _reset();
+            _provider = p;
+            _model.text = PersonalAiConnection.suggestion(p!);
+          }),
         ),
-      ),
-    ),
+        TextField(controller: _model, enabled: !_busy, maxLength: 120,
+          autocorrect: false, onChanged: (_) => setState(_reset),
+          decoration: const InputDecoration(labelText: 'Model ID', helperText: 'Editable model suggestion')),
+        if (_provider != null) Text('Direct API · ${Uri.parse(_provider!.endpoint).host}'),
+        const Text('Use restricted personal keys only. Saved encrypted on this phone. '
+          'A test sends a short greeting request. Failed tests keep the active key unchanged.'),
+        ExpansionTile(title: const Text('Response preferences'), tilePadding: EdgeInsets.zero,
+          children: [
+            TextField(controller: _preferences, enabled: !_busy, maxLength: 1200, maxLines: 3,
+              onChanged: (_) => setState(_reset),
+              decoration: const InputDecoration(hintText: 'Example: reply in Hinglish')),
+            CheckboxListTile(title: const Text('Share preferences with this provider during chat'),
+              value: _share, onChanged: _busy ? null : (v) => setState(() { _share = v!; _reset(); })),
+          ]),
+        CheckboxListTile(contentPadding: EdgeInsets.zero,
+          title: const Text('Allow this provider to receive the test and chat requests. Usage may cost money.'),
+          value: _consent, onChanged: _busy || _provider == null ? null :
+            (v) => setState(() => _consent = v!)),
+        if (_error != null) Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+        if (_busy) const LinearProgressIndicator(),
+        if (_slot != 0) TextButton(onPressed: _busy ? null : () => _connect(remove: true),
+          child: const Text('Remove saved connection')),
+      ]),
+    )),
     actions: [
-      TextButton(onPressed: _busy ? null : () => Navigator.of(context).pop(false), child: const Text('Cancel')),
-      TextButton(onPressed: _busy ? null : () => _save(remove: true), child: const Text('Remove saved connection')),
-      FilledButton.tonal(onPressed: _busy || !_consent ? null : () => _save(),
-        child: const Text('Save')),
-      FilledButton(onPressed: _busy || !_consent ? null : () => _save(verify: true),
-        child: const Text('Save & test')),
+      TextButton(onPressed: _busy ? null : () => Navigator.pop(context, _verified),
+        child: const Text('Close')),
+      FilledButton(onPressed: _busy || !_consent || _provider == null ? null : () => _connect(),
+        child: const Text('Test & activate')),
     ],
   );
 }

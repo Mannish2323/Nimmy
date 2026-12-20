@@ -99,4 +99,47 @@ void main() {
         isNot(contains('fake-test-key')))));
     expect(calls, 1);
   });
+
+  test('ambiguous keys need selection and mismatched keys never leave device', () async {
+    expect(PersonalAiConnection.detect('sk-ambiguous'), isNull);
+    expect(PersonalAiConnection.detect('sk-ant-example'), PersonalAiProvider.claude);
+    expect(PersonalAiConnection.detect('gsk_example'), PersonalAiProvider.groq);
+    final dio = Dio();
+    var calls = 0;
+    dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
+      calls++;
+      handler.resolve(Response(requestOptions: options, statusCode: 401));
+    }));
+    final ai = PersonalAiConnection(ownerId: 'a', ownerActive: () => true, dio: dio);
+    await expectLater(ai.save(provider: PersonalAiProvider.openAi, model: 'example',
+      key: 'gsk_example', preferences: '', sharePreferences: false, verify: true),
+      throwsA(isA<PersonalAiException>()));
+    expect(calls, 0);
+  });
+
+  test('two keys for one provider, rejected candidate, activation and removal', () async {
+    final dio = Dio();
+    final seen = <String>[];
+    dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
+      final authorization = options.headers['Authorization'] as String;
+      seen.add(authorization);
+      handler.resolve(Response(requestOptions: options,
+        statusCode: authorization.endsWith('invalid-key') ? 401 : 200,
+        data: {'choices': [{'message': {'content': 'Hello'}}]}));
+    }));
+    final ai = PersonalAiConnection(ownerId: 'a', ownerActive: () => true, dio: dio);
+    Future<void> connect(String key, [int slot = 0]) => ai.save(
+      provider: PersonalAiProvider.openAi, model: 'test-model', slot: slot,
+      key: key, preferences: '', sharePreferences: false, verify: true);
+    await connect('example-one');
+    await connect('example-two');
+    await expectLater(connect('invalid-key'), throwsA(isA<PersonalAiException>()));
+    expect((await ai.profiles()).map((s) => s.slot), [2, 1]);
+    await ai.answer('hi', requestCurrent: () => true);
+    expect(seen.last, 'Bearer example-two');
+    await connect('', 1);
+    expect(seen.last, 'Bearer example-one');
+    await ai.remove(slot: 2);
+    expect((await ai.profiles()).single.slot, 1);
+  });
 }
