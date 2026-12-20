@@ -19,6 +19,7 @@ class _PersonalAiDialogState extends State<PersonalAiDialog> {
   PersonalAiProvider? _provider;
   List<PersonalAiSettings> _profiles = [];
   int _slot = 0;
+  bool _naturalVoice = false;
   bool _share = false, _consent = false, _busy = true, _verified = false;
   String? _error;
 
@@ -53,6 +54,7 @@ class _PersonalAiDialogState extends State<PersonalAiDialog> {
     _provider = profile?.provider;
     _model.text = profile?.model ?? '';
     _preferences.text = profile?.preferences ?? '';
+    _naturalVoice = profile?.naturalVoice ?? false;
     _share = profile?.sharePreferences ?? false;
     _key.clear();
     _reset();
@@ -96,6 +98,7 @@ class _PersonalAiDialogState extends State<PersonalAiDialog> {
         await widget.connection.remove(slot: _slot, sessionCurrent: _current);
       } else {
         await widget.connection.save(
+          naturalVoice: _naturalVoice,
           slot: _slot, provider: _provider!, model: _model.text,
           key: _key.text, preferences: _preferences.text, sharePreferences: _share,
           sessionCurrent: _current, verify: true,
@@ -170,6 +173,17 @@ class _PersonalAiDialogState extends State<PersonalAiDialog> {
         if (_provider != null) Text('Direct API · ${Uri.parse(_provider!.endpoint).host}'),
         const Text('Use restricted personal keys only. Saved encrypted on this phone. '
           'A test sends a short greeting request. Failed tests keep the active key unchanged.'),
+        if (_provider == PersonalAiProvider.gemini)
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Nimmy natural voice'),
+            subtitle: const Text('Send Gemini replies to Google for expressive spoken audio. Extra usage charges may apply. No Android robot voice.'),
+            value: _naturalVoice,
+            onChanged: _busy ? null : (value) => setState(() {
+              _naturalVoice = value;
+              _reset();
+            }),
+          ),
         ExpansionTile(title: const Text('Response preferences'), tilePadding: EdgeInsets.zero,
           children: [
             TextField(controller: _preferences, enabled: !_busy, maxLength: 1200, maxLines: 3,

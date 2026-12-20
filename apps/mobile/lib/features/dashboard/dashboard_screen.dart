@@ -365,13 +365,13 @@ Future<void> _showChecks(BuildContext context) async {
     return;
   }
   final backend = config?.hasSecureAiEndpoint == true && config?.usesChatOnlyGateway == false;
-  final voice = !backend ? 'Voice backend missing · use device speech'
+  final voice = !backend ? 'Voice backend missing · use Gemini voice'
       : auth?.isAuthenticated != true ? 'Sign in to request a voice token'
       : 'Configured · tap to try a room';
   final checks = [
     (Icons.key_rounded, 'Chat provider', keyStatus, '/settings'),
     (Icons.mic_none_rounded, 'Microphone', microphone, '/permissions'),
-    (Icons.record_voice_over_outlined, 'Device voice', 'Try listening and spoken replies', '/voice'),
+    (Icons.record_voice_over_outlined, 'Nimmy voice', 'Phone mic · enable natural voice in Gemini settings', '/voice'),
     (Icons.graphic_eq_rounded, 'LiveKit', voice, '/voice?transport=livekit'),
     (Icons.hearing, 'Wake word', wake?.status.name ?? 'Unavailable', '/settings'),
     (Icons.lock_outline, 'App lock', access == null ? 'Unavailable' :

@@ -64,7 +64,7 @@ class NimmyBridgeChannel(private val context: Context) :
     }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
-        if (call.method in setOf("launchApp", "speak", "scheduleAlarm", "cancelAlarm", "startWakeWordDetection", "resumeWakeWordDetection") && !OwnerAccessRuntime.unlocked) {
+        if (call.method in setOf("launchApp", "playNaturalVoice", "speak", "scheduleAlarm", "cancelAlarm", "startWakeWordDetection", "resumeWakeWordDetection") && !OwnerAccessRuntime.unlocked) {
             result.error("OWNER_LOCKED", "Unlock Nimmy before this action.", null); return
         }
         if (call.method in setOf("startWakeWordDetection", "resumeWakeWordDetection") && !WakeWordRuntime.captureAllowed) {
@@ -83,6 +83,7 @@ class NimmyBridgeChannel(private val context: Context) :
                 }
             }
             "checkPermissions" -> checkPermissions(result)
+            "playNaturalVoice" -> playNaturalVoice(call, result)
             "speak" -> speak(call, result)
             "stopSpeaking" -> stopSpeaking(result)
             "activateReminderOwner" -> activateReminderOwner(call, result)
@@ -312,6 +313,62 @@ class NimmyBridgeChannel(private val context: Context) :
         "recovery" to recovery
     ) + extras
 
+    private var naturalPlayer: android.media.MediaPlayer? = null
+    private var naturalReply: MethodChannel.Result? = null
+
+    private fun finishNatural(ok: Boolean) {
+        val player = naturalPlayer
+        naturalPlayer = null
+        val reply = naturalReply
+        naturalReply = null
+        player?.release()
+        reply?.success(ok)
+    }
+
+    private fun playNaturalVoice(call: MethodCall, result: MethodChannel.Result) {
+        val bytes = call.argument<ByteArray>("wav")
+        val volume = call.argument<Number>("volume")?.toFloat() ?: 0.85f
+        if (Build.VERSION.SDK_INT < 23 || bytes == null || bytes.size !in 45..6000000 ||
+            !volume.isFinite() || volume !in 0f..1f || !OwnerAccessRuntime.unlocked) {
+            result.success(false)
+            return
+        }
+        finishNatural(false)
+        naturalReply = result
+        try {
+            val player = android.media.MediaPlayer()
+            naturalPlayer = player
+            player.setAudioAttributes(android.media.AudioAttributes.Builder()
+                .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
+                .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build())
+            player.setDataSource(object : android.media.MediaDataSource() {
+                override fun getSize() = bytes.size.toLong()
+                override fun close() {}
+                override fun readAt(position: Long, buffer: ByteArray, offset: Int, size: Int): Int {
+                    if (position < 0 || position >= bytes.size) return -1
+                    val count = minOf(size, bytes.size - position.toInt())
+                    bytes.copyInto(buffer, offset, position.toInt(), position.toInt() + count)
+                    return count
+                }
+            })
+            player.setVolume(volume, volume)
+            player.setOnPreparedListener {
+                if (naturalPlayer === it) {
+                    if (!OwnerAccessRuntime.unlocked) finishNatural(false)
+                    else try { it.start() } catch (_: Exception) { finishNatural(false) }
+                }
+            }
+            player.setOnCompletionListener { if (naturalPlayer === it) finishNatural(true) }
+            player.setOnErrorListener { failed, _, _ ->
+                if (naturalPlayer === failed) finishNatural(false)
+                true
+            }
+            player.prepareAsync()
+        } catch (_: Exception) {
+            finishNatural(false)
+        }
+    }
+
     private fun speak(call: MethodCall, result: MethodChannel.Result) {
         val text = call.argument<String>("text")?.trim()
         val locale = call.argument<String>("localeId") ?: "en-IN"
@@ -358,6 +415,7 @@ class NimmyBridgeChannel(private val context: Context) :
         }
     }
     private fun stopSpeaking(result: MethodChannel.Result) {
+        finishNatural(false)
         ++speechGeneration
         val status = textToSpeech?.stop() ?: TextToSpeech.SUCCESS
         // On ERROR the original utterance may still be playing. Keep its
@@ -366,6 +424,7 @@ class NimmyBridgeChannel(private val context: Context) :
         result.success(status != TextToSpeech.ERROR)
     }
     fun stopPrivateAudio() {
+        finishNatural(false)
         ++speechGeneration; textToSpeech?.stop(); textToSpeech?.shutdown(); textToSpeech = null; finishPendingSpeech(false)
         stopWakeForOwnerBoundary("owner_locked")
     }

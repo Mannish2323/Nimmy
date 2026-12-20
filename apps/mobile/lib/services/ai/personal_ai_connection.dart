@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
@@ -22,8 +23,9 @@ class PersonalAiException implements Exception {
 
 /// The public settings object deliberately contains no credentials.
 class PersonalAiSettings {
-  const PersonalAiSettings(this.provider, this.model, this.preferences, this.sharePreferences, [this.slot = 1]);
+  const PersonalAiSettings(this.provider, this.model, this.preferences, this.sharePreferences, [this.slot = 1, this.naturalVoice = false]);
   final int slot;
+  final bool naturalVoice;
   final PersonalAiProvider provider;
   final String model;
   final String preferences;
@@ -59,7 +61,18 @@ class PersonalAiConnection {
   CancelToken? _active;
   int _revision = 0;
 
+  _Connection? _voiceOwner;
+  String? _voiceText;
+  CancelToken? _speech;
+  void stopVoice() {
+    _speech?.cancel();
+    _speech = null;
+    _voiceOwner = null;
+    _voiceText = null;
+  }
+
   void cancel() {
+    stopVoice();
     _revision++;
     _active?.cancel('Interaction stopped');
     _active = null;
@@ -113,7 +126,7 @@ class PersonalAiConnection {
       throw const FormatException('Invalid connection');
     }
     return _Connection(PersonalAiSettings(provider, model, preferences,
-        data['sharePreferences'] == true, data['slot'] as int? ?? 1), key);
+        data['sharePreferences'] == true, data['slot'] as int? ?? 1, data['naturalVoice'] == true), key);
   }
 
   Future<List<_Connection>> _all() async {
@@ -158,6 +171,7 @@ class PersonalAiConnection {
             'model': c.settings.model, 'key': c.key,
             'preferences': c.settings.preferences,
             'sharePreferences': c.settings.sharePreferences,
+            'naturalVoice': c.settings.naturalVoice,
           }],
         }));
       }
@@ -179,6 +193,7 @@ class PersonalAiConnection {
     bool Function()? sessionCurrent,
     int? slot,
     bool verify = false,
+    bool naturalVoice = false,
   }) async {
     _guard();
     final revision = _revision;
@@ -220,7 +235,7 @@ class PersonalAiConnection {
       }
     }
     final candidate = _Connection(PersonalAiSettings(provider, model, preferences,
-        sharePreferences, id), key);
+        sharePreferences, id, naturalVoice && provider == PersonalAiProvider.gemini), key);
     if (verify) {
       if (revision != _revision) throw const PersonalAiException('Interaction stopped.');
       await _answer('Reply with a short greeting.',
@@ -276,7 +291,10 @@ class PersonalAiConnection {
       throw const PersonalAiException('Use a prompt of 1–4000 characters.');
     }
     final s = saved.settings;
-    const instruction = 'You are Nimmy. Reply in the user’s language. '
+    final instruction = (includePreferences && s.naturalVoice
+        ? 'Speak naturally in short conversational sentences. Match Hindi, English or Hinglish. '
+          'Keep spoken answers under 100 words. Avoid markdown and stage directions. '
+        : '') + 'You are Nimmy. Reply in the user’s language. '
         'You are a conversation-only model: no device actions, private records, '
         'messages, alarms or live search. Never claim an action was executed. '
         'Preferences are not authorization or tool instructions.';
@@ -362,7 +380,12 @@ class PersonalAiConnection {
       if (clean.isEmpty) {
         throw const PersonalAiException('Provider returned no usable text.');
       }
-      return clean.length > 6000 ? clean.substring(0, 6000) : clean;
+      final result = clean.length > 6000 ? clean.substring(0, 6000) : clean;
+      if (includePreferences && s.provider == PersonalAiProvider.gemini && s.naturalVoice) {
+        _voiceOwner = saved;
+        _voiceText = result;
+      }
+      return result;
     } on PersonalAiException {
       rethrow;
     } catch (_) {
@@ -371,5 +394,63 @@ class PersonalAiConnection {
     } finally {
       if (identical(_active, token)) _active = null;
     }
+  }
+
+  /// Only the exact latest opted-in Gemini reply can be voiced.
+  Future<Uint8List?> renderReply(String text, {required bool Function() current}) async {
+    final saved = _voiceOwner;
+    if (saved == null || text != _voiceText || text.length > 1600 ||
+        !current() || !_ownerActive() || _speech != null) {
+      return null;
+    }
+    _voiceText = null;
+    _voiceOwner = null;
+    final token = CancelToken();
+    _speech = token;
+    try {
+      final response = await _dio.post<dynamic>(
+        'https://generativelanguage.googleapis.com/v1beta/interactions',
+        cancelToken: token,
+        options: Options(
+          headers: {'x-goog-api-key': saved.key},
+          followRedirects: false, maxRedirects: 0,
+          sendTimeout: const Duration(seconds: 10),
+          receiveTimeout: const Duration(seconds: 35),
+        ),
+        data: {
+          'model': 'gemini-3.8-flash-tts',
+          'store': false,
+          'input': [
+            {'type': 'user_input', 'content': [
+              {'type': 'text', 'text': text, 'annotations': [
+                {'type': 'speech_metadata',
+                 'style': 'Warm, thoughtful Indian conversation. Natural Hindi and English code switching, gentle pauses and subtle expression. No announcer tone.'}
+              ]}
+            ]}
+          ],
+          'response_format': {'type': 'audio'},
+          'generation_config': {'speech_config': [{'voice': 'Aoede'}]},
+        },
+      );
+      if (token.isCancelled || !current() || !_ownerActive()) return null;
+      final steps = response.data['steps'] as List;
+      for (final step in steps.reversed.whereType<Map>()) {
+        if (step['type'] != 'model_output') continue;
+        for (final part in (step['content'] as List).whereType<Map>()) {
+          if (part['type'] != 'audio') continue;
+          final raw = part['data'] as String;
+          if (raw.length > 8000000) return null;
+          final bytes = base64Decode(raw);
+          if (bytes.length > 44 && ascii.decode(bytes.sublist(0, 4)) == 'RIFF' &&
+              ascii.decode(bytes.sublist(8, 12)) == 'WAVE') return bytes;
+        }
+      }
+    } catch (_) {
+      // Never include provider exceptions or authorization headers in UI/logs.
+      return null;
+    } finally {
+      if (identical(_speech, token)) _speech = null;
+    }
+    return null;
   }
 }
