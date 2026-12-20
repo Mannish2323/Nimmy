@@ -88,7 +88,16 @@ void main() {
       await service.request(NimmyPermission.microphone),
       NimmyPermissionStatus.allowed,
     );
-    expect(calls.map((call) => call.method), ['requestPermissions']);
-    expect(calls.single.arguments, [Permission.microphone.value]);
+    expect(calls.map((call) => call.method), ['checkPermissionStatus', 'requestPermissions']);
+    expect(calls.first.arguments, Permission.microphone.value);
+    expect(calls.last.arguments, [Permission.microphone.value]);
+  });
+
+  test('granted microphone access never opens another prompt', () async {
+    reportedStatus = PermissionStatus.granted;
+    expect(await PermissionService().request(NimmyPermission.microphone),
+        NimmyPermissionStatus.allowed);
+    expect(calls.map((call) => call.method), ['checkPermissionStatus']);
+    expect(calls.single.arguments, Permission.microphone.value);
   });
 }
