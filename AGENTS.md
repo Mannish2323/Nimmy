@@ -1076,3 +1076,7 @@ If a requirement is incomplete: keep it incomplete.
 **TRUTHFUL STATUS IS MORE IMPORTANT THAN A GREEN CHECKMARK.**
 
 ---
+
+## Plan0009 start
+
+When the user asks to start or resume Plan0009, read Plan0009.md and docs/phases/PHASE_PLAN0009.md. Run `python3 scripts/plan0009.py`. Start implementation of the first actionable open task on the rebuild source described there. Inspect existing changes and tests, preserve authorization boundaries, and record evidence and the next task. A successful runner alone does not complete the plan. Never rely on a particular chat or account.

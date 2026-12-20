@@ -1,0 +1,49 @@
+# Plan0009 · IN_PROGRESS
+
+## GOAL
+Make the Nimmy plan resumable by another contributor from a clean checkout.
+
+## FEATURES
+Ordered P01–P11 queue, Python entry point, voice regression checks, GitHub Actions summary and coding-agent handoff.
+
+## DEPENDENCIES
+Python 3.10+ and the checked-out voice protocol. No third-party Python packages needed by the runner.
+
+## UI SCREENS
+GitHub Actions → Plan0009 → Run workflow → branch → job summary.
+
+## USER FLOWS
+Run locally or via Actions. Review the next task, work on a branch, verify, then record evidence and update the queue.
+
+## DATABASE CHANGES
+None.
+
+## API CONTRACTS
+Local protocol v1 capture, cancellation, speech, final transcript, Unicode byte budget and rejection of unauthorized commands.
+
+## PERMISSIONS
+Read-only workflow token. Manual GitHub dispatch requires repository write access. A local checkout suffices for the portable runner.
+
+## SECURITY
+No production credentials, private recordings, deployments or changes to collaborator access.
+
+## ERROR STATES
+A malformed queue or failed contract exits nonzero. Legacy protocol reports missing byte-aware serialization as a named skip.
+
+## OFFLINE BEHAVIOR
+Run the Python command from a checkout without a network connection. Live services require separate acceptance.
+
+## TESTS
+Local Python runner against the protocol at 5e39feb7 reported “Ran 5 tests” and “OK”. At d986569a it reported “OK (skipped=1)”.
+
+## ACCEPTANCE CRITERIA
+A fresh checkout shows the next task and verifies applicable voice contracts. Both branches must expose the same plan and instructions.
+
+## KNOWN LIMITATIONS
+No phone, microphone or provider was exercised. The runner does not execute arbitrary AI tasks. A coding agent or developer must implement them.
+
+## VERIFICATION RESULTS
+See the Plan0009 Actions run for the exact checkout. P01 is open. Collect device evidence for startup, permissions and session changes. Independent P04 protocol checks have started.
+
+## FILES CHANGED
+AGENTS.md, Plan0009.md, scripts/plan0009.py, .github/workflows/plan0009.yml and this record.
