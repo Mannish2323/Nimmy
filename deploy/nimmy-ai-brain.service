@@ -1,0 +1,28 @@
+# Review-only template. Install only after explicit deployment approval.
+[Unit]
+Description=Nimmy AI Brain HTTPS gateway upstream
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=nimmy
+Group=nimmy
+WorkingDirectory=/opt/nimmy/services/ai-brain
+EnvironmentFile=/etc/nimmy/ai-brain.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=HF_HOME=/var/lib/nimmy/huggingface
+StateDirectory=nimmy
+UMask=0077
+ExecStart=/opt/nimmy/services/ai-brain/.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=110s
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/nimmy
+
+[Install]
+WantedBy=multi-user.target

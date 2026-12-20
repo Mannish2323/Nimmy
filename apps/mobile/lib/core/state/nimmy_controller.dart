@@ -110,6 +110,7 @@ class NimmyController extends ChangeNotifier {
     _sessionGeneration++;
     _requestGeneration++;
     _sessionInvalidated = true;
+    _apiClient?.cancelChat();
     _pendingProposal = null;
     _pendingExpiresAt = null;
     _conversationHistory.clear();
@@ -150,6 +151,7 @@ class NimmyController extends ChangeNotifier {
       return;
     }
     _requestGeneration++;
+    _apiClient?.cancelChat();
     _pendingProposal = null;
     _pendingExpiresAt = null;
     _isBusy = false;
@@ -352,6 +354,7 @@ class NimmyController extends ChangeNotifier {
       _orbState = NimmyOrbState.error;
       _assistantMessage =
           local.clarification ??
+          _warning ??
           local.error ??
           'I could not understand that request.';
       _appendTurn(
@@ -375,6 +378,21 @@ class NimmyController extends ChangeNotifier {
     required Map<String, dynamic> auditMetadata,
     required int request,
   }) async {
+    final api = _apiClient!;
+    final token = _accessTokenProvider?.call();
+    // Production bootstrap always supplies this callback. Keep injected legacy
+    // clients compatible with existing test fixtures.
+    if (_accessTokenProvider != null && (token == null || token.trim().isEmpty)) {
+      _aiBrainReachable = false;
+      _warning = 'Sign in to use cloud AI. Local commands still work.';
+      return null;
+    }
+    void onText(String visibleText) {
+      if (!_current(request)) return;
+      _assistantMessage = visibleText;
+      notifyListeners();
+    }
+    api.onChatText = onText;
     try {
       final historyPayload = _conversationHistory
           .skip(
@@ -436,9 +454,9 @@ class NimmyController extends ChangeNotifier {
             .toList(),
       };
 
-      final response = await _apiClient!.sendChatConversation(
+      final response = await api.sendChatConversation(
         historyPayload,
-        accessToken: _accessTokenProvider?.call(),
+        accessToken: token,
         deviceId: _deviceId,
         sessionId: _sessionId,
         timezone: _timezone,
@@ -493,10 +511,18 @@ class NimmyController extends ChangeNotifier {
         return const IntentParseResult.error('Request cancelled.');
       }
       _aiBrainReachable = false;
+      _warning = error.message;
+      if (error.partial) {
+        // Do not append an incomplete model answer to conversation history or
+        // run a second provider/local action after visible partial output.
+        _orbState = NimmyOrbState.error;
+        _assistantMessage = 'Incomplete AI answer. ${error.message}';
+        notifyListeners();
+        return IntentParseResult.error(_assistantMessage);
+      }
       NimmyLogger.warn(
-        'AI Brain unreachable; falling back to local cognitive parser',
+        'AI Brain unavailable; falling back to local cognitive parser',
         category: LogCategory.ai,
-        error: error,
       );
       return null;
     } catch (error, stackTrace) {
@@ -512,6 +538,8 @@ class NimmyController extends ChangeNotifier {
         stackTrace: stackTrace,
       );
       return null;
+    } finally {
+      if (identical(api.onChatText, onText)) api.onChatText = null;
     }
   }
 
@@ -1179,6 +1207,7 @@ class NimmyController extends ChangeNotifier {
     final registry = _toolRegistry;
     final accessToken = _accessTokenProvider?.call();
     final request = ++_requestGeneration;
+    _apiClient?.cancelChat();
     _pendingProposal = null;
     _pendingExpiresAt = null;
     _isBusy = false;
