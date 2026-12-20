@@ -614,8 +614,9 @@ class LiveKitVoiceService implements VoiceGateway {
 
   void _handleTranscript(Map<String, Object?> message) {
     final requestId = VoiceProtocol.stringField(message, 'request_id');
-    if (_finalDelivered || requestId == null || requestId != _captureRequestId)
+    if (_finalDelivered || requestId == null || requestId != _captureRequestId) {
       return;
+    }
     final text = VoiceProtocol.stringField(message, 'text') ?? '';
     if (text.isNotEmpty) _partialTranscript = text;
     final isFinal = VoiceProtocol.boolField(message, 'final') ?? false;

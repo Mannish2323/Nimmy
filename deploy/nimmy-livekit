@@ -33,13 +33,13 @@ if [[ ${LIVEKIT_URL:-} != "wss://$project.livekit.cloud" || -z ${LIVEKIT_API_KEY
   echo 'Incomplete or wrong LiveKit configuration for Nimmy.' >&2
   exit 1
 fi
-export NIMMY_VOICE_AGENT_NAME=nimmy-voice NIMMY_VOICE_ALLOW_LOCAL=false
+export NIMMY_VOICE_AGENT_NAME=nimmy-voice NIMMY_VOICE_ALLOW_LOCAL=false NIMMY_ALLOW_LOCAL_BRAIN=false
 if [[ $1 == check ]]; then
   echo 'Nimmy server settings present. No network or credential validation performed.'
   exit 0
 fi
-if [[ $1 == brain && ( -z ${SUPABASE_URL:-} || -z ${SUPABASE_ANON_KEY:-} ) ]]; then
-  echo 'Supply SUPABASE_URL and SUPABASE_ANON_KEY for authenticated voice.' >&2
+if [[ $1 == brain && ( -z ${SUPABASE_URL:-} || -z ${SUPABASE_ANON_KEY:-} || ! ${NIMMY_OWNER_SUBJECTS:-} =~ [^,[:space:]] ) ]]; then
+  echo 'Supply SUPABASE_URL, SUPABASE_ANON_KEY and NIMMY_OWNER_SUBJECTS for authenticated voice.' >&2
   exit 1
 fi
 exec "${command[@]}"
