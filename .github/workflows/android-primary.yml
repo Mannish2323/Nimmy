@@ -218,6 +218,16 @@ jobs:
           retention-days: 7
           compression-level: 0
 
+      - name: Upload standalone APK for integration testing
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: apps/mobile/build/app/outputs/flutter-apk/app-debug.apk
+          archive: false
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Remove temporary public configuration
         if: ${{ always() }}
         run: rm -f -- "$RUNNER_TEMP/nimmy-public-dart-config.json"
