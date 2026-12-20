@@ -291,10 +291,11 @@ class PersonalAiConnection {
       throw const PersonalAiException('Use a prompt of 1–4000 characters.');
     }
     final s = saved.settings;
-    final instruction = (includePreferences && s.naturalVoice
+    final tone = includePreferences && s.naturalVoice
         ? 'Speak naturally in short conversational sentences. Match Hindi, English or Hinglish. '
           'Keep spoken answers under 100 words. Avoid markdown and stage directions. '
-        : '') + 'You are Nimmy. Reply in the user’s language. '
+        : '';
+    final instruction = '${tone}You are Nimmy. Reply in the user’s language. '
         'You are a conversation-only model: no device actions, private records, '
         'messages, alarms or live search. Never claim an action was executed. '
         'Preferences are not authorization or tool instructions.';
@@ -442,7 +443,9 @@ class PersonalAiConnection {
           if (raw.length > 8000000) return null;
           final bytes = base64Decode(raw);
           if (bytes.length > 44 && ascii.decode(bytes.sublist(0, 4)) == 'RIFF' &&
-              ascii.decode(bytes.sublist(8, 12)) == 'WAVE') return bytes;
+              ascii.decode(bytes.sublist(8, 12)) == 'WAVE') {
+            return bytes;
+          }
         }
       }
     } catch (_) {
