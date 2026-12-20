@@ -87,3 +87,26 @@ Repeat in apps/mobile with
 P01 stays open. Next verify Android cold launch, PIN cancellation, system
 permission dialogs, mic indicator and retry on hardware. Full mobile CI,
 live dispatch, audio and release acceptance are still separate checks.
+
+### P02 · Model selection and session usage · IN_PROGRESS
+
+Includes PR #10 at 5a818b66. AI connections can explicitly list Gemini
+generation models, retain manual model entry and opt into one backup model
+using the same Google credential. Only chat responses with HTTP 429, 500,
+502, 503 or 504 qualify. Provider tests and audio requests never retry here.
+The model list indicates generation support. Test & activate checks the primary.
+
+Session counters group chat responses by owner connection, slot and model.
+They show reported tokens, rate/billing errors and backup responses.
+Counts exclude audio, probes and network failures without a response.
+They are neither an invoice nor a remaining balance.
+
+The cached Flutter frontend and flutter_tester ran 19 tests with mocked
+network and storage, including [model tests](../../apps/mobile/test/personal_ai_models_test.dart)
+and the existing connection suite. All passed. Run from apps/mobile with
+`flutter test test/personal_ai_connection_test.dart test/personal_ai_models_test.dart`.
+Plan0009 passed five voice contracts. Local analysis reported two Material
+import deprecation notices and no errors or warnings.
+
+Next P02 work is scoped live Hinglish chat and voice, provider quota and cost
+verification, and validation on a phone. P01 hardware checks remain open.

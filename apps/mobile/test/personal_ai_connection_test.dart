@@ -201,4 +201,27 @@ void main() {
     expect(await ai.renderReply('Namaste', current: () => true), isNull);
     expect(renders, 1);
   });
+
+  test('failed voice verification leaves the working chat profile intact', () async {
+    final dio = Dio();
+    final paths = <String>[];
+    dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
+      paths.add(options.uri.path);
+      handler.resolve(Response(requestOptions: options, statusCode: 200, data: {
+        'candidates': [
+          {'content': {'parts': [{'text': 'Namaste'}]}}
+        ],
+        'steps': [],
+      }));
+    }));
+    final ai = PersonalAiConnection(ownerId: 'probe-test', ownerActive: () => true, dio: dio);
+    await ai.save(provider: PersonalAiProvider.openAi, model: 'existing',
+        key: 'example-one', preferences: '', sharePreferences: false);
+    await expectLater(ai.save(slot: 0, provider: PersonalAiProvider.gemini,
+        model: PersonalAiConnection.suggestion(PersonalAiProvider.gemini),
+        key: 'example-two', preferences: '', sharePreferences: false,
+        verify: true, naturalVoice: true), throwsA(isA<PersonalAiException>()));
+    expect(paths, ['/v1beta/models/gemini-3.1-flash-lite:generateContent', '/v1beta/interactions']);
+    expect((await ai.profiles()).single.model, 'existing');
+  });
 }

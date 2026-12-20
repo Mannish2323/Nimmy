@@ -1,5 +1,7 @@
 # NIMMY — Master QA Checklist
 
+- [ ] P02 · Verify a scoped Gemini account, Hindi/English chat, voice activation, and provider usage on Android. [Evidence](phases/PHASE_PLAN0009.md)
+
 - [ ] P01 · Verify Android mic release on slow stop/cancel, denial, final transcript and retry. [Evidence](phases/PHASE_PLAN0009.md)
 
 - [ ] P01 · Confirm private routes stay hidden on a real phone through manual lock and resume until native admission. [Plan0009 evidence](phases/PHASE_PLAN0009.md)

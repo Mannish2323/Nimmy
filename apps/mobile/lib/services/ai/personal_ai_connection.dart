@@ -3,6 +3,8 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+part 'personal_ai_models.dart';
+
 enum PersonalAiProvider {
   openAi('OpenAI', 'https://api.openai.com/v1/chat/completions'),
   gemini('Google Gemini', 'https://generativelanguage.googleapis.com'),
@@ -23,7 +25,8 @@ class PersonalAiException implements Exception {
 
 /// The public settings object deliberately contains no credentials.
 class PersonalAiSettings {
-  const PersonalAiSettings(this.provider, this.model, this.preferences, this.sharePreferences, [this.slot = 1, this.naturalVoice = false]);
+  const PersonalAiSettings(this.provider, this.model, this.preferences, this.sharePreferences, [this.slot = 1, this.naturalVoice = false, this.backupModel]);
+  final String? backupModel;
   final int slot;
   final bool naturalVoice;
   final PersonalAiProvider provider;
@@ -39,7 +42,7 @@ class _Connection {
 }
 
 /// Personal restricted keys only. No developer/service keys in the APK.
-/// Fixed HTTPS endpoints, no redirects, no fallback, no tools, no logging.
+/// Fixed HTTPS endpoints, no redirects, no provider switching, no tools, no logging.
 /// Each owner has one active connection. Private data is not synchronized.
 class PersonalAiConnection {
   PersonalAiConnection({
@@ -60,6 +63,12 @@ class PersonalAiConnection {
   final String _storageKey;
   CancelToken? _active;
   int _revision = 0;
+  final _usage = <(int, String), ModelUsage>{};
+
+  List<ModelUsage> usageFor(int slot) {
+    _guard();
+    return [for (final row in _usage.entries) if (row.key.$1 == slot) row.value];
+  }
 
   _Connection? _voiceOwner;
   String? _voiceText;
@@ -110,7 +119,7 @@ class PersonalAiConnection {
 
   static String suggestion(PersonalAiProvider p) => switch (p) {
     PersonalAiProvider.openAi => 'gpt-4o-mini',
-    PersonalAiProvider.gemini => 'gemini-flash-latest',
+    PersonalAiProvider.gemini => 'gemini-3.1-flash-lite',
     PersonalAiProvider.claude => 'claude-haiku-4-5',
     PersonalAiProvider.groq => 'llama-3.1-8b-instant',
     PersonalAiProvider.deepSeek => 'deepseek-chat',
@@ -125,8 +134,10 @@ class PersonalAiConnection {
     if (!validModel(provider, model) || !_validKey(key) || preferences.length > 1200) {
       throw const FormatException('Invalid connection');
     }
+    final backup = data['backupModel'] as String?;
+    _validateBackup(provider, model, backup);
     return _Connection(PersonalAiSettings(provider, model, preferences,
-        data['sharePreferences'] == true, data['slot'] as int? ?? 1, data['naturalVoice'] == true), key);
+        data['sharePreferences'] == true, data['slot'] as int? ?? 1, data['naturalVoice'] == true, backup), key);
   }
 
   Future<List<_Connection>> _all() async {
@@ -172,6 +183,7 @@ class PersonalAiConnection {
             'preferences': c.settings.preferences,
             'sharePreferences': c.settings.sharePreferences,
             'naturalVoice': c.settings.naturalVoice,
+            if (c.settings.backupModel != null) 'backupModel': c.settings.backupModel,
           }],
         }));
       }
@@ -194,10 +206,13 @@ class PersonalAiConnection {
     int? slot,
     bool verify = false,
     bool naturalVoice = false,
+    String? backupModel,
   }) async {
     _guard();
     final revision = _revision;
     model = model.trim();
+    backupModel = backupModel?.trim();
+    _validateBackup(provider, model, backupModel);
     key = key.trim();
     preferences = preferences.trim();
     if (!validModel(provider, model)) {
@@ -235,21 +250,35 @@ class PersonalAiConnection {
       }
     }
     final candidate = _Connection(PersonalAiSettings(provider, model, preferences,
-        sharePreferences, id, naturalVoice && provider == PersonalAiProvider.gemini), key);
+        sharePreferences, id, naturalVoice && provider == PersonalAiProvider.gemini, backupModel), key);
     if (verify) {
       if (revision != _revision) throw const PersonalAiException('Interaction stopped.');
-      await _answer('Reply with a short greeting.',
-        requestCurrent: sessionCurrent ?? () => true,
-        includePreferences: false, candidate: candidate);
+      bool current() => revision == _revision && (sessionCurrent?.call() ?? true);
+      final greeting = await _answer('Reply with a short greeting.',
+        requestCurrent: current, includePreferences: false, candidate: candidate);
+      if (candidate.settings.naturalVoice) {
+        if (greeting == null || !current() || !_ownerActive() || _speech != null) {
+          throw const PersonalAiException('Voice test interrupted. Please retry.');
+        }
+        final sample = await _synthesize(candidate, greeting, current);
+        if (sample == null) {
+          throw const PersonalAiException(
+            'Chat works but speech did not return WAV audio. Check Gemini audio access or quota, or turn off natural voice to use chat.');
+        }
+      }
     }
+    final replaced = matches.isNotEmpty &&
+        (matches.first.key != key || matches.first.settings.provider != provider);
     rows.removeWhere((c) => c.settings.slot == selected);
     await _commit([candidate, ...rows], revision, sessionCurrent);
+    if (replaced) _usage.removeWhere((k, _) => k.$1 == selected);
   }
 
   Future<void> remove({int? slot, bool Function()? sessionCurrent}) async {
     final revision = _revision;
     if (slot == null) {
       await _commit([], revision, sessionCurrent);
+      _usage.clear();
       return;
     }
     final rows = await _all();
@@ -258,6 +287,7 @@ class PersonalAiConnection {
     }
     rows.removeWhere((c) => c.settings.slot == slot);
     await _commit(rows, revision, sessionCurrent);
+    _usage.removeWhere((k, _) => k.$1 == slot);
   }
 
   /// Null means no connection. Only current prompt and opted-in preferences
@@ -280,6 +310,7 @@ class PersonalAiConnection {
     required bool Function() requestCurrent,
     required bool includePreferences,
     _Connection? candidate,
+    bool retry = false,
   }) async {
     final revision = _revision;
     final saved = candidate ?? await _read();
@@ -291,6 +322,7 @@ class PersonalAiConnection {
       throw const PersonalAiException('Use a prompt of 1–4000 characters.');
     }
     final s = saved.settings;
+    final model = retry ? s.backupModel! : s.model;
     final tone = includePreferences && s.naturalVoice
         ? 'Speak naturally in short conversational sentences. Match Hindi, English or Hinglish. '
           'Keep spoken answers under 100 words. Avoid markdown and stage directions. '
@@ -307,7 +339,7 @@ class PersonalAiConnection {
     final body = <String, dynamic>{};
     var url = s.provider.endpoint;
     if (s.provider == PersonalAiProvider.gemini) {
-      url += '/v1beta/models/${s.model}:generateContent';
+      url += '/v1beta/models/$model:generateContent';
       headers['x-goog-api-key'] = saved.key;
       body.addAll({
         'systemInstruction': {'parts': [{'text': instruction}]},
@@ -356,12 +388,27 @@ class PersonalAiConnection {
       if (!requestCurrent() || revision != _revision || token.isCancelled) {
         throw const PersonalAiException('Interaction stopped.');
       }
+      final status = response.statusCode;
+      if (includePreferences) {
+        final id = (s.slot, model);
+        _usage[id] = (_usage[id] ?? ModelUsage(model)).record(
+          status, response.data, backup: retry,
+        );
+      }
+      if (includePreferences && !retry && s.backupModel != null &&
+          const {429, 500, 502, 503, 504}.contains(status)) {
+        // Both requests use the same owner snapshot, endpoint and credential.
+        _active = null;
+        return await _answer(prompt, requestCurrent: requestCurrent,
+            includePreferences: true, candidate: saved, retry: true);
+      }
       if (response.statusCode != 200) {
         throw PersonalAiException(switch (response.statusCode) {
           401 || 403 => 'API key or model access rejected. Check provider settings.',
           402 || 429 => 'Provider quota, rate or billing limit reached.',
           400 || 404 || 422 => 'Selected model or request not supported. Check model ID.',
-          _ => 'Selected AI provider unavailable. No fallback was used.',
+          503 => 'Provider busy. Retry or select a different model in Settings.',
+          _ => retry ? 'Backup model unavailable.' : 'Selected AI provider unavailable. No fallback was used.',
         });
       }
       final data = response.data as Map;
@@ -391,7 +438,7 @@ class PersonalAiConnection {
       rethrow;
     } catch (_) {
       // Never expose Dio error objects: they can include request headers.
-      throw const PersonalAiException('AI request failed or was cancelled. No fallback was used.');
+      throw PersonalAiException(retry ? 'Backup request failed or was cancelled.' : 'AI request failed or was cancelled. No fallback was used.');
     } finally {
       if (identical(_active, token)) _active = null;
     }
@@ -406,6 +453,10 @@ class PersonalAiConnection {
     }
     _voiceText = null;
     _voiceOwner = null;
+    return _synthesize(saved, text, current);
+  }
+
+  Future<Uint8List?> _synthesize(_Connection saved, String text, bool Function() current) async {
     final token = CancelToken();
     _speech = token;
     try {

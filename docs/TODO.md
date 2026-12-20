@@ -1,5 +1,7 @@
 # Nimmy — master TODO
 
+- [ ] P02 · Verify live model access and usage reporting. Add provider-specific cost and quota data where available. [Evidence](phases/PHASE_PLAN0009.md)
+
 - [ ] P01 · Verify Android mic release on slow stop/cancel, denial, final transcript and retry. [Evidence](phases/PHASE_PLAN0009.md)
 
 - [ ] P01 · Run cold launch, background, PIN cancellation and microphone recovery on Android. [Plan0009 evidence](phases/PHASE_PLAN0009.md)

@@ -1,5 +1,7 @@
 # NIMMY — Master Feature Matrix
 
+P02 · IN_PROGRESS · Gemini model listing, optional same-key backup and session usage. [Evidence](phases/PHASE_PLAN0009.md)
+
 P01 · IN_PROGRESS · LiveKit capture cleanup and single final delivery passed fixture tests. [Evidence](phases/PHASE_PLAN0009.md)
 
 P01 · IN_PROGRESS · Owner access ignores older session snapshots on resume and refresh. Android device acceptance remains open. [Plan0009 evidence](phases/PHASE_PLAN0009.md)

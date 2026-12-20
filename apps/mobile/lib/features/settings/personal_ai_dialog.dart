@@ -14,6 +14,10 @@ class PersonalAiDialog extends StatefulWidget {
 
 class _PersonalAiDialogState extends State<PersonalAiDialog> {
   final _model = TextEditingController();
+  final _backup = TextEditingController();
+  bool _useBackup = false;
+  List<String> _models = [];
+  List<ModelUsage> _usage = [];
   final _key = TextEditingController();
   final _preferences = TextEditingController();
   PersonalAiProvider? _provider;
@@ -51,6 +55,10 @@ class _PersonalAiDialogState extends State<PersonalAiDialog> {
   void _select(int slot) {
     _slot = slot;
     final profile = slot == 0 ? null : _profiles.firstWhere((s) => s.slot == slot);
+    _usage = widget.connection.usageFor(slot);
+    _models = [];
+    _useBackup = profile?.backupModel != null;
+    _backup.text = profile?.backupModel ?? '';
     _provider = profile?.provider;
     _model.text = profile?.model ?? '';
     _preferences.text = profile?.preferences ?? '';
@@ -70,12 +78,36 @@ class _PersonalAiDialogState extends State<PersonalAiDialog> {
   void dispose() {
     _key.clear();
     _key.dispose();
+    _backup.dispose();
     _preferences.dispose();
     _model.dispose();
     super.dispose();
   }
 
   bool _current() => mounted && widget.sessionCurrent();
+
+  void _clearModels() {
+    _models = [];
+    _backup.clear();
+    _useBackup = false;
+    _naturalVoice = false;
+    _reset();
+  }
+
+  Future<void> _discover() async {
+    if (_busy || !_current()) return;
+    setState(() { _busy = true; _error = null; });
+    try {
+      final names = await widget.connection.geminiModels(
+        slot: _slot, key: _key.text, current: _current,
+      );
+      if (_current()) setState(() => _models = names);
+    } on PersonalAiException catch (e) {
+      if (_current()) setState(() => _error = e.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 
   Future<void> _connect({bool remove = false}) async {
     if (_busy || !_current()) return;
@@ -98,6 +130,7 @@ class _PersonalAiDialogState extends State<PersonalAiDialog> {
         await widget.connection.remove(slot: _slot, sessionCurrent: _current);
       } else {
         await widget.connection.save(
+          backupModel: _useBackup ? _backup.text : null,
           naturalVoice: _naturalVoice,
           slot: _slot, provider: _provider!, model: _model.text,
           key: _key.text, preferences: _preferences.text, sharePreferences: _share,
@@ -139,14 +172,31 @@ class _PersonalAiDialogState extends State<PersonalAiDialog> {
         if (_profiles.isNotEmpty && _slot != 0)
           TextButton.icon(onPressed: _busy ? null : () => setState(() => _select(0)),
             icon: const Icon(Icons.add), label: const Text('Add another key')),
-        if (_verified) const Text('Connection test passed. Active for chat.'),
+        if (_usage.isNotEmpty)
+          ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            title: const Text('Chat usage this session'),
+            children: [
+              for (final row in _usage)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(row.model),
+                  subtitle: Text('${row.responses} responses · ${row.limits} rate or billing limits · ${row.backups} backup responses\n'
+                      '${row.metered == 0 ? "Token count unavailable" : "${row.tokens} tokens reported across ${row.metered} responses"}'),
+                ),
+              const Text('Excludes tests and audio. Check your provider for charges and remaining quota.'),
+            ],
+          ),
+        if (_verified) Text(_naturalVoice
+            ? 'Chat and voice audio verified. Try Talk to Nimmy.'
+            : 'Connection test passed. Active for chat.'),
         const SizedBox(height: 12),
         TextField(controller: _key, enabled: !_busy, obscureText: true,
           enableSuggestions: false, autocorrect: false, enableIMEPersonalizedLearning: false,
           decoration: InputDecoration(labelText: 'Personal API key',
             helperText: _slot == 0 ? 'Paste a key to detect the provider' : 'Leave blank to use the saved key'),
           onChanged: (value) => setState(() {
-            _reset();
+            _clearModels();
             final detected = PersonalAiConnection.detect(value);
             if (detected != _provider) {
               _provider = detected;
@@ -160,16 +210,56 @@ class _PersonalAiDialogState extends State<PersonalAiDialog> {
           items: [for (final p in PersonalAiProvider.values)
             DropdownMenuItem(value: p, child: Text(p.label))],
           onChanged: _busy ? null : (p) => setState(() {
-            _reset();
+            _clearModels();
             _provider = p;
             _model.text = PersonalAiConnection.suggestion(p!);
           }),
         ),
+        if (_provider == PersonalAiProvider.gemini) ...[
+          TextButton.icon(
+            onPressed: _busy ? null : _discover,
+            icon: const Icon(Icons.refresh),
+            label: const Text('List models using this Google key'),
+          ),
+          if (_models.isNotEmpty)
+            DropdownButtonFormField<String>(
+              key: ValueKey(_models),
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Generation models'),
+              items: [for (final name in _models)
+                DropdownMenuItem(value: name, child: Text(name, overflow: TextOverflow.ellipsis))],
+              onChanged: _busy ? null : (value) => setState(() {
+                _model.text = value!;
+                _reset();
+              }),
+            ),
+        ],
         TextField(controller: _model, enabled: !_busy, maxLength: 120,
           autocorrect: false, onChanged: (_) => setState(_reset),
           decoration: const InputDecoration(labelText: 'Model ID', helperText: 'Editable model suggestion')),
+        if (_provider == PersonalAiProvider.gemini) ...[
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Allow one backup attempt'),
+            subtitle: const Text('On a rate limit or temporary server error, resend this chat request to another Gemini model using the same key. Extra charges may apply. Only the primary model is tested.'),
+            value: _useBackup,
+            onChanged: _busy ? null : (value) => setState(() {
+              _useBackup = value;
+              _reset();
+            }),
+          ),
+          if (_useBackup)
+            TextField(controller: _backup, enabled: !_busy, maxLength: 120,
+              autocorrect: false, onChanged: (_) => setState(_reset),
+              decoration: const InputDecoration(labelText: 'Backup Gemini model ID')),
+        ],
         if (_slot != 0 && _key.text.trim().isNotEmpty)
           Text('A successful test will replace key #$_slot. Choose Add another key to keep both.'),
+        if (_provider == PersonalAiProvider.gemini && _model.text != 'gemini-3.1-flash-lite')
+          TextButton(onPressed: _busy ? null : () => setState(() {
+            _model.text = 'gemini-3.1-flash-lite';
+            _reset();
+          }), child: const Text('Use Gemini 3.1 Flash Lite')),
         if (_provider != null) Text('Direct API · ${Uri.parse(_provider!.endpoint).host}'),
         const Text('Use restricted personal keys only. Saved encrypted on this phone. '
           'A test sends a short greeting request. Failed tests keep the active key unchanged.'),
@@ -177,7 +267,7 @@ class _PersonalAiDialogState extends State<PersonalAiDialog> {
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('Nimmy natural voice'),
-            subtitle: const Text('Send Gemini replies to Google for expressive spoken audio. Extra usage charges may apply. No Android robot voice.'),
+            subtitle: const Text('Send Gemini replies to Google for expressive spoken audio. Test & activate also generates a short audio sample. Additional charges may apply.'),
             value: _naturalVoice,
             onChanged: _busy ? null : (value) => setState(() {
               _naturalVoice = value;
