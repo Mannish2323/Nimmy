@@ -565,11 +565,9 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
     setState(() => _isStarting = true);
     final NimmyPermissionStatus permission;
     try {
-      final permissions = context.read<PermissionService>();
-      final existing = await permissions.status(NimmyPermission.microphone);
-      if (!_captureCurrent(permissionRequest, owner, interaction)) return;
-      permission = existing == NimmyPermissionStatus.allowed
-          ? existing : await permissions.request(NimmyPermission.microphone);
+      permission = await context.read<PermissionService>().request(
+        NimmyPermission.microphone,
+      );
     } catch (_) {
       if (_captureCurrent(permissionRequest, owner, interaction)) {
         setState(() => _isStarting = false);

@@ -53,7 +53,8 @@ class PermissionService {
     if (perms.isEmpty) return NimmyPermissionStatus.allowed;
     final Map<Permission, PermissionStatus> results = {};
     for (final p in perms) {
-      results[p] = await p.request();
+      final current = await p.status;
+      results[p] = current.isGranted ? current : await p.request();
     }
     return _mapAll(results.values);
   }

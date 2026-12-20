@@ -65,7 +65,7 @@ class AppShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final selected = _selectedIndex(context);
     return Scaffold(
-      extendBody: true,
+      extendBody: false,
       body: !showBottomNavigation || selected == 0
           ? child
           : NimmyHydroBubbleOverlay(child: child),

@@ -218,7 +218,9 @@ class OwnerLockService extends ChangeNotifier {
           observation != _observation) {
         return;
       }
-      _error = null;
+      if (_error == 'Workspace access could not be confirmed. Unlock your phone and retry.') {
+        _error = null;
+      }
       _apply(state, admissionRead: true);
     } catch (_) {
       if (_disposed ||
