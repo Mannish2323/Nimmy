@@ -104,6 +104,7 @@ void main() {
 
   test('ambiguous keys need selection and mismatched keys never leave device', () async {
     expect(PersonalAiConnection.detect('sk-ambiguous'), isNull);
+    expect(PersonalAiConnection.detect('AQ.example-only'), PersonalAiProvider.gemini);
     expect(PersonalAiConnection.detect('sk-ant-example'), PersonalAiProvider.claude);
     expect(PersonalAiConnection.detect('gsk_example'), PersonalAiProvider.groq);
     final dio = Dio();

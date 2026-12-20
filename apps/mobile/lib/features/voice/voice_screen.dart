@@ -74,6 +74,7 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
   VoiceGateway? _voiceService;
   bool _initializing = false;
   bool _ownsGateway = false;
+  String? _transportNotice;
   WakeWordService? _wakeWordService;
   WakeActivationCoordinator? _wakeCoordinator;
   bool _wakeActivationScheduled = false;
@@ -134,6 +135,14 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
     if (_initializing || _voiceService != null) return;
     final shared = context.read<VoiceGateway>();
     if (widget.cloudVoice && shared is! LiveKitVoiceService) {
+      final config = context.read<AppConfig>();
+      if (!config.hasSecureAiEndpoint || config.usesChatOnlyGateway ||
+          !context.read<AuthService>().isAuthenticated) {
+        _transportNotice = 'LiveKit needs a signed-in voice backend. Device speech is selected.';
+        _voiceService = shared;
+        _bindWakeWord();
+        return;
+      }
       _initializing = true;
       unawaited(_prepareCloud());
       return;
@@ -556,9 +565,11 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
     setState(() => _isStarting = true);
     final NimmyPermissionStatus permission;
     try {
-      permission = await context.read<PermissionService>().request(
-        NimmyPermission.microphone,
-      );
+      final permissions = context.read<PermissionService>();
+      final existing = await permissions.status(NimmyPermission.microphone);
+      if (!_captureCurrent(permissionRequest, owner, interaction)) return;
+      permission = existing == NimmyPermissionStatus.allowed
+          ? existing : await permissions.request(NimmyPermission.microphone);
     } catch (_) {
       if (_captureCurrent(permissionRequest, owner, interaction)) {
         setState(() => _isStarting = false);
@@ -940,9 +951,10 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
             padding: const EdgeInsets.all(20),
             children: [
               Text(
-                widget.cloudVoice || _voiceService is LiveKitVoiceService
+                _transportNotice ?? (_initializing ? 'Preparing voice…' :
+                    _voiceService is LiveKitVoiceService
                     ? 'Cloud voice · LiveKit'
-                    : 'Device speech · voice or text',
+                    : 'Device speech · voice or text'),
                 textAlign: TextAlign.center,
                 style: voiceTheme.textTheme.labelMedium?.copyWith(
                   color: scheme.onSurfaceVariant,

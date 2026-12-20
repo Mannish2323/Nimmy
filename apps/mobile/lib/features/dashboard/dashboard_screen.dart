@@ -4,6 +4,9 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/state/nimmy_controller.dart';
+import '../../core/config/app_config.dart';
+import '../../services/auth/owner_lock_service.dart';
+import '../../services/auth/auth_service.dart';
 import '../../models/audit_event.dart';
 import '../../models/wake_word.dart';
 import '../../services/permissions/permission_service.dart';
@@ -13,11 +16,11 @@ import '../nimmy_orb/nimmy_orb_widget.dart';
 import '../settings/ai_connection_entry.dart';
 import '../voice/voice_screen.dart' show VoiceLaunchRequest;
 
-const _bg = Color(0xFF08151B);
-const _panel = Color(0xFF10252D);
-const _ink = Color(0xFFE9F8F6);
-const _muted = Color(0xFFA7BEC5);
-const _mint = Color(0xFF87E9DF);
+const _bg = Color(0xFF131124);
+const _panel = Color(0xFF24213D);
+const _ink = Color(0xFFFFFAEF);
+const _muted = Color(0xFFC3BDD7);
+const _mint = Color(0xFFD5C2FF);
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
@@ -49,16 +52,20 @@ class DashboardScreen extends StatelessWidget {
                       Text('nimmy ✦', style: TextStyle(color: _ink,
                         fontSize: 24, fontWeight: FontWeight.w700, letterSpacing: -.7)),
                       SizedBox(height: 3),
-                      Text('PERSONAL OS', style: TextStyle(color: _muted,
+                      Text('PERSONAL WORKSPACE', style: TextStyle(color: _muted,
                         fontSize: 10, letterSpacing: 2.4)),
                     ],
                   )),
+                  IconButton(tooltip: 'System check',
+                    onPressed: () => _showChecks(context),
+                    icon: const Icon(Icons.monitor_heart_outlined, color: _mint)),
                   IconButton(tooltip: 'Settings',
                     onPressed: () => context.push('/settings'),
                     icon: const Icon(Icons.tune_rounded, color: _mint)),
                 ]),
                 const SizedBox(height: 12),
                 const _AssistantConsole(),
+                const SizedBox(height: 12),
                 FilledButton.icon(
                   key: const Key('shell_orb_button'),
                   onPressed: () => context.push('/voice', extra: VoiceLaunchRequest()),
@@ -69,17 +76,27 @@ class DashboardScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 const AiConnectionEntry(),
+                const SizedBox(height: 8),
+                Wrap(spacing: 8, runSpacing: 6, children: [
+                  ActionChip(avatar: const Icon(Icons.chat_bubble_outline, size: 17),
+                    label: const Text('Type a message'), onPressed: () => context.push('/voice')),
+                  ActionChip(avatar: const Icon(Icons.fact_check_outlined, size: 17),
+                    label: const Text('System check'), onPressed: () => _showChecks(context)),
+                ]),
                 const SizedBox(height: 24),
+                const Text('WORKFORCE', style: TextStyle(
+                  color: _mint, fontSize: 11, letterSpacing: 2.5, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 5),
                 const Text('Workspace', style: TextStyle(
                   color: _ink, fontSize: 19, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 10),
                 _WorkspaceTile(key: const Key('home_master_control'),
                   icon: Icons.dashboard_customize_outlined, title: 'Master Control',
-                  detail: 'Tools and capabilities', onTap: () => context.push('/control')),
+                  detail: 'Manage tools, permissions and capabilities', onTap: () => context.push('/control')),
                 _WorkspaceTile(icon: Icons.check_circle_outline, title: 'Tasks',
                   detail: '$count open tasks', onTap: () => context.go('/tasks')),
                 _WorkspaceTile(icon: Icons.flag_outlined, title: 'Missions',
-                  detail: 'Projects and steps', onTap: () => context.push('/missions')),
+                  detail: 'Plan a project and track its steps', onTap: () => context.push('/missions')),
                 _WorkspaceTile(icon: Icons.alarm_rounded, title: next?.title ?? 'Nothing scheduled',
                   detail: next == null ? 'Next reminder' :
                     DateFormat('EEE, d MMM · h:mm a').format(next.scheduledAt.toLocal()),
@@ -241,17 +258,23 @@ class _AssistantConsoleState extends State<_AssistantConsole> {
     final tint = listening ? const Color(0xFF64E8CF) : const Color(0xFF9AB2C5);
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
-      decoration: const BoxDecoration(color: Color(0xFF08151B)),
+      decoration: BoxDecoration(
+        borderRadius: const BorderRadius.only(topLeft: Radius.circular(30),
+          topRight: Radius.circular(8), bottomLeft: Radius.circular(12), bottomRight: Radius.circular(30)),
+        border: Border.all(color: const Color(0xFF534971)),
+        gradient: const RadialGradient(center: Alignment(0, -.35), radius: .85,
+          colors: [Color(0xFF54417F), Color(0xFF2C254C), Color(0xFF201E36)])),
+
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('PERSONAL ASSISTANT',
+          Text('VOICE ASSISTANT',
             textAlign: TextAlign.center,
             style: TextStyle(color: tint, letterSpacing: 2, fontSize: 11, fontWeight: FontWeight.w700)),
           const SizedBox(height: 6),
           Center(
             child: NimmyOrbWidget(
-                size: 184,
+                size: 156,
                 holographic: true,
                 state: listening && controller.orbState == NimmyOrbState.idle
                     ? NimmyOrbState.wakeDetected : controller.orbState,
@@ -312,3 +335,63 @@ class _AssistantConsoleState extends State<_AssistantConsole> {
   }
 }
 
+
+Future<void> _showChecks(BuildContext context) async {
+  final controller = context.read<NimmyController>();
+  final config = context.read<AppConfig?>();
+  final auth = context.read<AuthService?>();
+  final access = context.read<OwnerLockService?>();
+  final permissions = context.read<PermissionService?>();
+  final wake = context.read<WakeWordService?>();
+  final owner = controller.sessionGeneration;
+  var keyStatus = 'No active personal key';
+  var microphone = 'Status unavailable';
+  try {
+    final profile = await controller.personalAi?.readSettings();
+    if (profile != null) {
+      keyStatus = '${profile.provider.label} · ${profile.model} saved';
+    }
+  } catch (_) {
+    keyStatus = 'Cannot open encrypted storage';
+  }
+  try {
+    final status = await permissions?.status(NimmyPermission.microphone);
+    if (status != null) microphone = status.name;
+  } catch (_) {
+    microphone = 'Check Android permission settings';
+  }
+  if (!context.mounted || !controller.sessionActive ||
+      controller.sessionGeneration != owner || access?.unlocked == false) return;
+  final backend = config?.hasSecureAiEndpoint == true && config?.usesChatOnlyGateway == false;
+  final voice = !backend ? 'Voice backend missing · use device speech'
+      : auth?.isAuthenticated != true ? 'Sign in to request a voice token'
+      : 'Configured · tap to try a room';
+  final checks = [
+    (Icons.key_rounded, 'Chat provider', keyStatus, '/settings'),
+    (Icons.mic_none_rounded, 'Microphone', microphone, '/permissions'),
+    (Icons.record_voice_over_outlined, 'Device voice', 'Try listening and spoken replies', '/voice'),
+    (Icons.graphic_eq_rounded, 'LiveKit', voice, '/voice?transport=livekit'),
+    (Icons.hearing, 'Wake word', wake?.status.name ?? 'Unavailable', '/settings'),
+    (Icons.lock_outline, 'App lock', access == null ? 'Unavailable' :
+        access.appLockEnabled ? 'Enabled · phone verification required' : 'Off · phone must be unlocked', '/settings'),
+  ];
+  final route = await showModalBottomSheet<String>(
+    context: context, isScrollControlled: true, useSafeArea: true,
+    backgroundColor: _bg, showDragHandle: true,
+    builder: (sheet) => SafeArea(child: ListView(
+      shrinkWrap: true, padding: const EdgeInsets.fromLTRB(18, 0, 18, 22),
+      children: [
+        const Text('System check', style: TextStyle(color: _ink, fontSize: 24, fontWeight: FontWeight.w700)),
+        const Padding(padding: EdgeInsets.symmetric(vertical: 12),
+          child: Text('Local status only. Tap a row to test or change it.', style: TextStyle(color: _muted))),
+        for (final row in checks)
+          _WorkspaceTile(icon: row.$1, title: row.$2, detail: row.$3,
+            onTap: () => Navigator.pop(sheet, row.$4)),
+      ],
+    )),
+  );
+  if (context.mounted && route != null && controller.sessionActive &&
+      owner == controller.sessionGeneration) {
+    await context.push(route);
+  }
+}

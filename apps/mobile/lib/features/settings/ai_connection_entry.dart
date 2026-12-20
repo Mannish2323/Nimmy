@@ -52,7 +52,7 @@ class _AiConnectionEntryState extends State<AiConnectionEntry> {
   Widget build(BuildContext context) {
     final controller = context.watch<NimmyController>();
     return Material(
-      color: const Color(0xFF10252D),
+      color: const Color(0xFF24213D),
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         key: const Key('home_ai_connection'),
@@ -71,7 +71,7 @@ class _AiConnectionEntryState extends State<AiConnectionEntry> {
                 const SizedBox(height: 4),
                 Text(controller.aiBrainReachable ? 'Gateway answered a request'
                   : controller.aiGatewayConfigured ? 'Gateway configured · verify live response'
-                  : 'Connect or test your personal AI provider',
+                  : 'Add Gemini or manage saved keys',
                   style: const TextStyle(color: Color(0xFFA7BEC5), fontSize: 12)),
               ],
             )),

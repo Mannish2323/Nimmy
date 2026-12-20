@@ -107,6 +107,11 @@ class _OwnerLockGateState extends State<OwnerLockGate>
   @override
   Widget build(BuildContext context) {
     if (_showPrivate) return widget.child;
+    if (!widget.service.appLockEnabled && _foreground && _awaitingAdmission &&
+        (widget.service.unlocked || widget.service.checkingDirectAccess)) {
+      return const ColoredBox(color: Color(0xFF161428),
+        child: Center(child: CircularProgressIndicator()));
+    }
     return Theme(
       data: ThemeData.dark(useMaterial3: true),
       child: Scaffold(
@@ -119,7 +124,7 @@ class _OwnerLockGateState extends State<OwnerLockGate>
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.lock_outline, size: 48),
+                    const Icon(Icons.shield_moon_outlined, size: 48, color: Color(0xFFBDAAFF)),
                     const SizedBox(height: 20),
                     Text(
                       widget.service.appLockEnabled
@@ -149,7 +154,7 @@ class _OwnerLockGateState extends State<OwnerLockGate>
                           ? null
                           : widget.service.appLockEnabled
                           ? widget.service.unlock
-                          : widget.service.refresh,
+                          : widget.service.retryAdmission,
                       child: Text(
                         _awaitingAdmission
                             ? 'Checking access…'
@@ -160,6 +165,15 @@ class _OwnerLockGateState extends State<OwnerLockGate>
                             : 'Retry',
                       ),
                     ),
+                    if (widget.service.supportsAppLockPreference &&
+                        widget.service.appLockEnabled)
+                      TextButton(
+                        onPressed: !_foreground || _awaitingAdmission ||
+                            widget.service.authenticating ? null : () async {
+                          await widget.service.setAppLockEnabled(false);
+                        },
+                        child: const Text('Verify & turn off Nimmy app lock'),
+                      ),
                     TextButton(
                       onPressed: widget.service.openSecuritySettings,
                       child: const Text('Phone security settings'),

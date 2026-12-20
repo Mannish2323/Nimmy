@@ -136,6 +136,21 @@ class OwnerLockService extends ChangeNotifier {
   int _generation = 0, _observation = 0;
   String? _error;
   bool get unlocked => _unlocked;
+  bool get phoneReady => _latestState?.phoneUnlocked == true &&
+      _latestState?.foreground == true;
+  bool get checkingDirectAccess => !_appLockEnabled &&
+      _latestState?.unlocked == true && _awaitingForegroundRead;
+
+  Future<void> retryAdmission() async {
+    await refresh();
+    if (_disposed || _closed || !_foreground || _awaitingForegroundRead ||
+        _unlocked || _appLockEnabled || !phoneReady || _error != null) {
+      return;
+    }
+    // Direct mode on an unlocked phone can still be manually locked.
+    // Only an explicit Retry may ask Android to verify this session.
+    await unlock();
+  }
   bool get authenticating => _authenticating;
   bool get appLockEnabled => _appLockEnabled;
   bool get supportsAppLockPreference =>
@@ -203,6 +218,7 @@ class OwnerLockService extends ChangeNotifier {
           observation != _observation) {
         return;
       }
+      _error = null;
       _apply(state, admissionRead: true);
     } catch (_) {
       if (_disposed ||

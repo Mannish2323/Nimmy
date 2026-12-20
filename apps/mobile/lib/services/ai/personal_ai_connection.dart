@@ -90,14 +90,14 @@ class PersonalAiConnection {
     if (key.startsWith('sk-ant-')) return PersonalAiProvider.claude;
     if (key.startsWith('sk-proj-')) return PersonalAiProvider.openAi;
     if (key.startsWith('gsk_')) return PersonalAiProvider.groq;
-    if (key.startsWith('AIza')) return PersonalAiProvider.gemini;
+    if (key.startsWith('AIza') || key.startsWith('AQ.')) return PersonalAiProvider.gemini;
     if (key.startsWith('vck_')) return PersonalAiProvider.vercel;
     return null; // A generic sk- prefix does not identify the destination.
   }
 
   static String suggestion(PersonalAiProvider p) => switch (p) {
     PersonalAiProvider.openAi => 'gpt-4o-mini',
-    PersonalAiProvider.gemini => 'gemini-2.5-flash',
+    PersonalAiProvider.gemini => 'gemini-flash-latest',
     PersonalAiProvider.claude => 'claude-haiku-4-5',
     PersonalAiProvider.groq => 'llama-3.1-8b-instant',
     PersonalAiProvider.deepSeek => 'deepseek-chat',

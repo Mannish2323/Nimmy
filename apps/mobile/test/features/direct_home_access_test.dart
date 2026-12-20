@@ -90,6 +90,19 @@ Future<Widget> _settingsApp(OwnerLockService owner) async {
 }
 
 void main() {
+  test('Retry explicitly verifies a manually locked direct session', () async {
+    final platform = FakeOwnerSessionPlatform(state: const OwnerAccessSnapshot(
+      appLockEnabled: false, unlocked: false, foreground: true, phoneUnlocked: true,
+    ));
+    final service = OwnerLockService(platform: platform);
+    addTearDown(service.dispose);
+    await service.initialize();
+    await service.resume();
+    expect(platform.authentications, 0);
+    await service.retryAdmission();
+    expect(platform.authentications, 1);
+  });
+
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
 
   test('direct native admission needs no app credential request', () async {
