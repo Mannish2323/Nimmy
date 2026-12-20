@@ -95,6 +95,20 @@ jobs:
           python3 android/tools/verify_reminder_authority.py \
             2>&1 | tee "$NIMMY_LOG_DIR/reminder-owner-tests.log"
 
+      - name: Verify offline companion resource policy
+        timeout-minutes: 5
+        run: |
+          mkdir -p "$NIMMY_LOG_DIR"
+          python3 android/tools/verify_companion_assets.py \
+            2>&1 | tee "$NIMMY_LOG_DIR/companion-asset-policy.log"
+
+      - name: Verify native owner admission policy
+        timeout-minutes: 5
+        run: |
+          mkdir -p "$NIMMY_LOG_DIR"
+          python3 android/tools/verify_owner_access.py \
+            2>&1 | tee "$NIMMY_LOG_DIR/owner-access-policy.log"
+
       - name: Set up the pinned official Flutter SDK
         timeout-minutes: 10
         run: |
@@ -187,6 +201,13 @@ jobs:
           bash ../../scripts/ci/build_android_debug.sh
           test -s build/app/outputs/flutter-apk/app-debug.apk
           sha256sum build/app/outputs/flutter-apk/app-debug.apk > "$NIMMY_LOG_DIR/apk-sha256.txt"
+
+      - name: Verify the built APK signature and record its certificate
+        timeout-minutes: 2
+        run: |
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs \
+            build/app/outputs/flutter-apk/app-debug.apk \
+            2>&1 | tee "$NIMMY_LOG_DIR/apk-signature.txt"
 
       - name: Upload primary debug APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

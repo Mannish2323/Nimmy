@@ -1,0 +1,152 @@
+Source: 43affc6b8f15c056b082b2eae1d126db0db72ca2
+Web run: 48745475602; job: 149847889079
+Android run: 48745475660; job: 149847888728
+Exact failure excerpts retained before fixes. Successful test names omitted.
+
+2026-12-11T08:31:26.3714888Z ##[group]Run node tests/purpleCompanion.browser.mjs --start-server
+2026-12-11T08:31:26.3715168Z [36;1mnode tests/purpleCompanion.browser.mjs --start-server[0m
+2026-12-11T08:31:26.3740961Z shell: /usr/bin/bash -e {0}
+2026-12-11T08:31:26.3741102Z env:
+2026-12-11T08:31:26.3741236Z   NIMMY_CHROMIUM_PATH: /usr/bin/google-chrome
+2026-12-11T08:31:26.3741466Z   NIMMY_BROWSER_EVIDENCE_DIR: /home/runner/work/_temp/companion-browser
+2026-12-11T08:31:26.3741673Z ##[endgroup]
+2026-12-11T08:31:41.6098282Z AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+2026-12-11T08:31:41.6098604Z
+2026-12-11T08:31:41.6098703Z 57 !== 55
+2026-12-11T08:31:41.6098803Z
+2026-12-11T08:31:41.6099108Z     at file:///home/runner/work/Nimmy/Nimmy/apps/web/tests/purpleCompanion.browser.mjs:131:10 {
+2026-12-11T08:31:41.6099501Z   generatedMessage: true,
+2026-12-11T08:31:41.6099654Z   code: 'ERR_ASSERTION',
+2026-12-11T08:31:41.6099789Z   actual: 57,
+2026-12-11T08:31:41.6099907Z   expected: 55,
+2026-12-11T08:31:41.6102196Z   operator: 'strictEqual',
+2026-12-11T08:31:41.6102631Z   diff: 'simple'
+2026-12-11T08:31:41.6102826Z }
+2026-12-11T08:31:41.8482684Z ##[error]Process completed with exit code 1.
+
+2026-12-11T08:32:44.9618797Z ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+2026-12-11T08:32:44.9619393Z The following TestFailure was thrown running a test:
+2026-12-11T08:32:44.9619718Z Expected: contains <1>
+2026-12-11T08:32:44.9619932Z   Actual: []
+2026-12-11T08:32:44.9620148Z    Which: does not contain <1>
+2026-12-11T08:32:44.9620317Z
+2026-12-11T08:32:44.9620454Z When the exception was thrown, this was the stack:
+2026-12-11T08:32:44.9621361Z #4      main.<anonymous closure> (file:///home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/companion_screen_test.dart:363:7)
+2026-12-11T08:32:44.9621941Z <asynchronous suspension>
+2026-12-11T08:32:44.9622435Z #5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+2026-12-11T08:32:44.9622959Z <asynchronous suspension>
+2026-12-11T08:32:44.9623377Z #6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+2026-12-11T08:32:44.9623810Z <asynchronous suspension>
+2026-12-11T08:32:44.9624025Z <asynchronous suspension>
+2026-12-11T08:32:44.9624301Z (elided one frame from package:stack_trace)
+2026-12-11T08:32:44.9624503Z
+2026-12-11T08:32:44.9624679Z This was caught by the test expectation on the following line:
+2026-12-11T08:32:44.9625239Z   file:///home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/companion_screen_test.dart line 363
+2026-12-11T08:32:44.9625716Z The test description was:
+2026-12-11T08:32:44.9626053Z   Studio opens the real companion route and Back restores the preview
+2026-12-11T08:32:44.9626780Z ════════════════════════════════════════════════════════════════════════════════════════════════════
+
+2026-12-11T08:32:45.7340776Z ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+2026-12-11T08:32:45.7341697Z The following assertion was thrown running a test:
+2026-12-11T08:32:45.7342123Z The value of a foundation debug variable was changed by the test.
+2026-12-11T08:32:45.7342432Z
+2026-12-11T08:32:45.7342954Z When the exception was thrown, this was the stack:
+2026-12-11T08:32:45.7343539Z #0      debugAssertAllFoundationVarsUnset.<anonymous closure> (package:flutter/src/foundation/debug.dart:45:7)
+2026-12-11T08:32:45.7344208Z #1      debugAssertAllFoundationVarsUnset (package:flutter/src/foundation/debug.dart:48:4)
+2026-12-11T08:32:45.7344850Z #2      TestWidgetsFlutterBinding._verifyInvariants (package:flutter_test/src/binding.dart:1996:7)
+2026-12-11T08:32:45.7345583Z #3      AutomatedTestWidgetsFlutterBinding._verifyInvariants (package:flutter_test/src/binding.dart:2525:11)
+2026-12-11T08:32:45.7346384Z #4      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1974:7)
+2026-12-11T08:32:45.7346902Z <asynchronous suspension>
+2026-12-11T08:32:45.7347258Z <asynchronous suspension>
+2026-12-11T08:32:45.7347597Z (elided one frame from package:stack_trace)
+2026-12-11T08:32:45.7347916Z
+2026-12-11T08:32:45.7348100Z The test description was:
+2026-12-11T08:32:45.7348485Z   unsupported platform retains the portrait and navigation without native calls
+2026-12-11T08:32:45.7349234Z ════════════════════════════════════════════════════════════════════════════════════════════════════
+
+2026-12-11T08:32:47.5765645Z ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+2026-12-11T08:32:47.5766070Z The following StateError was thrown running a test:
+2026-12-11T08:32:47.5766298Z Bad state: No element
+2026-12-11T08:32:47.5766401Z
+2026-12-11T08:32:47.5766502Z When the exception was thrown, this was the stack:
+2026-12-11T08:32:47.5766767Z #0      Iterable.single (dart:core/iterable.dart:694:25)
+2026-12-11T08:32:47.5767084Z #1      WidgetController.element (package:flutter_test/src/controller.dart:888:30)
+2026-12-11T08:32:47.5767518Z #2      WidgetController.ensureVisible (package:flutter_test/src/controller.dart:2389:32)
+2026-12-11T08:32:47.5768390Z #3      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/companion_studio_settings_test.dart:156:24)
+2026-12-11T08:32:47.5768995Z <asynchronous suspension>
+2026-12-11T08:32:47.5769467Z #4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+2026-12-11T08:32:47.5769966Z <asynchronous suspension>
+2026-12-11T08:32:47.5770396Z #5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+2026-12-11T08:32:47.5771005Z <asynchronous suspension>
+2026-12-11T08:32:47.5771269Z <asynchronous suspension>
+2026-12-11T08:32:47.5771500Z (elided one frame from package:stack_trace)
+2026-12-11T08:32:47.5771688Z
+2026-12-11T08:32:47.5771777Z The test description was:
+2026-12-11T08:32:47.5772107Z   style save awaits persistence and reloads the accepted selection
+2026-12-11T08:32:47.5772754Z ════════════════════════════════════════════════════════════════════════════════════════════════════
+
+2026-12-11T08:32:47.8694378Z ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+2026-12-11T08:32:47.8694888Z The following StateError was thrown running a test:
+2026-12-11T08:32:47.8695237Z Bad state: No element
+2026-12-11T08:32:47.8695387Z
+2026-12-11T08:32:47.8695530Z When the exception was thrown, this was the stack:
+2026-12-11T08:32:47.8695912Z #0      Iterable.single (dart:core/iterable.dart:694:25)
+2026-12-11T08:32:47.8696396Z #1      WidgetController.element (package:flutter_test/src/controller.dart:888:30)
+2026-12-11T08:32:47.8697373Z #2      WidgetController.ensureVisible (package:flutter_test/src/controller.dart:2389:32)
+2026-12-11T08:32:47.8698304Z #3      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/companion_studio_settings_test.dart:156:24)
+2026-12-11T08:32:47.8699009Z <asynchronous suspension>
+2026-12-11T08:32:47.8699496Z #4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+2026-12-11T08:32:47.8700026Z <asynchronous suspension>
+2026-12-11T08:32:47.8700470Z #5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+2026-12-11T08:32:47.8701153Z <asynchronous suspension>
+2026-12-11T08:32:47.8701401Z <asynchronous suspension>
+2026-12-11T08:32:47.8701657Z (elided one frame from package:stack_trace)
+2026-12-11T08:32:47.8701854Z
+2026-12-11T08:32:47.8701960Z The test description was:
+2026-12-11T08:32:47.8702236Z   style save awaits persistence and shows failure
+2026-12-11T08:32:47.8702859Z ════════════════════════════════════════════════════════════════════════════════════════════════════
+
+2026-12-11T08:32:48.2646109Z ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+2026-12-11T08:32:48.2646601Z The following StateError was thrown running a test:
+2026-12-11T08:32:48.2646872Z Bad state: No element
+2026-12-11T08:32:48.2647015Z
+2026-12-11T08:32:48.2647131Z When the exception was thrown, this was the stack:
+2026-12-11T08:32:48.2647507Z #0      Iterable.single (dart:core/iterable.dart:694:25)
+2026-12-11T08:32:48.2647928Z #1      WidgetController.element (package:flutter_test/src/controller.dart:888:30)
+2026-12-11T08:32:48.2648902Z #2      WidgetController.ensureVisible (package:flutter_test/src/controller.dart:2389:32)
+2026-12-11T08:32:48.2649920Z #3      main.<anonymous closure>.<anonymous closure> (file:///home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/companion_studio_settings_test.dart:224:22)
+2026-12-11T08:32:48.2650629Z <asynchronous suspension>
+2026-12-11T08:32:48.2651268Z #4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+2026-12-11T08:32:48.2651756Z <asynchronous suspension>
+2026-12-11T08:32:48.2652153Z #5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+2026-12-11T08:32:48.2652603Z <asynchronous suspension>
+2026-12-11T08:32:48.2652816Z <asynchronous suspension>
+2026-12-11T08:32:48.2653047Z (elided one frame from package:stack_trace)
+2026-12-11T08:32:48.2653218Z
+2026-12-11T08:32:48.2653305Z The test description was:
+2026-12-11T08:32:48.2653597Z   Bubble Studio switches theme and hat and persists selections
+2026-12-11T08:32:48.2654330Z ════════════════════════════════════════════════════════════════════════════════════════════════════
+
+2026-12-11T08:32:54.2354632Z 00:37 +402 -5: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/master_control_navigation_test.dart: an invalid productivity deep link falls back to Tasks
+2026-12-11T08:32:54.3317230Z 00:37 +403 -5: Some tests failed.
+2026-12-11T08:32:54.3322287Z
+2026-12-11T08:32:54.3322520Z Failing tests:
+2026-12-11T08:32:54.3333068Z   /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/companion_screen_test.dart: Studio opens the real companion route and Back restores the preview
+2026-12-11T08:32:54.3334093Z   /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/companion_screen_test.dart: unsupported platform retains the portrait and navigation without native calls
+2026-12-11T08:32:54.3335226Z   /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen Bubble Studio switches theme and hat and persists selections
+2026-12-11T08:32:54.3336843Z   /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen style save awaits persistence and reloads the accepted selection
+2026-12-11T08:32:54.3337984Z   /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen style save awaits persistence and shows failure
+2026-12-11T08:32:54.3905578Z ##[error]Process completed with exit code 1.
+
+
+
+Second hosted source: c74913125b1f1e5366731f9718ba39d59a53b2d7
+Android run: 48746799443; job: 149852366977
+2026-12-11T08:40:45.5456439Z ##[endgroup]
+2026-12-11T08:40:56.8213638Z Analyzing mobile...
+2026-12-11T08:40:56.8216881Z
+2026-12-11T08:40:56.8239454Z    info • The import of 'package:flutter/foundation.dart' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart'. Try removing the import directive • test/features/companion_screen_test.dart:3:8 • unnecessary_import
+2026-12-11T08:40:56.8242523Z
+2026-12-11T08:40:56.8275583Z 1 issue found. (ran in 11.0s)
+2026-12-11T08:40:56.8311420Z ##[error]Process completed with exit code 1.
+2026-12-11T08:40:56.8356923Z ##[group]Run rm -f -- "$RUNNER_TEMP/nimmy-public-dart-config.json"

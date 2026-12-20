@@ -1,0 +1,448 @@
+{
+  "schema_version": 1,
+  "observed_date": "2026-12-11",
+  "status": "VERIFIED",
+  "repository": "Mannish2323/Nimmy",
+  "pull_request": 8,
+  "source": {
+    "commit": "91bceb2d82be7b7bf6b1dc3e0a49ea2d83746dac",
+    "pull_request_merge_checkout": "132f12855904ac3b12817f13714d62ed688909cf",
+    "tree": "6d7312ddae77a3868c6859cea6cf7d14b5a3a3c6"
+  },
+  "general_ci": {
+    "run_id": 48750371444,
+    "url": "https://github.com/Mannish2323/Nimmy/actions/runs/48750371444",
+    "status": "completed",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "id": 149864328111,
+        "name": "\ud83c\udf10 Web (Next.js)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/Mannish2323/Nimmy/actions/runs/48750371444/job/149864328111",
+        "checks": {
+          "offline_bridge_node": {
+            "passed": 10,
+            "failed": 0
+          },
+          "web_node": {
+            "passed": 55,
+            "failed": 0
+          },
+          "model_and_generated_bundle": "passed",
+          "lint": "passed",
+          "production_build": "passed",
+          "web_browser": {
+            "passed": 12,
+            "failed": 0
+          },
+          "offline_browser": {
+            "status": "VERIFIED",
+            "active_raf_callbacks": 2,
+            "paused_raf_callbacks": 0,
+            "disposed_raf_callbacks": 0,
+            "preview_active_raf_callbacks": 2,
+            "preview_paused_raf_callbacks": 0,
+            "local_requests_only": true
+          }
+        }
+      },
+      {
+        "id": 149864328406,
+        "name": "Development container configuration",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/Mannish2323/Nimmy/actions/runs/48750371444/job/149864328406",
+        "checks": {
+          "compose_config": "passed",
+          "command": "docker compose --profile gateway --profile voice config --quiet"
+        }
+      },
+      {
+        "id": 149864328439,
+        "name": "\u26a1 Performance (Rust)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/Mannish2323/Nimmy/actions/runs/48750371444/job/149864328439",
+        "checks": {
+          "unit_tests": {
+            "passed": 13,
+            "failed": 0
+          },
+          "doc_tests": {
+            "passed": 0,
+            "failed": 0
+          }
+        }
+      },
+      {
+        "id": 149864328489,
+        "name": "\ud83c\udf99\ufe0f Voice Agent (Python)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/Mannish2323/Nimmy/actions/runs/48750371444/job/149864328489",
+        "checks": {
+          "pytest": {
+            "passed": 26,
+            "failed": 0
+          }
+        }
+      },
+      {
+        "id": 149864328528,
+        "name": "\ud83e\udde0 AI Brain (Python)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/Mannish2323/Nimmy/actions/runs/48750371444/job/149864328528",
+        "checks": {
+          "pytest": {
+            "passed": 231,
+            "failed": 0,
+            "warnings": 4
+          }
+        }
+      },
+      {
+        "id": 149864328542,
+        "name": "\ud83d\udd35 Gateway (Go)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/Mannish2323/Nimmy/actions/runs/48750371444/job/149864328542",
+        "checks": {
+          "build": "passed",
+          "go_test": "passed",
+          "packages_with_no_test_files": 4,
+          "test_cases": 0
+        }
+      },
+      {
+        "id": 149864328547,
+        "name": "\ud83d\uddc4\ufe0f Database (SQL)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/Mannish2323/Nimmy/actions/runs/48750371444/job/149864328547",
+        "checks": {
+          "policy_coverage": {
+            "passed": 4,
+            "failed": 0
+          },
+          "disposable_postgres_rls": "passed",
+          "sql_assertion_count": null,
+          "raw_summary": "RLS assertions passed: two owners, anonymous denial, CRUD, linked records, append-only audit. Fixtures rolled back."
+        }
+      }
+    ],
+    "artifacts": [
+      {
+        "id": 16502827880,
+        "name": "nimmy-purple-ai-browser-132f12855904ac3b12817f13714d62ed688909cf",
+        "bytes": 2282579,
+        "sha256_reported_by_github": "49937c5117e86519e90723e5db2711e05bfa6b4637df3427bce0d1e4ff8788fb",
+        "created_at_utc": "2026-12-11T09:05:06Z",
+        "expires_at_utc": "2026-12-18T09:05:04Z",
+        "url": "https://github.com/Mannish2323/Nimmy/actions/runs/48750371444/artifacts/16502827880",
+        "verification_scope": "GitHub metadata and upload-log digest only; this artifact was not independently downloaded."
+      }
+    ]
+  },
+  "cloud_gateway_ci": {
+    "run_id": 48750371438,
+    "url": "https://github.com/Mannish2323/Nimmy/actions/runs/48750371438",
+    "status": "completed",
+    "conclusion": "success",
+    "job": {
+      "id": 149864328092,
+      "name": "test-gateway",
+      "conclusion": "success",
+      "url": "https://github.com/Mannish2323/Nimmy/actions/runs/48750371438/job/149864328092"
+    },
+    "checks": {
+      "gateway_pytest": {
+        "passed": 97,
+        "failed": 0,
+        "warnings": 1
+      },
+      "cloud_build_config_unittests": {
+        "passed": 10,
+        "failed": 0
+      },
+      "gateway_probe_unittests": {
+        "passed": 9,
+        "failed": 0
+      }
+    }
+  },
+  "android_ci": {
+    "run_id": 48750371435,
+    "url": "https://github.com/Mannish2323/Nimmy/actions/runs/48750371435",
+    "status": "completed",
+    "conclusion": "success",
+    "job": {
+      "id": 149864329296,
+      "url": "https://github.com/Mannish2323/Nimmy/actions/runs/48750371435/job/149864329296",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    "analyzer": "No issues found! (ran in 17.2s)",
+    "flutter": {
+      "passed": 436,
+      "failed": 0,
+      "raw_summary": "00:51 +436: All tests passed!"
+    },
+    "native": {
+      "wake_audio_checks": 47,
+      "reminder_cases": 16,
+      "reminder_assertions": 150,
+      "companion_assertions": 112,
+      "owner_access_cases": 8,
+      "owner_access_assertions": 62,
+      "policy_compilation": "strict JDK 17 --release 17"
+    },
+    "helpers": {
+      "public_cloud_config_tests": 10,
+      "android_build_retry_tests": 12
+    },
+    "build": {
+      "result": "success",
+      "attempt": 1,
+      "gradle_seconds": 314.0,
+      "mode": "local",
+      "cloud_ai_configured": false,
+      "live_provider_tested": false
+    },
+    "signature": {
+      "result": "verified",
+      "tool": "Android Build Tools 36.0.0 apksigner",
+      "scheme": "v2",
+      "signers": 1,
+      "certificate_sha256": "9b240726a389972820d70fb8d49e6efed026b17840197e88d6a66ab6bea7f02b",
+      "v3_family_verified": false
+    },
+    "artifacts": [
+      {
+        "id": 16503831115,
+        "name": "nimmy-primary-debug-48750371435-1",
+        "bytes": 272723799,
+        "sha256": "2d66e6d503b98b33ce87cebd1e2aceb5f24e1845b4c6976efdf46302e49a1839",
+        "created_at_utc": "2026-12-11T09:11:07Z",
+        "expires_at_utc": "2026-12-18T09:11:04Z",
+        "url": "https://github.com/Mannish2323/Nimmy/actions/runs/48750371435/artifacts/16503831115",
+        "independently_downloaded": true,
+        "digest_verified": true
+      },
+      {
+        "id": 16503433273,
+        "name": "nimmy-primary-checks-48750371435-1",
+        "bytes": 24634,
+        "sha256": "a5af3c286d0fc69b1f4f1a64fa383958971056d5fbecbad818d1e67e62bebdc1",
+        "created_at_utc": "2026-12-11T09:11:08Z",
+        "expires_at_utc": "2026-12-18T09:11:08Z",
+        "url": "https://github.com/Mannish2323/Nimmy/actions/runs/48750371435/artifacts/16503433273",
+        "independently_downloaded": true,
+        "digest_verified": true
+      }
+    ],
+    "apk_inspection": "apk-inspection.json",
+    "apk_signer_comparison": "apk-signer-comparison.json",
+    "build_source": {
+      "checkout_commit": "132f12855904ac3b12817f13714d62ed688909cf",
+      "mobile_tree": "73ac5966b180e9a80dcd53be034ab0c2e4b874cf",
+      "workflow_sha": "132f12855904ac3b12817f13714d62ed688909cf",
+      "event": "pull_request",
+      "run_id": "48750371435",
+      "run_attempt": "1",
+      "build_mode": "local",
+      "cloud_ai_configured": false,
+      "gateway_mode": null,
+      "live_provider_tested": false
+    },
+    "retained_logs": [
+      {
+        "path": "android/analyze.log",
+        "original_sha256": "353a5e82a5ee933f631dea017b841a285005c51f280f974c30d7e9f9cacf33bb",
+        "retained_sha256": "b53b9ff02194cd4c7e2d06061099f89a84f6a2fc14be3504629e6d2392aa4ddd",
+        "format": "LF; trailing line whitespace and final empty lines removed"
+      },
+      {
+        "path": "android/tests.log",
+        "original_sha256": "fee5fd26913b7c0c712a91b8a27ac8135204b2b729ca4d25ac05e69f23bf9c94",
+        "retained_sha256": "fee5fd26913b7c0c712a91b8a27ac8135204b2b729ca4d25ac05e69f23bf9c94",
+        "format": "LF; trailing line whitespace and final empty lines removed"
+      },
+      {
+        "path": "android/wake-native-tests.log",
+        "original_sha256": "5ff15db7dcccf0f554e3519ee910f11cdde63a65b071e0aa34288e4cdb593a6b",
+        "retained_sha256": "5ff15db7dcccf0f554e3519ee910f11cdde63a65b071e0aa34288e4cdb593a6b",
+        "format": "LF; trailing line whitespace and final empty lines removed"
+      },
+      {
+        "path": "android/reminder-owner-tests.log",
+        "original_sha256": "2e833b5c516bb0c67f1586f8ed6497b812f5059a6ea17781b42920803a211e39",
+        "retained_sha256": "2e833b5c516bb0c67f1586f8ed6497b812f5059a6ea17781b42920803a211e39",
+        "format": "LF; trailing line whitespace and final empty lines removed"
+      },
+      {
+        "path": "android/companion-asset-policy.log",
+        "original_sha256": "8c87aefc099c7811be5c29f0505439974e62611c3002bb7037fb7921e0badb65",
+        "retained_sha256": "8c87aefc099c7811be5c29f0505439974e62611c3002bb7037fb7921e0badb65",
+        "format": "LF; trailing line whitespace and final empty lines removed"
+      },
+      {
+        "path": "android/owner-access-policy.log",
+        "original_sha256": "3bc7056dd37d23f80ee0c12103181f2350b54b0110cfe8a3ee8a0a5ce375eb17",
+        "retained_sha256": "3bc7056dd37d23f80ee0c12103181f2350b54b0110cfe8a3ee8a0a5ce375eb17",
+        "format": "LF; trailing line whitespace and final empty lines removed"
+      },
+      {
+        "path": "android/build-debug.log",
+        "original_sha256": "8c3cafd16b0a659cd1ea5fd1d4eb7dc07cbf98ad855ba027824c5682fa383143",
+        "retained_sha256": "425924fd935fffbfe61df49008a930820b8be08a6cc9e610bb46c1119024ad6c",
+        "format": "LF; trailing line whitespace and final empty lines removed"
+      },
+      {
+        "path": "android/build-retry-tests.log",
+        "original_sha256": "f4f071341ee21862d40eeecf8adf4521467f81ddbae25a93eca45336fe7adec7",
+        "retained_sha256": "f4f071341ee21862d40eeecf8adf4521467f81ddbae25a93eca45336fe7adec7",
+        "format": "LF; trailing line whitespace and final empty lines removed"
+      },
+      {
+        "path": "android/apk-signature.txt",
+        "original_sha256": "ffdcd03ce0ffc3e5c08644e07ae5939a0bafb149912ebb6a292e0c9a3b2fc668",
+        "retained_sha256": "ffdcd03ce0ffc3e5c08644e07ae5939a0bafb149912ebb6a292e0c9a3b2fc668",
+        "format": "LF; trailing line whitespace and final empty lines removed"
+      },
+      {
+        "path": "android/apk-sha256.txt",
+        "original_sha256": "d5e412406deac2058dcfa45cbc723107fa6a8e5ad5a21c196f1627c3395adc14",
+        "retained_sha256": "d5e412406deac2058dcfa45cbc723107fa6a8e5ad5a21c196f1627c3395adc14",
+        "format": "LF; trailing line whitespace and final empty lines removed"
+      },
+      {
+        "path": "android/build-source.json",
+        "original_sha256": "72e1a30a6b44738b2f30afdbcae7b0004ffd23c7c72cd073e674fafd77d0127d",
+        "retained_sha256": "72e1a30a6b44738b2f30afdbcae7b0004ffd23c7c72cd073e674fafd77d0127d",
+        "format": "LF; trailing line whitespace and final empty lines removed"
+      }
+    ]
+  },
+  "durable_browser_evidence": {
+    "source_commit": "3fd2fa8cb1d7113c18ca47a4eba35436d888d928",
+    "merge_checkout": "de43468e53d4e4d5fb496acbde3a03b7ca3b7f43",
+    "source_tree": "a0b8b61ef8caf25e8f0db24bbe7ff84da1f4d7fb",
+    "run_id": 48749331715,
+    "job_id": 149860841913,
+    "artifact": {
+      "id": 16502543202,
+      "bytes": 2282475,
+      "url": "https://github.com/Mannish2323/Nimmy/actions/runs/48749331715/artifacts/16502543202",
+      "downloaded_archive_sha256": "a1657b08ee0103a511d3c98cebd6f6a720791d07ece3cc6e145a11d974e02624",
+      "archive_verification": "Downloaded and SHA-256 verified by root; retained result JSON and selected screenshots are committed in this evidence directory."
+    },
+    "source_tree_comparison": {
+      "method": "git rev-parse <commit>:<path> for each source commit",
+      "all_equal": true,
+      "paths": {
+        "apps/web": {
+          "final": "2e4c30e4fa28365f63360d740588a8438527b66e",
+          "durable_evidence_source": "2e4c30e4fa28365f63360d740588a8438527b66e"
+        },
+        "packages/companion-viewer": {
+          "final": "5052ac52ca7364ee4e69080491c6bc3324180a35",
+          "durable_evidence_source": "5052ac52ca7364ee4e69080491c6bc3324180a35"
+        }
+      }
+    },
+    "retained_files": [
+      {
+        "path": "docs/evidence/2026-12-11-purple-companion/browser-3fd2fa8/offline-results.json",
+        "bytes": 8685,
+        "sha256": "7c0220ed291cbccf2926be0ddccac4a5ee4fceccb64cc4d65bb0e1cfec5e9677"
+      },
+      {
+        "path": "docs/evidence/2026-12-11-purple-companion/browser-3fd2fa8/studio-desktop.png",
+        "bytes": 249021,
+        "sha256": "a1c9e58e5b428d745b726c1f016844f3ea774bc90b944e8d7da78cfd5e970ca5"
+      },
+      {
+        "path": "docs/evidence/2026-12-11-purple-companion/browser-3fd2fa8/studio-narrow.png",
+        "bytes": 118146,
+        "sha256": "5165f438a07ee61170d77641aa2c0af83cadf9f5150be4d79d5688121a94730d"
+      },
+      {
+        "path": "docs/evidence/2026-12-11-purple-companion/browser-3fd2fa8/viewer-ready.png",
+        "bytes": 217493,
+        "sha256": "e9f1270af798853c8a598368db943ed0d7a1aa3f80e37811f228ab1d6665cbf0"
+      },
+      {
+        "path": "docs/evidence/2026-12-11-purple-companion/browser-3fd2fa8/web-results.json",
+        "bytes": 3308,
+        "sha256": "fc48a69f92f8ec8fe2b0d0aaee6328c244b01e9e1aceec177b95dd928d59ae42"
+      }
+    ],
+    "retained_file_hash_verification": "SHA-256 independently recomputed from the retained files when preparing this report.",
+    "web": {
+      "status": "passed",
+      "browser": "Chrome/158.0.8127.88",
+      "checks_passed": 12,
+      "checks_total": 12,
+      "runtime_sha256": "dd5b8046f38486f01169d22ee1b88430591fd428e6cbd1799c96fdaba5992813",
+      "model_sha256": "c97da14054c156b805e82119aa866d90232af0c9784d33c72a69b1642890ae42",
+      "uncaught_exceptions": []
+    },
+    "offline": {
+      "status": "VERIFIED",
+      "observed_at_utc": "2026-12-11T08:58:01.830Z",
+      "browser": "Chrome/158.0.8127.88",
+      "webgl": [
+        {
+          "kind": "webgl2",
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "vendor": "Google Inc. (Google)",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+        }
+      ],
+      "build_manifest_sha256": "3e46544ada00c9c2c2e2ef919cb11ab5e648610affc0d2a6aa982932f740cc53",
+      "checks": {
+        "loading_then_ready": true,
+        "native_controls_hidden": true,
+        "initial_inactive_raf_callbacks": 0,
+        "rotation_changed_pixel_fraction": 0.26591746794871796,
+        "zoom_changed_pixel_fraction": 0.3222355769230769,
+        "reset_changed_pixel_fraction": 0,
+        "active_raf_callbacks": 2,
+        "paused_raf_callbacks": 0,
+        "motion_disabled_raf_callbacks": 0,
+        "disposed_raf_callbacks": 0,
+        "rendered_model_pixel_fraction": 0.2726201923076923,
+        "disposed_canvas_count": 0,
+        "model_error_poster_fallback": true,
+        "preview_active_raf_callbacks": 2,
+        "preview_paused_raf_callbacks": 0,
+        "browser_preview_controls": true,
+        "served_assets": [
+          "/index.html",
+          "/nimmy-purple-ai-poster.webp",
+          "/nimmy-purple-ai.glb",
+          "/viewer.js"
+        ],
+        "local_requests_only": true
+      },
+      "unexpected_requests": [],
+      "page_errors": []
+    }
+  },
+  "limitations": [
+    "The local-mode debug APK has no configured cloud AI and has not been installed or exercised on a physical Android phone. Its certificate differs from the compared older previews; normal in-place updating over those builds is unsupported.",
+    "Browser verification ran in hosted headless Chromium with SwiftShader software WebGL. It does not establish physical Android WebView rendering, GPU performance, battery behavior or lifecycle acceptance.",
+    "The latest browser artifact digest is metadata-only. Independently downloaded durable browser evidence comes from the earlier source identified above, with identical apps/web and packages/companion-viewer Git trees.",
+    "Gateway unit/probe tests do not prove a real owner-authenticated provider request."
+  ],
+  "evidence_sources": [
+    "Cached completed GitHub workflow job statuses, raw logs and artifact metadata for the listed runs.",
+    "Committed browser-3fd2fa8/web-results.json and browser-3fd2fa8/offline-results.json plus selected screenshots.",
+    "Local Git subtree object comparison for the two browser source commits.",
+    "Independently downloaded APK/checks archives matched GitHub digests; inner APK matched CI SHA-256, current source trees and all nine packaged companion/viewer/portrait files."
+  ],
+  "verification_scope": "Reviewed software, debug APK build, hosted APK signature and independent downloaded-artifact/source/model integrity; physical Android and live cloud acceptance remain open."
+}

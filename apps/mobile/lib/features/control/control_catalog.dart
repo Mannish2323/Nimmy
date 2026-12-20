@@ -173,6 +173,14 @@ const controlCatalog = <ControlGroup>[
     label: 'Device & tools',
     entries: [
       ControlEntry(
+        id: 'companion',
+        label: 'Purple AI companion',
+        description: 'View Nimmy in 3D and rotate or zoom the model.',
+        route: '/companion',
+        icon: Icons.view_in_ar_outlined,
+        aliases: ['purple', '3d', 'model', 'mascot', 'avatar', 'companion'],
+      ),
+      ControlEntry(
         id: 'bubble-studio',
         label: 'Bubble Studio',
         description: 'Customize Nimmy’s look and movement.',

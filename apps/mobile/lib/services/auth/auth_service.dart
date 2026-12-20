@@ -44,6 +44,8 @@ class AuthLoading extends AuthState {
   const AuthLoading();
 }
 
+enum SignUpOutcome { authenticated, confirmationRequired }
+
 class AuthService extends ChangeNotifier {
   AuthService({
     supabase.SupabaseClient? client,
@@ -245,7 +247,7 @@ class AuthService extends ChangeNotifier {
     }
   }
 
-  Future<void> signUp({
+  Future<SignUpOutcome> signUp({
     required String email,
     required String password,
     String? displayName,
@@ -284,9 +286,14 @@ class AuthService extends ChangeNotifier {
         notifyListeners();
       }
       NimmyLogger.info(
-        'User registered successfully',
+        session == null
+            ? 'Sign-up request completed without an authenticated session.'
+            : 'User registered with a securely saved session.',
         category: LogCategory.security,
       );
+      return session == null
+          ? SignUpOutcome.confirmationRequired
+          : SignUpOutcome.authenticated;
     } catch (e) {
       if (_isCurrent(generation)) {
         _state = const AuthUnauthenticated();

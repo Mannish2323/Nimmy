@@ -27,7 +27,7 @@ class HolographicWireOrb extends StatelessWidget {
   Widget build(BuildContext context) {
     final reduced = reduceMotion ||
         (MediaQuery.maybeOf(context)?.disableAnimations ?? false) ||
-        !TickerMode.of(context);
+        !TickerMode.valuesOf(context).enabled;
     final level = audioLevel?.isFinite == true
         ? audioLevel!.clamp(0.0, 1.0).toDouble() : 0.0;
     return Semantics(

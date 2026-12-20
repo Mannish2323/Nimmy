@@ -197,8 +197,9 @@ class SettingsScreen extends StatelessWidget {
               _SettingsTile(
                 icon: Icons.palette_outlined,
                 title: 'Open Bubble Studio',
-                subtitle:
-                    '${cfg.theme.label} • ${cfg.hat.name} • ${cfg.bubbleSize.round()} px',
+                subtitle: cfg.orbStyle == NimmyOrbStyle.purpleModel
+                    ? 'Purple AI • ${cfg.bubbleSize.round()} px'
+                    : '${cfg.theme.label} • ${cfg.hat.name} • ${cfg.bubbleSize.round()} px',
                 badge: 'STUDIO',
                 onTap: () => context.push('/bubble-studio'),
               ),
@@ -228,9 +229,15 @@ class SettingsScreen extends StatelessWidget {
                 ),
               SwitchListTile(
                 secondary: const Icon(Icons.water_drop_outlined),
-                title: const Text('Idle Bounce & Ripple'),
-                subtitle: const Text(
-                  'Soft liquid breathing and bobbing motion',
+                title: Text(
+                  cfg.orbStyle == NimmyOrbStyle.purpleModel
+                      ? 'Companion Motion'
+                      : 'Idle Bounce & Ripple',
+                ),
+                subtitle: Text(
+                  cfg.orbStyle == NimmyOrbStyle.purpleModel
+                      ? 'Gentle model movement; reduced motion and battery saver pause it'
+                      : 'Soft liquid breathing and bobbing motion',
                 ),
                 value: cfg.bounceEnabled,
                 onChanged: (v) => save(cfg.copyWith(bounceEnabled: v)),
@@ -250,13 +257,16 @@ class SettingsScreen extends StatelessWidget {
           _Section(
             title: '3. Behavior',
             children: [
-              SwitchListTile(
-                secondary: const Icon(Icons.touch_app_outlined),
-                title: const Text('Follow Finger Touch'),
-                subtitle: const Text('Deform droplets as you move your finger'),
-                value: cfg.followTouch,
-                onChanged: (v) => save(cfg.copyWith(followTouch: v)),
-              ),
+              if (cfg.orbStyle != NimmyOrbStyle.purpleModel)
+                SwitchListTile(
+                  secondary: const Icon(Icons.touch_app_outlined),
+                  title: const Text('Follow Finger Touch'),
+                  subtitle: const Text(
+                    'Deform droplets as you move your finger',
+                  ),
+                  value: cfg.followTouch,
+                  onChanged: (v) => save(cfg.copyWith(followTouch: v)),
+                ),
               SwitchListTile(
                 secondary: const Icon(Icons.dock_rounded),
                 title: const Text('Auto Edge-Snap'),
@@ -503,11 +513,47 @@ class SettingsScreen extends StatelessWidget {
             title: '7. Privacy & Data Control',
             children: [
               if (ownerLock != null)
+                SwitchListTile(
+                  secondary: const Icon(Icons.phonelink_lock_outlined),
+                  title: const Text('App lock'),
+                  subtitle: const Text(
+                    'Optional phone PIN or biometric check when Nimmy opens. No separate app password.',
+                  ),
+                  value: ownerLock.appLockEnabled,
+                  onChanged:
+                      !ownerLock.supportsAppLockPreference ||
+                          ownerLock.authenticating
+                      ? null
+                      : (enabled) async {
+                          final accepted = await ownerLock.setAppLockEnabled(
+                            enabled,
+                          );
+                          if (!accepted && context.mounted) {
+                            NimmySnackbar.showError(
+                              context,
+                              ownerLock.error ??
+                                  'App lock was not changed. Try again.',
+                            );
+                          }
+                        },
+                ),
+              if (ownerLock?.error != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  child: Text(
+                    ownerLock!.error!,
+                    key: const Key('app-lock-error'),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ),
+              if (ownerLock?.appLockEnabled == true)
                 _SettingsTile(
                   icon: Icons.lock_outline,
-                  title: 'Pause and hide Nimmy',
-                  subtitle: 'Hide private data and stop audio until you continue',
-                  onTap: ownerLock.lock,
+                  title: 'Lock Nimmy now',
+                  subtitle: 'Hide private data and stop this voice interaction',
+                  onTap: ownerLock!.lock,
                 ),
               _SettingsTile(
                 icon: Icons.shield_outlined,

@@ -29,15 +29,17 @@ class _SplashScreenState extends State<SplashScreen>
       vsync: this,
       duration: const Duration(seconds: 2),
     );
-    _fade = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeIn),
-    );
-    _scale = Tween<double>(begin: 0.8, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
-    );
+    _fade = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeIn));
+    _scale = Tween<double>(
+      begin: 0.8,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack));
     _controller.forward();
 
-    // Navigate after splash delay
+    // This optional introduction is no longer the app's startup route.
     Timer(const Duration(seconds: 3), () {
       if (mounted) {
         context.go('/onboarding');
@@ -67,10 +69,7 @@ class _SplashScreenState extends State<SplashScreen>
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     // Wand glow behind mascot
-                    WandGlow(
-                      active: true,
-                      glowColor: JadugarColors.purpleGlow,
-                    ),
+                    WandGlow(active: true, glowColor: JadugarColors.purpleGlow),
                     // Nimmy Mascot
                     const NimmyMascot(
                       expression: JadugarMascotExpression.magicalSuccess,
@@ -149,8 +148,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       title: 'Welcome to Jadugar Nimmy',
       subtitle: 'Your magical AI companion',
       expression: JadugarMascotExpression.happy,
-      description:
-          'Use voice or text to save memories, manage tasks, and review reminders.',
+      description: 'Use voice or text to save memories, manage tasks, and review reminders.',
       icon: Icons.auto_fix_high_rounded,
       color: JadugarColors.magicalPurple,
     ),
@@ -158,8 +156,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       title: 'Speak Your Mind',
       subtitle: 'Voice-first AI interactions',
       expression: JadugarMascotExpression.thinking,
-      description:
-          'Tap the microphone to speak. Hands-free wake activation is not available in this build.',
+      description: 'Tap the microphone, or explicitly start experimental “Hey Nimmy” detection in Settings while the app is open.',
       icon: Icons.mic_rounded,
       color: JadugarColors.lavender,
     ),
@@ -167,8 +164,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       title: 'Create Magic',
       subtitle: 'Tasks and reminders at your fingertips',
       expression: JadugarMascotExpression.excited,
-      description:
-          'Review proposed actions before saving changes, then check your action history for the result.',
+      description: 'Review proposed actions before saving changes, then check your action history for the result.',
       icon: Icons.auto_awesome_rounded,
       color: JadugarColors.goldenAccent,
     ),
@@ -176,8 +172,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       title: 'Your Magical Library',
       subtitle: 'Keep what matters to you',
       expression: JadugarMascotExpression.magicalSuccess,
-      description:
-          'Save the notes and memories you choose, then find them in your library.',
+      description: 'Save the notes and memories you choose, then find them in your library.',
       icon: Icons.library_books_rounded,
       color: JadugarColors.softPink,
     ),
@@ -229,9 +224,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           Padding(
             padding: const EdgeInsets.all(JadugarSpacing.lg),
             child: MagicalButton(
-              label: _currentPage == _pages.length - 1
-                  ? 'Start Magic'
-                  : 'Next',
+              label: _currentPage == _pages.length - 1 ? 'Start Magic' : 'Next',
               icon: Icons.arrow_forward_rounded,
               isPrimary: true,
               onPressed: () {
@@ -477,10 +470,7 @@ class _ToolCard extends StatelessWidget {
     return FoldedPaperCard(
       padding: const EdgeInsets.all(JadugarSpacing.md),
       surfaceColor: JadugarColors.creamPaper,
-      border: Border.all(
-        color: tool.color.withValues(alpha: 0.3),
-        width: 1.5,
-      ),
+      border: Border.all(color: tool.color.withValues(alpha: 0.3), width: 1.5),
       onTap: () {
         // Navigate to tool route
         // Note: Actual tool screens need to be implemented
@@ -520,10 +510,7 @@ class _ToolCard extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             tool.subtitle,
-            style: TextStyle(
-              fontSize: 12,
-              color: JadugarColors.parchmentMuted,
-            ),
+            style: TextStyle(fontSize: 12, color: JadugarColors.parchmentMuted),
             textAlign: TextAlign.center,
           ),
         ],

@@ -53,7 +53,7 @@ export default function Navbar() {
             AI Chat
           </Link>
           <Link href="/studio" className="hover:text-sky-300 transition-colors">
-            Bubble Studio
+            Companion Studio
           </Link>
           <Link href="/tools" className="hover:text-sky-300 transition-colors">
             Tools

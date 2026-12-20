@@ -1,0 +1,852 @@
+00:00 +0: loading /home/runner/work/Nimmy/Nimmy/apps/mobile/test/widget_test.dart
+00:00 +0: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:00 +1: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:00 +2: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:00 +3: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:00 +4: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:00 +5: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:00 +6: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:00 +7: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:00 +8: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:00 +9: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:00 +10: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:00 +11: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:01 +12: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:01 +13: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:01 +14: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:01 +15: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:01 +16: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/widget_test.dart: opens the real command center and reminder composer
+00:02 +17: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/auth_service_test.dart: AuthService initializes with unauthenticated local profile when client is null
+[2026-12-11T09:04:54.816105Z] [INFO] [security] Initializing AuthService...
+[2026-12-11T09:04:54.821518Z] [INFO] [security] Supabase not configured; running in local auth mode.
+00:02 +18: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/auth_service_test.dart: AuthService refuses sign-in with explicit error when cloud is unconfigured
+[2026-12-11T09:04:54.834857Z] [INFO] [security] Initializing AuthService...
+[2026-12-11T09:04:54.835230Z] [INFO] [security] Supabase not configured; running in local auth mode.
+00:02 +19: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/auth_service_test.dart: AuthService refuses sign-up with explicit error when cloud is unconfigured
+[2026-12-11T09:04:54.847962Z] [INFO] [security] Initializing AuthService...
+[2026-12-11T09:04:54.848429Z] [INFO] [security] Supabase not configured; running in local auth mode.
+00:02 +20: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/auth_service_test.dart: AuthService refuses password reset with explicit error when cloud is unconfigured
+[2026-12-11T09:04:54.854104Z] [INFO] [security] Initializing AuthService...
+[2026-12-11T09:04:54.854519Z] [INFO] [security] Supabase not configured; running in local auth mode.
+00:02 +21: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/auth_service_test.dart: AuthService signup without a session requires confirmation and later explicit sign-in
+[2026-12-11T09:04:54.864178Z] [INFO] [security] Initializing AuthService...
+[2026-12-11T09:04:54.869479Z] [INFO] [security] Sign-up request completed without an authenticated session.
+[2026-12-11T09:04:54.873978Z] [INFO] [security] User successfully authenticated
+00:02 +22: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/auth_service_test.dart: AuthService signup returns authenticated only after owner cleanup and secure persistence
+[2026-12-11T09:04:54.881277Z] [INFO] [security] Initializing AuthService...
+[2026-12-11T09:04:54.882380Z] [INFO] [security] User registered with a securely saved session.
+00:02 +23: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/auth_service_test.dart: AuthService signup cannot return authenticated when secure persistence fails
+[2026-12-11T09:04:54.887080Z] [INFO] [security] Initializing AuthService...
+[2026-12-11T09:04:54.888541Z] [WARN] [security] Failed to securely store the authentication session.
+[2026-12-11T09:04:54.889250Z] [WARN] [security] Registration failed | error: Bad state: The authentication session could not be saved securely.
+00:02 +24: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/auth_service_test.dart: AuthService signup without a user is an error, not a confirmation outcome
+[2026-12-11T09:04:54.893837Z] [INFO] [security] Initializing AuthService...
+[2026-12-11T09:04:54.894611Z] [WARN] [security] Registration failed | error: Bad state: Sign up succeeded but no user was returned.
+00:02 +25: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/auth_service_test.dart: AuthService a signup response arriving after sign-out cannot admit the owner
+[2026-12-11T09:04:54.899067Z] [INFO] [security] Initializing AuthService...
+[2026-12-11T09:04:54.900136Z] [INFO] [security] Signing out user...
+[2026-12-11T09:04:54.902246Z] [WARN] [security] Registration failed | error: Bad state: This authentication request is no longer active.
+00:02 +26: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/auth_service_test.dart: AuthService signs out cleanly, clears tokens, and reverts to local state
+[2026-12-11T09:04:54.906472Z] [INFO] [security] Signing out user...
+00:02 +27: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/auth_service_test.dart: AuthService refuses account deletion when not authenticated
+[2026-12-11T09:04:54.910023Z] [INFO] [security] Initializing AuthService...
+[2026-12-11T09:04:54.910312Z] [INFO] [security] Supabase not configured; running in local auth mode.
+00:02 +28: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/auth_service_test.dart: AuthService access token requires active authentication and matching session owner
+[2026-12-11T09:04:54.914563Z] [INFO] [security] Initializing AuthService...
+00:02 +29: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/auth_service_test.dart: AuthService authenticated deletion is unsupported without signing out or clearing tokens
+[2026-12-11T09:04:54.918566Z] [INFO] [security] Initializing AuthService...
+00:02 +30: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/auth_service_test.dart: AuthService restoration persists the returned rotated refresh credential
+[2026-12-11T09:04:54.929030Z] [INFO] [security] Initializing AuthService...
+[2026-12-11T09:04:54.929534Z] [INFO] [security] Restoring session from secure storage...
+00:02 +31: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/auth_service_test.dart: AuthService same-owner provider refresh persists both rotated credentials
+[2026-12-11T09:04:54.935286Z] [INFO] [security] Initializing AuthService...
+00:02 +32: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/auth_service_test.dart: AuthService a delayed refresh cannot persist credentials after sign-out
+[2026-12-11T09:04:54.940196Z] [INFO] [security] Initializing AuthService...
+[2026-12-11T09:04:54.941308Z] [INFO] [security] Signing out user...
+[2026-12-11T09:04:54.941797Z] [WARN] [security] Failed to securely store the authentication session.
+00:02 +33: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/auth_service_test.dart: AuthService provider sign-out closes the owner boundary and blocks restoration
+[2026-12-11T09:04:54.945792Z] [INFO] [security] Initializing AuthService...
+00:02 +34: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/auth_service_test.dart: AuthService other-owner and late signed-out session events cannot restore access
+[2026-12-11T09:04:54.950311Z] [INFO] [security] Initializing AuthService...
+[2026-12-11T09:04:54.951284Z] [INFO] [security] Signing out user...
+00:02 +35: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/auth_service_test.dart: AuthService failed session persistence cannot report successful sign-in or restore a partial write
+[2026-12-11T09:04:54.956155Z] [WARN] [security] Failed to securely store the authentication session.
+[2026-12-11T09:04:54.956555Z] [WARN] [security] Authentication failed | error: Bad state: The authentication session could not be saved securely.
+[2026-12-11T09:04:54.957118Z] [INFO] [security] Initializing AuthService...
+00:02 +36: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/auth_service_test.dart: AuthService sign-out attempts both deletes and marker blocks leftover SDK credentials
+[2026-12-11T09:04:54.962091Z] [INFO] [security] Initializing AuthService...
+[2026-12-11T09:04:54.962666Z] [INFO] [security] Signing out user...
+[2026-12-11T09:04:54.965572Z] [WARN] [security] Remote sign out could not be confirmed; local session is closed.
+[2026-12-11T09:04:54.967961Z] [INFO] [security] Initializing AuthService...
+00:02 +37: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/auth_service_test.dart: AuthService failure to write the logout marker is surfaced even when deletes succeed
+[2026-12-11T09:04:54.972175Z] [INFO] [security] Initializing AuthService...
+[2026-12-11T09:04:54.972751Z] [INFO] [security] Signing out user...
+00:02 +38: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/auth_service_test.dart: AuthService refresh storage failure closes access and clears restorable credentials
+[2026-12-11T09:04:54.977028Z] [INFO] [security] Initializing AuthService...
+[2026-12-11T09:04:54.977892Z] [WARN] [security] Failed to securely store the authentication session.
+00:02 +39: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/auth_service_test.dart: AuthService remote logout failure still durably closes access on this device
+[2026-12-11T09:04:54.981946Z] [INFO] [security] Initializing AuthService...
+[2026-12-11T09:04:54.982498Z] [INFO] [security] Signing out user...
+[2026-12-11T09:04:54.982998Z] [WARN] [security] Remote sign out could not be confirmed; local session is closed.
+00:02 +40: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/auth_service_test.dart: AuthService logout waits for native owner revocation before clearing credentials or returning
+[2026-12-11T09:04:54.986491Z] [INFO] [security] Initializing AuthService...
+[2026-12-11T09:04:54.986940Z] [INFO] [security] Signing out user...
+00:02 +41: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/auth_service_test.dart: AuthService failed native cleanup blocks durable logout and retry keeps the new local lease
+[2026-12-11T09:04:54.991102Z] [INFO] [security] Initializing AuthService...
+[2026-12-11T09:04:54.991673Z] [INFO] [security] Signing out user...
+[2026-12-11T09:04:54.992514Z] [INFO] [security] Signing out user...
+00:02 +42: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/auth_service_test.dart: AuthService credential-cleanup retry cannot revoke a newly bound local reminder lease
+[2026-12-11T09:04:54.995994Z] [INFO] [security] Initializing AuthService...
+[2026-12-11T09:04:54.996461Z] [INFO] [security] Signing out user...
+[2026-12-11T09:04:54.997302Z] [INFO] [security] Signing out user...
+00:02 +43: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/auth_service_test.dart: AuthService new sign-in cannot persist or admit its owner before old reminder cleanup
+[2026-12-11T09:04:55.001135Z] [INFO] [security] User successfully authenticated
+00:02 +44: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/auth_service_test.dart: AuthService rejected sign-in does not revoke the current local reminder lease
+[2026-12-11T09:04:55.005616Z] [WARN] [security] Authentication failed | error: Bad state: Sign in succeeded but no valid user session was returned.
+00:02 +45: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/auth_service_test.dart: AuthService provider sign-out awaits native revocation before stored cleanup
+[2026-12-11T09:04:55.010355Z] [INFO] [security] Initializing AuthService...
+00:02 +46: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/auth_service_test.dart: AuthService cleanup registration rejects a different owner
+00:02 +47: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/auth_service_test.dart: AuthService overlapping logout requests share one native and remote cleanup
+[2026-12-11T09:04:55.018131Z] [INFO] [security] Initializing AuthService...
+[2026-12-11T09:04:55.021372Z] [INFO] [security] Signing out user...
+00:02 +48: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/local_receipt_api_test.dart: local result sends a receipt without executable arguments
+00:02 +49: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/local_receipt_api_test.dart: receipt rejection is not retried as a tool execution
+00:03 +50: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/voice_protocol_test.dart: VoiceProtocol encode stamps the version and decode round-trips
+00:03 +51: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/voice_protocol_test.dart: VoiceProtocol rejects unsupported versions and types
+00:03 +52: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/voice_protocol_test.dart: VoiceProtocol rejects malformed, non-object, and oversized packets
+00:03 +53: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/voice_protocol_test.dart: VoiceProtocol exposes typed field helpers
+00:04 +54: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/task_repository_test.dart: Repository Task, Project, Goal, Habit Tests saves, lists, and deletes tasks
+00:04 +55: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/task_repository_test.dart: Repository Task, Project, Goal, Habit Tests manages projects correctly
+00:04 +56: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/task_repository_test.dart: Repository Task, Project, Goal, Habit Tests manages goals and habits correctly
+00:04 +57: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate stale cloud cannot overwrite newer offline records
+00:04 +58: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate older local records cannot overwrite newer cloud records
+00:04 +59: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate local-only records are not uploaded without a safe sync contract
+00:04 +60: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate repeated sync attempts do not access either store
+00:04 +61: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate initialization preserves local data and never initializes remote
+00:04 +62: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate a local initialization failure is surfaced unchanged
+00:04 +63: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate local fallback remains editable after the explicit sync failure
+00:04 +64: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate local recovery reads keep filters and never contact remote
+00:04 +65: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate saveCalendarEvent rejects before partial local or remote writes
+00:04 +66: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate deleteCalendarEvent rejects before partial local or remote writes
+00:04 +67: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate saveReminder rejects before partial local or remote writes
+00:04 +68: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate deleteReminder rejects before partial local or remote writes
+00:04 +69: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate saveMemory rejects before partial local or remote writes
+00:04 +70: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate deleteMemory rejects before partial local or remote writes
+00:04 +71: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate saveTask rejects before partial local or remote writes
+00:04 +72: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate deleteTask rejects before partial local or remote writes
+00:04 +73: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate saveProject rejects before partial local or remote writes
+00:04 +74: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate deleteProject rejects before partial local or remote writes
+00:04 +75: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate saveGoal rejects before partial local or remote writes
+00:04 +76: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate deleteGoal rejects before partial local or remote writes
+00:04 +77: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate saveHabit rejects before partial local or remote writes
+00:04 +78: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate deleteHabit rejects before partial local or remote writes
+00:04 +79: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/sync_safeguards_test.dart: Cloud sync safety gate appendAuditEvent rejects before partial local or remote writes
+00:04 +80: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/sync_safeguards_test.dart: Real Hive storage close/reopen offline edits persist after close/reopen despite stale cloud
+00:04 +81: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/sync_safeguards_test.dart: Real Hive storage close/reopen offline deletions are not resurrected after close/reopen
+00:04 +82: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_reminder_session_test.dart: binds once and sends owner, epoch and reminder identity
+00:04 +83: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_reminder_session_test.dart: unbound scheduler cannot schedule or cancel
+00:04 +84: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_reminder_session_test.dart: owner-bound callback runs before settings sync or restoration
+00:04 +85: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_reminder_session_test.dart: owner-bound callback failure revokes the exact lease before restore
+00:04 +86: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_reminder_session_test.dart: rejects other owners, past, nonpending and disabled reminders
+00:04 +87: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_reminder_session_test.dart: startup restores only accepted future pending records for this owner
+00:04 +88: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_reminder_session_test.dart: disabled startup clears unsupported acceptance without restoring
+00:04 +89: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_reminder_session_test.dart: unconfirmed native alert settings prevent restoration
+00:04 +90: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_reminder_session_test.dart: native acceptance mismatch clears the flag and surfaces a warning
+00:04 +91: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_reminder_session_test.dart: missing native bridge is unavailable and clears an unconfirmed flag
+00:04 +92: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_reminder_session_test.dart: unconfirmed owner activation fails closed: {active: false, epoch: fixture-epoch}
+00:04 +93: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_reminder_session_test.dart: unconfirmed owner activation fails closed: {active: true, epoch: fixture-epoch}
+00:04 +94: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_reminder_session_test.dart: unconfirmed owner activation fails closed: {active: true}
+00:04 +95: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_reminder_session_test.dart: unconfirmed owner activation fails closed: {active: true, epoch: }
+00:04 +96: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_reminder_session_test.dart: unconfirmed owner activation fails closed: {active: true, epoch: 7}
+00:04 +97: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_reminder_session_test.dart: native ownership persistence failure propagates
+00:04 +98: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_reminder_session_test.dart: owner change during binding revokes the exact returned lease
+00:04 +99: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_reminder_session_test.dart: owner change during restore revokes the lease and stops reconciliation
+00:04 +100: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_reminder_session_test.dart: delayed schedule after session closure cannot return accepted
+00:04 +101: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_reminder_session_test.dart: concurrent closure shares acknowledgement and blocks new work immediately
+00:04 +102: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_reminder_session_test.dart: failed revocation false retains the lease for retry
+00:04 +103: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_reminder_session_test.dart: failed revocation null retains the lease for retry
+00:04 +104: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_reminder_session_test.dart: failed revocation platform-error retains the lease for retry
+00:04 +105: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_reminder_session_test.dart: normal initialized session preserves accepted local records
+00:05 +106: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/voice_approval_session_test.dart: explicit approval accepts yes exactly once
+00:05 +107: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/voice_approval_session_test.dart: explicit approval accepts haan exactly once
+00:05 +108: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/voice_approval_session_test.dart: explicit approval accepts haan kar do exactly once
+00:05 +109: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/voice_approval_session_test.dart: explicit approval accepts हाँ exactly once
+00:05 +110: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/voice_approval_session_test.dart: explicit approval accepts Nimmy, yes exactly once
+00:05 +111: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/voice_approval_session_test.dart: explicit approval rejects no
+00:05 +112: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/voice_approval_session_test.dart: explicit approval rejects nahi
+00:05 +113: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/voice_approval_session_test.dart: explicit approval rejects nahi cancel
+00:05 +114: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/voice_approval_session_test.dart: explicit approval rejects stop
+00:05 +115: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/voice_approval_session_test.dart: explicit approval rejects नहीं
+00:05 +116: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/voice_approval_session_test.dart: proposal identity, owner change and cancellation revoke approval
+00:05 +117: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/voice_approval_session_test.dart: ambiguous approval is not authorization
+00:05 +118: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/voice_approval_session_test.dart: negative measured levels are relative, resettable and finite
+00:06 +119: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/controller_action_safety_test.dart: create_reminder maps all supplied fields and still requires confirmation
+[2026-12-11T09:04:58.159883Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:06 +120: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/controller_action_safety_test.dart: reschedule_reminder maps all supplied fields and still requires confirmation
+[2026-12-11T09:04:58.188631Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:06 +121: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/controller_action_safety_test.dart: delete_reminder maps all supplied fields and still requires confirmation
+[2026-12-11T09:04:58.193934Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:06 +122: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/controller_action_safety_test.dart: save_memory maps all supplied fields and still requires confirmation
+[2026-12-11T09:04:58.198120Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:06 +123: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/controller_action_safety_test.dart: create_task maps all supplied fields and still requires confirmation
+[2026-12-11T09:04:58.204010Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:06 +124: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/controller_action_safety_test.dart: edit_task maps all supplied fields and still requires confirmation
+[2026-12-11T09:04:58.213576Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:06 +125: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/controller_action_safety_test.dart: complete_task maps all supplied fields and still requires confirmation
+[2026-12-11T09:04:58.220682Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:06 +126: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/controller_action_safety_test.dart: delete_task maps all supplied fields and still requires confirmation
+[2026-12-11T09:04:58.226509Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:06 +127: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/controller_action_safety_test.dart: reschedule_task maps all supplied fields and still requires confirmation
+[2026-12-11T09:04:58.231854Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:06 +128: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/controller_action_safety_test.dart: create_calendar_event maps all supplied fields and still requires confirmation
+[2026-12-11T09:04:58.236578Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:06 +129: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/controller_action_safety_test.dart: edit_calendar_event maps all supplied fields and still requires confirmation
+[2026-12-11T09:04:58.241219Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:06 +130: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/controller_action_safety_test.dart: delete_calendar_event maps all supplied fields and still requires confirmation
+[2026-12-11T09:04:58.245619Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:06 +131: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/controller_action_safety_test.dart: reschedule_calendar_event maps all supplied fields and still requires confirmation
+[2026-12-11T09:04:58.249747Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:06 +132: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/controller_action_safety_test.dart: create_note maps all supplied fields and still requires confirmation
+[2026-12-11T09:04:58.255613Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:06 +133: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/controller_action_safety_test.dart: launch_app maps all supplied fields and still requires confirmation
+[2026-12-11T09:04:58.260212Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:06 +134: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/controller_action_safety_test.dart: confirmation executes one local record and one audit-only receipt
+[2026-12-11T09:04:58.264661Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:06 +135: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/controller_action_safety_test.dart: receipt failure preserves completed local action with warning
+[2026-12-11T09:04:58.273367Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:06 +136: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/controller_action_safety_test.dart: unsafe task selector is rejected: {}
+[2026-12-11T09:04:58.281681Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":11}
+00:06 +137: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/controller_action_safety_test.dart: unsafe task selector is rejected: {title_query: }
+[2026-12-11T09:04:58.285780Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":11}
+00:06 +138: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/controller_action_safety_test.dart: unsafe task selector is rejected: {task_id: foreign-owner-task}
+[2026-12-11T09:04:58.289347Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":11}
+00:06 +139: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/controller_action_safety_test.dart: duplicate exact and partial titles are ambiguous
+[2026-12-11T09:04:58.293238Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":11}
+[2026-12-11T09:04:58.294202Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":11}
+00:06 +140: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/controller_action_safety_test.dart: a unique nonempty title selector resolves the exact local task
+[2026-12-11T09:04:58.297762Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":21}
+00:06 +141: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/controller_action_safety_test.dart: unknown model fields never silently become executable
+[2026-12-11T09:04:58.301508Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":11}
+00:06 +142: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/controller_action_safety_test.dart: late response after owner switch cannot repopulate private state
+[2026-12-11T09:04:58.305053Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":19}
+00:06 +143: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/controller_action_safety_test.dart: cancelled request cannot overwrite a newer proposal
+[2026-12-11T09:04:58.309086Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":11}
+[2026-12-11T09:04:58.309877Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":11}
+00:06 +144: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/controller_action_safety_test.dart: stale cancellation token cannot revoke a newer interaction
+[2026-12-11T09:04:58.313575Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":5}
+[2026-12-11T09:04:58.314447Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":6}
+00:06 +145: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/controller_action_safety_test.dart: owner switch during confirmation audit prevents mutation
+[2026-12-11T09:04:58.318367Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:06 +146: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/controller_action_safety_test.dart: entered local commit may finish but cannot send a new-owner receipt
+[2026-12-11T09:04:58.322604Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:06 +147: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/controller_action_safety_test.dart: old controller direct callbacks cannot mutate after invalidation
+00:06 +148: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/controller_action_safety_test.dart: expired proposal cannot execute from an old review
+[2026-12-11T09:04:58.333426Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:06 +149: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/controller_action_safety_test.dart: direct reminder reschedule uses scheduler and preserves failed scheduling warning
+00:06 +150: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/controller_action_safety_test.dart: direct reminder delete preserves record when alarm cancellation fails
+00:06 +151: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/calendar_tool_registry_test.dart: Calendar & Reminder Tool Registry Tests create_calendar_event requires confirmation
+00:06 +152: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/calendar_tool_registry_test.dart: Calendar & Reminder Tool Registry Tests edit_calendar_event updates event and writes audit
+00:06 +153: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/calendar_tool_registry_test.dart: Calendar & Reminder Tool Registry Tests reschedule_calendar_event updates time and writes audit with reason
+00:06 +154: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/calendar_tool_registry_test.dart: Calendar & Reminder Tool Registry Tests delete_calendar_event removes event and writes audit
+00:06 +155: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/calendar_tool_registry_test.dart: Calendar & Reminder Tool Registry Tests reschedule_reminder updates scheduledAt and schedules notification
+00:06 +156: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/calendar_tool_registry_test.dart: Calendar & Reminder Tool Registry Tests delete_reminder removes reminder and cancels notification
+00:07 +157: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/wake_activation_coordinator_test.dart: fresh Home detection queues one token and opens device Voice
+00:07 +158: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/wake_activation_coordinator_test.dart: duplicate and concurrent detections never replace a pending token
+00:07 +159: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/wake_activation_coordinator_test.dart: stale, future, nonlocal and missing timestamp events are rejected
+00:07 +160: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/wake_activation_coordinator_test.dart: locked/background clears pending, retains consent and revokes old run
+00:07 +161: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/wake_activation_coordinator_test.dart: restored consent never starts recording after foreground/unlock
+00:07 +162: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/wake_activation_coordinator_test.dart: busy owner ignores detection and safely resumes the wake engine
+00:07 +163: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/wake_activation_coordinator_test.dart: ended owner session and cloud transport cannot activate Voice
+00:07 +164: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/wake_activation_coordinator_test.dart: session change or expiry cannot consume a queued activation
+00:07 +165: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/wake_activation_coordinator_test.dart: hidden Voice cannot steal a token from the current surface
+00:07 +166: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/wake_activation_coordinator_test.dart: handoff waits for native release and never grants a second microphone
+00:07 +167: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/wake_activation_coordinator_test.dart: model preflight permits unverified assets and uses metadata threshold
+00:07 +168: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/wake_activation_coordinator_test.dart: invalid model blocks native start and keeps the manual fallback
+00:07 +169: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/wake_activation_coordinator_test.dart: notification Turn off revokes pending/in-flight run and never auto-restarts
+00:07 +170: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/wake_activation_coordinator_test.dart: foreground return waits for the previous native stop acknowledgement
+00:07 +171: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/wake_activation_coordinator_test.dart: foreground return resumes after an old Voice surface releases its lease
+00:07 +172: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/voice_token_client_test.dart: VoiceTokenClient sends auth + device headers and parses credentials
+00:07 +173: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/voice_token_client_test.dart: VoiceTokenClient surfaces structured server errors
+00:07 +174: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/voice_token_client_test.dart: VoiceTokenClient rejects incomplete success payloads
+00:07 +175: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/ai_controller_integration_test.dart: NimmyController stages AI Brain tool proposal and requires confirmation
+[2026-12-11T09:05:00.027486Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":29}
+00:07 +176: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/ai_controller_integration_test.dart: NimmyController falls back to Hinglish local parser when AI Brain throws
+[2026-12-11T09:05:00.064851Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":39}
+[2026-12-11T09:05:00.068669Z] [WARN] [ai] AI Brain unreachable; falling back to local cognitive parser | error: NimmyApiException: Offline
+00:07 +177: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/ai_controller_integration_test.dart: ToolRegistry executes CreateNoteInput after confirmation
+00:08 +178: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/voice_stop_contract_test.dart: device stop returns the native success result through VoiceGateway
+00:08 +179: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/voice_stop_contract_test.dart: device stop reports platform failure instead of success
+00:08 +180: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/voice_stop_contract_test.dart: idle cloud stop is boolean, idempotent and does not connect
+00:08 +181: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/voice_stop_contract_test.dart: cloud stop after shutdown does not reopen the transport
+00:08 +182: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/tool_registry_test.dart: refuses mutation without confirmation
+00:08 +183: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/tool_registry_test.dart: creates reminder exactly once and writes executed audit
+00:08 +184: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/tool_registry_test.dart: saves explicit memory after confirmation
+00:09 +185: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/wake_word_service_test.dart: forwards local detections only after explicit opt-in
+00:09 +186: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/wake_word_service_test.dart: restoring preference does not start the microphone
+00:09 +187: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/wake_word_service_test.dart: audio owner waits for native release acknowledgement
+00:09 +188: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/wake_word_service_test.dart: missing acknowledgement never grants competing microphone ownership
+00:09 +189: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/wake_word_service_test.dart: revoked opt-in stops wake and lease release cannot resume it
+00:09 +190: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/wake_word_service_test.dart: detections without consent or during another lease are ignored
+00:09 +191: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/reminder_bootstrap_lifecycle_test.dart: owner transition waits for reminder revocation before lock and resource teardown
+00:09 +192: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/reminder_bootstrap_lifecycle_test.dart: failed reminder revocation still closes private resources and reports failure
+00:09 +193: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/reminder_bootstrap_lifecycle_test.dart: ordinary app disposal preserves the accepted reminder owner lease
+00:09 +194: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/reminder_bootstrap_lifecycle_test.dart: device owner locking does not revoke account reminder authority
+00:10 +195: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/permission_service_test.dart: reading denied microphone status does not request access
+00:10 +196: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/permission_service_test.dart: reading notification status does not request access
+00:10 +197: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/permission_service_test.dart: status preserves PermissionStatus.granted without prompting
+00:10 +198: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/permission_service_test.dart: status preserves PermissionStatus.limited without prompting
+00:10 +199: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/permission_service_test.dart: status preserves PermissionStatus.provisional without prompting
+00:10 +200: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/permission_service_test.dart: status preserves PermissionStatus.restricted without prompting
+00:10 +201: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/permission_service_test.dart: status preserves PermissionStatus.permanentlyDenied without prompting
+00:10 +202: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/permission_service_test.dart: only an explicit request asks for permission
+00:10 +203: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/livekit_cancellation_test.dart: cancel during token setup prevents late microphone connection
+00:10 +204: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/livekit_cancellation_test.dart: stop during token setup prevents late private speech
+[2026-12-11T09:05:02.821187Z] [WARN] [voice] LiveKit speech connection failed | error: Bad state: Voice session closed
+00:10 +205: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/livekit_cancellation_test.dart: shutdown revokes both pending operations and cannot reopen
+[2026-12-11T09:05:02.832113Z] [WARN] [voice] LiveKit speech connection failed | error: Bad state: Voice session closed
+00:11 +206: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/direct_note_save_test.dart: typed note preserves punctuation, line breaks and note category
+00:11 +207: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/direct_note_save_test.dart: saving a note cannot confirm or replace an unrelated pending action
+[2026-12-11T09:05:03.318133Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":25}
+00:11 +208: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/direct_note_save_test.dart: failed confirmation audit does not save the note
+00:11 +209: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/direct_note_save_test.dart: owner invalidation during note approval prevents a later write
+00:11 +210: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/direct_note_save_test.dart: uncompleting a task clears its persisted completion timestamp
+00:11 +211: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/direct_note_save_test.dart: unchecking today clears a habit and allows a fresh check-in
+00:11 +212: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/calendar_repository_test.dart: Repository Calendar Event Tests saves, lists, and retrieves calendar events
+00:11 +213: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/calendar_repository_test.dart: Repository Calendar Event Tests deletes calendar events cleanly
+00:11 +214: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/calendar_repository_test.dart: Repository Calendar Event Tests filters events by date range correctly
+00:11 +215: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/chat_only_gateway_test.dart: chat sends authenticated non-stream request without private context
+[2026-12-11T09:05:04.151431Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":16}
+00:12 +216: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/chat_only_gateway_test.dart: local actions, results and private advice never enter cloud history
+[2026-12-11T09:05:04.221012Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":15}
+[2026-12-11T09:05:04.224661Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":29}
+[2026-12-11T09:05:04.233981Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":21}
+[2026-12-11T09:05:04.235068Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":39}
+[2026-12-11T09:05:04.238558Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":29}
+00:12 +217: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/chat_only_gateway_test.dart: incomplete local action stays in local clarification flow
+[2026-12-11T09:05:04.245702Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":32}
+[2026-12-11T09:05:04.246812Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":13}
+00:12 +218: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/chat_only_gateway_test.dart: signed-out chat cannot send while local confirmed tools still work
+[2026-12-11T09:05:04.252481Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":15}
+[2026-12-11T09:05:04.253018Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":25}
+00:12 +219: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/chat_only_gateway_test.dart: chat-only rejects tool proposal without staging or executing
+[2026-12-11T09:05:04.257534Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":15}
+[2026-12-11T09:05:04.262951Z] [WARN] [ai] AI Brain unreachable; falling back to local cognitive parser | error: NimmyApiException: Cloud AI returned an unsupported action response. Nothing was executed.
+00:12 +220: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/chat_only_gateway_test.dart: chat-only rejects malformed proposal without staging or executing
+[2026-12-11T09:05:04.266607Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":15}
+[2026-12-11T09:05:04.269362Z] [WARN] [ai] AI Brain unreachable; falling back to local cognitive parser | error: NimmyApiException: Cloud AI returned an unsupported action response. Nothing was executed.
+00:12 +221: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/chat_only_gateway_test.dart: chat-only rejects tool call without staging or executing
+[2026-12-11T09:05:04.272654Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":15}
+[2026-12-11T09:05:04.275038Z] [WARN] [ai] AI Brain unreachable; falling back to local cognitive parser | error: NimmyApiException: Cloud AI returned an unsupported action response. Nothing was executed.
+00:12 +222: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/chat_only_gateway_test.dart: chat-only rejects execution claim without staging or executing
+[2026-12-11T09:05:04.278296Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":15}
+[2026-12-11T09:05:04.280851Z] [WARN] [ai] AI Brain unreachable; falling back to local cognitive parser | error: NimmyApiException: Cloud AI returned an unsupported action response. Nothing was executed.
+00:12 +223: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/chat_only_gateway_test.dart: chat-only rejects execution string without staging or executing
+[2026-12-11T09:05:04.284414Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":15}
+[2026-12-11T09:05:04.287046Z] [WARN] [ai] AI Brain unreachable; falling back to local cognitive parser | error: NimmyApiException: Cloud AI returned an unsupported action response. Nothing was executed.
+00:12 +224: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/chat_only_gateway_test.dart: chat-only rejects action intent without staging or executing
+[2026-12-11T09:05:04.290529Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":15}
+[2026-12-11T09:05:04.292968Z] [WARN] [ai] AI Brain unreachable; falling back to local cognitive parser | error: NimmyApiException: Cloud AI returned an unsupported action response. Nothing was executed.
+00:12 +225: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/chat_only_gateway_test.dart: chat-only rejects confirmation request without staging or executing
+[2026-12-11T09:05:04.296335Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":15}
+[2026-12-11T09:05:04.298638Z] [WARN] [ai] AI Brain unreachable; falling back to local cognitive parser | error: NimmyApiException: Cloud AI returned an unsupported action response. Nothing was executed.
+00:12 +226: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/chat_only_gateway_test.dart: chat-only rejects wrong role without staging or executing
+[2026-12-11T09:05:04.301778Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":15}
+[2026-12-11T09:05:04.303860Z] [WARN] [ai] AI Brain unreachable; falling back to local cognitive parser | error: NimmyApiException: Cloud AI returned an unsupported action response. Nothing was executed.
+00:12 +227: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/chat_only_gateway_test.dart: history stays bounded, alternating and valid after long Unicode reply
+[2026-12-11T09:05:04.310507Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":13}
+[2026-12-11T09:05:04.326700Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":28}
+[2026-12-11T09:05:04.333606Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":28}
+[2026-12-11T09:05:04.336870Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":28}
+[2026-12-11T09:05:04.340328Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":28}
+[2026-12-11T09:05:04.342965Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":28}
+[2026-12-11T09:05:04.345811Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":28}
+[2026-12-11T09:05:04.348365Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":28}
+[2026-12-11T09:05:04.350655Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":28}
+00:12 +228: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/chat_only_gateway_test.dart: oversize prompt fails locally and is excluded from the next request
+[2026-12-11T09:05:04.360642Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":4001}
+[2026-12-11T09:05:04.361859Z] [WARN] [ai] AI Brain unreachable; falling back to local cognitive parser | error: NimmyApiException: Use a cloud message of at most 4000 characters.
+[2026-12-11T09:05:04.363103Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":15}
+00:12 +229: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/chat_only_gateway_test.dart: unsupported endpoints cannot upload local records
+00:12 +230: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/chat_only_gateway_test.dart: API drops context and unknown per-message fields at the boundary
+00:12 +231: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/chat_only_gateway_test.dart: cancel stops the HTTP request and late result cannot replace newer chat
+[2026-12-11T09:05:04.381771Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+[2026-12-11T09:05:04.388030Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:12 +232: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/chat_only_gateway_test.dart: owner invalidation cancels HTTP and prevents private late result
+[2026-12-11T09:05:04.394026Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":23}
+00:12 +233: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/chat_only_gateway_test.dart: cancellation from a listener before dispatch prevents any HTTP request
+[2026-12-11T09:05:04.400622Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":15}
+00:12 +234: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/chat_only_gateway_test.dart: provider failures are sanitized and failed turns are not replayed
+[2026-12-11T09:05:04.405024Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":20}
+[2026-12-11T09:05:04.408841Z] [WARN] [ai] AI Brain unreachable; falling back to local cognitive parser | error: NimmyApiException: Sign in again to use cloud AI.
+[2026-12-11T09:05:04.409522Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":16}
+00:12 +235: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/chat_only_gateway_test.dart: remote credential transport requires a clean HTTPS origin
+00:12 +236: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/supabase_repository_contract_test.dart: listGoals explicitly rejects unsupported cloud storage
+00:12 +237: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/supabase_repository_contract_test.dart: saveGoal explicitly rejects unsupported cloud storage
+00:12 +238: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/supabase_repository_contract_test.dart: deleteGoal explicitly rejects unsupported cloud storage
+00:12 +239: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/supabase_repository_contract_test.dart: listHabits explicitly rejects unsupported cloud storage
+00:12 +240: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/supabase_repository_contract_test.dart: saveHabit explicitly rejects unsupported cloud storage
+00:12 +241: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/supabase_repository_contract_test.dart: deleteHabit explicitly rejects unsupported cloud storage
+00:13 +242: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_vault_regression_test.dart: owners with identical record IDs stay isolated across close and reopen
+00:13 +243: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_vault_regression_test.dart: owners with identical record IDs stay isolated across close and reopen
+00:13 +244: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_vault_regression_test.dart: owners with identical record IDs stay isolated across close and reopen
+00:13 +245: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_vault_regression_test.dart: owners with identical record IDs stay isolated across close and reopen
+00:13 +246: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_vault_regression_test.dart: owners with identical record IDs stay isolated across close and reopen
+00:13 +247: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_vault_regression_test.dart: owners with identical record IDs stay isolated across close and reopen
+00:13 +248: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_vault_regression_test.dart: encrypted vault persists but does not store the known private marker in plaintext
+00:13 +249: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_vault_regression_test.dart: missing key fails without overwriting or regenerating existing vault data
+00:13 +250: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_vault_regression_test.dart: invalid-length key fails without overwriting or regenerating existing vault data
+00:13 +251: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_vault_regression_test.dart: a wrong 32-byte key must not silently truncate or replace a vault
+00:13 +252: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_vault_regression_test.dart: unpersisted new key fails before an encrypted data file is created
+00:13 +253: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_vault_regression_test.dart: secure-key adapter rejects corrupt encoding and unsupported key lengths
+00:13 +254: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_vault_regression_test.dart: legacy data migrates only to the local owner and survives a fresh reopen
+00:13 +255: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_vault_regression_test.dart: a conflicting migration destination preserves both original and destination values
+00:13 +256: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_vault_regression_test.dart: wrong-key encrypted journal rejects migration without truncating the journal or deleting legacy data
+00:14 +257: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_vault_regression_test.dart: verified journal with missing restored destination cannot delete the legacy original
+00:14 +258: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/owner_vault_regression_test.dart: verified journal with changed restored destination cannot delete the legacy original
+00:14 +259: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/notification_outcomes_test.dart: native cancellation false cannot report success
+00:14 +260: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/notification_outcomes_test.dart: native cancellation null cannot report success
+00:14 +261: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/notification_outcomes_test.dart: disabled alerts avoid the bridge and later enabling is observed
+00:14 +262: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/notification_outcomes_test.dart: false native scheduling saves without an accepted schedule claim
+00:14 +263: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/notification_outcomes_test.dart: disabled creation saves but never calls native scheduling
+00:14 +264: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/notification_outcomes_test.dart: schedule exception retains the local save with uncertainty
+00:14 +265: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/notification_outcomes_test.dart: recurring creation warns that only one alarm is registered
+00:14 +266: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/notification_outcomes_test.dart: recurring reschedule warns that only one alarm is registered
+00:14 +267: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/notification_outcomes_test.dart: create audit failure preserves the save and retry avoids another alarm
+00:14 +268: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/notification_outcomes_test.dart: reschedule audit failure preserves the actual new time and alarm
+00:14 +269: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/notification_outcomes_test.dart: delete audit failure preserves actual deletion after cancellation
+00:14 +270: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/notification_outcomes_test.dart: delete cancellation failure preserves the original record
+00:14 +271: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/notification_outcomes_test.dart: reschedule cancellation failure preserves the original record
+00:14 +272: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/services/notification_outcomes_test.dart: false reschedule saves the time with a warning and false status
+00:14 +273: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/core/nimmy_logger_test.dart: NimmyLogger records structured log entry with category and timestamp
+[2026-12-11T09:05:06.973506Z] [INFO] [system] App initialized
+00:14 +274: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/core/nimmy_logger_test.dart: NimmyLogger filters logs below minLevel
+[2026-12-11T09:05:06.989039Z] [WARN] [system] Warning alert
+[2026-12-11T09:05:06.990040Z] [ERROR] [system] Critical failure
+00:14 +275: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/core/nimmy_logger_test.dart: NimmyLogger redacts Bearer tokens in message
+[2026-12-11T09:05:06.994774Z] [INFO] [system] Request header: Bearer [REDACTED]
+00:14 +276: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/core/nimmy_logger_test.dart: NimmyLogger redacts Gemini and Supabase API keys in message
+00:14 +277: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/core/nimmy_logger_test.dart: NimmyLogger redacts sensitive fields in context map
+[2026-12-11T09:05:07.005519Z] [INFO] [system] User action | context: {"username":"alice","password":"[REDACTED]","auth_token":"[REDACTED]","sub":{"apiKey":"[REDACTED]"}}
+00:14 +278: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/core/nimmy_logger_test.dart: NimmyLogger invokes onLog callback when set
+00:14 +279: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/core/nimmy_logger_test.dart: NimmyLogger redacts Basic authorization headers in message
+[2026-12-11T09:05:07.012632Z] [INFO] [system] Authorization: Basic [REDACTED]
+00:14 +280: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/core/nimmy_logger_test.dart: NimmyLogger recursively sanitizes nested Iterables and Maps
+[2026-12-11T09:05:07.015589Z] [INFO] [system] Payload info | context: {"items":[{"authKey":"[REDACTED]"},"Bearer [REDACTED]"]}
+00:14 +281: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/core/nimmy_logger_test.dart: NimmyLogger safe context serialization does not throw on non-encodable objects
+00:14 +282: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/core/nimmy_logger_test.dart: NimmyLogger maintains maximum buffer limit without leaking memory
+[2026-12-11T09:05:07.022019Z] [DEBUG] [system] Log message #0
+[2026-12-11T09:05:07.022346Z] [DEBUG] [system] Log message #1
+[2026-12-11T09:05:07.022576Z] [DEBUG] [system] Log message #2
+[2026-12-11T09:05:07.022787Z] [DEBUG] [system] Log message #3
+[2026-12-11T09:05:07.022986Z] [DEBUG] [system] Log message #4
+[2026-12-11T09:05:07.023181Z] [DEBUG] [system] Log message #5
+[2026-12-11T09:05:07.023434Z] [DEBUG] [system] Log message #6
+[2026-12-11T09:05:07.023698Z] [DEBUG] [system] Log message #7
+[2026-12-11T09:05:07.023927Z] [DEBUG] [system] Log message #8
+[2026-12-11T09:05:07.024137Z] [DEBUG] [system] Log message #9
+[2026-12-11T09:05:07.024392Z] [DEBUG] [system] Log message #10
+[2026-12-11T09:05:07.024612Z] [DEBUG] [system] Log message #11
+[2026-12-11T09:05:07.024826Z] [DEBUG] [system] Log message #12
+[2026-12-11T09:05:07.025051Z] [DEBUG] [system] Log message #13
+[2026-12-11T09:05:07.025290Z] [DEBUG] [system] Log message #14
+[2026-12-11T09:05:07.025511Z] [DEBUG] [system] Log message #15
+[2026-12-11T09:05:07.025737Z] [DEBUG] [system] Log message #16
+[2026-12-11T09:05:07.025946Z] [DEBUG] [system] Log message #17
+[2026-12-11T09:05:07.026145Z] [DEBUG] [system] Log message #18
+[2026-12-11T09:05:07.026381Z] [DEBUG] [system] Log message #19
+[2026-12-11T09:05:07.026603Z] [DEBUG] [system] Log message #20
+[2026-12-11T09:05:07.026825Z] [DEBUG] [system] Log message #21
+[2026-12-11T09:05:07.027041Z] [DEBUG] [system] Log message #22
+[2026-12-11T09:05:07.027246Z] [DEBUG] [system] Log message #23
+[2026-12-11T09:05:07.027484Z] [DEBUG] [system] Log message #24
+[2026-12-11T09:05:07.028195Z] [DEBUG] [system] Log message #25
+[2026-12-11T09:05:07.028472Z] [DEBUG] [system] Log message #26
+[2026-12-11T09:05:07.028699Z] [DEBUG] [system] Log message #27
+[2026-12-11T09:05:07.028952Z] [DEBUG] [system] Log message #28
+[2026-12-11T09:05:07.029190Z] [DEBUG] [system] Log message #29
+[2026-12-11T09:05:07.029431Z] [DEBUG] [system] Log message #30
+[2026-12-11T09:05:07.029854Z] [DEBUG] [system] Log message #31
+[2026-12-11T09:05:07.030123Z] [DEBUG] [system] Log message #32
+[2026-12-11T09:05:07.030403Z] [DEBUG] [system] Log message #33
+[2026-12-11T09:05:07.030677Z] [DEBUG] [system] Log message #34
+[2026-12-11T09:05:07.031012Z] [DEBUG] [system] Log message #35
+[2026-12-11T09:05:07.031788Z] [DEBUG] [system] Log message #36
+[2026-12-11T09:05:07.032008Z] [DEBUG] [system] Log message #37
+[2026-12-11T09:05:07.032202Z] [DEBUG] [system] Log message #38
+[2026-12-11T09:05:07.032435Z] [DEBUG] [system] Log message #39
+[2026-12-11T09:05:07.032689Z] [DEBUG] [system] Log message #40
+[2026-12-11T09:05:07.032944Z] [DEBUG] [system] Log message #41
+[2026-12-11T09:05:07.033175Z] [DEBUG] [system] Log message #42
+[2026-12-11T09:05:07.033441Z] [DEBUG] [system] Log message #43
+[2026-12-11T09:05:07.033713Z] [DEBUG] [system] Log message #44
+[2026-12-11T09:05:07.034003Z] [DEBUG] [system] Log message #45
+[2026-12-11T09:05:07.034300Z] [DEBUG] [system] Log message #46
+[2026-12-11T09:05:07.034527Z] [DEBUG] [system] Log message #47
+[2026-12-11T09:05:07.034734Z] [DEBUG] [system] Log message #48
+[2026-12-11T09:05:07.034977Z] [DEBUG] [system] Log message #49
+[2026-12-11T09:05:07.035242Z] [DEBUG] [system] Log message #50
+[2026-12-11T09:05:07.035489Z] [DEBUG] [system] Log message #51
+[2026-12-11T09:05:07.035705Z] [DEBUG] [system] Log message #52
+[2026-12-11T09:05:07.035968Z] [DEBUG] [system] Log message #53
+[2026-12-11T09:05:07.036221Z] [DEBUG] [system] Log message #54
+[2026-12-11T09:05:07.036484Z] [DEBUG] [system] Log message #55
+[2026-12-11T09:05:07.036712Z] [DEBUG] [system] Log message #56
+[2026-12-11T09:05:07.038076Z] [DEBUG] [system] Log message #57
+[2026-12-11T09:05:07.038342Z] [DEBUG] [system] Log message #58
+[2026-12-11T09:05:07.038562Z] [DEBUG] [system] Log message #59
+[2026-12-11T09:05:07.038781Z] [DEBUG] [system] Log message #60
+[2026-12-11T09:05:07.038982Z] [DEBUG] [system] Log message #61
+[2026-12-11T09:05:07.039191Z] [DEBUG] [system] Log message #62
+[2026-12-11T09:05:07.039440Z] [DEBUG] [system] Log message #63
+[2026-12-11T09:05:07.039649Z] [DEBUG] [system] Log message #64
+[2026-12-11T09:05:07.039873Z] [DEBUG] [system] Log message #65
+[2026-12-11T09:05:07.040126Z] [DEBUG] [system] Log message #66
+[2026-12-11T09:05:07.040375Z] [DEBUG] [system] Log message #67
+[2026-12-11T09:05:07.040640Z] [DEBUG] [system] Log message #68
+[2026-12-11T09:05:07.040895Z] [DEBUG] [system] Log message #69
+[2026-12-11T09:05:07.041130Z] [DEBUG] [system] Log message #70
+[2026-12-11T09:05:07.041465Z] [DEBUG] [system] Log message #71
+[2026-12-11T09:05:07.041701Z] [DEBUG] [system] Log message #72
+[2026-12-11T09:05:07.041944Z] [DEBUG] [system] Log message #73
+[2026-12-11T09:05:07.042170Z] [DEBUG] [system] Log message #74
+[2026-12-11T09:05:07.042421Z] [DEBUG] [system] Log message #75
+[2026-12-11T09:05:07.042641Z] [DEBUG] [system] Log message #76
+[2026-12-11T09:05:07.042834Z] [DEBUG] [system] Log message #77
+[2026-12-11T09:05:07.043034Z] [DEBUG] [system] Log message #78
+[2026-12-11T09:05:07.043376Z] [DEBUG] [system] Log message #79
+[2026-12-11T09:05:07.043565Z] [DEBUG] [system] Log message #80
+[2026-12-11T09:05:07.043813Z] [DEBUG] [system] Log message #81
+[2026-12-11T09:05:07.044053Z] [DEBUG] [system] Log message #82
+[2026-12-11T09:05:07.044294Z] [DEBUG] [system] Log message #83
+[2026-12-11T09:05:07.044514Z] [DEBUG] [system] Log message #84
+[2026-12-11T09:05:07.044777Z] [DEBUG] [system] Log message #85
+[2026-12-11T09:05:07.045008Z] [DEBUG] [system] Log message #86
+[2026-12-11T09:05:07.045248Z] [DEBUG] [system] Log message #87
+[2026-12-11T09:05:07.045496Z] [DEBUG] [system] Log message #88
+[2026-12-11T09:05:07.045764Z] [DEBUG] [system] Log message #89
+[2026-12-11T09:05:07.045969Z] [DEBUG] [system] Log message #90
+[2026-12-11T09:05:07.046165Z] [DEBUG] [system] Log message #91
+[2026-12-11T09:05:07.046400Z] [DEBUG] [system] Log message #92
+[2026-12-11T09:05:07.046599Z] [DEBUG] [system] Log message #93
+[2026-12-11T09:05:07.046790Z] [DEBUG] [system] Log message #94
+[2026-12-11T09:05:07.046981Z] [DEBUG] [system] Log message #95
+[2026-12-11T09:05:07.047156Z] [DEBUG] [system] Log message #96
+[2026-12-11T09:05:07.047403Z] [DEBUG] [system] Log message #97
+[2026-12-11T09:05:07.047644Z] [DEBUG] [system] Log message #98
+[2026-12-11T09:05:07.047870Z] [DEBUG] [system] Log message #99
+[2026-12-11T09:05:07.048103Z] [DEBUG] [system] Log message #100
+[2026-12-11T09:05:07.048362Z] [DEBUG] [system] Log message #101
+[2026-12-11T09:05:07.048647Z] [DEBUG] [system] Log message #102
+[2026-12-11T09:05:07.048849Z] [DEBUG] [system] Log message #103
+[2026-12-11T09:05:07.049059Z] [DEBUG] [system] Log message #104
+[2026-12-11T09:05:07.049303Z] [DEBUG] [system] Log message #105
+[2026-12-11T09:05:07.049523Z] [DEBUG] [system] Log message #106
+[2026-12-11T09:05:07.049765Z] [DEBUG] [system] Log message #107
+[2026-12-11T09:05:07.049987Z] [DEBUG] [system] Log message #108
+[2026-12-11T09:05:07.050188Z] [DEBUG] [system] Log message #109
+[2026-12-11T09:05:07.050464Z] [DEBUG] [system] Log message #110
+[2026-12-11T09:05:07.050665Z] [DEBUG] [system] Log message #111
+[2026-12-11T09:05:07.050889Z] [DEBUG] [system] Log message #112
+[2026-12-11T09:05:07.051092Z] [DEBUG] [system] Log message #113
+[2026-12-11T09:05:07.051334Z] [DEBUG] [system] Log message #114
+[2026-12-11T09:05:07.051555Z] [DEBUG] [system] Log message #115
+[2026-12-11T09:05:07.051776Z] [DEBUG] [system] Log message #116
+[2026-12-11T09:05:07.051987Z] [DEBUG] [system] Log message #117
+[2026-12-11T09:05:07.052171Z] [DEBUG] [system] Log message #118
+[2026-12-11T09:05:07.052374Z] [DEBUG] [system] Log message #119
+[2026-12-11T09:05:07.052558Z] [DEBUG] [system] Log message #120
+[2026-12-11T09:05:07.052737Z] [DEBUG] [system] Log message #121
+[2026-12-11T09:05:07.052952Z] [DEBUG] [system] Log message #122
+[2026-12-11T09:05:07.053197Z] [DEBUG] [system] Log message #123
+[2026-12-11T09:05:07.053424Z] [DEBUG] [system] Log message #124
+[2026-12-11T09:05:07.053644Z] [DEBUG] [system] Log message #125
+[2026-12-11T09:05:07.053865Z] [DEBUG] [system] Log message #126
+[2026-12-11T09:05:07.054070Z] [DEBUG] [system] Log message #127
+[2026-12-11T09:05:07.054319Z] [DEBUG] [system] Log message #128
+[2026-12-11T09:05:07.054518Z] [DEBUG] [system] Log message #129
+[2026-12-11T09:05:07.054719Z] [DEBUG] [system] Log message #130
+[2026-12-11T09:05:07.054914Z] [DEBUG] [system] Log message #131
+[2026-12-11T09:05:07.055104Z] [DEBUG] [system] Log message #132
+[2026-12-11T09:05:07.055375Z] [DEBUG] [system] Log message #133
+[2026-12-11T09:05:07.055605Z] [DEBUG] [system] Log message #134
+[2026-12-11T09:05:07.055836Z] [DEBUG] [system] Log message #135
+[2026-12-11T09:05:07.056054Z] [DEBUG] [system] Log message #136
+[2026-12-11T09:05:07.056320Z] [DEBUG] [system] Log message #137
+[2026-12-11T09:05:07.056530Z] [DEBUG] [system] Log message #138
+[2026-12-11T09:05:07.056726Z] [DEBUG] [system] Log message #139
+[2026-12-11T09:05:07.056914Z] [DEBUG] [system] Log message #140
+[2026-12-11T09:05:07.057122Z] [DEBUG] [system] Log message #141
+[2026-12-11T09:05:07.057344Z] [DEBUG] [system] Log message #142
+[2026-12-11T09:05:07.057579Z] [DEBUG] [system] Log message #143
+[2026-12-11T09:05:07.057792Z] [DEBUG] [system] Log message #144
+[2026-12-11T09:05:07.058013Z] [DEBUG] [system] Log message #145
+[2026-12-11T09:05:07.058221Z] [DEBUG] [system] Log message #146
+[2026-12-11T09:05:07.058417Z] [DEBUG] [system] Log message #147
+[2026-12-11T09:05:07.059628Z] [DEBUG] [system] Log message #148
+[2026-12-11T09:05:07.059805Z] [DEBUG] [system] Log message #149
+[2026-12-11T09:05:07.059966Z] [DEBUG] [system] Log message #150
+[2026-12-11T09:05:07.060120Z] [DEBUG] [system] Log message #151
+[2026-12-11T09:05:07.060300Z] [DEBUG] [system] Log message #152
+[2026-12-11T09:05:07.060462Z] [DEBUG] [system] Log message #153
+[2026-12-11T09:05:07.060628Z] [DEBUG] [system] Log message #154
+[2026-12-11T09:05:07.060797Z] [DEBUG] [system] Log message #155
+[2026-12-11T09:05:07.060967Z] [DEBUG] [system] Log message #156
+[2026-12-11T09:05:07.061143Z] [DEBUG] [system] Log message #157
+[2026-12-11T09:05:07.061348Z] [DEBUG] [system] Log message #158
+[2026-12-11T09:05:07.061516Z] [DEBUG] [system] Log message #159
+[2026-12-11T09:05:07.061674Z] [DEBUG] [system] Log message #160
+[2026-12-11T09:05:07.061842Z] [DEBUG] [system] Log message #161
+[2026-12-11T09:05:07.061997Z] [DEBUG] [system] Log message #162
+[2026-12-11T09:05:07.062188Z] [DEBUG] [system] Log message #163
+[2026-12-11T09:05:07.062413Z] [DEBUG] [system] Log message #164
+[2026-12-11T09:05:07.062608Z] [DEBUG] [system] Log message #165
+[2026-12-11T09:05:07.062799Z] [DEBUG] [system] Log message #166
+[2026-12-11T09:05:07.063034Z] [DEBUG] [system] Log message #167
+[2026-12-11T09:05:07.063273Z] [DEBUG] [system] Log message #168
+[2026-12-11T09:05:07.063486Z] [DEBUG] [system] Log message #169
+[2026-12-11T09:05:07.063657Z] [DEBUG] [system] Log message #170
+[2026-12-11T09:05:07.063870Z] [DEBUG] [system] Log message #171
+[2026-12-11T09:05:07.064154Z] [DEBUG] [system] Log message #172
+[2026-12-11T09:05:07.064400Z] [DEBUG] [system] Log message #173
+[2026-12-11T09:05:07.064676Z] [DEBUG] [system] Log message #174
+[2026-12-11T09:05:07.064888Z] [DEBUG] [system] Log message #175
+[2026-12-11T09:05:07.065108Z] [DEBUG] [system] Log message #176
+[2026-12-11T09:05:07.065328Z] [DEBUG] [system] Log message #177
+[2026-12-11T09:05:07.065501Z] [DEBUG] [system] Log message #178
+[2026-12-11T09:05:07.065725Z] [DEBUG] [system] Log message #179
+[2026-12-11T09:05:07.066132Z] [DEBUG] [system] Log message #180
+[2026-12-11T09:05:07.066612Z] [DEBUG] [system] Log message #181
+[2026-12-11T09:05:07.067083Z] [DEBUG] [system] Log message #182
+[2026-12-11T09:05:07.067573Z] [DEBUG] [system] Log message #183
+[2026-12-11T09:05:07.068045Z] [DEBUG] [system] Log message #184
+[2026-12-11T09:05:07.068546Z] [DEBUG] [system] Log message #185
+[2026-12-11T09:05:07.069016Z] [DEBUG] [system] Log message #186
+00:15 +283: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/models/task_model_test.dart: NimmyTask Model Tests creates and serializes NimmyTask correctly
+00:15 +284: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/models/task_model_test.dart: NimmyTask Model Tests copyWith updates fields correctly
+00:15 +285: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/models/task_model_test.dart: NimmyProject Model Tests serializes and deserializes NimmyProject
+00:15 +286: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/models/task_model_test.dart: NimmyGoal & NimmyHabit Model Tests NimmyGoal computes completion and serializes
+00:15 +287: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/models/task_model_test.dart: NimmyGoal & NimmyHabit Model Tests NimmyHabit tracks streak and today completion
+00:15 +288: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/models/calendar_event_test.dart: NimmyCalendarEvent Model Tests serializes to and from JSON correctly
+00:15 +289: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/models/calendar_event_test.dart: NimmyCalendarEvent Model Tests handles snake_case and default values in fromJson
+00:15 +290: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/models/calendar_event_test.dart: NimmyCalendarEvent Model Tests copyWith updates specified fields only
+00:16 +291: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/personal_ai_connection_test.dart: validates model identifiers and rejects destination overrides
+00:16 +292: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/personal_ai_connection_test.dart: owner profile isolation and removal
+00:16 +293: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/personal_ai_connection_test.dart: rejects provider change without new credentials
+00:16 +294: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/personal_ai_connection_test.dart: all six adapters use fixed HTTPS, no redirects, no private preferences by default
+00:16 +295: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/personal_ai_connection_test.dart: opted-in preferences and sanitized provider failure; no fallback
+00:16 +296: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/widgets/design_system_test.dart: NimmyDialog renders dialog title, message and buttons
+00:17 +297: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/widgets/design_system_test.dart: NimmyDialog renders dialog title, message and buttons
+00:17 +298: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/widgets/design_system_test.dart: NimmyDialog renders dialog title, message and buttons
+00:17 +299: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/hydro_droplet_orb_test.dart: rendered sphere contains individual droplets and transparent interior gaps
+00:17 +300: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/hydro_droplet_orb_test.dart: rendered sphere contains individual droplets and transparent interior gaps
+00:17 +301: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/widgets/design_system_test.dart: NimmySnackbar displays success message and action callback
+00:17 +302: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/hydro_droplet_orb_test.dart: measured level changes geometry and null restores activity-only rendering
+00:18 +303: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/widgets/design_system_test.dart: NimmySnackbar displays error snackbar with distinct styling
+00:18 +304: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/hydro_droplet_orb_test.dart: ticker mode and app background pause work and resume without disposal leaks
+00:18 +305: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/widgets/design_system_test.dart: LoadingShimmer renders animated shimmer when animations enabled
+00:18 +306: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/widgets/design_system_test.dart: LoadingShimmer renders static container when reduced motion is requested
+00:18 +307: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/widgets/design_system_test.dart: ErrorView renders full error view with retry callback
+00:18 +308: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/widgets/design_system_test.dart: ErrorView renders compact error view inline
+00:18 +309: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/master_control_screen_test.dart: search finds saved controls and AI connection settings by plain terms
+00:18 +310: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/master_control_screen_test.dart: Hinglish search opens the specific productivity tab
+00:19 +310: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/settings_auth_warning_test.dart: Settings observes delayed auth cleanup warning and retry without an owner change
+[2026-12-11T09:05:11.404116Z] [INFO] [security] Initializing AuthService...
+[2026-12-11T09:05:11.407490Z] [INFO] [security] Supabase not configured; running in local auth mode.
+00:20 +311: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/master_control_screen_test.dart: Hinglish search opens the specific productivity tab
+00:20 +312: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/master_control_screen_test.dart: multiword search and empty results can be cleared
+00:21 +313: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/master_control_screen_test.dart: capability status is accurate: AI gateway not configured
+00:21 +314: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/master_control_screen_test.dart: capability status is accurate: Chat gateway configured
+00:21 +315: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/calendar_screen_test.dart: CalendarScreen Widget Tests renders headline, date strip, and empty state when no items
+00:21 +316: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/calendar_screen_test.dart: CalendarScreen Widget Tests renders headline, date strip, and empty state when no items
+00:22 +317: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/calendar_screen_test.dart: CalendarScreen Widget Tests renders headline, date strip, and empty state when no items
+00:22 +318: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/calendar_screen_test.dart: CalendarScreen Widget Tests renders headline, date strip, and empty state when no items
+00:22 +319: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/calendar_screen_test.dart: CalendarScreen Widget Tests renders headline, date strip, and empty state when no items
+00:22 +320: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/master_control_screen_test.dart: wake opt-in waits for owner preference storage and can be turned off
+00:23 +321: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/calendar_screen_test.dart: CalendarScreen Widget Tests renders events, reminders, and tasks scheduled for today
+00:23 +322: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/master_control_screen_test.dart: wake persistence failure reports confirmed release: true
+00:23 +323: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/calendar_screen_test.dart: CalendarScreen Widget Tests opens schedule event bottom sheet on button tap
+00:23 +324: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/calendar_screen_test.dart: CalendarScreen Widget Tests opens schedule event bottom sheet on button tap
+00:23 +325: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/calendar_screen_test.dart: CalendarScreen Widget Tests opens schedule event bottom sheet on button tap
+00:23 +326: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/master_control_screen_test.dart: locked owner blocks both visible and stale preference callbacks
+00:24 +327: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/master_control_screen_test.dart: stop cancels the current AI request, rejects late reply and leaves audio alone
+[2026-12-11T09:05:16.303470Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":27}
+00:24 +328: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/master_control_screen_test.dart: stop is unavailable during an entered local action commit
+[2026-12-11T09:05:16.538665Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":17}
+00:24 +329: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/master_control_screen_test.dart: controls and search work on a narrow screen with double-size text
+00:24 +330: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/tasks_screen_test.dart: TasksScreen Widget Tests renders productivity header and 4 tabs with empty state
+00:25 +331: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/tasks_screen_test.dart: TasksScreen Widget Tests renders productivity header and 4 tabs with empty state
+00:25 +332: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/tasks_screen_test.dart: TasksScreen Widget Tests displays tasks, filters, and toggles completion
+00:25 +333: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/tasks_screen_test.dart: TasksScreen Widget Tests displays tasks, filters, and toggles completion
+00:25 +334: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/tasks_screen_test.dart: TasksScreen Widget Tests displays tasks, filters, and toggles completion
+00:25 +335: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/tasks_screen_test.dart: TasksScreen Widget Tests displays tasks, filters, and toggles completion
+00:26 +336: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen style save awaits persistence and reloads the accepted selection
+00:26 +337: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen style save awaits persistence and reloads the accepted selection
+00:27 +338: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/hydro_quick_sheet_voice_test.dart: actual capture levels reach the orb; cancel rejects a late final transcript
+00:28 +339: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/hydro_quick_sheet_voice_test.dart: actual capture levels reach the orb; cancel rejects a late final transcript
+00:28 +340: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/hydro_quick_sheet_voice_test.dart: actual capture levels reach the orb; cancel rejects a late final transcript
+00:28 +340: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/companion_studio_settings_test.dart: BubbleStudioScreen & SettingsScreen SettingsScreen displays appearance, animation and behavior
+[2026-12-11T09:05:20.693075Z] [INFO] [security] Initializing AuthService...
+[2026-12-11T09:05:20.696879Z] [INFO] [security] Supabase not configured; running in local auth mode.
+00:28 +341: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/hydro_quick_sheet_voice_test.dart: actual capture levels reach the orb; cancel rejects a late final transcript
+00:28 +342: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/hydro_quick_sheet_voice_test.dart: stale confirmation cannot approve a replacement proposal
+[2026-12-11T09:05:21.235245Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":34}
+[2026-12-11T09:05:21.415751Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":40}
+00:29 +343: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/auth_screen_test.dart: renders brand hero, input fields, and tab toggles
+00:29 +343: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/hydro_quick_sheet_voice_test.dart: failed speech preserves the saved result and never offers mutation retry
+[2026-12-11T09:05:21.741609Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":34}
+00:29 +343: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/auth_screen_test.dart: renders brand hero, input fields, and tab toggles
+[2026-12-11T09:05:21.847607Z] [INFO] [security] Initializing AuthService...
+00:29 +344: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/auth_screen_test.dart: renders brand hero, input fields, and tab toggles
+00:30 +345: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/auth_screen_test.dart: renders brand hero, input fields, and tab toggles
+00:30 +345: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/hydro_quick_sheet_voice_test.dart: stopping a voice reply preserves the committed action
+[2026-12-11T09:05:22.256738Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":34}
+00:30 +346: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/auth_screen_test.dart: renders brand hero, input fields, and tab toggles
+00:30 +347: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/auth_screen_test.dart: renders brand hero, input fields, and tab toggles
+00:30 +347: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/hydro_quick_sheet_voice_test.dart: editing revokes approval and restores the original command
+[2026-12-11T09:05:22.888984Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":34}
+00:30 +348: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/hydro_quick_sheet_voice_test.dart: editing revokes approval and restores the original command
+00:30 +348: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/auth_screen_test.dart: switches to Create Account and shows Full Name input
+[2026-12-11T09:05:22.930022Z] [INFO] [security] Initializing AuthService...
+00:30 +349: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/auth_screen_test.dart: switches to Create Account and shows Full Name input
+00:31 +350: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/hydro_quick_sheet_voice_test.dart: typed work cannot release a lease retained after audio cleanup failure
+00:31 +350: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/auth_screen_test.dart: shows validation errors on empty submission without contacting Auth
+[2026-12-11T09:05:23.166077Z] [INFO] [security] Initializing AuthService...
+00:31 +350: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/hydro_quick_sheet_voice_test.dart: typed work cannot release a lease retained after audio cleanup failure
+[2026-12-11T09:05:23.212683Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":34}
+00:31 +351: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/hydro_quick_sheet_voice_test.dart: typed work cannot release a lease retained after audio cleanup failure
+00:31 +351: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/auth_screen_test.dart: shows validation error on short password without contacting Auth
+[2026-12-11T09:05:23.383442Z] [INFO] [security] Initializing AuthService...
+00:31 +352: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/auth_screen_test.dart: shows validation error on short password without contacting Auth
+00:31 +352: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/hydro_quick_sheet_voice_test.dart: cancel retains the lease through delayed startup while text stays usable
+[2026-12-11T09:05:23.595186Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":34}
+00:31 +353: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/hydro_quick_sheet_voice_test.dart: cancel retains the lease through delayed startup while text stays usable
+00:31 +353: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/auth_screen_test.dart: confirmation stays on Sign In and supports manual return then login
+[2026-12-11T09:05:23.675167Z] [INFO] [security] Initializing AuthService...
+00:31 +354: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/auth_screen_test.dart: confirmation stays on Sign In and supports manual return then login
+[2026-12-11T09:05:23.892073Z] [INFO] [security] Sign-up request completed without an authenticated session.
+[2026-12-11T09:05:23.976850Z] [INFO] [security] User successfully authenticated
+00:32 +355: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/auth_screen_test.dart: signup with a saved session closes the account screen
+[2026-12-11T09:05:24.178698Z] [INFO] [security] Initializing AuthService...
+[2026-12-11T09:05:24.369892Z] [INFO] [security] User registered with a securely saved session.
+00:32 +356: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/auth_screen_test.dart: rejected signup shows an error without claiming confirmation or login
+[2026-12-11T09:05:24.468364Z] [INFO] [security] Initializing AuthService...
+[2026-12-11T09:05:24.628674Z] [WARN] [security] Registration failed | error: Bad state: Signup fixture unavailable.
+00:32 +357: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/save_workflow_regression_test.dart: task waits for storage, retains failed draft and retries once
+00:33 +358: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/save_workflow_regression_test.dart: task waits for storage, retains failed draft and retries once
+00:33 +359: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/save_workflow_regression_test.dart: task waits for storage, retains failed draft and retries once
+00:33 +360: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/save_workflow_regression_test.dart: task waits for storage, retains failed draft and retries once
+00:34 +361: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/companion_screen_test.dart: Studio opens the real companion route and Back restores the preview
+00:35 +362: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/companion_screen_test.dart: Studio opens the real companion route and Back restores the preview
+00:35 +363: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/companion_screen_test.dart: Studio opens the real companion route and Back restores the preview
+00:35 +364: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/save_workflow_regression_test.dart: habit waits for storage, retains failed draft and retries once
+00:35 +365: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/save_workflow_regression_test.dart: habit waits for storage, retains failed draft and retries once
+00:35 +366: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/companion_screen_test.dart: load failure retries with a new instance and ignores an old ready
+00:35 +367: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/save_workflow_regression_test.dart: task edit reports failure without losing the edited title
+00:36 +368: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/save_workflow_regression_test.dart: task edit reports failure without losing the edited title
+00:36 +369: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/save_workflow_regression_test.dart: task edit reports failure without losing the edited title
+00:36 +370: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/companion_screen_test.dart: hidden routes, lifecycle, motion preferences and owner close gate rendering
+00:36 +371: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/save_workflow_regression_test.dart: note write failure keeps literal draft and supports one successful retry
+00:36 +372: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/save_workflow_regression_test.dart: note write failure keeps literal draft and supports one successful retry
+00:36 +373: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/save_workflow_regression_test.dart: note write failure keeps literal draft and supports one successful retry
+00:36 +374: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/save_workflow_regression_test.dart: note editor never confirms an unrelated review
+[2026-12-11T09:05:29.110934Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":26}
+00:37 +375: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:37 +376: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:37 +377: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:37 +378: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:37 +379: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+[2026-12-11T09:05:30.974459Z] [DEBUG] [ui] Navigating to destination: /tasks
+00:39 +379: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/hydro_bubble_overlay_test.dart: NimmyHydroBubbleOverlay Widget opens quick assistant sheet, confirms a real proposal, and supports bin dismiss/restore
+[2026-12-11T09:05:31.267730Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":34}
+00:39 +379: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+[2026-12-11T09:05:31.337682Z] [DEBUG] [ui] Navigating to destination: /calendar
+[2026-12-11T09:05:31.516278Z] [DEBUG] [ui] Navigating to destination: /memory
+[2026-12-11T09:05:31.774964Z] [DEBUG] [ui] Navigating to destination: /more
+00:39 +380: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+00:39 +381: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+[2026-12-11T09:05:31.931734Z] [DEBUG] [ui] Navigating to destination: /home
+00:39 +382: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/app_shell_test.dart: AppShell Navigation & Destinations renders all destinations and navigates through tabs and voice modal
+[2026-12-11T09:05:32.446392Z] [DEBUG] [ui] Navigating to destination: /tasks
+[2026-12-11T09:05:32.605217Z] [DEBUG] [ui] Navigating to destination: /calendar
+[2026-12-11T09:05:32.697004Z] [DEBUG] [ui] Navigating to destination: /memory
+[2026-12-11T09:05:32.761821Z] [DEBUG] [ui] Navigating to destination: /home
+[2026-12-11T09:05:32.927676Z] [DEBUG] [ui] Navigating to destination: /tasks
+[2026-12-11T09:05:33.048881Z] [DEBUG] [ui] Navigating to destination: /calendar
+[2026-12-11T09:05:33.139821Z] [DEBUG] [ui] Navigating to destination: /memory
+[2026-12-11T09:05:33.211432Z] [DEBUG] [ui] Navigating to destination: /home
+00:41 +383: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/wake_activation_flow_test.dart: Home wake opens Voice and waits for native microphone acknowledgement
+00:42 +384: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/master_control_navigation_test.dart: Home opens Master Control and Back returns to Home
+00:42 +385: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/master_control_navigation_test.dart: Home opens Master Control and Back returns to Home
+00:42 +386: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/master_control_navigation_test.dart: Home opens Master Control and Back returns to Home
+00:42 +387: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/master_control_navigation_test.dart: Home opens Master Control and Back returns to Home
+00:42 +388: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/master_control_navigation_test.dart: Home opens Master Control and Back returns to Home
+00:43 +389: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/master_control_navigation_test.dart: Home opens Master Control and Back returns to Home
+00:43 +390: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/master_control_navigation_test.dart: Home opens Master Control and Back returns to Home
+00:43 +391: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/master_control_navigation_test.dart: Home opens Master Control and Back returns to Home
+00:43 +392: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/owner_access_regression_test.dart: background lock removes the private subtree even if native lock fails
+00:44 +392: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/master_control_navigation_test.dart: More opens the same Master Control destination
+[2026-12-11T09:05:36.220966Z] [DEBUG] [ui] Navigating to destination: /more
+00:44 +393: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/master_control_navigation_test.dart: More opens the same Master Control destination
+00:44 +394: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/master_control_navigation_test.dart: More opens the same Master Control destination
+00:44 +395: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/master_control_navigation_test.dart: Master Control opens a shell module and Back restores search
+00:45 +396: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/master_control_navigation_test.dart: Master Control opens a shell module and Back restores search
+00:45 +397: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/owner_startup_regression_test.dart: default app reaches real Home without app authentication or wake start
+00:46 +398: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/owner_startup_regression_test.dart: default app reaches real Home without app authentication or wake start
+00:46 +399: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/owner_startup_regression_test.dart: default app reaches real Home without app authentication or wake start
+00:46 +400: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/owner_startup_regression_test.dart: default app reaches real Home without app authentication or wake start
+00:46 +401: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/master_control_navigation_test.dart: habits deep link opens its tab and create form
+00:46 +402: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/owner_startup_regression_test.dart: production app starts with a real owner lock and unlocks
+00:47 +403: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/master_control_navigation_test.dart: changing a tasks query updates the existing destination tab
+00:47 +404: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/master_control_navigation_test.dart: an invalid productivity deep link falls back to Tasks
+00:47 +405: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/direct_home_access_test.dart: direct native admission needs no app credential request
+00:47 +406: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/direct_home_access_test.dart: failed policy initialization does not admit the workspace
+00:47 +407: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/direct_home_access_test.dart: app lock changes await the native persisted acknowledgement
+00:47 +408: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/direct_home_access_test.dart: failed preference write retains previous choice and shows recovery
+00:47 +409: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/direct_home_access_test.dart: owner closure invalidates delayed preference and foreground replies
+00:47 +410: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/direct_home_access_test.dart: a delayed read cannot reopen a suspended workspace
+00:47 +411: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/direct_home_access_test.dart: a delayed preference result cannot override the newer resume state
+00:47 +412: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/direct_home_access_test.dart: native cleanup failure is retryable without reopening the owner
+00:47 +413: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/direct_home_access_test.dart: background hides the workspace; returning opens direct Home
+00:48 +413: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/voice_approval_control_test.dart: approval microphone is explicit and accepts one bound final yes
+[2026-12-11T09:05:40.452562Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":36}
+00:48 +414: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/voice_approval_control_test.dart: approval microphone is explicit and accepts one bound final yes
+00:48 +415: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/voice_approval_control_test.dart: approval microphone is explicit and accepts one bound final yes
+00:48 +416: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/voice_approval_control_test.dart: approval microphone is explicit and accepts one bound final yes
+00:48 +417: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/direct_home_access_test.dart: mounting while already inactive never mounts a stale admitted subtree
+00:48 +418: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/voice_approval_control_test.dart: new proposal during pending cleanup revokes old yes
+[2026-12-11T09:05:41.065113Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":36}
+00:48 +419: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/voice_approval_control_test.dart: new proposal during pending cleanup revokes old yes
+[2026-12-11T09:05:41.155724Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":26}
+00:49 +420: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/direct_home_access_test.dart: inactive credential handoff stays hidden until a fresh resumed admission
+00:49 +421: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/voice_approval_control_test.dart: owner change while cleanup waits revokes approval
+[2026-12-11T09:05:41.195004Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":36}
+00:49 +421: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/direct_home_access_test.dart: a rejected lock change stays visible after Settings remounts
+[2026-12-11T09:05:41.217905Z] [INFO] [security] Initializing AuthService...
+[2026-12-11T09:05:41.221057Z] [INFO] [security] Supabase not configured; running in local auth mode.
+00:49 +422: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/direct_home_access_test.dart: a rejected lock change stays visible after Settings remounts
+00:49 +422: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/voice_approval_control_test.dart: startup timeout retains lease until late start is actually cancelled
+[2026-12-11T09:05:41.274949Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":36}
+00:49 +423: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/direct_home_access_test.dart: a rejected lock change stays visible after Settings remounts
+00:49 +423: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/voice_approval_control_test.dart: permission failure leaves review buttons available
+[2026-12-11T09:05:41.339684Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":36}
+00:49 +424: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/direct_home_access_test.dart: a rejected lock change stays visible after Settings remounts
+00:49 +425: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/direct_home_access_test.dart: a rejected lock change stays visible after Settings remounts
+00:49 +425: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/voice_approval_control_test.dart: revoked proposal cannot start capture after permission resolves
+[2026-12-11T09:05:41.935293Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":36}
+00:49 +426: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/direct_home_access_test.dart: a rejected lock change stays visible after Settings remounts
+00:50 +427: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/direct_home_access_test.dart: a rejected lock change stays visible after Settings remounts
+00:50 +428: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/voice_approval_control_test.dart: event review displays every consequential edit
+00:50 +429: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/direct_home_access_test.dart: narrow large-text recovery keeps phone security controls reachable
+00:50 +429: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/voice_approval_control_test.dart: unconfirmed capture stop retains lease and retry releases it
+[2026-12-11T09:05:42.209903Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":36}
+00:50 +430: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/voice_approval_control_test.dart: unconfirmed capture stop retains lease and retry releases it
+00:50 +431: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/voice_approval_control_test.dart: unconfirmed capture stop retains lease and retry releases it
+00:50 +432: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/voice_approval_control_test.dart: unconfirmed capture stop retains lease and retry releases it
+00:50 +433: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/voice_approval_control_test.dart: failed speech stop keeps original lease across second typed action and retry
+[2026-12-11T09:05:42.571480Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":26}
+[2026-12-11T09:05:42.956469Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":29}
+00:51 +434: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/voice_approval_control_test.dart: opening date picker synchronously revokes bound voice approval
+[2026-12-11T09:05:43.259661Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":36}
+00:51 +435: /home/runner/work/Nimmy/Nimmy/apps/mobile/test/features/voice_approval_control_test.dart: same-owner lock during audio handoff prevents stale private speech
+[2026-12-11T09:05:43.770881Z] [INFO] [voice] Command submitted | context: {"source":"text","characterCount":26}
+00:51 +436: All tests passed!

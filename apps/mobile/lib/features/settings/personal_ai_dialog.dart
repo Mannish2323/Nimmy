@@ -63,10 +63,12 @@ class _PersonalAiDialogState extends State<PersonalAiDialog> {
         Navigator.of(context).pop(true);
       }
     } on PersonalAiException catch (e) {
-      if (mounted) setState(() {
-        _error = saved ? 'Connection saved, but test failed: ${e.message}' : e.message;
-        _busy = false;
-      });
+      if (mounted) {
+        setState(() {
+          _error = saved ? 'Connection saved, but test failed: ${e.message}' : e.message;
+          _busy = false;
+        });
+      }
     } catch (_) {
       if (mounted) setState(() { _error = 'Unable to change protected settings.'; _busy = false; });
     }

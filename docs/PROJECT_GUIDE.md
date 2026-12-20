@@ -3,15 +3,42 @@
 For the practical Hinglish explanation, see
 [Nimmy: project ka poora practical guide](PROJECT_OVERVIEW_HINGLISH.md).
 
-Reviewed for the 11 December 2026 development upgrade on PR #8. This describes
+Reviewed for the 11 December 2026 development continuation on draft PR #8. This describes
 the repository and implemented contracts, not a claim that every roadmap item
 or the previously downloadable APK is current. Use the accompanying
 [audit and status report](PROJECT_AUDIT_2026-12-11.md) for exact verification.
 
-The reviewed code revision `cf63379` now has passing hosted checks and a
-local-configured debug APK. The [current evidence index](evidence/2026-12-11-project-upgrade/README.md)
-records its 395-case Flutter result, other component suites, source trees and
-download integrity. The earlier published 1.2.0 release is a separate artifact.
+Current source: `91bceb2d82be7b7bf6b1dc3e0a49ea2d83746dac`. The general
+workflow's seven jobs and the gateway workflow passed. Android analysis was
+clean, all **436 Flutter tests** and the native checks passed, and the debug
+APK built on its first attempt in **314 seconds**. The
+[current evidence index](evidence/2026-12-11-purple-companion/README.md) records
+the Purple AI, direct-Home and sign-up continuation alongside its earlier runs.
+
+**Current APK:** the
+[local-mode PR debug artifact](https://github.com/Mannish2323/Nimmy/actions/runs/48750371435/artifacts/16503831115)
+from Android run
+[`48750371435`](https://github.com/Mannish2323/Nimmy/actions/runs/48750371435)
+passed hosted `apksigner` v2 verification. Its downloaded size/hash match CI,
+and all nine packaged companion/viewer/Flutter portrait files match the source.
+The APK is **272,723,659 bytes**, SHA-256
+`9429875ffc51b3629964dd356ff48725645e8f499de1fb2ec86eb0048d06206e`.
+The artifact expires **18 December 2026 at 14:41:04 IST (09:11:04 UTC)**.
+This is not a promoted release or a cloud-configured build; live-provider and
+physical-phone acceptance remain open.
+
+Its signer differs from the recorded 1.2.0/1.1 preview certificates and the
+certificate extracted from the older `cf63379` APK. A normal in-place update
+over those builds is unsupported. **Keep an older installation if it contains
+valuable data; do not uninstall it merely to try this build.** A supported data
+migration has not been verified. Signature verification ran in hosted CI;
+local checks independently verified the downloaded bytes and certificate
+metadata, without a local `apksigner` run.
+
+The 11 December `cf63379` checkpoint, with 395 Flutter tests and its older local
+debug APK, remains
+[historical evidence](evidence/2026-12-11-project-upgrade/README.md); that APK
+predates Purple AI and direct Home. The published 1.2.0 release is also separate.
 
 ## 1. What the project is for
 
@@ -48,13 +75,18 @@ operational integration.
 | `database/migrations` | PostgreSQL/Supabase product schema and ownership policies | Versioned cloud schema, separate from Android Hive and server SQLite |
 | `database/tests` | Disposable PostgreSQL bootstrap and ownership regressions | Execute migrations and test owner/anonymous behavior without production data |
 | `tools/wakeword` | Training/evaluation scripts, licenses, model contracts and evidence | Reproducible experimental wake-classifier development |
+| `packages/companion-viewer` | Android's offline browser adapter, protocol tests and deterministic bundle build | Reuse the same 3D runtime without a CDN or extra persistent renderer |
+| `tools/companion` | GLB preparation, real-model portraits, asset manifest and verification | Preserve model provenance and keep web/Android asset copies identical |
 | `scripts`, `.github/workflows` | Build, verification, cloud config, preview promotion and CI | Reproducible evidence and controlled delivery |
 | `docs`, `releases` | Architecture, API, checklists, evidence and selected preview manifest | Explain behavior and distinguish source, build and device acceptance |
 
-The audit baseline has **627 tracked files**, including **192 mobile files**,
-**46 web files** and **207 documentation/evidence files**. File count measures
-repository size; it does not measure feature completion. The baseline inventory
-is retained in the project-upgrade evidence folder.
+The `91bceb2` [source snapshot](evidence/2026-12-11-purple-companion/final-source-inventory.json)
+contains **748 tracked files**, with **110 changed paths** against `d813114`.
+These measure repository size and change scope, not completion percentage or
+roadmap acceptance. The earlier project-upgrade audit baseline recorded **627
+tracked files**, including **192 mobile files**, **46 web files** and **207
+documentation/evidence files**; its inventory remains in the historical
+project-upgrade evidence folder.
 
 ## 3. How a request moves through Nimmy
 
@@ -74,10 +106,23 @@ flowchart TD
 ### Opening the app
 
 Bootstrap loads configuration and identity, chooses the owner-local encrypted
-vault and constructs the controller/services. Owner access uses Android device
-credentials or supported strong biometrics. Changing owner invalidates stale
-callbacks and opens the new owner's context. Repository cloud sync is paused;
-logging into Supabase does not by itself synchronize local records.
+vault and constructs the controller/services. Startup enters Home directly on
+an unlocked foreground phone. Nimmy has no separate app password, and its
+optional app lock defaults off. Enabling it adds an Android device-credential
+or supported strong-biometric check; changing the setting requires the same
+phone-owner verification. Leaving the foreground hides the private screen and
+stops private audio. Returning rechecks the current native session without
+automatically starting a microphone or wake session. Changing owner invalidates
+stale callbacks and opens the new owner's context. Repository cloud sync is
+paused; logging into Supabase does not by itself synchronize local records.
+
+Cloud sign-up distinguishes an accepted authenticated session from a request
+awaiting email confirmation. The latter keeps the account screen open on Sign
+In, preserves the email and clears the password. If a confirmation message
+arrives, open its link, return to Nimmy and sign in. The app does not claim an
+email was delivered or an account is logged in without the corresponding
+result. See [the live gateway plan](CLOUD_GATEWAY_DEPLOYMENT_PLAN.md) for the
+remaining server/account setup.
 
 ### Saving from a form
 
@@ -122,7 +167,7 @@ outside the verified contract.
 
 Open **Home → Master Control** or **More → Master Control**. Search matches module
 names and English/Hinglish aliases such as `kaam`, `yaad`, `aadat` and `awaaz`.
-The catalog contains 22 entries in six groups. Detailed destinations and
+The catalog contains 23 entries in six groups, including Purple AI companion. Detailed destinations and
 availability rules are in [MASTER_CONTROL.md](MASTER_CONTROL.md).
 
 | Module | Actual purpose | Dependency or remaining limit |
@@ -165,10 +210,17 @@ Paths in the mobile rows below are relative to `apps/mobile/lib`.
 | `core/network/api_client.dart` | Request/token → bounded HTTP response | Transport, cancellation and authenticated API access |
 | `CompanionSettingsController` | Preference update → persisted settings/result | Effective device-scoped companion preferences |
 | `AuthService` | Sign-in/restore/SDK events → identity and stored session | Authentication lifecycle; owner app lock is separate |
+| `AuthService.signUp` / `SignUpOutcome` | Account form → authenticated or confirmation-required result | Admit only a saved session; keep Sign In open when confirmation is pending |
 | `AuthService.bindOwnerTransitionCleanup` | Active owner lease → awaited transition cleanup | Revoke old native reminder authority before completed logout/new-owner admission |
 | `NativeReminderScheduler` | Owner-local reminder → acknowledged schedule/cancel/restore | Reconcile future records against actual native accepted times |
 | `ReminderAuthority` / `ReminderAlarms` | Owner/epoch/reminder/revision → delivery or rejection | Persistent native owner policy, complete intent identity and scoped notification cleanup |
-| `OwnerLockService` | Native owner-access outcome → locked/unlocked state | App access and lifecycle relocking |
+| `OwnerLockService` | Bound native session and optional app-lock outcome → current access | Direct Home, optional OS verification and lifecycle concealment |
+| `OwnerLockService.suspend/resume` | App lifecycle → denied access or fresh native observation | Conceal before background and reject stale admission on return |
+| `OwnerLockService.setAppLockEnabled` | Explicit preference → acknowledged OS verification and stored setting | Change optional lock without inventing a separate app password |
+| Android `OwnerAccessPolicy` | Session, verification revision and foreground/phone state → admission | Reject stale sessions and acknowledge preference persistence |
+| `CompanionViewController.attach/update/rotate/zoom/resetView/dispose` | Bounded visual state and camera input → native viewer updates | Bind one platform view, relay actual assistant state, and clean up on exit |
+| `apps/web/src/lib/purpleCompanionRuntime.ts::createPurpleCompanion` | Packaged GLB, container and visual state → renderer handle | Shared web/offline model loading, camera, motion, pause and cleanup |
+| `validateEmbeddedGlb` / `disposeCompanionObject` | Model bytes / owned scene → validation or released GPU resources | Keep model resources embedded and release owned geometry/textures |
 | `WakeWordService`/`VoicePreferenceStore` | Explicit opt-in/native result → wake preference/run state | Owner preference and wake activation boundaries |
 | `services/ai-brain/.../supabase_auth.py::verify_supabase_user` | Access token → verified subject or typed error | Shared API/voice auth; distinguish outage, bad identity and rejected credentials |
 | `services/ai-brain/.../storage_store.py::NimmyStore` | Owner-scoped operation → SQLite records/result | Persistent full-backend records and transactions |
@@ -250,8 +302,10 @@ volume if it contains useful development records.
 | `PROJECT_AUDIT_2026-12-11.md` | Current upgrade, evidence and outstanding gaps |
 | `MASTER_CONTROL.md` | Exact central-panel modules, routes and effective controls |
 | `REMINDER_OWNERSHIP.md` | Owner/epoch scheduling, startup recovery and Android acceptance boundaries |
+| `PURPLE_AI_COMPANION.md` | Actual uploaded model, shared renderer, offline Android viewer and remaining device checks |
+| `evidence/2026-12-11-purple-companion/README.md` | Current source, hosted software/rendering checks, APK integrity and signature evidence |
 | `API.md` | Server endpoint/request contracts |
-| `FEATURE_CHECKLIST.md` | F01–F42 acceptance backlog |
+| `FEATURE_CHECKLIST.md` | F01–F43 acceptance backlog |
 | `DEVELOPMENT_ROADMAP.md` | Dependency order for remaining engineering work |
 | `QA_CHECKLIST.md` | Failure, device and release acceptance scenarios |
 | `WAKE_WORD_MODEL.md` | Actual model provenance/evaluation and unsupported behavior |

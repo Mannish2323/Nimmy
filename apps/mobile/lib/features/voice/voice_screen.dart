@@ -203,9 +203,8 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
       );
       if (token == null || coordinator == null) return;
       unawaited(
-        _captureCommand(
-          wakeActivation: token,
-        ).whenComplete(() => coordinator.completeActivation(token)),
+        _captureCommand(wakeActivation: token)
+            .whenComplete(() => coordinator.completeActivation(token)),
       );
     });
     // A reduced-motion/idle Voice page may have no ticker scheduling a frame.
@@ -285,8 +284,7 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
           });
           _controller?.setOrbState(
             NimmyOrbState.error,
-            message:
-                'Microphone stop was not confirmed. Tap Cancel capture to retry.',
+            message: 'Microphone stop was not confirmed. Tap Cancel capture to retry.',
           );
         }
         return false;
@@ -325,8 +323,7 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
           setState(() => _isSpeaking = true);
           _controller?.setOrbState(
             NimmyOrbState.error,
-            message:
-                'Voice stop was not confirmed. Tap Stop current interaction to retry.',
+            message: 'Voice stop was not confirmed. Tap Stop current interaction to retry.',
           );
         }
         return false;
@@ -394,8 +391,7 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
       setState(() => _isStarting = false);
       controller.setOrbState(
         NimmyOrbState.error,
-        message:
-            'Microphone handoff was not confirmed. Stop other audio or use text.',
+        message: 'Microphone handoff was not confirmed. Stop other audio or use text.',
       );
       return;
     }
@@ -547,8 +543,7 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
       if (!await _cancelCapture()) return;
       _controller?.setOrbState(
         NimmyOrbState.idle,
-        message:
-            'Capture cancelled. Nothing was submitted; you can edit the transcript.',
+        message: 'Capture cancelled. Nothing was submitted; you can edit the transcript.',
       );
       return;
     }
@@ -569,8 +564,7 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
         setState(() => _isStarting = false);
         controller.setOrbState(
           NimmyOrbState.error,
-          message:
-              'Microphone permission could not be checked. You can type instead.',
+          message: 'Microphone permission could not be checked. You can type instead.',
         );
       }
       return;
@@ -580,8 +574,7 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
     if (permission != NimmyPermissionStatus.allowed) {
       controller.setOrbState(
         NimmyOrbState.error,
-        message:
-            'Microphone access is off. You can type instead or enable it in Permissions.',
+        message: 'Microphone access is off. You can type instead or enable it in Permissions.',
       );
       return;
     }
@@ -710,8 +703,7 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
     if (_phraseParser.isAffirmative(text)) {
       controller.setOrbState(
         NimmyOrbState.idle,
-        message:
-            'Use the confirmation microphone inside the current review, or its buttons.',
+        message: 'Use the confirmation microphone inside the current review, or its buttons.',
       );
       return;
     }
@@ -933,6 +925,7 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
             PopupMenuButton<String>(
               onSelected: (route) => context.push(route),
               itemBuilder: (_) => const [
+                PopupMenuItem(value: '/companion', child: Text('3D companion')),
                 PopupMenuItem(value: '/audit', child: Text('Activity history')),
                 PopupMenuItem(
                   value: '/permissions',
