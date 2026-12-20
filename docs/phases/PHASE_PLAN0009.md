@@ -47,3 +47,24 @@ See the Plan0009 Actions run for the exact checkout. P01 is open. Collect device
 
 ## FILES CHANGED
 AGENTS.md, Plan0009.md, scripts/plan0009.py, .github/workflows/plan0009.yml and this record.
+
+## P01 · Android stability (IN_PROGRESS)
+
+Based on PR #10 at fdaca76c. In a Flutter engine harness with the repository's
+FakeOwnerSessionPlatform, open an admitted session at version 4, suspend it and
+resume with a locked version 3 reply. Before the change the service reported
+`unlocked=true`. OwnerLockService now ignores older snapshots before applying
+cached access or clearing the foreground check. A current reply can still
+restore direct access without prompting.
+
+- `python3 scripts/plan0009.py` passed all five voice contracts.
+- Both cases in [owner_resume_version_test.dart](../../apps/mobile/test/services/owner_resume_version_test.dart)
+  passed via the cached Flutter frontend server and flutter_tester with a
+  standalone entry point. They cover resume, retry and manual lock.
+  To repeat from apps/mobile run `flutter test test/services/owner_resume_version_test.dart`.
+- Only selected files were available locally. Full mobile regression and Android
+  device acceptance remain open. ADB could not start its listener. The simulated
+  out-of-order reply does not establish the cause of repeated locks on a phone.
+
+Next P01 work is cold launch and repeated foreground changes on Android,
+including PIN cancellation, permission dialogs, keyboard and microphone recovery.

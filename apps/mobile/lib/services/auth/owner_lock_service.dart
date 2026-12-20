@@ -174,10 +174,13 @@ class OwnerLockService extends ChangeNotifier {
   }
 
   void _apply(OwnerAccessSnapshot state, {bool admissionRead = false}) {
-    if (_latestState == null ||
-        state.stateVersion >= _latestState!.stateVersion) {
-      _latestState = state;
+    // A late reply cannot confirm foreground access. In particular, never
+    // reapply a cached unlock after suspend or a manual lock.
+    if (_latestState != null &&
+        state.stateVersion < _latestState!.stateVersion) {
+      return;
     }
+    _latestState = state;
     if (admissionRead) _awaitingForegroundRead = false;
     final latest = _latestState!;
     _appLockEnabled = latest.appLockEnabled;
