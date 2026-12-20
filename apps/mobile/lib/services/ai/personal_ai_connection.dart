@@ -110,7 +110,7 @@ class PersonalAiConnection {
 
   static String suggestion(PersonalAiProvider p) => switch (p) {
     PersonalAiProvider.openAi => 'gpt-4o-mini',
-    PersonalAiProvider.gemini => 'gemini-flash-latest',
+    PersonalAiProvider.gemini => 'gemini-3.1-flash-lite',
     PersonalAiProvider.claude => 'claude-haiku-4-5',
     PersonalAiProvider.groq => 'llama-3.1-8b-instant',
     PersonalAiProvider.deepSeek => 'deepseek-chat',
@@ -238,9 +238,19 @@ class PersonalAiConnection {
         sharePreferences, id, naturalVoice && provider == PersonalAiProvider.gemini), key);
     if (verify) {
       if (revision != _revision) throw const PersonalAiException('Interaction stopped.');
-      await _answer('Reply with a short greeting.',
-        requestCurrent: sessionCurrent ?? () => true,
-        includePreferences: false, candidate: candidate);
+      bool current() => revision == _revision && (sessionCurrent?.call() ?? true);
+      final greeting = await _answer('Reply with a short greeting.',
+        requestCurrent: current, includePreferences: false, candidate: candidate);
+      if (candidate.settings.naturalVoice) {
+        if (greeting == null || !current() || !_ownerActive() || _speech != null) {
+          throw const PersonalAiException('Voice test interrupted. Please retry.');
+        }
+        final sample = await _synthesize(candidate, greeting, current);
+        if (sample == null) {
+          throw const PersonalAiException(
+            'Chat works but speech did not return WAV audio. Check Gemini audio access or quota, or turn off natural voice to use chat.');
+        }
+      }
     }
     rows.removeWhere((c) => c.settings.slot == selected);
     await _commit([candidate, ...rows], revision, sessionCurrent);
@@ -361,6 +371,7 @@ class PersonalAiConnection {
           401 || 403 => 'API key or model access rejected. Check provider settings.',
           402 || 429 => 'Provider quota, rate or billing limit reached.',
           400 || 404 || 422 => 'Selected model or request not supported. Check model ID.',
+          503 => 'Provider busy. Retry or select a different model in Settings.',
           _ => 'Selected AI provider unavailable. No fallback was used.',
         });
       }
@@ -406,6 +417,10 @@ class PersonalAiConnection {
     }
     _voiceText = null;
     _voiceOwner = null;
+    return _synthesize(saved, text, current);
+  }
+
+  Future<Uint8List?> _synthesize(_Connection saved, String text, bool Function() current) async {
     final token = CancelToken();
     _speech = token;
     try {

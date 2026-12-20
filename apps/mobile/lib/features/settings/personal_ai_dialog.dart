@@ -139,7 +139,9 @@ class _PersonalAiDialogState extends State<PersonalAiDialog> {
         if (_profiles.isNotEmpty && _slot != 0)
           TextButton.icon(onPressed: _busy ? null : () => setState(() => _select(0)),
             icon: const Icon(Icons.add), label: const Text('Add another key')),
-        if (_verified) const Text('Connection test passed. Active for chat.'),
+        if (_verified) Text(_naturalVoice
+            ? 'Chat and voice audio verified. Try Talk to Nimmy.'
+            : 'Connection test passed. Active for chat.'),
         const SizedBox(height: 12),
         TextField(controller: _key, enabled: !_busy, obscureText: true,
           enableSuggestions: false, autocorrect: false, enableIMEPersonalizedLearning: false,
@@ -170,6 +172,11 @@ class _PersonalAiDialogState extends State<PersonalAiDialog> {
           decoration: const InputDecoration(labelText: 'Model ID', helperText: 'Editable model suggestion')),
         if (_slot != 0 && _key.text.trim().isNotEmpty)
           Text('A successful test will replace key #$_slot. Choose Add another key to keep both.'),
+        if (_provider == PersonalAiProvider.gemini && _model.text != 'gemini-3.1-flash-lite')
+          TextButton(onPressed: _busy ? null : () => setState(() {
+            _model.text = 'gemini-3.1-flash-lite';
+            _reset();
+          }), child: const Text('Use Gemini 3.1 Flash Lite')),
         if (_provider != null) Text('Direct API · ${Uri.parse(_provider!.endpoint).host}'),
         const Text('Use restricted personal keys only. Saved encrypted on this phone. '
           'A test sends a short greeting request. Failed tests keep the active key unchanged.'),
@@ -177,7 +184,7 @@ class _PersonalAiDialogState extends State<PersonalAiDialog> {
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('Nimmy natural voice'),
-            subtitle: const Text('Send Gemini replies to Google for expressive spoken audio. Extra usage charges may apply. No Android robot voice.'),
+            subtitle: const Text('Send Gemini replies to Google for expressive spoken audio. Test & activate also generates a short audio sample. Additional charges may apply.'),
             value: _naturalVoice,
             onChanged: _busy ? null : (value) => setState(() {
               _naturalVoice = value;
