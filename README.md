@@ -2,7 +2,15 @@
 
 **A personal Android assistant with voice commands, a private workspace and actions you review.**
 
-## Current development review — 11 December 2026
+## Android 1.4.0 • 20 December 2026
+
+Press and drag the live **Three.js Jelly** on Home or Voice. Jelly touch changes its shape. Use **Talk to Nimmy** for a manual voice command.
+
+For hands-free use, open **Home → “Hey Nimmy”** on an unlocked phone, select Hindi or Indian English and allow microphone and notifications. Wait for listening, say **Hey Nimmy**, then speak after the beep. A visible Android service keeps the wake session active in the background. The screen-off path uses local speech recognition, public phone facts and isolated on-device questions. Private actions still require the unlocked app. Use **Turn off** in the mic notification to end the session.
+
+See [setup, offline assets, verification and phone checks](docs/evidence/2026-12-20-hands-free.md). A signed ARM64 profile APK was verified. Physical lock-screen acceptance is pending. Personalized builds and voice weights stay private.
+
+## Previous development review • 11 December 2026
 
 **Purple AI companion:** the supplied character is integrated as a real 3D model
 on the web and in an offline Android viewer, with matching portraits for small
@@ -75,7 +83,7 @@ APK SHA-256:
 f83f27c461bb36900b98b4b0821e8e498bcf19f4081b59bac0790811b50e742c
 ```
 
-## Try the current PR build
+## Foreground-only option in Settings
 
 Install the APK and open Nimmy on your unlocked Android phone. It enters Home
 directly; there is no separate Nimmy password or repeated introductory tour.
@@ -98,9 +106,7 @@ microphone handoff is not retained. The microphone button and text input remain
 available. Android's command speech recognizer may use the internet even though
 the wake classifier runs locally.
 
-Wake requires consent, an unlocked owner and the app in the foreground. It
-pauses when the app is locked or backgrounded; notification **Turn off** ends the
-explicit run. A wake phrase does not identify the speaker or unlock the phone.
+This Settings mode pauses on lock or background. Choose hands-free on Home to continue with the screen off. The wake phrase grants no identity or unlock authority.
 See the [voice/model behavior and limits](docs/WAKE_WORD_MODEL.md).
 
 ## Model evaluation

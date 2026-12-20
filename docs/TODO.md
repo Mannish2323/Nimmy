@@ -9,6 +9,8 @@ A checked software subtask does not complete its whole feature or phase.
 
 ## BLOCKING
 
+- [ ] F45 · Run the [hands-free device acceptance protocol](evidence/2026-12-20-hands-free.md#required-phone-acceptance). Collect independent wake and false-trigger evidence before certifying the detector.
+
 - [ ] F44 · Verify on-device chat, cold and warm latency, Hindi accuracy, mic and speaker behavior, low storage, locking and 3D rendering on a physical ARM64 device. See [the checklist](evidence/2026-12-19-jelly-android.md#open-device-checks).
 
 - [x] Master Control publication and software gates: user explicitly authorized

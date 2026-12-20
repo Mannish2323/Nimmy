@@ -10,6 +10,11 @@
 
 ## Current development verification
 
+### F45 · Android 1.4.0 · 20 December 2026
+
+- [x] Check active and revoked wake grants, offline command cancellation, shader rendering, offline models, signed APK contents and regression tests.
+- [ ] Complete the [physical wake, privacy, battery and graphics checks](evidence/2026-12-20-hands-free.md#required-phone-acceptance).
+
 ### F44 · Android 1.3.0 · 19 December 2026
 
 - [x] Check analyzer, 458 Flutter tests, native policies, real CPU model inference, APK signature, package and model digest.

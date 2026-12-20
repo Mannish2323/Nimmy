@@ -79,7 +79,7 @@ class NimmyBridgeChannel(private val context: Context) :
                 } else {
                     val text = (call.arguments as? Map<*, *>)?.get("text") as? String
                     if (text == null) result.error("INVALID_ARGUMENT", "A phone command is required.", null)
-                    else result.success(DeviceVoiceIntentLauncher(context).handle(text))
+                    else result.success(DeviceVoiceIntentLauncher(context).handle(text, call.argument<Boolean>("factOnly") == true))
                 }
             }
             "checkPermissions" -> checkPermissions(result)
@@ -101,6 +101,14 @@ class NimmyBridgeChannel(private val context: Context) :
             "stopWakeWordDetection" -> stopWakeWordDetection(result)
             "pauseWakeWordDetection" -> pauseWakeWordDetection(call, result)
             "resumeWakeWordDetection" -> resumeWakeWordDetection(result)
+            "continueHandsFreeDetection" -> {
+                // Resume only an existing visible service after Flutter releases audio.
+                // This path cannot start a new service or create a new consent.
+                val ticket = WakeWordRuntime.continueIdleRun()
+                if (ticket == null) result.success(operationFailure("NO_IDLE_GRANT",
+                    "Hands-free audio is unavailable.", "Check the wake notification."))
+                else dispatchResume(ticket, result)
+            }
             "isServiceRunning" -> result.success(WakeWordRuntime.serviceRunning)
             "canDrawOverlays" -> result.success(canDrawOverlays())
             "requestOverlayPermission" -> requestOverlayPermission(result)
@@ -126,6 +134,8 @@ class NimmyBridgeChannel(private val context: Context) :
             "supported" to true,
             "local" to true,
             "serviceRunning" to WakeWordRuntime.serviceRunning,
+            "handsFree" to WakeWordRuntime.handsFree,
+            "speechLocale" to WakeWordRuntime.speechLocale,
             "status" to WakeWordRuntime.status,
             "generation" to WakeWordRuntime.generation,
             "microphonePermission" to hasPermission(Manifest.permission.RECORD_AUDIO),
@@ -186,7 +196,9 @@ class NimmyBridgeChannel(private val context: Context) :
 
         // The calibrated bundled manifest owns threshold. An arbitrary channel
         // argument must not silently turn a tested model into a different detector.
-        val generation = WakeWordRuntime.requestStart()
+        val generation = WakeWordRuntime.requestStart(
+            call.argument<Boolean>("handsFree") == true, call.argument<String>("locale")
+        )
         val serviceIntent = Intent(context, NimmyForegroundService::class.java).apply {
             action = NimmyForegroundService.ACTION_START
             putExtra(NimmyForegroundService.EXTRA_GENERATION, generation)
@@ -288,7 +300,10 @@ class NimmyBridgeChannel(private val context: Context) :
             result.success(operationFailure("SERVICE_NOT_RUNNING", "Wake detection is not active.", "Enable wake detection first."))
             return
         }
-        val generation = WakeWordRuntime.requestResume()
+        dispatchResume(WakeWordRuntime.requestResume(), result)
+    }
+
+    private fun dispatchResume(generation: Long, result: MethodChannel.Result) {
         try {
             context.startService(Intent(context, NimmyForegroundService::class.java).apply {
                 action = NimmyForegroundService.ACTION_RESUME
@@ -370,6 +385,7 @@ class NimmyBridgeChannel(private val context: Context) :
         stopWakeForOwnerBoundary("owner_locked")
     }
     fun stopWakeForOwnerBoundary(reason: String) {
+        if (WakeWordRuntime.handsFree) return
         // Revocation is synchronous. onDestroy publishes stopped only after
         // owned AudioRecord jobs join; this call never fabricates an audio ACK.
         WakeWordRuntime.requestPause(stopping = true)

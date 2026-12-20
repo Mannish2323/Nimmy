@@ -408,7 +408,10 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
     final config = _preferences;
     configureDeviceSpeech(
       voice,
-      language: config.language.name,
+      usePack: wakeActivation != null && wake.handsFree,
+      language: wakeActivation != null && wake.handsFree
+          ? (wake.speechLocale == 'hi-IN' ? 'hindi' : 'english')
+          : config.language.name,
       volume: config.voiceVolume,
     );
     final pending = Future<VoiceCaptureStartResult>.microtask(() {
@@ -655,7 +658,9 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
     }
     configureDeviceSpeech(
       voice,
-      language: config.language.name,
+      language: _wakeWordService?.handsFree == true
+          ? (_wakeWordService?.speechLocale == 'hi-IN' ? 'hindi' : 'english')
+          : config.language.name,
       volume: config.voiceVolume,
     );
     setState(() {
@@ -982,7 +987,8 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
               const SizedBox(height: 20),
               Center(
                 child: NimmyOrbWidget(
-                  size: _typing ? 96 : 200,
+                  interactiveJelly: true,
+                  size: _typing ? 96 : 224,
                   state: controller.orbState,
                   audioLevel: _isListening ? _level : null,
                 ),

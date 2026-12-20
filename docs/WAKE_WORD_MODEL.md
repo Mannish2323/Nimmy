@@ -1,6 +1,8 @@
 # Nimmy wake model and Android activation
 
-Updated 10 December 2026. Model: **nimmy-experimental-20261210-v3**.
+Android 1.4.0 adds a separate [hands-free session and optional private centroid model](evidence/2026-12-20-hands-free.md). The base-model measurements below remain historical. They cannot be applied to a combined detector.
+
+Base-model report, 10 December 2026. Model: **nimmy-experimental-20261210-v3**.
 Status: **experimental integration; owner and physical-device acceptance pending**.
 
 Nimmy includes a trained classifier for “Hey Nimmy” and “Nimmy”. This work trains
@@ -8,7 +10,7 @@ the wake detector. It does not train a new general-purpose language model, clone
 the owner's voice, identify a speaker or supply a cloud AI endpoint. Existing
 local commands, owner access and action-review controls retain their boundaries.
 
-## Try the experimental detector
+## Foreground-only Settings mode
 
 1. Open and unlock Nimmy with the supported phone credential or biometric.
 2. In Settings, explicitly enable **Say “Nimmy”** and allow microphone and
@@ -23,8 +25,7 @@ local commands, owner access and action-review controls retain their boundaries.
 
 The handoff has no audio pre-roll transfer. A single uninterrupted “Hey Nimmy,
 create a reminder...” can lose the command's beginning. Use the two-step
-interaction above. Screen-off, background, boot, force-stop and locked-device
-activation are not supported claims for this preview.
+interaction above. For screen-off activation, use the separate Home control. A stopped service requires a fresh start.
 
 ## App fixes and runtime behavior
 
@@ -47,7 +48,7 @@ generation, event freshness, unique event ID and conflicting voice sessions.
 A single-use activation opens Voice and starts device speech only after native
 wake capture has stopped and acknowledged microphone release. Stale and replayed
 events cannot reopen capture. Notification Stop revokes the current requested
-run and pending activation; lock/background transitions suspend detection.
+run and pending activation. The Settings mode suspends on lock and background. Hands-free runs can continue on the isolated public path.
 
 Wake inference is local. Command speech recognition is separate and may use the
 phone provider's network service. Wake events do not automatically start optional

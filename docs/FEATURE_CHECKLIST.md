@@ -15,6 +15,8 @@ targets are proposed acceptance targets, not results already achieved.
 
 ## Current development slice
 
+**F45 — Hands-free voice and live Three.js Jelly.** [Host checks and open physical acceptance](evidence/2026-12-20-hands-free.md) cover microphone authority, the public voice path, live deformation and offline speech.
+
 **F44 — Jelly Home and local Android chat.** ARM64 debug build and software checks are covered in [the Android review](evidence/2026-12-19-jelly-android.md). Device inference, mic, speaker and resource checks remain open.
 
 **F43 — user-requested Purple AI model integration:** actual uploaded GLB,

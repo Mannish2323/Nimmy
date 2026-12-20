@@ -7,6 +7,8 @@ import java.net.URISyntaxException;
 public final class CompanionAssetPolicy {
     public static final String START_URL = "https://nimmy-companion.local/index.html";
 
+    public static final String JELLY_URL = "https://nimmy-companion.local/jelly/index.html";
+
     private CompanionAssetPolicy() {}
 
     /** Returns an immutable fixed asset mapping, or null. Never normalizes paths. */
@@ -26,6 +28,10 @@ public final class CompanionAssetPolicy {
         String path = uri.getRawPath();
         if (path == null) return null;
         return switch (path) {
+            case "/jelly/index.html" -> new Asset("jelly/index.html", "text/html");
+            case "/jelly/jelly.js" -> new Asset("jelly/jelly.js", "application/javascript");
+            case "/jelly/three.core.js" -> new Asset("jelly/three.core.js", "application/javascript");
+            case "/jelly/three.module.js" -> new Asset("jelly/three.module.js", "application/javascript");
             case "/index.html" -> new Asset("companion/index.html", "text/html");
             case "/viewer.js" -> new Asset("companion/viewer.js", "application/javascript");
             case "/nimmy-purple-ai.glb" -> new Asset("companion/nimmy-purple-ai.glb", "model/gltf-binary");

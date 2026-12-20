@@ -15,6 +15,9 @@ void main() {
   test('matches explicit commands, preserves current task and app routing', () {
     for (final s in [
       'Hey Nimmy, call 123',
+      'what is the time',
+      'अभी कितने बजे हैं',
+      'बैटरी कितनी है',
       'draft sms to 123: hello',
       'browse cats',
       'play game com.test.game',
@@ -25,6 +28,7 @@ void main() {
     }
     for (final s in [
       'remember this: call 123',
+      'remember this: battery level',
       'create task call 123',
       'open app WhatsApp',
       'text formatting',

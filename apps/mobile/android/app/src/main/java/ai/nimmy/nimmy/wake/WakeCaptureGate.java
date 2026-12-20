@@ -7,18 +7,19 @@ import java.util.Set;
 public final class WakeCaptureGate {
     private long generation;
     private boolean requested;
+    private boolean handsFree;
     private boolean foreground;
     private boolean ownerUnlocked;
     private final Set<Object> audioOwners = new HashSet<>();
 
     public synchronized void setForeground(boolean value) {
         foreground = value;
-        if (!value) revoke();
+        if (!value && !handsFree) revoke();
     }
 
     public synchronized void setOwnerUnlocked(boolean value) {
         ownerUnlocked = value;
-        if (!value) revoke();
+        if (!value && !handsFree) revoke();
     }
 
     public synchronized boolean isAllowed() { return foreground && ownerUnlocked; }
@@ -30,7 +31,28 @@ public final class WakeCaptureGate {
         return ++generation;
     }
 
+    // Only the explicit in-app action may extend a run beyond the owner boundary.
+    // This grant never confers private assistant or phone-control authority.
+    public synchronized long start(boolean continued) {
+        long ticket = requestCapture();
+        handsFree = continued;
+        return ticket;
+    }
+
+    public synchronized boolean isHandsFree() { return handsFree; }
+
+    public synchronized long continueHandsFree() {
+        if (!handsFree || !isAudioReleased()) throw new IllegalStateException("NO_IDLE_GRANT");
+        requested = true;
+        return ++generation;
+    }
+
     public synchronized long revoke() {
+        handsFree = false;
+        return pause();
+    }
+
+    public synchronized long pause() {
         requested = false;
         return ++generation;
     }
@@ -39,7 +61,7 @@ public final class WakeCaptureGate {
     public synchronized long generation() { return generation; }
 
     public synchronized boolean mayCapture(long candidate) {
-        return isCurrent(candidate) && requested && isAllowed();
+        return isCurrent(candidate) && requested && (handsFree || isAllowed());
     }
 
     /** A revoke cannot interleave between the generation check and the short action. */
@@ -54,6 +76,12 @@ public final class WakeCaptureGate {
         if (!audioOwners.isEmpty() && !audioOwners.contains(owner)) return false;
         audioOwners.add(owner);
         return true;
+    }
+
+    /** A private command recorder requires both an acknowledged pause and visible owner. */
+    public synchronized boolean holdPrivateCommand(Object owner, long candidate) {
+        if (!handsFree || !isAllowed() || requested || !isCurrent(candidate) || !audioOwners.isEmpty()) return false;
+        return audioOwners.add(owner);
     }
 
     /** Only called after the owner's recorder close/finally path has joined. */

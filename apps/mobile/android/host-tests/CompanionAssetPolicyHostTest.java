@@ -11,6 +11,10 @@ public final class CompanionAssetPolicyHostTest {
     public static void main(String[] args) {
         String origin = "https://nimmy-companion.local";
         String[][] files = {
+            {"jelly/index.html", "text/html"},
+            {"jelly/jelly.js", "application/javascript"},
+            {"jelly/three.core.js", "application/javascript"},
+            {"jelly/three.module.js", "application/javascript"},
             {"index.html", "text/html"},
             {"viewer.js", "application/javascript"},
             {"nimmy-purple-ai.glb", "model/gltf-binary"},
@@ -20,7 +24,7 @@ public final class CompanionAssetPolicyHostTest {
             String url = origin + "/" + file[0];
             CompanionAssetPolicy.Asset asset = CompanionAssetPolicy.resolve(url, "GET");
             check(asset != null, "Allow " + file[0]);
-            check(asset.getAssetPath().equals("companion/" + file[0]), "Fixed path " + file[0]);
+            check(asset.getAssetPath().equals(file[0].startsWith("jelly/") ? file[0] : "companion/" + file[0]), "Fixed path " + file[0]);
             check(asset.getMimeType().equals(file[1]), "Fixed MIME " + file[0]);
             for (String suffix : new String[] {"?", "?v=1", "#", "#fragment", "/", ".bak", "%00"}) {
                 check(CompanionAssetPolicy.resolve(url + suffix, "GET") == null, "Deny suffix " + suffix);
@@ -52,7 +56,7 @@ public final class CompanionAssetPolicyHostTest {
             check(CompanionAssetPolicy.resolve(url, "GET") == null, "Deny URL " + url);
         }
         check(CompanionAssetPolicy.resolve(CompanionAssetPolicy.START_URL, "GET") != null, "Start URL admitted");
-        System.out.println("PASS companion asset policy: 4 fixed assets; " + assertions + " assertions.");
+        System.out.println("PASS companion asset policy: " + files.length + " fixed assets; " + assertions + " assertions.");
         System.out.println("Production Java URL admission tested; WebView/GPU/device behavior is not exercised.");
     }
 }

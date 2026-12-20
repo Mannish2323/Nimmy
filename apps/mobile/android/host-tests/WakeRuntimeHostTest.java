@@ -1,4 +1,5 @@
 import ai.nimmy.nimmy.wake.WakeCaptureGate;
+import ai.nimmy.nimmy.wake.PublicVoiceIntent;
 import ai.nimmy.nimmy.wake.WakeModelManifest;
 import ai.nimmy.nimmy.wake.WakeOnnxPipeline;
 import org.json.JSONArray;
@@ -18,6 +19,16 @@ public final class WakeRuntimeHostTest {
     public static void main(String[] args) throws Exception {
         check("1".equals(System.getenv("ORT_DISABLE_TELEMETRY")), "Telemetry disabled before runtime initialization");
         testGenerationAndOwnership();
+        checkProfile();
+        check(PublicVoiceIntent.classify("what is the time") == PublicVoiceIntent.TIME, "Indian English clock");
+        check(PublicVoiceIntent.classify("कितने बजे हैं") == PublicVoiceIntent.TIME, "Hindi clock");
+        check(PublicVoiceIntent.classify("आज तारीख क्या है") == PublicVoiceIntent.DATE, "Hindi calendar date");
+        check(PublicVoiceIntent.classify("battery level") == PublicVoiceIntent.BATTERY, "Public battery");
+        check(PublicVoiceIntent.classify("what is my next reminder") == PublicVoiceIntent.PRIVATE, "Deny private history");
+        check(PublicVoiceIntent.classify("मेरे मैसेज पढ़ो") == PublicVoiceIntent.PRIVATE, "Deny Hindi message command");
+        check(PublicVoiceIntent.classify("unlock the phone") == PublicVoiceIntent.PRIVATE, "Deny unlock");
+        check(PublicVoiceIntent.classify("what is photosynthesis") == PublicVoiceIntent.QUESTION, "Isolated general question");
+        check(PublicVoiceIntent.classify("launch maps") == PublicVoiceIntent.UNKNOWN, "No implicit dispatch");
         check(WakeOnnxPipeline.pcm16Amplitude(Short.MIN_VALUE) == -32768f, "PCM16 negative amplitude retained");
         check(WakeOnnxPipeline.pcm16Amplitude(Short.MAX_VALUE) == 32767f, "PCM16 positive amplitude retained");
         check(WakeOnnxPipeline.pcm16Amplitude((short) 1) == 1f, "PCM16 quiet sample retained");
@@ -75,7 +86,53 @@ public final class WakeRuntimeHostTest {
         }
     }
 
+    private static void checkProfile() throws Exception {
+        java.nio.ByteBuffer data = java.nio.ByteBuffer.allocate(12292);
+        data.putInt(ai.nimmy.nimmy.wake.PersonalWakeProfile.MAGIC);
+        expectFailure(() -> new ai.nimmy.nimmy.wake.PersonalWakeProfile(data.array()), "Reject flat weights");
+        for (int i = 0; i < 2; i++) {
+            data.position(4 + i * 1536 * 4);
+            for (int j = 0; j < 16; j++) data.putFloat(4 + (i*1536+j*96)*4, j < 8 ? 0.25f : -0.25f);
+        }
+        var profile = new ai.nimmy.nimmy.wake.PersonalWakeProfile(data.array());
+        float[][] signal = new float[16][96];
+        check(profile.similarity(signal) == 0f, "Constant input is not speech");
+        for (int i = 0; i < 16; i++) signal[i][0] = i < 8 ? 18f : 12f;
+        check(profile.similarity(signal) >= .999f, "Mean-centered temporal template");
+        data.putFloat(4, Float.NaN);
+        expectFailure(() -> new ai.nimmy.nimmy.wake.PersonalWakeProfile(data.array()), "Reject nonfinite weights");
+    }
+
     private static void testGenerationAndOwnership() throws Exception {
+        WakeCaptureGate session = new WakeCaptureGate();
+        expectFailure(() -> session.start(true), "No silent hands-free start");
+        session.setForeground(true);
+        session.setOwnerUnlocked(true);
+        long authorized = session.start(true);
+        session.setForeground(false);
+        session.setOwnerUnlocked(false);
+        check(session.mayCapture(authorized) && !session.isAllowed(), "Lock only permits the continued microphone run");
+        Object turn = new Object();
+        check(session.holdAudio(turn, authorized), "One public turn may acquire the audio slot");
+        expectFailure(session::continueHandsFree, "Must release public turn first");
+        session.pause();
+        check(!session.mayCapture(authorized) && session.isHandsFree(), "Handoff invalidates the old run");
+        session.releaseAudio(turn);
+        check(!session.holdPrivateCommand(turn, session.generation()), "Lock excludes private command capture");
+        session.setForeground(true);
+        session.setOwnerUnlocked(true);
+        check(session.holdPrivateCommand(turn, session.generation()), "Paused owner can record a private command");
+        expectFailure(session::continueHandsFree, "Private capture prevents detector restart");
+        session.releaseAudio(turn);
+        session.setForeground(false);
+        session.setOwnerUnlocked(false);
+        long next = session.continueHandsFree();
+        check(session.mayCapture(next) && !session.mayCapture(authorized), "Resume remains generation-bound");
+        session.revoke();
+        check(!session.mayCapture(next) && !session.isHandsFree(), "Stop is final while locked");
+        expectFailure(session::continueHandsFree, "A stopped grant cannot restart");
+        expectFailure(() -> session.start(true), "No new start from lock screen");
+
         WakeCaptureGate gate = new WakeCaptureGate();
         expectFailure(gate::requestCapture, "Locked/background capture rejected");
         gate.setForeground(true);

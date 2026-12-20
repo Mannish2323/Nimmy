@@ -8,6 +8,7 @@ import '../../core/state/nimmy_controller.dart';
 import '../../models/audit_event.dart';
 import '../../services/auth/auth_service.dart';
 import '../voice/voice_screen.dart';
+import '../voice/hands_free_switch.dart';
 import 'jelly_hero.dart';
 
 const _ink = Color(0xff101016);
@@ -142,14 +143,15 @@ class DashboardScreen extends StatelessWidget {
                     const SizedBox(height: 6),
                     JellyHero(
                       state: controller.orbState,
-                      onTalk: talk,
                       powerSave:
                           (preferences?.batterySaverAnimation ?? false) ||
                           !(preferences?.bounceEnabled ?? true),
                       onCompanion: () => context.push('/companion'),
                       onStudio: () => context.push('/bubble-studio'),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 4),
+                    const HandsFreeSwitch(),
+                    const SizedBox(height: 14),
                     Row(
                       children: [
                         Expanded(

@@ -156,6 +156,7 @@ class _MasterControlScreenState extends State<MasterControlScreen> {
     if (preferences == null) {
       return 'Wake preferences are unavailable. Check setup in Settings.';
     }
+    if (wake.handsFree) return 'Hands-free is on. Background and lock screen included.';
     if (!wake.optedIn && wake.isEnabled) {
       return 'Opt-in is off; microphone release is unconfirmed. Check voice controls.';
     }
@@ -163,7 +164,7 @@ class _MasterControlScreenState extends State<MasterControlScreen> {
       return 'A usable Nimmy wake model is required. Use the microphone button.';
     }
     if (!wake.optedIn) {
-      return 'Experimental. Say “Nimmy” while the app is open and unlocked.';
+      return 'Listen while open and unlocked. Enable hands-free on Home for the lock screen.';
     }
     if (wake.status == WakeWordStatus.active && !wake.suspended) {
       return 'Opted in. Listening while Nimmy is open and unlocked.';

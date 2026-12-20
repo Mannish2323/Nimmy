@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:speech_to_text/speech_recognition_error.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
@@ -68,7 +69,17 @@ class VoiceService implements VoiceGateway {
   bool _initialized = false;
   String _localeId = 'en_IN';
   double _volume = 0.85;
-  void configureSpeech({required String localeId, required double volume}) {
+  static const _command = MethodChannel('ai.nimmy.nimmy/offline_command');
+  int _sequence = 0;
+  bool _usePack = false, _capturingPack = false;
+  Future<void>? _stoppingPack;
+
+  void configureSpeech({
+    required String localeId,
+    required double volume,
+    bool usePack = false,
+  }) {
+    _usePack = usePack;
     _localeId = localeId;
     _volume = volume.clamp(0.0, 1.0);
   }
@@ -77,7 +88,71 @@ class VoiceService implements VoiceGateway {
   VoiceCaptureStatusCallback? _onStatus;
 
   @override
-  bool get isListening => _speech.isListening;
+  bool get isListening => _capturingPack || _speech.isListening;
+
+  Future<VoiceCaptureStartResult> _listenOffline(
+    TranscriptCallback onTranscript,
+    VoiceCaptureErrorCallback onError,
+    VoiceSoundLevelCallback? onLevel,
+  ) async {
+    final id = ++_sequence;
+    _capturingPack = true;
+    _command.setMethodCallHandler((call) async {
+      final data = call.arguments;
+      if (!_capturingPack ||
+          id != _sequence ||
+          data is! Map ||
+          data['id'] != id) {
+        return;
+      }
+      if (call.method == 'level' && data['rms'] is num) {
+        onLevel?.call((data['rms'] as num).toDouble());
+      } else if (call.method == 'final') {
+        final text = data['text'];
+        if (text is String && text.trim().isNotEmpty) {
+          onTranscript(text, true);
+        } else {
+          onError(
+            const VoiceCaptureError(
+              code: VoiceFailureCode.noSpeech,
+              message:
+                  'I missed that. Say “Hey Nimmy” and speak after the beep.',
+              permanent: false,
+            ),
+          );
+        }
+      }
+    });
+    try {
+      if (await _command.invokeMethod<bool>('listen', {'id': id}) == true &&
+          id == _sequence &&
+          _capturingPack) {
+        return const VoiceCaptureStartResult(VoiceCaptureStartStatus.started);
+      }
+    } on PlatformException {
+      // A revoked command must not be retried via a different recognizer.
+    } on MissingPluginException {
+      // Only the Android runtime supplies the offline channel.
+    }
+    if (id == _sequence) {
+      _capturingPack = false;
+      _command.setMethodCallHandler(null);
+    }
+    return const VoiceCaptureStartResult(VoiceCaptureStartStatus.failed);
+  }
+
+  Future<void> _stopOffline() async {
+    ++_sequence;
+    _command.setMethodCallHandler(null);
+    try {
+      if (await _command.invokeMethod<bool>('cancel') != true) {
+        throw StateError('Command microphone release unconfirmed');
+      }
+      _capturingPack = false;
+    } finally {
+      _stoppingPack = null;
+    }
+  }
 
   Future<bool> initialize() async {
     if (_initialized) return true;
@@ -98,12 +173,15 @@ class VoiceService implements VoiceGateway {
     Duration listenFor = const Duration(seconds: 15),
     Duration pauseFor = const Duration(seconds: 2),
   }) async {
-    if (_speech.isListening) {
+    if (isListening) {
       return const VoiceCaptureStartResult(
         VoiceCaptureStartStatus.alreadyListening,
       );
     }
 
+    if (onDevice && _usePack) {
+      return _listenOffline(onTranscript, onError, onSoundLevel);
+    }
     _onError = onError;
     _onStatus = onStatus;
     final ready = await initialize();
@@ -160,10 +238,12 @@ class VoiceService implements VoiceGateway {
   }
 
   @override
-  Future<void> stopListening() => _speech.stop();
+  Future<void> stopListening() =>
+      _capturingPack ? (_stoppingPack ??= _stopOffline()) : _speech.stop();
 
   @override
-  Future<void> cancelListening() => _speech.cancel();
+  Future<void> cancelListening() =>
+      _capturingPack ? (_stoppingPack ??= _stopOffline()) : _speech.cancel();
 
   @override
   Future<bool> speak(String text) => NimmyNativeBridge.speak(
@@ -177,8 +257,8 @@ class VoiceService implements VoiceGateway {
 
   @override
   Future<void> shutdown() async {
-    if (_speech.isListening) {
-      await _speech.cancel();
+    if (isListening) {
+      await cancelListening();
     }
   }
 
@@ -213,10 +293,12 @@ bool configureDeviceSpeech(
   VoiceGateway voice, {
   required String language,
   required double volume,
+  bool usePack = false,
 }) {
   if (voice is! VoiceService) return false;
   voice.configureSpeech(
     localeId: language == 'english' ? 'en_IN' : 'hi_IN',
+    usePack: usePack,
     volume: volume,
   );
   return true;

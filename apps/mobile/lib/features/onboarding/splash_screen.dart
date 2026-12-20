@@ -156,7 +156,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       title: 'Speak Your Mind',
       subtitle: 'Voice-first AI interactions',
       expression: JadugarMascotExpression.thinking,
-      description: 'Tap the microphone, or explicitly start experimental “Hey Nimmy” detection in Settings while the app is open.',
+      description: 'Turn on “Hey Nimmy” on Home for background and lock-screen voice, or tap Talk.',
       icon: Icons.mic_rounded,
       color: JadugarColors.lavender,
     ),

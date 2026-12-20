@@ -38,6 +38,8 @@ class WakeWordCapabilities {
     this.modelVersion,
     this.modelStatus = 'unverified',
     this.validationError,
+    this.handsFree = false,
+    this.speechLocale = "hi-IN",
     this.experimental = true,
     this.recommendedThreshold = 0.5,
     this.activationScope = 'foreground_owner_unlocked',
@@ -61,6 +63,8 @@ class WakeWordCapabilities {
       modelVersion = null,
       modelStatus = 'unverified',
       validationError = null,
+      handsFree = false,
+      speechLocale = "hi-IN",
       experimental = true,
       recommendedThreshold = 0.5,
       activationScope = 'foreground_owner_unlocked',
@@ -82,6 +86,8 @@ class WakeWordCapabilities {
   final String? modelVersion;
   final String modelStatus;
   final String? validationError;
+  final bool handsFree;
+  final String speechLocale;
   final bool experimental;
   final double recommendedThreshold;
   final String activationScope;
@@ -119,6 +125,8 @@ class WakeWordCapabilities {
       modelVersion: map['modelVersion']?.toString(),
       modelStatus: map['modelStatus']?.toString() ?? 'unverified',
       validationError: map['validationError']?.toString(),
+      handsFree: map['handsFree'] == true,
+      speechLocale: map['speechLocale'] == 'en-IN' ? 'en-IN' : 'hi-IN',
       experimental: map['experimental'] != false,
       recommendedThreshold:
           (map['recommendedThreshold'] as num?)?.toDouble() ?? 0.5,

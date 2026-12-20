@@ -18,6 +18,9 @@ object WakeWordRuntime {
     private var serviceOwner: Any? = null
     private var detectionSequence = 0L
 
+    val handsFree: Boolean get() = gate.isHandsFree
+    @Volatile var speechLocale = "hi-IN"
+        private set
     val captureAllowed: Boolean get() = gate.isAllowed
     val captureRequested: Boolean get() = gate.isRequested
     val generation: Long get() = gate.generation()
@@ -29,8 +32,9 @@ object WakeWordRuntime {
     fun setOwnerUnlocked(value: Boolean) { gate.setOwnerUnlocked(value) }
 
     @Synchronized
-    fun requestStart(): Long {
-        val generation = gate.requestCapture()
+    fun requestStart(continued: Boolean, locale: String?): Long {
+        val generation = gate.start(continued)
+        speechLocale = if (locale == "en-IN") "en-IN" else "hi-IN"
         startPending = true
         updateStatus(STATUS_STARTING)
         return generation
@@ -39,7 +43,16 @@ object WakeWordRuntime {
     @Synchronized
     fun requestPause(stopping: Boolean = false): Long {
         if (stopping) startPending = false
-        return gate.revoke()
+        return if (stopping) gate.revoke() else gate.pause()
+    }
+
+    @Synchronized
+    fun continueIdleRun(): Long? {
+        if (!serviceRunning || !handsFree || !audioReleased ||
+            status !in setOf(STATUS_PAUSED, STATUS_WAKE_DETECTED)) return null
+        val ticket = gate.continueHandsFree()
+        updateStatus(STATUS_STARTING)
+        return ticket
     }
 
     @Synchronized
@@ -71,6 +84,7 @@ object WakeWordRuntime {
     @Synchronized
     fun foregroundStopped(owner: Any, reason: String) {
         if (serviceOwner !== owner) return
+        if (!startPending && handsFree) gate.revoke()
         serviceOwner = null
         updateStatus(if (startPending) STATUS_STARTING else STATUS_STOPPED, running = false, reason = reason)
     }
@@ -85,11 +99,18 @@ object WakeWordRuntime {
 
     @Synchronized
     fun startDispatchFailed(generation: Long) {
-        if (gate.isCurrent(generation)) startPending = false
+        if (gate.isCurrent(generation)) { startPending = false; gate.revoke() }
     }
 
     @Synchronized
     fun holdAudio(owner: Any, generation: Long): Boolean = gate.holdAudio(owner, generation)
+
+    @Synchronized
+    fun holdPrivateCommand(owner: Any, ticket: Long) =
+        gate.holdPrivateCommand(owner, ticket)
+
+    @Synchronized
+    fun activeService() = serviceOwner as? NimmyForegroundService
 
     @Synchronized
     fun releaseAudio(owner: Any) {

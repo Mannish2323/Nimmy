@@ -1,5 +1,7 @@
 package ai.nimmy.nimmy
 
+import ai.nimmy.nimmy.wake.PersonalWakeProfile
+
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -31,6 +33,9 @@ internal class NimmyWakeWordEngine(
         data class Failure(val code: String, override val generation: Long) : Event
     }
 
+    private val personal = if (context.assets.list("wakeword")?.contains("personal.bin") == true) {
+        context.assets.open("wakeword/personal.bin").use { PersonalWakeProfile(it.readBytes()) }
+    } else null
     private val pipeline = createPipeline(context)
     val manifest: WakeModelManifest get() = pipeline.manifest
     private val eventChannel = Channel<Event>(Channel.BUFFERED)
@@ -85,10 +90,11 @@ internal class NimmyWakeWordEngine(
                         eventChannel.send(Event.Ready(generation))
                     }
                     val now = SystemClock.elapsedRealtime()
-                    if (pipeline.isReady && score > manifest.threshold &&
+                    val match = personal?.let { pipeline.profileSimilarity(it) } ?: 0f
+                    if (pipeline.isReady && (score > manifest.threshold || match >= PersonalWakeProfile.MIN_SIMILARITY) &&
                         (lastDetection == Long.MIN_VALUE || now - lastDetection >= manifest.cooldownMs)) {
                         lastDetection = now
-                        eventChannel.send(Event.Detection(manifest.phraseLabel, score, generation))
+                        eventChannel.send(Event.Detection(manifest.phraseLabel, maxOf(score, match), generation))
                         // Yield the microphone before the service delivers a command event.
                         break
                     }

@@ -43,9 +43,14 @@ class DeviceVoiceCommandRouter {
     'screen analysis',
     'screen analyze karo',
   };
+  static final _fact = RegExp(
+    r"^(?:what time is it|what is the time|what.s the time|time now|current time|what is the date|what.s today.s date|date today|what day is it|battery|battery level|how much battery is left|कितने बजे हैं|अभी कितने बजे हैं|समय क्या है|अभी समय क्या है|आज क्या तारीख है|आज कौन सा दिन है|बैटरी कितनी है|बैटरी कितनी बची है)[?.।]?$",
+    caseSensitive: false,
+  );
   static bool matches(String raw) {
     final text = raw.trim().replaceFirst(_wake, '').trim().toLowerCase();
-    return _exact.contains(text) ||
+    return _fact.hasMatch(text) ||
+        _exact.contains(text) ||
         _prefix.hasMatch(text) ||
         RegExp(r'^\+?[0-9][0-9 -]{1,29}\s+ko\s+call\s+karo$').hasMatch(text);
   }
@@ -60,12 +65,15 @@ class DeviceVoiceCommandRouter {
       return unavailable;
     }
     try {
-      final reply = await _channel.invokeMapMethod<String, String>(
-        'deviceVoiceCommand',
-        {'text': raw},
-      );
+      final reply = await _channel
+          .invokeMapMethod<String, String>('deviceVoiceCommand', {
+            'text': raw,
+            if (_fact.hasMatch(raw.trim().replaceFirst(_wake, '').trim()))
+              'factOnly': true,
+          });
       if (reply == null ||
           !const {
+            'answered',
             'opened',
             'needs_input',
             'unsupported',

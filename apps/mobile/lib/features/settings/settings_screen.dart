@@ -397,7 +397,9 @@ class SettingsScreen extends StatelessWidget {
                   wake?.capabilities.modelStatus == 'invalid'
                       ? 'Model validation failed. Use the microphone button.'
                       : wake?.canEnable == true
-                      ? 'Experimental. Works while Nimmy is open and unlocked.'
+                      ? wake?.handsFree == true
+                          ? 'Hands-free is on, including the lock screen.'
+                          : 'Listen while open and unlocked. For the lock screen, use hands-free on Home.'
                       : 'A usable Nimmy wake model is not installed. Use the microphone button.',
                 ),
                 value: wake?.optedIn ?? false,

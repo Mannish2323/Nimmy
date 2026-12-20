@@ -132,6 +132,11 @@ public final class WakeOnnxPipeline implements AutoCloseable {
 
     public static float pcm16Amplitude(short sample) { return (float) sample; }
 
+    public float profileSimilarity(PersonalWakeProfile profile) {
+        requireOpen();
+        return isReady() ? profile.similarity(features) : 0f;
+    }
+
     public float[] lastEmbedding() { return Arrays.copyOf(features[15], 96); }
 
     public float classify(float[][] inputFeatures) throws OrtException {

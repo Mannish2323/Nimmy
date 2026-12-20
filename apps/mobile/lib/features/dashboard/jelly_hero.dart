@@ -1,23 +1,28 @@
+import 'dart:async';
+import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../companion/companion_view_controller.dart';
 
 import '../../models/nimmy_state.dart';
 import '../nimmy_orb/hydro_droplet_orb.dart';
 
-/// A finite spring on entry and release. No idle timer, fake audio or GPU view.
+/// The surface is playful. Audio starts through the wake phrase or Talk button.
 class JellyHero extends StatefulWidget {
   const JellyHero({
     super.key,
     required this.state,
-    required this.onTalk,
     required this.onCompanion,
     required this.onStudio,
     this.powerSave = false,
   });
 
   final NimmyOrbState state;
-  final VoidCallback onTalk;
   final VoidCallback onCompanion;
   final VoidCallback onStudio;
   final bool powerSave;
@@ -27,7 +32,6 @@ class JellyHero extends StatefulWidget {
 }
 
 class _JellyHeroState extends State<JellyHero> {
-  double _tilt = 0;
   bool _open = false;
 
   @override
@@ -83,44 +87,12 @@ class _JellyHeroState extends State<JellyHero> {
                       290.0,
                     ),
             );
-            return Semantics(
-              label: 'Talk to Nimmy. $status',
-              button: true,
-              onTap: widget.onTalk,
-              child: GestureDetector(
-                excludeFromSemantics: true,
-                behavior: HitTestBehavior.opaque,
-                onTap: widget.onTalk,
-                onHorizontalDragUpdate: still
-                    ? null
-                    : (details) {
-                        setState(
-                          () => _tilt = (_tilt + details.delta.dx / 82).clamp(
-                            -1.0,
-                            1.0,
-                          ),
-                        );
-                      },
-                onHorizontalDragEnd: still
-                    ? null
-                    : (_) => setState(() => _tilt = 0),
-                onHorizontalDragCancel: still
-                    ? null
-                    : () => setState(() => _tilt = 0),
-                child: RepaintBoundary(
-                  child: TweenAnimationBuilder<double>(
-                    duration: _tilt != 0 ? Duration.zero : speed,
-                    curve: Curves.easeOutBack,
-                    tween: Tween(
-                      begin: still ? 0 : -.7,
-                      end: still ? 0 : _tilt,
-                    ),
-                    builder: (_, tilt, _) => CustomPaint(
-                      size: Size(box.maxWidth, height),
-                      painter: _JellyPainter(tilt, tint),
-                    ),
-                  ),
-                ),
+            return SizedBox(
+              width: box.maxWidth,
+              height: height,
+              child: JellySurface(
+                state: widget.state,
+                powerSave: widget.powerSave,
               ),
             );
           },
@@ -152,6 +124,118 @@ class _JellyHeroState extends State<JellyHero> {
             child: choices,
           ),
       ],
+    );
+  }
+}
+
+/// The Android view has no network or microphone access. A drawn spring
+/// remains interactive if the phone cannot create a WebGL context.
+class JellySurface extends StatefulWidget {
+  const JellySurface({
+    super.key,
+    required this.state,
+    this.audioLevel,
+    this.powerSave = false,
+  });
+  final NimmyOrbState state;
+  final double? audioLevel;
+  final bool powerSave;
+  @override
+  State<JellySurface> createState() => _JellySurfaceState();
+}
+
+class _JellySurfaceState extends State<JellySurface> {
+  final _view = CompanionViewController();
+  Timer? _timeout;
+  double _tilt = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _view.addListener(_changed);
+  }
+
+  void _changed() {
+    if (_view.loadState != CompanionLoadState.loading) _timeout?.cancel();
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _timeout?.cancel();
+    _view.removeListener(_changed);
+    _view.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final active =
+        TickerMode.valuesOf(context).enabled &&
+        (ModalRoute.isCurrentOf(context) ?? true);
+    final motion =
+        !widget.powerSave && !MediaQuery.disableAnimationsOf(context);
+    final render = CompanionRenderState(
+      active: active,
+      state: widget.state,
+      audioLevel: widget.audioLevel,
+      motionEnabled: motion,
+      powerSave: widget.powerSave,
+    );
+    _view.update(render);
+    final native =
+        !kIsWeb &&
+        Platform.isAndroid &&
+        _view.loadState != CompanionLoadState.failed;
+    if (native && _view.loadState == CompanionLoadState.loading) {
+      _timeout ??= Timer(const Duration(seconds: 12), _view.fail);
+    }
+    return Semantics(
+      label: 'Nimmy jelly. Press or drag to play.',
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (native)
+            AndroidView(
+              viewType: 'ai.nimmy.nimmy/companion',
+              creationParams: {...render.toNative(), 'jelly': true},
+              creationParamsCodec: const StandardMessageCodec(),
+              onPlatformViewCreated: _view.attach,
+              gestureRecognizers: {
+                Factory<EagerGestureRecognizer>(EagerGestureRecognizer.new),
+              },
+            ),
+          if (!native || _view.loadState != CompanionLoadState.ready)
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapDown: (_) => setState(() => _tilt = .78),
+              onTapUp: (_) => setState(() => _tilt = 0),
+              onTapCancel: () => setState(() => _tilt = 0),
+              onHorizontalDragUpdate: (e) => setState(
+                () => _tilt = (_tilt + e.delta.dx / 82).clamp(-1.0, 1.0),
+              ),
+              onHorizontalDragEnd: (_) => setState(() => _tilt = 0),
+              onHorizontalDragCancel: () => setState(() => _tilt = 0),
+              child: RepaintBoundary(
+                child: TweenAnimationBuilder<double>(
+                  duration: _tilt != 0 || !motion
+                      ? Duration.zero
+                      : const Duration(milliseconds: 380),
+                  curve: Curves.easeOutBack,
+                  tween: Tween(begin: motion ? -.7 : 0, end: _tilt),
+                  builder: (_, tilt, _) => CustomPaint(
+                    painter: _JellyPainter(
+                      tilt,
+                      widget.state == NimmyOrbState.listening
+                          ? const Color(0xff72efd5)
+                          : const Color(0xffbe9fff),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

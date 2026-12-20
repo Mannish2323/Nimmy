@@ -7,9 +7,15 @@ import android.net.Uri
 
 /** Android owns final dial/send UI; no CALL_PHONE, SEND_SMS or capture permission. */
 internal class DeviceVoiceIntentLauncher(private val context: Context) {
-    fun handle(raw: String): Map<String, String>? {
+    fun handle(raw: String, factOnly: Boolean = false): Map<String, String>? {
         val keyguard = context.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
         val unlocked = OwnerAccessRuntime.unlocked && keyguard?.isDeviceLocked == false
+        if (unlocked && factOnly) {
+            phoneFact(context, raw, raw.any { it in '\u0900'..'\u097f' })?.let {
+                return mapOf("status" to "answered", "message" to it)
+            }
+        }
+        if (factOnly) return null
         return DeviceVoiceCommands.dispatch(raw, unlocked) { plan ->
             // Recheck at dispatch. MainActivity locks the owner boundary on pause.
             check(OwnerAccessRuntime.unlocked && keyguard?.isDeviceLocked == false)

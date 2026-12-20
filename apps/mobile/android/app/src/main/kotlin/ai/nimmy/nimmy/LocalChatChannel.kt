@@ -57,7 +57,7 @@ internal class LocalChatChannel(private val context: Context, messenger: BinaryM
         val text = try {
             check(current(ticket))
             val chat = model ?: run {
-                val file = verifiedModelFile()
+                val file = ChatWeights.verifiedModelFile(context)
                 check(current(ticket))
                 LocalTextModel(file.path, context.cacheDir.path).also { model = it }
             }
@@ -79,9 +79,37 @@ internal class LocalChatChannel(private val context: Context, messenger: BinaryM
         }
     }
 
+    private fun cancel() {
+        generation.incrementAndGet()
+        runCatching { model?.cancel() }
+    }
+
+    private fun releaseModel() {
+        val old = model
+        model = null
+        runCatching { old?.close() }
+    }
+
+    fun lock() {
+        if (disposed) return
+        cancel()
+        worker.execute { releaseModel() }
+    }
+
+    fun dispose() {
+        if (disposed) return
+        channel.setMethodCallHandler(null)
+        lock()
+        disposed = true
+        worker.shutdown()
+    }
+}
+
+internal object ChatWeights {
     // LiteRT-LM needs a path. Stage it atomically in app-private, non-backed-up
     // storage and check both cached and freshly extracted bytes before loading.
-    private fun verifiedModelFile(): File {
+    @Synchronized
+    fun verifiedModelFile(context: Context): File {
         val expected = context.assets.open("nimmy.sha256").bufferedReader().use { it.readText() }
         fun matches(file: File): Boolean {
             if (!file.isFile) return false
@@ -109,30 +137,5 @@ internal class LocalChatChannel(private val context: Context, messenger: BinaryM
         } finally {
             temp.delete()
         }
-    }
-
-    private fun cancel() {
-        generation.incrementAndGet()
-        runCatching { model?.cancel() }
-    }
-
-    private fun releaseModel() {
-        val old = model
-        model = null
-        runCatching { old?.close() }
-    }
-
-    fun lock() {
-        if (disposed) return
-        cancel()
-        worker.execute { releaseModel() }
-    }
-
-    fun dispose() {
-        if (disposed) return
-        channel.setMethodCallHandler(null)
-        lock()
-        disposed = true
-        worker.shutdown()
     }
 }

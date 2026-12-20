@@ -2,6 +2,10 @@ package ai.nimmy.nimmy
 
 import android.Manifest
 import android.app.Notification
+import android.app.KeyguardManager
+import android.os.PowerManager
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -41,12 +45,117 @@ class NimmyForegroundService : Service() {
     private val captureJob = SupervisorJob()
     private val captureScope = CoroutineScope(captureJob + Dispatchers.Default)
     private val engineMutex = Mutex()
-    private val audioOwner = Any()
+    private val audioOwner = this
     private var captureGeneration = -1L
     @Volatile
     private var wakeWordEngine: NimmyWakeWordEngine? = null
     private var detectionJob: Job? = null
     private var startJob: Job? = null
+    @Volatile private var speech: HandsFreeTurn? = null
+    @Volatile private var turn: Job? = null
+    private var permissionMonitor: Job? = null
+
+    private fun privateRouteAvailable() = WakeWordRuntime.captureAllowed &&
+        OwnerAccessRuntime.unlocked && getSystemService(PowerManager::class.java).isInteractive &&
+        !getSystemService(KeyguardManager::class.java).isDeviceLocked
+
+    // A private transcript is delivered only to the original visible owner.
+    // The service's detector must already have acknowledged microphone release.
+    internal fun command(
+        ticket: Long,
+        ready: () -> Unit,
+        level: (Double) -> Unit,
+        completed: (String?) -> Unit
+    ): Job? {
+        val pack = speech ?: return null
+        val owner = Any()
+        fun allowed() = privateRouteAvailable() && WakeWordRuntime.isCurrent(ticket) &&
+            WakeWordRuntime.handsFree && WakeWordRuntime.status == WakeWordRuntime.STATUS_PAUSED
+        if (!allowed() || !hasMicrophonePermission() || !hasVisibleNotificationPermission() ||
+            !WakeWordRuntime.holdPrivateCommand(owner, ticket)) return null
+        return captureScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            var result: String? = null
+            try {
+                kotlinx.coroutines.yield()
+                result = pack.listen(::allowed, ready, level)
+            } catch (e: CancellationException) { throw e }
+            catch (_: Exception) { /* the caller gets no transcript */ }
+            finally {
+                WakeWordRuntime.releaseAudio(owner)
+                completed(if (isActive && allowed()) result else null)
+            }
+        }
+    }
+
+    private fun monitorAccess() {
+        if (permissionMonitor?.isActive == true) return
+        permissionMonitor = scope.launch {
+            while (isActive) {
+                delay(3000)
+                val ticket = WakeWordRuntime.generation
+                if (!hasMicrophonePermission() || !hasVisibleNotificationPermission()) {
+                    failAndStop("WAKE_ACCESS_REVOKED", "Microphone or notification access was removed.",
+                        "Allow microphone and notifications in Settings.", ticket)
+                    return@launch
+                }
+            }
+        }
+    }
+
+    // Run after the detector's AudioRecord has actually been joined. The command
+    // recording, transcript and response are never delivered to a Flutter route.
+    private fun publicTurn(ticket: Long) {
+        val pack = checkNotNull(speech)
+        val owner = Any()
+        check(WakeWordRuntime.holdAudio(owner, ticket))
+        WakeWordRuntime.updateStatus(WakeWordRuntime.STATUS_PAUSED, reason = "hands_free_turn")
+        turn = captureScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            val watchdog = scope.launch {
+                delay(45000)
+                if (WakeWordRuntime.isCurrent(ticket)) pack.interrupt()
+            }
+            try {
+                kotlinx.coroutines.yield()
+                val completed = withTimeoutOrNull(46000) {
+                    pack.run({ WakeWordRuntime.mayCapture(ticket) && WakeWordRuntime.handsFree }) { label ->
+                        WakeWordRuntime.runCurrent(ticket) { updateNotification(label) }
+                    }
+                    true
+                }
+                if (completed == null) throw IllegalStateException()
+            } catch (cancel: CancellationException) { throw cancel }
+            catch (_: Throwable) {
+                WakeWordRuntime.runCurrent(ticket) {
+                    updateNotification("Check your installed offline voice and microphone")
+                }
+                delay(2000)
+            } finally {
+                watchdog.cancel()
+                WakeWordRuntime.releaseAudio(owner)
+            }
+            delay(420)
+            if (isActive && WakeWordRuntime.mayCapture(ticket)) resumeWakeDetection(ticket)
+        }
+    }
+
+    private fun onWake(event: NimmyWakeWordEngine.Event.Detection, ticket: Long) {
+        if (WakeWordRuntime.handsFree && !privateRouteAvailable()) {
+            publicTurn(ticket)
+            return
+        }
+        WakeWordRuntime.publishDetection(phrase = event.phrase, score = event.score)
+        updateNotification("Wake detected • Opening Voice Center")
+        if (WakeWordRuntime.handsFree) scope.launch {
+            // If Android backgrounds the activity while the event is in transit,
+            // never replay the private activation on the next unlock.
+            delay(1800)
+            WakeWordRuntime.runCurrent(ticket) {
+                if (!privateRouteAvailable() && WakeWordRuntime.status == WakeWordRuntime.STATUS_WAKE_DETECTED) {
+                    WakeWordRuntime.continueIdleRun()?.let { resumeWakeDetection(it) }
+                }
+            }
+        }
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -108,12 +217,20 @@ class NimmyForegroundService : Service() {
             failAndStop("WAKE_ENGINE_UNAVAILABLE", "The local Nimmy wake-word model is not installed.",
                 "Install and validate wakeword/nimmy.onnx, then retry.", generation); return
         }
-        if (wakeWordEngine != null) { resumeWakeDetection(generation); return }
+        monitorAccess()
         startJob?.cancel()
         startJob = scope.launch {
             engineMutex.withLock {
                 if (!isActive || !WakeWordRuntime.mayCapture(generation)) return@withLock
                 try {
+                    if (WakeWordRuntime.handsFree && speech == null) {
+                        val pack = HandsFreeTurn(applicationContext, WakeWordRuntime.speechLocale)
+                        if (!isActive || !WakeWordRuntime.mayCapture(generation)) {
+                            pack.close()
+                            return@withLock
+                        }
+                        speech = pack
+                    }
                     if (wakeWordEngine != null) { resumeWakeDetection(generation); return@withLock }
                     val engine = try {
                         NimmyWakeWordEngine(context = applicationContext, scope = captureScope)
@@ -141,8 +258,7 @@ class NimmyForegroundService : Service() {
                                             releaseCapture()
                                             WakeWordRuntime.runCurrent(detectedGeneration) {
                                                 if (WakeWordRuntime.mayCapture(detectedGeneration)) {
-                                                    WakeWordRuntime.publishDetection(phrase = event.phrase, score = event.score)
-                                                    updateNotification("Wake detected • Opening Voice Center")
+                                                    onWake(event, detectedGeneration)
                                                 }
                                             }
                                         }
@@ -190,9 +306,12 @@ class NimmyForegroundService : Service() {
     // stop() requests cancellation only. Await owned recording jobs
     // before acknowledging the AudioRecord close/finally path.
     private suspend fun releaseCapture() {
+        turn?.cancel()
+        speech?.interrupt()
         val jobs = captureJob.children.toList()
         wakeWordEngine?.stop()
         jobs.forEach { it.cancelAndJoin() }
+        turn = null
         check(wakeWordEngine?.audioReleased != false) { "Wake microphone release was not confirmed" }
         WakeWordRuntime.releaseAudio(audioOwner)
     }
@@ -255,6 +374,7 @@ class NimmyForegroundService : Service() {
 
     private fun stopWakeDetection(reason: String, generation: Long) {
         if (!WakeWordRuntime.isCurrent(generation)) return
+        permissionMonitor?.cancel()
         startJob?.cancel(); startJob = null; detectionJob?.cancel(); detectionJob = null
         scope.launch {
             try {
@@ -353,8 +473,11 @@ class NimmyForegroundService : Service() {
 
     override fun onDestroy() {
         val engine = wakeWordEngine
+        speech?.interrupt()
         WakeWordRuntime.foregroundDestroying(audioOwner)
         captureJob.invokeOnCompletion {
+            runCatching { speech?.close() }
+            speech = null
             if (engine?.audioReleased != false) {
                 runCatching { engine?.release() }
                 WakeWordRuntime.releaseAudio(audioOwner)

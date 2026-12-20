@@ -64,7 +64,6 @@ private class NimmyCompanionPlatformView(
     private val onDisposed: (NimmyCompanionPlatformView) -> Unit
 ) : PlatformView {
     companion object {
-        private const val START_URL = CompanionAssetPolicy.START_URL
         private val STATES = setOf("idle", "listening", "thinking", "speaking")
         private val STATE_KEYS = setOf("state", "audioLevel", "motionEnabled", "active", "powerSave")
         private val HEADERS = mapOf(
@@ -81,7 +80,9 @@ private class NimmyCompanionPlatformView(
     private val mainHandler = Handler(Looper.getMainLooper())
     private val channel = MethodChannel(messenger, "ai.nimmy.nimmy/companion/$viewId")
     private var webView: WebView? = null
-    private var desired = boundedState(initialState) ?: JSONObject()
+    private val jelly = (initialState as? Map<*, *>)?.get("jelly") == true
+    private val startUrl = if (jelly) CompanionAssetPolicy.JELLY_URL else CompanionAssetPolicy.START_URL
+    private var desired = boundedState((initialState as? Map<*, *>)?.filterKeys { it != "jelly" }) ?: JSONObject()
         .put("state", "idle").put("audioLevel", 0.0).put("motionEnabled", false)
         .put("active", false).put("powerSave", true)
     private var disposed = false
@@ -91,7 +92,7 @@ private class NimmyCompanionPlatformView(
     private var hostActive = false
 
     init {
-        root.setBackgroundColor(Color.rgb(16, 9, 27))
+        root.setBackgroundColor(if (jelly) Color.TRANSPARENT else Color.rgb(16, 9, 27))
         channel.setMethodCallHandler { call, result ->
             if (disposed) {
                 result.success(false)
@@ -181,7 +182,7 @@ private class NimmyCompanionPlatformView(
                 ): Boolean = true
 
                 override fun onPageFinished(view: WebView?, url: String?) {
-                    if (disposed || url != START_URL) return
+                    if (disposed || url != startUrl) return
                     pageLoaded = true
                     syncState()
                 }
@@ -210,7 +211,7 @@ private class NimmyCompanionPlatformView(
             root.addView(view, FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
             ))
-            view.loadUrl(START_URL)
+            view.loadUrl(startUrl)
         } catch (_: RuntimeException) {
             // Missing/disabled System WebView is a usable portrait fallback.
             fail()
@@ -259,6 +260,7 @@ private class NimmyCompanionPlatformView(
 
     private fun localResource(url: String, method: String): WebResourceResponse {
         val asset = CompanionAssetPolicy.resolve(url, method) ?: return denied()
+        if (asset.assetPath.startsWith("jelly/") != jelly) return denied()
         val mime = asset.mimeType
         return try {
             WebResourceResponse(mime, if (mime.startsWith("text/") || mime == "application/javascript") "UTF-8" else null,

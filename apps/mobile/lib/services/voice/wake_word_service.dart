@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../core/logging/nimmy_logger.dart';
 import '../../models/wake_word.dart';
+import '../permissions/permission_service.dart';
 import 'wake_word_platform.dart';
 
 /// One native wake engine and one acknowledged microphone lease per owner.
@@ -30,6 +31,12 @@ class WakeWordService extends ChangeNotifier {
   DateTime? _runStartedAt;
   Object? _audioOwner, _audioLease;
   Future<bool>? _audioAcquire;
+
+  bool _handsFree = false, _publicTurn = false;
+  String _speechLocale = 'hi-IN';
+  bool get handsFree => _handsFree;
+  String get speechLocale => _speechLocale;
+  bool get publicTurn => _publicTurn;
 
   bool get optedIn => _optedIn;
   bool get activationAllowed => _activationAllowed;
@@ -68,9 +75,97 @@ class WakeWordService extends ChangeNotifier {
 
   /// Persisted consent never starts a new microphone run by itself.
   void restoreOptIn(bool enabled) {
+    if (_handsFree) return; // Reattached to an already-running native session.
     _optedIn = enabled;
     _explicitRunRequested = false;
     notifyListeners();
+  }
+
+  int _consent = 0;
+  bool _settingUp = false;
+  bool get settingUp => _settingUp;
+  String? setupError;
+
+  /// Android permission sheets can unmount Home. Carry the explicit choice
+  /// across those sheets, but never across a stopped or closed owner session.
+  Future<void> requestHandsFree(
+    PermissionService permissions,
+    String locale,
+  ) async {
+    if (_settingUp || _disposed) return;
+    final token = ++_consent;
+    _settingUp = true;
+    setupError = null;
+    notifyListeners();
+    bool current() => token == _consent && !_disposed;
+    try {
+      for (final permission in [
+        NimmyPermission.microphone,
+        NimmyPermission.notifications,
+      ]) {
+        if (!current() || !_activationAllowed) return;
+        final result = await permissions.request(permission);
+        if (!current()) return;
+        if (result != NimmyPermissionStatus.allowed) {
+          setupError =
+              'Allow microphone and notifications in Android settings.';
+          return;
+        }
+        for (var n = 0; n < 40 && current() && !_activationAllowed; n++) {
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+        }
+        if (!_activationAllowed) {
+          setupError = 'Unlock Nimmy and enable hands-free again.';
+          return;
+        }
+      }
+      await refreshCapabilities();
+      if (!current()) return;
+      final result = await enableHandsFree(locale: locale);
+      if (!result.success && !_disposed) {
+        setupError = result.message ?? 'Unlock Nimmy and try again.';
+      }
+    } catch (_) {
+      if (current()) {
+        setupError = 'Check microphone access in Android settings.';
+      }
+    } finally {
+      _settingUp = false;
+      notifyListeners();
+    }
+  }
+
+  Future<WakeWordOperationResult> enableHandsFree({
+    required String locale,
+  }) async {
+    if (_platform is! HandsFreePlatform ||
+        !_activationAllowed ||
+        hasAudioOwner ||
+        _disposed) {
+      return const WakeWordOperationResult(
+        success: false,
+        errorCode: 'WAKE_NOT_READY',
+        message: 'Open and unlock Nimmy, then finish any active voice session.',
+      );
+    }
+    if (isEnabled) {
+      final stopped = await disable();
+      if (!stopped.success || !stopped.audioReleased) return stopped;
+    }
+    if (!_activationAllowed || _disposed) {
+      return const WakeWordOperationResult(
+        success: false,
+        errorCode: 'FOREGROUND_REQUIRED',
+      );
+    }
+    _speechLocale = locale == 'en-IN' ? 'en-IN' : 'hi-IN';
+    _handsFree = true;
+    final result = await setOptIn(true);
+    if (!result.success) {
+      _handsFree = false;
+      notifyListeners();
+    }
+    return result;
   }
 
   Future<WakeWordOperationResult> setOptIn(bool enabled) async {
@@ -89,6 +184,19 @@ class WakeWordService extends ChangeNotifier {
   Future<void> updateActivationScope({required bool allowed}) async {
     if (_disposed || _activationAllowed == allowed) return;
     _activationAllowed = allowed;
+    if (_handsFree) {
+      // Only native public turns may continue. No background Flutter tokens.
+      _runStartedAt = allowed ? _now() : null;
+      if (!hasAudioOwner &&
+          !_publicTurn &&
+          !_suspended &&
+          (_status == WakeWordStatus.paused ||
+              _status == WakeWordStatus.wakeDetected)) {
+        await resume();
+      }
+      notifyListeners();
+      return;
+    }
     ++_scopeVersion;
     if (!allowed) {
       _runStartedAt = null;
@@ -121,6 +229,16 @@ class WakeWordService extends ChangeNotifier {
       },
     );
     await refreshCapabilities();
+    if (_capabilities.serviceRunning &&
+        _capabilities.handsFree &&
+        _capabilities.generation == _generation) {
+      _handsFree = _explicitRunRequested = _optedIn = true;
+      _speechLocale = _capabilities.speechLocale;
+      _suspended = false;
+      _status = _capabilities.status;
+      _runStartedAt = _activationAllowed ? _now() : null;
+      notifyListeners();
+    }
   }
 
   void _observeGeneration(int? value) {
@@ -230,13 +348,15 @@ class WakeWordService extends ChangeNotifier {
     _suspended = false;
     _runStartedAt = _now();
     notifyListeners();
-    final result = await _platform.start(
-      threshold: _capabilities.recommendedThreshold,
-    );
+    final result = _handsFree
+        ? await (_platform as HandsFreePlatform).startHandsFree(
+            locale: _speechLocale,
+          )
+        : await _platform.start(threshold: _capabilities.recommendedThreshold);
     _observeGeneration(result.generation);
     if (_disposed ||
         !_optedIn ||
-        !_activationAllowed ||
+        (!_activationAllowed && !_handsFree) ||
         scope != _scopeVersion) {
       final stopped = await _platform.stop();
       _observeGeneration(stopped.generation);
@@ -261,6 +381,9 @@ class WakeWordService extends ChangeNotifier {
   }
 
   Future<WakeWordOperationResult> disable() {
+    ++_consent;
+    setupError = null;
+    _handsFree = _publicTurn = false;
     _optedIn = false;
     _explicitRunRequested = false;
     return suspend();
@@ -322,10 +445,10 @@ class WakeWordService extends ChangeNotifier {
     _audioLease = null;
     _audioAcquire = null;
     if (!_disposed &&
-        resumeWake &&
+        (resumeWake || (_handsFree && !_activationAllowed)) &&
         _optedIn &&
         _explicitRunRequested &&
-        _activationAllowed) {
+        (_activationAllowed || _handsFree)) {
       await resume();
     }
     notifyListeners();
@@ -376,7 +499,8 @@ class WakeWordService extends ChangeNotifier {
   Future<WakeWordOperationResult> resume() => _engine(() async {
     if (!_optedIn ||
         !_explicitRunRequested ||
-        !_activationAllowed ||
+        (!_activationAllowed && !_handsFree) ||
+        _publicTurn ||
         hasAudioOwner) {
       return const WakeWordOperationResult(
         success: false,
@@ -396,9 +520,13 @@ class WakeWordService extends ChangeNotifier {
     final scope = _scopeVersion;
     _wakeMayOwnAudio = true;
     _runStartedAt = _now();
-    final result = await _platform.resume();
+    final result = _handsFree
+        ? await (_platform as HandsFreePlatform).continueHandsFree()
+        : await _platform.resume();
     _observeGeneration(result.generation);
-    if (!_activationAllowed || !_optedIn || scope != _scopeVersion) {
+    if ((!_activationAllowed && !_handsFree) ||
+        !_optedIn ||
+        scope != _scopeVersion) {
       final stopped = await _platform.stop();
       _observeGeneration(stopped.generation);
       _wakeMayOwnAudio = !stopped.audioReleased;
@@ -417,7 +545,9 @@ class WakeWordService extends ChangeNotifier {
 
   Future<void> recoverIgnoredDetection() async {
     if (_disposed || hasAudioOwner) return;
-    if (_activationAllowed && _optedIn && _explicitRunRequested) {
+    if ((_activationAllowed || _handsFree) &&
+        _optedIn &&
+        _explicitRunRequested) {
       await resume();
     } else if (isEnabled) {
       await suspend();
@@ -432,7 +562,12 @@ class WakeWordService extends ChangeNotifier {
       return;
     }
     _observeGeneration(event.generation);
-    if (event.reason == 'notification_stopped') {
+    _publicTurn = event.reason == 'hands_free_turn';
+    if (event.reason == 'notification_stopped' ||
+        (_handsFree &&
+            (event.isError || event.status == WakeWordStatus.stopped))) {
+      ++_consent;
+      _handsFree = false;
       _explicitRunRequested = false;
       _runStartedAt = null;
       _suspended = true;
@@ -463,7 +598,8 @@ class WakeWordService extends ChangeNotifier {
         !hasAudioOwner) {
       _clearError();
       _detections.add(event);
-    } else if (event.status == WakeWordStatus.active) {
+    } else if (event.status == WakeWordStatus.active ||
+        event.status == WakeWordStatus.stopped) {
       unawaited(refreshCapabilities());
     }
     notifyListeners();

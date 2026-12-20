@@ -349,7 +349,7 @@ class NimmyController extends ChangeNotifier {
           return const IntentParseResult.error('Request cancelled.');
         }
         _assistantMessage = outcome?.message ?? 'Phone control unavailable.';
-        final opened = outcome?.opened == true;
+        final opened = outcome?.opened == true || outcome?.status == 'answered';
         _orbState = opened ? NimmyOrbState.idle : NimmyOrbState.error;
         _appendTurn(
           role: 'assistant',

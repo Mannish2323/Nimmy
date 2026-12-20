@@ -10,9 +10,11 @@ class MainActivity : FlutterActivity() {
     private var nimmyBridge: NimmyBridgeChannel? = null
     private var companionViews: NimmyCompanionViewFactory? = null
     private var companionHostActive = false
+    private var commandChannel: ForegroundCommandChannel? = null
     private var localChat: LocalChatChannel? = null
     private val ownerAccess by lazy {
         OwnerAccess(this) {
+            commandChannel?.cancel()
             localChat?.lock()
             nimmyBridge?.stopPrivateAudio()
             personalTools.stopAudio()
@@ -44,6 +46,8 @@ class MainActivity : FlutterActivity() {
         if (!ownerAccess.onActivityResult(requestCode, resultCode)) super.onActivityResult(requestCode, resultCode, data)
     }
     override fun onDestroy() {
+        commandChannel?.dispose()
+        commandChannel = null
         localChat?.dispose()
         localChat = null
         companionViews?.dispose()
@@ -65,6 +69,7 @@ class MainActivity : FlutterActivity() {
                 else personalTools.onMethodCall(call, result)
             }
         io.flutter.plugin.common.MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "ai.nimmy.nimmy/owner_access").setMethodCallHandler(ownerAccess)
+        commandChannel = ForegroundCommandChannel(flutterEngine.dartExecutor.binaryMessenger)
         localChat = LocalChatChannel(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         nimmyBridge = NimmyBridgeChannel.register(flutterEngine.dartExecutor.binaryMessenger, applicationContext)
     }

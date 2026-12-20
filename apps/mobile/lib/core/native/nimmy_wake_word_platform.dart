@@ -3,7 +3,8 @@ import 'package:flutter/services.dart';
 import '../../models/wake_word.dart';
 import '../../services/voice/wake_word_platform.dart';
 
-class NimmyNativeWakeWordPlatform implements WakeWordPlatform {
+class NimmyNativeWakeWordPlatform
+    implements WakeWordPlatform, HandsFreePlatform {
   static const _methodChannel = MethodChannel('ai.nimmy.nimmy/bridge');
   static const _eventChannel = EventChannel('ai.nimmy.nimmy/wake_events');
 
@@ -14,9 +15,8 @@ class NimmyNativeWakeWordPlatform implements WakeWordPlatform {
       .receiveBroadcastStream()
       .where((event) => event is Map)
       .map(
-        (event) => WakeWordEvent.fromMap(
-          Map<Object?, Object?>.from(event as Map),
-        ),
+        (event) =>
+            WakeWordEvent.fromMap(Map<Object?, Object?>.from(event as Map)),
       )
       .asBroadcastStream();
 
@@ -39,6 +39,17 @@ class NimmyNativeWakeWordPlatform implements WakeWordPlatform {
   Future<WakeWordOperationResult> start({double threshold = 0.50}) {
     return _operation('startWakeWordDetection', {'threshold': threshold});
   }
+
+  @override
+  Future<WakeWordOperationResult> startHandsFree({required String locale}) =>
+      _operation('startWakeWordDetection', {
+        'handsFree': true,
+        'locale': locale,
+      });
+
+  @override
+  Future<WakeWordOperationResult> continueHandsFree() =>
+      _operation('continueHandsFreeDetection');
 
   @override
   Future<WakeWordOperationResult> stop() {

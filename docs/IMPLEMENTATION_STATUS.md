@@ -7,6 +7,10 @@
 
 ## Current development review
 
+### 20 December 2026 · Three.js Jelly and hands-free voice
+
+**IN_PROGRESS.** Android 1.4.0 has a signed ARM64 profile build, clean analysis and 466 passing Flutter tests. Local Vosk packs, foreground ownership and a separate public locked path are included. Physical wake, audio and energy acceptance remain open. See [verification and limitations](evidence/2026-12-20-hands-free.md).
+
 ### 19 December 2026 · Jelly and on-device chat
 
 **IN_PROGRESS.** Android 1.3.0 includes local Qwen chat, one-tap device voice and a new Home screen. A signed ARM64 debug APK was built. All 458 Flutter tests passed and the shared Kotlin model ran on a Linux CPU. Physical Android, real speech, live cloud and release gates remain open. See [reproduction and limitations](evidence/2026-12-19-jelly-android.md).

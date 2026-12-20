@@ -4,7 +4,9 @@ Primary Android-first Flutter client for the personal Nimmy assistant. This is
 the app under development; `apps/android-native` is a separate experiment and
 does not supply capabilities to this runtime.
 
-The Android review build opens on Jelly Home. Use **Talk to Nimmy** for a single
+The Android 1.4.0 build opens on Jelly Home. Press and drag the Three.js mesh to deform it. Use **Home → “Hey Nimmy”** to enable the visible hands-free service. See [the hands-free guide](../../docs/evidence/2026-12-20-hands-free.md) for offline language packs, APK inspection and pending phone trials.
+
+Use **Talk to Nimmy** for a single
 device voice request or the keyboard button for silent chat. Open **Companion**
 to reach Bubble Studio and the Purple 3D viewer. Short questions can run on
 the phone without an AI service key. The AI has no access to the tool registry.
@@ -59,7 +61,7 @@ does not silently use the debug key. Keep signing material outside the repo.
 
 ## First-use flow
 
-1. Unlock Nimmy using Android device credentials or a supported biometric.
+1. Open Nimmy on an unlocked phone. If you enabled app lock, complete the owner check.
 2. Open Voice, or tap the floating Hydro Bubble for its quick sheet.
 3. Type or explicitly start the mic. Parser examples include `Remember that I
    prefer jasmine tea`, `Remind me in 10 minutes to stretch`, and `Schedule a

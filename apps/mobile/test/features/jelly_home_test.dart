@@ -30,7 +30,6 @@ void main() {
                   width: 276,
                   child: JellyHero(
                     state: NimmyOrbState.thinking,
-                    onTalk: () => events.add('talk'),
                     onCompanion: () => events.add('3d'),
                     onStudio: () => events.add('studio'),
                   ),
@@ -51,12 +50,17 @@ void main() {
         await tester.pumpAndSettle();
         expect(events, isEmpty);
         await tester.tap(surface);
+        expect(
+          events,
+          isEmpty,
+          reason: 'Touch is for Jelly, never mic consent.',
+        );
         expect(find.text('Bubble Studio'), findsNothing);
         await tester.tap(find.byKey(const Key('jelly_fold')));
         await tester.pumpAndSettle();
         await tester.tap(find.text('3D companion'));
         await tester.tap(find.text('Bubble Studio'));
-        expect(events, ['talk', '3d', 'studio']);
+        expect(events, ['3d', 'studio']);
         await tester.tap(find.byKey(const Key('jelly_fold')));
         await tester.pumpAndSettle();
         expect(find.text('Bubble Studio'), findsNothing);
