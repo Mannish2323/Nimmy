@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Start exactly one Nimmy service. Never source shell code from CLI output.
+set -euo pipefail
+set +x
+root=$(cd "$(dirname "$0")/.." && pwd)
+case "${1:-}" in
+  worker) cd "$root/services/voice-agent"; command=(python3 -m app.agent start) ;;
+  brain) cd "$root/services/ai-brain"; command=(python3 -m uvicorn app.main:app --host 127.0.0.1 --port 8000) ;;
+  check) command=() ;;
+  *) echo "Usage: $0 check|worker|brain" >&2; exit 2 ;;
+esac
+project=nimmy-gnq0ra7y
+if [[ -z ${LIVEKIT_API_KEY:-} && -z ${LIVEKIT_API_SECRET:-} && -z ${LIVEKIT_URL:-} ]]; then
+  # Select by subdomain even if a different CLI project is the default.
+  scratch=$(mktemp -d)
+  trap 'rmdir "$scratch"' EXIT
+  envtext=$(cd "$scratch" && lk app env --subdomain "$project" --quiet) || {
+    echo "Link the Nimmy project with lk cloud auth or supply all three server variables." >&2
+    exit 1
+  }
+  while IFS='=' read -r key value; do
+    case "$key" in
+      LIVEKIT_URL|LIVEKIT_API_KEY|LIVEKIT_API_SECRET)
+        value=${value#\"}; value=${value%\"}
+        export "$key=$value" ;;
+    esac
+  done <<< "$envtext"
+  unset envtext value
+  rmdir "$scratch"
+  trap - EXIT
+fi
+if [[ ${LIVEKIT_URL:-} != "wss://$project.livekit.cloud" || -z ${LIVEKIT_API_KEY:-} || -z ${LIVEKIT_API_SECRET:-} ]]; then
+  echo 'Incomplete or wrong LiveKit configuration for Nimmy.' >&2
+  exit 1
+fi
+export NIMMY_VOICE_AGENT_NAME=nimmy-voice NIMMY_VOICE_ALLOW_LOCAL=false
+if [[ $1 == check ]]; then
+  echo 'Nimmy server settings present. No network or credential validation performed.'
+  exit 0
+fi
+if [[ $1 == brain && ( -z ${SUPABASE_URL:-} || -z ${SUPABASE_ANON_KEY:-} ) ]]; then
+  echo 'Supply SUPABASE_URL and SUPABASE_ANON_KEY for authenticated voice.' >&2
+  exit 1
+fi
+exec "${command[@]}"

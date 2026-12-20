@@ -96,3 +96,23 @@ python -m pytest tests/ -v
 The unit tests cover the dependency-free protocol/config layer. A live agent
 session requires LiveKit Cloud credentials and has not been verified in this
 repository yet.
+
+
+## Nimmy project launcher
+
+From the repository root, link the Nimmy project with `lk cloud auth` on a
+networked development host. The launcher selects the Nimmy subdomain explicitly.
+Alternatively supply LIVEKIT_URL, LIVEKIT_API_KEY and LIVEKIT_API_SECRET together
+through the server environment. Keep credentials out of the repository and APK.
+
+1. Run `deploy/nimmy-livekit check` to validate the project URL and presence of settings only.
+2. In the voice worker Python environment with requirements installed, run
+   `deploy/nimmy-livekit worker`.
+3. In a separate AI brain environment with its dependencies and Supabase settings
+   (SUPABASE_URL and SUPABASE_ANON_KEY), run `deploy/nimmy-livekit brain`.
+   This binds to loopback port 8000. A physical phone needs a reachable HTTPS
+   AI brain endpoint. The Vercel chat gateway does not host this worker.
+
+Both commands select nimmy-voice and disable local voice identity. The separate
+Agent Builder draft does not implement the app's packet protocol. Configuration
+checks do not prove a live Android connection.
