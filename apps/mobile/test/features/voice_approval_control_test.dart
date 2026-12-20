@@ -333,6 +333,10 @@ void main() {
     (tester) async {
       final env = await _open(tester, fullScreen: true);
       expect(
+        tester.widget<NimmyOrbWidget>(find.byType(NimmyOrbWidget)).auroraBloom,
+        isTrue,
+      );
+      expect(
         tester.widget<NimmyOrbWidget>(find.byType(NimmyOrbWidget)).audioLevel,
         isNull,
       );
@@ -340,7 +344,7 @@ void main() {
         Theme.of(
           tester.element(find.byType(NimmyOrbWidget)),
         ).scaffoldBackgroundColor,
-        const Color(0xFF08151B),
+        const Color(0xFF131124),
       );
       await tester.tap(find.text('Start listening'));
       await _flush(tester);
