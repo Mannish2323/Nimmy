@@ -1,5 +1,7 @@
 # Nimmy — master TODO
 
+- [ ] P01/P02/P05/P06 · Record Android and live provider results separately. Confirm fresh dispatch and bidirectional sound in a private LiveKit room. [Checks](phases/PHASE_PLAN0009.md)
+
 - [ ] P05/P06 · Collect APK/CI evidence and physical Android visual/audio timing for Aurora Bloom; keep LiveKit voice acceptance separate. [Evidence](phases/PHASE_PLAN0009.md)
 
 - [ ] P02 · Verify live model access and usage reporting. Add provider-specific cost and quota data where available. [Evidence](phases/PHASE_PLAN0009.md)

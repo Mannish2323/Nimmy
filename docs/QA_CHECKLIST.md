@@ -1,5 +1,7 @@
 # NIMMY — Master QA Checklist
 
+- [ ] P01/P02/P05/P06 · Verify unlocked launch, permission return, actual screen lock, chat isolation, audio handoff and all three battery modes on hardware. [Checks](phases/PHASE_PLAN0009.md)
+
 - [ ] P05/P06 · Build and install Aurora Bloom; verify actual state expressions, Aoede playback sync, interruption, reduced motion, narrow layout and background/resume. [Evidence](phases/PHASE_PLAN0009.md)
 
 - [ ] P02 · Verify a scoped Gemini account, Hindi/English chat, voice activation, and provider usage on Android. [Evidence](phases/PHASE_PLAN0009.md)

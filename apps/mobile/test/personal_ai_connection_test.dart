@@ -9,6 +9,47 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => FlutterSecureStorage.setMockInitialValues({}));
 
+  test('history requires consent, stays bounded and never goes to probes or a new key', () async {
+    final dio = Dio();
+    final sent = <List>[];
+    dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
+      sent.add(options.data['contents'] as List);
+      handler.resolve(Response(requestOptions: options, statusCode: 200, data: {
+        'candidates': [{'content': {'parts': [{'text': 'Jawab ${sent.length}'}]}}],
+      }));
+    }));
+    final ai = PersonalAiConnection(ownerId: 'chat', ownerActive: () => true, dio: dio);
+    Future<void> configure(String key, bool share) => ai.save(
+      provider: PersonalAiProvider.gemini, model: 'test-model', key: key,
+      preferences: '', sharePreferences: false, shareContext: share,
+    );
+    Future<String?> send(String prompt) => ai.answer(prompt, requestCurrent: () => true);
+    await configure('fake-test-key', false);
+    await send('Private');
+    await send('Hello');
+    expect(sent.last, hasLength(1));
+    expect(ai.hasVoiceReply('Jawab 2'), isFalse);
+    await configure('fake-test-key', true);
+    for (var i = 1; i <= 6; i++) {
+      await send('Sawaal $i');
+    }
+    expect(sent.last, hasLength(9));
+    expect(sent.last.first.toString(), contains('Sawaal 2'));
+    expect(sent.last[1]['role'], 'model');
+    expect(sent.last.toString(), isNot(contains('Private')));
+    expect(await ai.testConnection(requestCurrent: () => true), isTrue);
+    expect(sent.last, hasLength(1));
+    await send('Phir?');
+    expect(sent.last, hasLength(9));
+    expect(sent.last.toString(), isNot(contains('short greeting')));
+    ai.cancel();
+    await send('Naya');
+    expect(sent.last, hasLength(1));
+    await configure('other-test-key', true);
+    await send('New key');
+    expect(sent.last, hasLength(1));
+  });
+
   test('validates model identifiers and rejects destination overrides', () {
     expect(PersonalAiConnection.validModel(PersonalAiProvider.gemini, 'gemini-test'), true);
     expect(PersonalAiConnection.validModel(PersonalAiProvider.gemini, '../secret'), false);

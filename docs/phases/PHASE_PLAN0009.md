@@ -1,5 +1,13 @@
 # Plan0009 · IN_PROGRESS
 
+## Android integration · 2026-12-22 · IN_PROGRESS
+
+- P01. The personal debug build uses Android phone admission. A brief inactive sheet hides the admitted route and stops private audio. A real background transition removes that route. Check cold start and ten resume cycles on an unlocked phone, then deny access while keyguard is active. Test first microphone allow, denial, background during grant and Stop.
+- P02. AI connection → Remember follow-up questions is off by default. When enabled it sends at most four completed direct provider exchanges with the current request. The context is in memory. Profile changes and interaction cancellation clear it. Confirm with a follow-up in Hinglish, switch keys and verify a fresh conversation. Never include a key or private transcript in evidence.
+- P05. Gemini speech stays opt-in and limited to the eligible direct reply. Verify a text-only profile stays silent without a speech failure. Check Aoede playback, Stop and a new turn on hardware. LiveKit requires a separate authorized room and matching worker. Verify real remote audio, interruption, disconnect and microphone release.
+- P06. Check Home → Type a message focuses the composer. Settings → Battery & Performance offers Full Performance, Battery Saver and Auto Battery Saver. Toggle Android power saving while in Auto, restart, then compare idle motion with live voice response.
+- Local verification used the five dependency-free protocol checks in scripts/plan0009.py and git diff --check. Android CI, actual device and provider checks have separate evidence requirements. No credentials, deployment, release or gate closure here.
+
 ## GOAL
 Make the Nimmy plan resumable by another contributor from a clean checkout.
 

@@ -333,6 +333,12 @@ class OwnerLockService extends ChangeNotifier {
   }
 
   Future<void> lock() async {
+    if (phoneOnly) {
+      // A personal build has no separate app lock. Ask Android again
+      // instead of leaving Dart locked after a no-op native call.
+      await refresh();
+      return;
+    }
     ++_generation;
     ++_observation;
     _unlocked = false;

@@ -227,20 +227,10 @@ class SettingsScreen extends StatelessWidget {
                   value: cfg.blinkEnabled,
                   onChanged: (v) => save(cfg.copyWith(blinkEnabled: v)),
                 ),
-              SwitchListTile(
-                secondary: const Icon(Icons.water_drop_outlined),
-                title: Text(
-                  cfg.orbStyle == NimmyOrbStyle.purpleModel
-                      ? 'Companion Motion'
-                      : 'Idle Bounce & Ripple',
-                ),
-                subtitle: Text(
-                  cfg.orbStyle == NimmyOrbStyle.purpleModel
-                      ? 'Gentle model movement; reduced motion and battery saver pause it'
-                      : 'Soft liquid breathing and bobbing motion',
-                ),
-                value: cfg.bounceEnabled,
-                onChanged: (v) => save(cfg.copyWith(bounceEnabled: v)),
+              const ListTile(
+                leading: Icon(Icons.motion_photos_on_outlined),
+                title: Text('Companion motion'),
+                subtitle: Text('Manage idle movement in Battery & Performance.'),
               ),
               if (cfg.orbStyle == NimmyOrbStyle.companion)
                 SwitchListTile(
@@ -587,17 +577,37 @@ class SettingsScreen extends StatelessWidget {
 
           // 8. Battery
           _Section(
-            title: '8. Battery',
+            title: '8. Battery & Performance',
             children: [
-              SwitchListTile(
-                secondary: const Icon(Icons.battery_saver_rounded),
-                title: const Text('Battery Saver Animation'),
-                subtitle: const Text(
-                  'Lower particle count & motion rate to save battery',
-                ),
-                value: cfg.batterySaverAnimation,
-                onChanged: (v) => save(cfg.copyWith(batterySaverAnimation: v)),
-              ),
+              for (final mode in const [
+                ('Full Performance', Icons.bolt_rounded, 'Keep the companion animated.'),
+                ('Battery Saver', Icons.battery_saver_rounded, 'Pause idle movement. Keep voice and chat available.'),
+                ('Auto Battery Saver', Icons.battery_charging_full_rounded, 'Follow Android Battery Saver.'),
+              ])
+                Builder(builder: (context) {
+                  final auto = mode.$1 == 'Auto Battery Saver';
+                  final saver = mode.$1 == 'Battery Saver';
+                  final selected = auto
+                      ? cfg.autoBatterySaver
+                      : !cfg.autoBatterySaver && cfg.batterySaverAnimation == saver;
+                  final status = switch (companion?.systemSaver) {
+                    true => 'Saving battery',
+                    false => 'Full performance',
+                    null => 'System status unavailable',
+                  };
+                  return ListTile(
+                    leading: Icon(mode.$2),
+                    title: Text(mode.$1),
+                    subtitle: Text(auto && selected ? '${mode.$3} $status' : mode.$3),
+                    selected: selected,
+                    trailing: Icon(selected ? Icons.radio_button_checked : Icons.radio_button_off),
+                    onTap: () => save(cfg.copyWith(
+                      autoBatterySaver: auto,
+                      batterySaverAnimation: saver,
+                      bounceEnabled: true,
+                    )),
+                  );
+                }),
             ],
           ),
 

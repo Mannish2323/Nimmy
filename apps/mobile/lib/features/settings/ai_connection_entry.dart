@@ -14,6 +14,18 @@ class AiConnectionEntry extends StatefulWidget {
 }
 class _AiConnectionEntryState extends State<AiConnectionEntry> {
   bool _opening = false;
+  PersonalAiConnection? _connection;
+  Future<PersonalAiSettings?>? _settings;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final active = Provider.of<NimmyController>(context).personalAi;
+    if (!identical(_connection, active)) {
+      _connection = active;
+      _settings = active?.readSettings();
+    }
+  }
 
   Future<void> _open() async {
     if (_opening) return;
@@ -44,7 +56,12 @@ class _AiConnectionEntryState extends State<AiConnectionEntry> {
           initial: initial, sessionCurrent: current),
       );
     } finally {
-      if (mounted) setState(() => _opening = false);
+      if (mounted) {
+        setState(() {
+          _opening = false;
+          _settings = _connection?.readSettings();
+        });
+      }
     }
   }
 
@@ -69,10 +86,21 @@ class _AiConnectionEntryState extends State<AiConnectionEntry> {
                 const Text('AI connection', style: TextStyle(
                   color: Color(0xFFE9F8F6), fontWeight: FontWeight.w600, fontSize: 15)),
                 const SizedBox(height: 4),
-                Text(controller.aiBrainReachable ? 'Gateway answered a request'
-                  : controller.aiGatewayConfigured ? 'Gateway configured · verify live response'
-                  : 'Add Gemini or manage saved keys',
-                  style: const TextStyle(color: Color(0xFFA7BEC5), fontSize: 12)),
+                FutureBuilder<PersonalAiSettings?>(
+                  future: _settings,
+                  builder: (context, snapshot) {
+                    final profile = snapshot.data;
+                    final detail = snapshot.hasError ? 'Check saved AI settings'
+                        : profile != null
+                            ? '${profile.provider.label} · Key ${profile.slot} saved'
+                              '${profile.naturalVoice ? " · Aoede" : ""}'
+                        : controller.aiBrainReachable ? 'Gateway answered a request'
+                        : controller.aiGatewayConfigured ? 'Gateway configured · verify live response'
+                        : 'Add Gemini or manage saved keys';
+                    return Text(detail, style: const TextStyle(
+                      color: Color(0xFFA7BEC5), fontSize: 12));
+                  },
+                ),
               ],
             )),
             const Icon(Icons.chevron_right_rounded, color: Color(0xFFA7BEC5)),

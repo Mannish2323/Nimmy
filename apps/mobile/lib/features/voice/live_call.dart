@@ -7,10 +7,12 @@ import 'package:provider/provider.dart';
 import '../../core/config/app_config.dart';
 import '../../core/state/nimmy_controller.dart';
 import '../../services/auth/auth_service.dart';
+import '../../services/auth/owner_lock_service.dart';
 import '../../services/permissions/permission_service.dart';
 import '../../services/voice/voice_token_client.dart';
 import '../../services/voice/wake_word_service.dart';
 import '../nimmy_orb/nimmy_orb_widget.dart';
+import 'microphone_admission.dart';
 
 /// A conversation-only call. No data messages are routed to the tool pipeline.
 /// LiveKit transports both audio tracks. Gemini Live owns turn interruption.
@@ -92,10 +94,17 @@ class _LiveCallState extends State<LiveCall> with WidgetsBindingObserver {
     } finally {
       try {
         await room?.dispose();
+      } catch (_) {
+        _error = 'Audio cleanup could not be confirmed. Reopen voice.';
       } finally {
-        await _wake?.releaseAudio(lease, resumeWake: false);
-        _closing = false;
-        if (mounted && !_disposed) setState(() {});
+        try {
+          await _wake?.releaseAudio(lease, resumeWake: _error == null &&
+              _owner?.sessionActive == true && _owner?.sessionGeneration == _session &&
+              WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed);
+        } finally {
+          _closing = false;
+          if (mounted && !_disposed) setState(() {});
+        }
       }
     }
   }
@@ -127,12 +136,15 @@ class _LiveCallState extends State<LiveCall> with WidgetsBindingObserver {
     });
     bool current() => mounted && identical(_lease, lease);
     try {
+      final access = context.read<OwnerLockService?>();
+      final route = ModalRoute.of(context);
       _permissionDialog = true;
       final permission = await permissions.request(NimmyPermission.microphone);
+      final admitted = await microphoneAdmitted(access,
+          () => current() && route?.isCurrent == true);
       _permissionDialog = false;
       if (!current()) return;
-      if (permission != NimmyPermissionStatus.allowed ||
-          WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+      if (permission != NimmyPermissionStatus.allowed || !admitted) {
         return await _end('Allow microphone access and retry in the foreground.');
       }
       final acquired = await wake.acquireAudio(lease);

@@ -269,6 +269,38 @@ void main() {
       },
     );
 
+    test('auto follows system power without persisting the Android reading', () async {
+      final power = StreamController<bool>.broadcast(sync: true);
+      final store = InMemoryCompanionConfigStore();
+      await store.writeRaw('{"batterySaverAnimation":true}');
+      final first = CompanionSettingsController(store: store, powerMode: power.stream);
+      await first.initialize();
+      expect(first.config.batterySaverAnimation, isTrue);
+      expect(first.config.autoBatterySaver, isFalse);
+      expect(power.hasListener, isFalse);
+      await first.update(first.config.copyWith(autoBatterySaver: true));
+      power.add(true);
+      expect(first.config.batterySaverAnimation, isTrue);
+      await first.update(first.config.copyWith(voiceVolume: 0.6));
+      first.dispose();
+      expect(power.hasListener, isFalse);
+      final next = CompanionSettingsController(store: store, powerMode: power.stream);
+      await next.initialize();
+      expect(next.config.autoBatterySaver, isTrue);
+      expect(next.config.batterySaverAnimation, isFalse);
+      power.add(true);
+      expect(next.config.batterySaverAnimation, isTrue);
+      power.add(false);
+      expect(next.config.batterySaverAnimation, isFalse);
+      expect(next.config.voiceVolume, 0.6);
+      await next.update(next.config.copyWith(autoBatterySaver: false));
+      expect(power.hasListener, isFalse);
+      power.add(true);
+      expect(next.config.batterySaverAnimation, isFalse);
+      next.dispose();
+      await power.close();
+    });
+
     testWidgets('SettingsScreen displays appearance, animation and behavior', (
       tester,
     ) async {
@@ -302,6 +334,14 @@ void main() {
         await tester.scrollUntilVisible(find.text(title), 300);
         expect(find.text(title), findsOneWidget);
       }
+      await tester.scrollUntilVisible(find.text('Battery Saver'), 350);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Battery Saver'));
+      await tester.pump();
+      expect(companion.config.batterySaverAnimation, isTrue);
+      expect(companion.config.voiceTtsEnabled, isTrue);
+      expect(find.text('Auto Battery Saver'), findsOneWidget);
+      expect(find.text('Battery Saver Animation'), findsNothing);
       await tester.pumpWidget(const SizedBox.shrink());
       nimmy.dispose();
       auth.dispose();

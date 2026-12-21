@@ -577,6 +577,58 @@ void main() {
       'phoneUnlocked': phoneUnlocked,
     };
 
+    testWidgets('personal APK hides but retains the admitted route across a sheet',
+        (tester) async {
+      final calls = <String>[];
+      var phoneReady = true;
+      binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
+        calls.add(call.method);
+        if (call.method == 'closeSession') return null;
+        return {...snapshot(7, phoneUnlocked: phoneReady), 'unlocked': phoneReady};
+      });
+      final service = OwnerLockService();
+      addTearDown(service.dispose);
+      addTearDown(() => binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed));
+      await service.initialize();
+      var stops = 0;
+      await tester.pumpWidget(MaterialApp(home: OwnerLockGate(
+        service: service,
+        onLock: () => stops++,
+        child: const Scaffold(body: Text('Voice workspace')),
+      )));
+      await tester.pump();
+      final voice = find.text('Voice workspace');
+      final original = tester.element(voice);
+      for (var i = 0; i < 3; i++) {
+        binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+        await tester.pump();
+        expect(voice, findsNothing);
+        expect(service.unlocked, isFalse);
+        binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        await tester.pump();
+        await tester.pump();
+        expect(tester.element(voice), same(original));
+        expect(stops, i + 1);
+      }
+      await service.lock();
+      expect(service.unlocked, isTrue);
+      expect(calls, isNot(contains('authenticate')));
+      expect(calls, isNot(contains('lock')));
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      await tester.pump();
+      expect(find.text('Voice workspace', skipOffstage: false), findsNothing);
+      phoneReady = false;
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 350));
+      }
+      expect(voice, findsNothing);
+      expect(service.unlocked, isFalse);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await service.closeOwnerSession();
+    });
+
     test(
       'old close carries only its own token after another owner opens',
       () async {

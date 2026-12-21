@@ -1,5 +1,7 @@
 # NIMMY — Master Feature Matrix
 
+P01/P02/P05/P06 · IN_PROGRESS · Personal Android permission return, opt-in chat follow-ups, Aoede playback eligibility and automatic battery mode. [Scope and evidence](phases/PHASE_PLAN0009.md)
+
 P05/P06 · IN_PROGRESS · Aurora Bloom Home/Voice mascot, PCM-following Aoede expression, natural-only quick-sheet replies. [Evidence and remaining gates](phases/PHASE_PLAN0009.md)
 
 P02 · IN_PROGRESS · Gemini model listing, optional same-key backup and session usage. [Evidence](phases/PHASE_PLAN0009.md)

@@ -13,6 +13,7 @@ import '../../models/companion_config.dart';
 import '../../models/tool_action.dart';
 import '../../models/reminder.dart';
 import '../../services/auth/auth_service.dart';
+import '../../services/auth/owner_lock_service.dart';
 import '../../services/permissions/permission_service.dart';
 import '../../services/voice/voice_gateway_factory.dart';
 import '../../services/voice/voice_service.dart';
@@ -29,6 +30,7 @@ import '../nimmy_orb/nimmy_orb_widget.dart';
 import '../settings/ai_connection_entry.dart';
 import 'voice_approval_control.dart';
 import 'live_call.dart';
+import 'microphone_admission.dart';
 
 /// One in-memory, user-initiated Talk tap. A recreated route must not
 /// reuse a previous tap to turn on the microphone after backgrounding.
@@ -83,6 +85,8 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
   WakeActivationCoordinator? _wakeCoordinator;
   bool _wakeActivationScheduled = false;
   bool _typing = false;
+  int? _permissionDialog;
+  int? _coveredPermission;
   double? _level;
 
   NimmyCompanionConfig get _preferences {
@@ -123,7 +127,7 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
         }
       });
     }
-    if (prefix.isNotEmpty) {
+    if (prefix.isNotEmpty || widget.compose == 'chat') {
       _typing = true;
       _textController.value = TextEditingValue(
         text: prefix,
@@ -227,7 +231,15 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed) {
-      unawaited(_cancelCapture(resumeWake: false));
+      if (state == AppLifecycleState.inactive && _permissionDialog != null &&
+          _permissionDialog == _captureGeneration &&
+          context.read<OwnerLockService?>()?.phoneOnly == true) {
+        // The grant is pending; no audio has been acquired. Preserve only
+        // this button tap. Hidden/paused always invalidate it.
+        _coveredPermission = _permissionDialog;
+      } else {
+        unawaited(_cancelCapture(resumeWake: false));
+      }
       unawaited(_cancelPlayback(resumeWake: false));
     }
   }
@@ -574,23 +586,42 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
     final interaction = controller.interactionGeneration;
     final permissionRequest = ++_captureGeneration;
     setState(() => _isStarting = true);
+    final access = context.read<OwnerLockService?>();
+    final route = ModalRoute.of(context);
+    bool current() => mounted && permissionRequest == _captureGeneration &&
+        controller.sessionActive && owner == controller.sessionGeneration &&
+        route?.isCurrent != false &&
+        (interaction == controller.interactionGeneration ||
+            (_coveredPermission == permissionRequest &&
+                controller.interactionGeneration == interaction + 1));
     final NimmyPermissionStatus permission;
+    _permissionDialog = permissionRequest;
     try {
       permission = await context.read<PermissionService>().request(
         NimmyPermission.microphone,
       );
+      if (!await microphoneAdmitted(access, current)) {
+        if (current()) {
+          controller.setOrbState(NimmyOrbState.idle,
+              message: 'Return to Nimmy and tap Start listening.');
+        }
+        return;
+      }
     } catch (_) {
-      if (_captureCurrent(permissionRequest, owner, interaction)) {
-        setState(() => _isStarting = false);
+      if (current()) {
         controller.setOrbState(
           NimmyOrbState.error,
           message: 'Microphone permission could not be checked. You can type instead.',
         );
       }
       return;
+    } finally {
+      if (_permissionDialog == permissionRequest) _permissionDialog = null;
+      if (mounted && permissionRequest == _captureGeneration) {
+        setState(() => _isStarting = false);
+      }
     }
-    if (!_captureCurrent(permissionRequest, owner, interaction)) return;
-    setState(() => _isStarting = false);
+    if (!current()) return;
     if (permission != NimmyPermissionStatus.allowed) {
       controller.setOrbState(
         NimmyOrbState.error,
@@ -623,7 +654,8 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
     if (voice is VoiceService) {
       final turns = controller.conversationHistory;
       if (turns.isEmpty || turns.last.intent != 'personal_ai_conversation' ||
-          turns.last.isError || turns.last.text != text) {
+          turns.last.isError || turns.last.text != text ||
+          controller.personalAi?.hasVoiceReply(text) != true) {
         return;
       }
     }
@@ -669,7 +701,8 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
       _isSpeaking = true;
       _level = null;
     });
-    controller.setOrbState(NimmyOrbState.speaking);
+    controller.setOrbState(voice is VoiceService
+        ? NimmyOrbState.understanding : NimmyOrbState.speaking);
     bool spoken;
     try {
       if (voice is VoiceService) {
@@ -681,6 +714,7 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
           spoken = false;
         } else {
           const bridge = MethodChannel('ai.nimmy.nimmy/bridge');
+          controller.setOrbState(NimmyOrbState.speaking);
           final envelope = NaturalVoiceEnvelope.parse(wav);
           final playbackResult = bridge.invokeMethod<bool>('playNaturalVoice', {
             'wav': wav, 'volume': config.voiceVolume.clamp(0.0, 1.0),

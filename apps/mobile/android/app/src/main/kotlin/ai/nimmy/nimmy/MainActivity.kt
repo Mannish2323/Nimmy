@@ -1,7 +1,12 @@
 package ai.nimmy.nimmy
 import android.os.Build
 import android.os.Bundle
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.os.PowerManager
+import io.flutter.plugin.common.EventChannel
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -12,10 +17,41 @@ class MainActivity : FlutterActivity() {
     private var companionViews: NimmyCompanionViewFactory? = null
     private var companionHostActive = false
     private val ownerAccess by lazy { OwnerAccess(this) { nimmyBridge?.stopPrivateAudio(); personalTools.stopAudio() } }
+    private var powerEvents: EventChannel.EventSink? = null
+    private val powerReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action == PowerManager.ACTION_POWER_SAVE_MODE_CHANGED) emitPowerMode()
+        }
+    }
+    private fun emitPowerMode() {
+        powerEvents?.success((getSystemService(Context.POWER_SERVICE) as PowerManager).isPowerSaveMode)
+    }
+    private fun stopPowerEvents() {
+        if (powerEvents == null) return
+        powerEvents = null
+        unregisterReceiver(powerReceiver)
+    }
+    private val powerHandler = object : EventChannel.StreamHandler {
+        override fun onListen(arguments: Any?, events: EventChannel.EventSink) {
+            stopPowerEvents()
+            val filter = IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
+            if (Build.VERSION.SDK_INT >= 33) {
+                registerReceiver(powerReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+            } else {
+                registerReceiver(powerReceiver, filter)
+            }
+            powerEvents = events
+            emitPowerMode()
+        }
+        override fun onCancel(arguments: Any?) = stopPowerEvents()
+    }
+
     override fun onResume() {
-        super.onResume()
-        motionStudio.resume()
+        // Flutter can ask for a fresh owner snapshot during super.onResume().
         ownerAccess.setForeground(true)
+        super.onResume()
+        emitPowerMode()
+        motionStudio.resume()
         companionHostActive = true
         companionViews?.setHostActive(true)
         WakeWordRuntime.setForeground(true)
@@ -39,9 +75,11 @@ class MainActivity : FlutterActivity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (!ownerAccess.onActivityResult(requestCode, resultCode)) super.onActivityResult(requestCode, resultCode, data)
     }
-    override fun onDestroy() { companionViews?.dispose(); companionViews = null; ownerAccess.dispose(); nimmyBridge?.dispose(); nimmyBridge = null; super.onDestroy() }
+    override fun onDestroy() { stopPowerEvents(); companionViews?.dispose(); companionViews = null; ownerAccess.dispose(); nimmyBridge?.dispose(); nimmyBridge = null; super.onDestroy() }
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        EventChannel(flutterEngine.dartExecutor.binaryMessenger, "ai.nimmy.nimmy/power")
+            .setStreamHandler(powerHandler)
         flutterEngine.platformViewsController.registry.registerViewFactory("ai.nimmy.nimmy/motion", motionStudio)
         val companionFactory = NimmyCompanionViewFactory(flutterEngine.dartExecutor.binaryMessenger)
         companionViews = companionFactory

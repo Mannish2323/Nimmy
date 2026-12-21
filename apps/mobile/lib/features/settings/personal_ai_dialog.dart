@@ -24,6 +24,7 @@ class _PersonalAiDialogState extends State<PersonalAiDialog> {
   List<PersonalAiSettings> _profiles = [];
   int _slot = 0;
   bool _naturalVoice = false;
+  bool _shareContext = false;
   bool _share = false, _consent = false, _busy = true, _verified = false;
   String? _error;
 
@@ -63,6 +64,7 @@ class _PersonalAiDialogState extends State<PersonalAiDialog> {
     _model.text = profile?.model ?? '';
     _preferences.text = profile?.preferences ?? '';
     _naturalVoice = profile?.naturalVoice ?? false;
+    _shareContext = profile?.shareContext ?? false;
     _share = profile?.sharePreferences ?? false;
     _key.clear();
     _reset();
@@ -91,6 +93,7 @@ class _PersonalAiDialogState extends State<PersonalAiDialog> {
     _backup.clear();
     _useBackup = false;
     _naturalVoice = false;
+    _shareContext = false;
     _reset();
   }
 
@@ -132,6 +135,7 @@ class _PersonalAiDialogState extends State<PersonalAiDialog> {
         await widget.connection.save(
           backupModel: _useBackup ? _backup.text : null,
           naturalVoice: _naturalVoice,
+          shareContext: _shareContext,
           slot: _slot, provider: _provider!, model: _model.text,
           key: _key.text, preferences: _preferences.text, sharePreferences: _share,
           sessionCurrent: _current, verify: true,
@@ -274,6 +278,17 @@ class _PersonalAiDialogState extends State<PersonalAiDialog> {
               _reset();
             }),
           ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Remember follow-up questions'),
+          subtitle: const Text('Resend up to 4 recent chat exchanges to this provider. '
+              'Cleared on interruption, profile change or leaving the app. Uses extra tokens.'),
+          value: _shareContext,
+          onChanged: _busy ? null : (value) => setState(() {
+            _shareContext = value;
+            _reset();
+          }),
+        ),
         ExpansionTile(title: const Text('Response preferences'), tilePadding: EdgeInsets.zero,
           children: [
             TextField(controller: _preferences, enabled: !_busy, maxLength: 1200, maxLines: 3,

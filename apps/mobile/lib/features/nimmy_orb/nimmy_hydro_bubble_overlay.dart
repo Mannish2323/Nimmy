@@ -1031,7 +1031,8 @@ class _HydroQuickAssistantSheetState extends State<_HydroQuickAssistantSheet>
       final turns = _controller!.conversationHistory;
       if (turns.isEmpty ||
           turns.last.intent != 'personal_ai_conversation' ||
-          turns.last.isError || turns.last.text != text) {
+          turns.last.isError || turns.last.text != text ||
+          _controller?.personalAi?.hasVoiceReply(text) != true) {
         // Local actions remain readable; never upload their private content or
         // fall back to the device's robotic speech engine.
         return;

@@ -24,6 +24,7 @@ class _OwnerLockGateState extends State<OwnerLockGate>
   late bool _foreground;
   late bool _awaitingAdmission;
   int _syncGeneration = 0;
+  bool _covered = false;
 
   // Android onPause is reported as inactive, before hidden/paused. Conceal
   // private content then too; the service preserves pending OS verification.
@@ -82,6 +83,7 @@ class _OwnerLockGateState extends State<OwnerLockGate>
       return;
     }
     _awaitingAdmission = false;
+    if (_foreground) _covered = false;
     _changed();
   }
 
@@ -89,6 +91,7 @@ class _OwnerLockGateState extends State<OwnerLockGate>
   void didUpdateWidget(covariant OwnerLockGate oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.service != widget.service) {
+      _covered = false;
       oldWidget.service.removeListener(_changed);
       _foreground = _isForeground(WidgetsBinding.instance.lifecycleState);
       _awaitingAdmission = widget.service.supportsAppLockPreference;
@@ -100,6 +103,14 @@ class _OwnerLockGateState extends State<OwnerLockGate>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Preserve an already admitted route behind a short Android permission
+    // sheet. A real background transition, service change or failed read
+    // tears it down. Never mount a private route before the first admission.
+    if (state == AppLifecycleState.inactive) {
+      _covered = widget.service.phoneOnly && (_showPrivate || _covered);
+    } else if (state != AppLifecycleState.resumed) {
+      _covered = false;
+    }
     _foreground = _isForeground(state);
     _awaitingAdmission =
         _foreground && widget.service.supportsAppLockPreference;
@@ -116,6 +127,18 @@ class _OwnerLockGateState extends State<OwnerLockGate>
 
   @override
   Widget build(BuildContext context) {
+    if (widget.service.phoneOnly && (_showPrivate || _covered)) {
+      return ColoredBox(
+        color: const Color(0xFF131124),
+        child: Offstage(
+          offstage: !_showPrivate,
+          child: TickerMode(
+            enabled: _showPrivate,
+            child: ExcludeFocus(excluding: !_showPrivate, child: widget.child),
+          ),
+        ),
+      );
+    }
     if (_showPrivate) return widget.child;
     if (widget.service.phoneOnly && (!_foreground || _awaitingAdmission)) {
       return const ColoredBox(color: Color(0xFF131124));

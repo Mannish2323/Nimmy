@@ -78,6 +78,7 @@ class NimmyCompanionConfig {
     this.confirmBeforeActions = true,
     this.language = NimmyLanguage.english,
     this.batterySaverAnimation = false,
+    this.autoBatterySaver = false,
     this.reminderAlertsEnabled = true,
     this.developerDiagnostics = false,
   });
@@ -104,6 +105,7 @@ class NimmyCompanionConfig {
   final bool confirmBeforeActions;
   final NimmyLanguage language;
   final bool batterySaverAnimation;
+  final bool autoBatterySaver;
   final bool reminderAlertsEnabled;
   final bool developerDiagnostics;
 
@@ -130,6 +132,7 @@ class NimmyCompanionConfig {
     bool? confirmBeforeActions,
     NimmyLanguage? language,
     bool? batterySaverAnimation,
+    bool? autoBatterySaver,
     bool? reminderAlertsEnabled,
     bool? developerDiagnostics,
   }) {
@@ -156,6 +159,7 @@ class NimmyCompanionConfig {
       responseStyle: responseStyle ?? this.responseStyle,
       confirmBeforeActions: confirmBeforeActions ?? this.confirmBeforeActions,
       language: language ?? this.language,
+      autoBatterySaver: autoBatterySaver ?? this.autoBatterySaver,
       batterySaverAnimation:
           batterySaverAnimation ?? this.batterySaverAnimation,
       reminderAlertsEnabled:
@@ -186,7 +190,8 @@ class NimmyCompanionConfig {
     'responseStyle': responseStyle.name,
     'confirmBeforeActions': confirmBeforeActions,
     'language': language.name,
-    'batterySaverAnimation': batterySaverAnimation,
+    'autoBatterySaver': autoBatterySaver,
+    'batterySaverAnimation': !autoBatterySaver && batterySaverAnimation,
     'reminderAlertsEnabled': reminderAlertsEnabled,
     'developerDiagnostics': developerDiagnostics,
   };
@@ -240,6 +245,7 @@ class NimmyCompanionConfig {
         NimmyLanguage.english,
       ),
       batterySaverAnimation: json['batterySaverAnimation'] as bool? ?? false,
+      autoBatterySaver: json['autoBatterySaver'] as bool? ?? false,
       reminderAlertsEnabled: json['reminderAlertsEnabled'] as bool? ?? true,
       developerDiagnostics: json['developerDiagnostics'] as bool? ?? false,
     );

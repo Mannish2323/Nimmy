@@ -80,9 +80,11 @@ class DashboardScreen extends StatelessWidget {
                 const SizedBox(height: 8),
                 Wrap(spacing: 8, runSpacing: 6, children: [
                   ActionChip(avatar: const Icon(Icons.chat_bubble_outline, size: 17),
-                    label: const Text('Type a message'), onPressed: () => context.push('/voice')),
-                  ActionChip(avatar: const Icon(Icons.fact_check_outlined, size: 17),
-                    label: const Text('System check'), onPressed: () => _showChecks(context)),
+                    label: const Text('Type a message'), onPressed: () => context.push('/voice?compose=chat')),
+                  ActionChip(avatar: const Icon(Icons.graphic_eq, size: 17),
+                    label: const Text('Live · Aoede'),
+                    onPressed: controller.isBusy ? null : () => Navigator.of(context)
+                        .push(MaterialPageRoute<void>(builder: (_) => const LiveCall()))),
                 ]),
                 const SizedBox(height: 24),
                 const Text('WORKFORCE', style: TextStyle(
@@ -106,12 +108,6 @@ class DashboardScreen extends StatelessWidget {
                         )),
                       )),
                     ),
-                  ),
-                  FilledButton.tonalIcon(
-                    icon: const Icon(Icons.graphic_eq),
-                    label: const Text('Live · Aoede'),
-                    onPressed: controller.isBusy ? null : () => Navigator.of(context)
-                        .push(MaterialPageRoute<void>(builder: (_) => const LiveCall())),
                   ),
                 ]),
                 const SizedBox(height: 10),
@@ -290,13 +286,9 @@ class _AssistantConsoleState extends State<_AssistantConsole> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('VOICE ASSISTANT',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: tint, letterSpacing: 2, fontSize: 11, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 6),
           Center(
             child: NimmyOrbWidget(
-                size: 156,
+                size: 174,
                 auroraBloom: true,
                 state: listening && controller.orbState == NimmyOrbState.idle
                     ? NimmyOrbState.wakeDetected : controller.orbState,

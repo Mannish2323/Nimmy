@@ -291,11 +291,6 @@ class _BubbleStudioScreenState extends State<BubbleStudioScreen> {
                     settings.update(cfg.copyWith(animationSpeed: v)),
               ),
             ],
-            SwitchListTile(
-              title: const Text('Breathing motion'),
-              value: cfg.bounceEnabled,
-              onChanged: (v) => settings.update(cfg.copyWith(bounceEnabled: v)),
-            ),
             if (!isModel)
               SwitchListTile(
                 title: const Text('Follow touch'),
@@ -303,7 +298,7 @@ class _BubbleStudioScreenState extends State<BubbleStudioScreen> {
                 onChanged: (v) => settings.update(cfg.copyWith(followTouch: v)),
               ),
             const Text(
-              'Reduced motion and battery-saver animation pause continuous movement.',
+              'To pause idle movement, open Settings → Battery & Performance.',
               style: TextStyle(color: Colors.white54, height: 1.5),
             ),
           ],

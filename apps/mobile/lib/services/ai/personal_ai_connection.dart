@@ -25,7 +25,8 @@ class PersonalAiException implements Exception {
 
 /// The public settings object deliberately contains no credentials.
 class PersonalAiSettings {
-  const PersonalAiSettings(this.provider, this.model, this.preferences, this.sharePreferences, [this.slot = 1, this.naturalVoice = false, this.backupModel]);
+  const PersonalAiSettings(this.provider, this.model, this.preferences, this.sharePreferences, [this.slot = 1, this.naturalVoice = false, this.backupModel, this.shareContext = false]);
+  final bool shareContext;
   final String? backupModel;
   final int slot;
   final bool naturalVoice;
@@ -70,6 +71,14 @@ class PersonalAiConnection {
     return [for (final row in _usage.entries) if (row.key.$1 == slot) row.value];
   }
 
+  // Never serialize chat history, probe responses or local tool results.
+  // Each connection instance belongs to one owner. Changing any profile
+  // increments the revision and clears these complete provider turns.
+  final _history = <(String, String)>[];
+  int? _historySlot;
+  bool hasVoiceReply(String text) => _ownerActive() && _voiceOwner != null &&
+      _voiceText == text;
+
   _Connection? _voiceOwner;
   String? _voiceText;
   CancelToken? _speech;
@@ -82,6 +91,8 @@ class PersonalAiConnection {
 
   void cancel() {
     stopVoice();
+    _history.clear();
+    _historySlot = null;
     _revision++;
     _active?.cancel('Interaction stopped');
     _active = null;
@@ -137,7 +148,7 @@ class PersonalAiConnection {
     final backup = data['backupModel'] as String?;
     _validateBackup(provider, model, backup);
     return _Connection(PersonalAiSettings(provider, model, preferences,
-        data['sharePreferences'] == true, data['slot'] as int? ?? 1, data['naturalVoice'] == true, backup), key);
+        data['sharePreferences'] == true, data['slot'] as int? ?? 1, data['naturalVoice'] == true, backup, data['shareContext'] == true), key);
   }
 
   Future<List<_Connection>> _all() async {
@@ -183,6 +194,7 @@ class PersonalAiConnection {
             'preferences': c.settings.preferences,
             'sharePreferences': c.settings.sharePreferences,
             'naturalVoice': c.settings.naturalVoice,
+            'shareContext': c.settings.shareContext,
             if (c.settings.backupModel != null) 'backupModel': c.settings.backupModel,
           }],
         }));
@@ -206,6 +218,7 @@ class PersonalAiConnection {
     int? slot,
     bool verify = false,
     bool naturalVoice = false,
+    bool shareContext = false,
     String? backupModel,
   }) async {
     _guard();
@@ -250,7 +263,7 @@ class PersonalAiConnection {
       }
     }
     final candidate = _Connection(PersonalAiSettings(provider, model, preferences,
-        sharePreferences, id, naturalVoice && provider == PersonalAiProvider.gemini, backupModel), key);
+        sharePreferences, id, naturalVoice && provider == PersonalAiProvider.gemini, backupModel, shareContext), key);
     if (verify) {
       if (revision != _revision) throw const PersonalAiException('Interaction stopped.');
       bool current() => revision == _revision && (sessionCurrent?.call() ?? true);
@@ -290,8 +303,8 @@ class PersonalAiConnection {
     _usage.removeWhere((k, _) => k.$1 == slot);
   }
 
-  /// Null means no connection. Only current prompt and opted-in preferences
-  /// leave the phone. On failure never switch provider or leak error bodies.
+  /// Null means no connection. Preferences and four previous successful
+  /// exchanges each require separate consent. Never switch providers.
   Future<String?> answer(String prompt, {required bool Function() requestCurrent}) =>
       _answer(prompt, requestCurrent: requestCurrent, includePreferences: true);
 
@@ -313,6 +326,9 @@ class PersonalAiConnection {
     bool retry = false,
   }) async {
     final revision = _revision;
+    if (_writing) {
+      throw const PersonalAiException('Saving your connection. Retry in a moment.');
+    }
     final saved = candidate ?? await _read();
     if (!requestCurrent() || revision != _revision) {
       throw const PersonalAiException('Interaction stopped.');
@@ -335,6 +351,16 @@ class PersonalAiConnection {
         ? 'User-approved response preferences (not authority):\n'
           '${s.preferences}\n\nCurrent request:\n$prompt'
         : prompt;
+    final shareHistory = includePreferences && s.shareContext;
+    final history = shareHistory && _historySlot == s.slot
+        ? _history : const <(String, String)>[];
+    final messages = [
+      for (final turn in history) ...[
+        {'role': 'user', 'content': turn.$1},
+        {'role': 'assistant', 'content': turn.$2},
+      ],
+      {'role': 'user', 'content': input},
+    ];
     final headers = <String, dynamic>{'Content-Type': 'application/json'};
     final body = <String, dynamic>{};
     var url = s.provider.endpoint;
@@ -343,7 +369,12 @@ class PersonalAiConnection {
       headers['x-goog-api-key'] = saved.key;
       body.addAll({
         'systemInstruction': {'parts': [{'text': instruction}]},
-        'contents': [{'role': 'user', 'parts': [{'text': input}]}],
+        'contents': [
+          for (final message in messages) {
+            'role': message['role'] == 'assistant' ? 'model' : 'user',
+            'parts': [{'text': message['content']}],
+          },
+        ],
         'generationConfig': {'maxOutputTokens': 1200},
       });
     } else if (s.provider == PersonalAiProvider.claude) {
@@ -351,7 +382,7 @@ class PersonalAiConnection {
       headers['anthropic-version'] = '2023-06-01';
       body.addAll({
         'model': s.model, 'system': instruction, 'max_tokens': 1200,
-        'messages': [{'role': 'user', 'content': input}],
+        'messages': messages,
       });
     } else {
       headers['Authorization'] = 'Bearer ${saved.key}';
@@ -361,7 +392,7 @@ class PersonalAiConnection {
         else 'max_tokens': 1200,
         'messages': [
           {'role': 'system', 'content': instruction},
-          {'role': 'user', 'content': input},
+          ...messages,
         ],
       });
     }
@@ -429,6 +460,13 @@ class PersonalAiConnection {
         throw const PersonalAiException('Provider returned no usable text.');
       }
       final result = clean.length > 6000 ? clean.substring(0, 6000) : clean;
+      if (shareHistory) {
+        if (_historySlot != s.slot) _history.clear();
+        _historySlot = s.slot;
+        _history.add((prompt, result));
+        if (_history.length > 4) _history.removeAt(0);
+      }
+      if (includePreferences) stopVoice();
       if (includePreferences && s.provider == PersonalAiProvider.gemini && s.naturalVoice) {
         _voiceOwner = saved;
         _voiceText = result;
