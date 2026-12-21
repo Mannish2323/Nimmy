@@ -14,6 +14,7 @@ import '../../services/voice/wake_word_service.dart';
 import '../../services/voice/voice_preference_store.dart';
 import '../nimmy_orb/nimmy_orb_widget.dart';
 import '../settings/ai_connection_entry.dart';
+import '../voice/live_call.dart';
 import '../voice/voice_screen.dart' show VoiceLaunchRequest;
 
 const _bg = Color(0xFF131124);
@@ -64,6 +65,28 @@ class DashboardScreen extends StatelessWidget {
                     icon: const Icon(Icons.tune_rounded, color: _mint)),
                 ]),
                 const SizedBox(height: 12),
+                Row(children: [
+                  Expanded(child: OutlinedButton.icon(
+                    icon: const Icon(Icons.auto_awesome_rounded),
+                    label: const Text('Motion Studio'),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(builder: (_) => Scaffold(
+                        appBar: AppBar(title: const Text('Nimmy · Preview')),
+                        body: const SafeArea(child: AndroidView(
+                          viewType: 'ai.nimmy.nimmy/motion',
+                        )),
+                      )),
+                    ),
+                  )),
+                  const SizedBox(width: 8),
+                  Expanded(child: FilledButton.tonalIcon(
+                    icon: const Icon(Icons.graphic_eq),
+                    label: const Text('Live · Aoede'),
+                    onPressed: controller.isBusy ? null : () => Navigator.of(context)
+                        .push(MaterialPageRoute<void>(builder: (_) => const LiveCall())),
+                  )),
+                ]),
+                const SizedBox(height: 10),
                 const _AssistantConsole(),
                 const SizedBox(height: 12),
                 FilledButton.icon(

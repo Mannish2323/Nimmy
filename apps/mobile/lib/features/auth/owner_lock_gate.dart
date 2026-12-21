@@ -63,6 +63,14 @@ class _OwnerLockGateState extends State<OwnerLockGate>
     final service = widget.service;
     if (_foreground) {
       await service.resume();
+      // The Activity may still be returning from a permission sheet.
+      for (final delay in const [80, 160, 320]) {
+        if (!mounted || generation != _syncGeneration || !service.phoneOnly ||
+            service.unlocked || service.error != null) break;
+        await Future<void>.delayed(Duration(milliseconds: delay));
+        if (!mounted || generation != _syncGeneration || !_foreground) return;
+        await service.refresh();
+      }
     } else {
       await service.suspend();
     }
@@ -107,6 +115,9 @@ class _OwnerLockGateState extends State<OwnerLockGate>
   @override
   Widget build(BuildContext context) {
     if (_showPrivate) return widget.child;
+    if (widget.service.phoneOnly && (!_foreground || _awaitingAdmission)) {
+      return const ColoredBox(color: Color(0xFF131124));
+    }
     if (!widget.service.appLockEnabled && _foreground && _awaitingAdmission &&
         (widget.service.unlocked || widget.service.checkingDirectAccess)) {
       return const ColoredBox(color: Color(0xFF161428),

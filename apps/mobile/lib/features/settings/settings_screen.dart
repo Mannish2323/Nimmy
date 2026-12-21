@@ -512,7 +512,7 @@ class SettingsScreen extends StatelessWidget {
           _Section(
             title: '7. Privacy & Data Control',
             children: [
-              if (ownerLock != null)
+              if (ownerLock != null && !ownerLock.phoneOnly)
                 SwitchListTile(
                   secondary: const Icon(Icons.phonelink_lock_outlined),
                   title: const Text('App lock'),

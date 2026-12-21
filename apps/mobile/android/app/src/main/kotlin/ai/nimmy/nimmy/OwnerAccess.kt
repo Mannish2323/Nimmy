@@ -40,9 +40,12 @@ class OwnerAccess(
         var requestCode: Int? = null
     )
     private val keyguard = activity.getSystemService(KeyguardManager::class.java)
+    // Personal debug APK follows Android keyguard. Preserve release preferences.
+    private val phoneOnly = (activity.applicationInfo.flags and
+        android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
     private val preferences = activity.getSharedPreferences("nimmy_owner_access", Context.MODE_PRIVATE)
     private val policy = OwnerAccessPolicy(object : OwnerAccessPolicy.Store {
-        override fun readLockEnabled(): Boolean = preferences.getBoolean("app_lock_enabled", false)
+        override fun readLockEnabled(): Boolean = !phoneOnly && preferences.getBoolean("app_lock_enabled", false)
         override fun writeLockEnabled(enabled: Boolean): Boolean {
             val previous = preferences.getBoolean("app_lock_enabled", false)
             if (preferences.edit().putBoolean("app_lock_enabled", enabled).commit()) return true
@@ -91,14 +94,15 @@ class OwnerAccess(
         publishAccess()
         when (call.method) {
             "readState" -> result.success(snapshot())
-            "authenticate" -> authenticate(sessionId, result)
+            "authenticate" -> if (phoneOnly) result.success(policy.isAdmitted()) else authenticate(sessionId, result)
             "setAppLockEnabled" -> {
                 val enabled = call.argument<Boolean>("enabled")
-                if (enabled == null) result.error("INVALID_ARGUMENT", "App lock choice is required.", null)
+                if (phoneOnly) result.success(snapshot())
+                else if (enabled == null) result.error("INVALID_ARGUMENT", "App lock choice is required.", null)
                 else if (enabled == policy.isLockEnabled()) result.success(snapshot())
                 else authenticate(sessionId, result, enabled)
             }
-            "lock" -> { lock(sessionId); result.success(null) }
+            "lock" -> { if (!phoneOnly) lock(sessionId); result.success(null) }
             "closeSession" -> {
                 if (policy.closeSession(sessionId)) { cancelPending(); publishAccess(forceStop = true) }
                 result.success(null)

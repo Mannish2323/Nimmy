@@ -152,6 +152,7 @@ class OwnerLockService extends ChangeNotifier {
     await unlock();
   }
   bool get authenticating => _authenticating;
+  bool get phoneOnly => kDebugMode && _platform is AndroidOwnerUnlockPlatform;
   bool get appLockEnabled => _appLockEnabled;
   bool get supportsAppLockPreference =>
       _initialized && !_closed && _platform is OwnerSessionPlatform;

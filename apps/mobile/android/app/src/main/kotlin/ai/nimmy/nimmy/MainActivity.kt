@@ -6,6 +6,7 @@ import android.view.WindowManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 class MainActivity : FlutterActivity() {
+    private val motionStudio = MotionStudioFactory()
     private val personalTools by lazy { PersonalTools(this) }
     private var nimmyBridge: NimmyBridgeChannel? = null
     private var companionViews: NimmyCompanionViewFactory? = null
@@ -13,12 +14,14 @@ class MainActivity : FlutterActivity() {
     private val ownerAccess by lazy { OwnerAccess(this) { nimmyBridge?.stopPrivateAudio(); personalTools.stopAudio() } }
     override fun onResume() {
         super.onResume()
+        motionStudio.resume()
         ownerAccess.setForeground(true)
         companionHostActive = true
         companionViews?.setHostActive(true)
         WakeWordRuntime.setForeground(true)
     }
     override fun onPause() {
+        motionStudio.pause()
         companionHostActive = false
         companionViews?.setHostActive(false)
         WakeWordRuntime.setForeground(false)
@@ -39,6 +42,7 @@ class MainActivity : FlutterActivity() {
     override fun onDestroy() { companionViews?.dispose(); companionViews = null; ownerAccess.dispose(); nimmyBridge?.dispose(); nimmyBridge = null; super.onDestroy() }
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        flutterEngine.platformViewsController.registry.registerViewFactory("ai.nimmy.nimmy/motion", motionStudio)
         val companionFactory = NimmyCompanionViewFactory(flutterEngine.dartExecutor.binaryMessenger)
         companionViews = companionFactory
         companionFactory.setHostActive(companionHostActive)
