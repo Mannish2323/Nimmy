@@ -65,28 +65,6 @@ class DashboardScreen extends StatelessWidget {
                     icon: const Icon(Icons.tune_rounded, color: _mint)),
                 ]),
                 const SizedBox(height: 12),
-                Row(children: [
-                  Expanded(child: OutlinedButton.icon(
-                    icon: const Icon(Icons.auto_awesome_rounded),
-                    label: const Text('Motion Studio'),
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(builder: (_) => Scaffold(
-                        appBar: AppBar(title: const Text('Nimmy · Preview')),
-                        body: const SafeArea(child: AndroidView(
-                          viewType: 'ai.nimmy.nimmy/motion',
-                        )),
-                      )),
-                    ),
-                  )),
-                  const SizedBox(width: 8),
-                  Expanded(child: FilledButton.tonalIcon(
-                    icon: const Icon(Icons.graphic_eq),
-                    label: const Text('Live · Aoede'),
-                    onPressed: controller.isBusy ? null : () => Navigator.of(context)
-                        .push(MaterialPageRoute<void>(builder: (_) => const LiveCall())),
-                  )),
-                ]),
-                const SizedBox(height: 10),
                 const _AssistantConsole(),
                 const SizedBox(height: 12),
                 FilledButton.icon(
@@ -116,6 +94,27 @@ class DashboardScreen extends StatelessWidget {
                 _WorkspaceTile(key: const Key('home_master_control'),
                   icon: Icons.dashboard_customize_outlined, title: 'Master Control',
                   detail: 'Manage tools, permissions and capabilities', onTap: () => context.push('/control')),
+                Wrap(spacing: 8, runSpacing: 6, children: [
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.auto_awesome_rounded),
+                    label: const Text('Motion Studio'),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(builder: (_) => Scaffold(
+                        appBar: AppBar(title: const Text('Nimmy · Preview')),
+                        body: const SafeArea(child: AndroidView(
+                          viewType: 'ai.nimmy.nimmy/motion',
+                        )),
+                      )),
+                    ),
+                  ),
+                  FilledButton.tonalIcon(
+                    icon: const Icon(Icons.graphic_eq),
+                    label: const Text('Live · Aoede'),
+                    onPressed: controller.isBusy ? null : () => Navigator.of(context)
+                        .push(MaterialPageRoute<void>(builder: (_) => const LiveCall())),
+                  ),
+                ]),
+                const SizedBox(height: 10),
                 _WorkspaceTile(icon: Icons.check_circle_outline, title: 'Tasks',
                   detail: '$count open tasks', onTap: () => context.go('/tasks')),
                 _WorkspaceTile(icon: Icons.flag_outlined, title: 'Missions',
