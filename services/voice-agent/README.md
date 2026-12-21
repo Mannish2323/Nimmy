@@ -1,7 +1,46 @@
 # Nimmy Voice Agent (LiveKit)
 
-LiveKit Agents worker that gives Nimmy server-grade STT and TTS without moving
-any authority out of the app.
+## Choose one worker per dispatch name
+
+| Android entry | Server dispatch | Process | Function |
+| --- | --- | --- | --- |
+| Live · Aoede | `Nimmy` | `python -m app.realtime start` | Gemini Live conversation in Hindi, English or Hinglish |
+| Cloud command audio | `nimmy-voice` | `python -m app.agent start` | Speech transport for commands with app-side confirmation |
+
+Talk to Nimmy can also use phone recognition and direct Gemini speech. A saved
+phone key stays on the phone. It does not configure either server.
+
+### Realtime voice setup
+
+1. On the worker host install `requirements.txt` in a dedicated environment.
+   Provide the three LiveKit server variables below and a restricted
+   `GOOGLE_API_KEY` through the host secret store. The default model is
+   `gemini-3.8-live`. Set `NIMMY_GEMINI_LIVE_MODEL` only for a supported
+   Google Live model with Aoede access. Provider and room usage may incur costs.
+2. Verify the project has no other active deployment registered as `Nimmy`.
+   The existing Agent Builder and a Python implementation with this name
+   would compete for dispatch. Run only the chosen implementation.
+3. Start `bash deploy/nimmy-livekit realtime` from the repo root. The default
+   Docker entry point runs the command worker. Override its command with
+   `python -m app.realtime start` when deploying a separate realtime service.
+4. Use the authenticated AI Brain route
+   `POST /api/v1/voice/token?mode=realtime`. It checks the owner and returns
+   a short-lived microphone-only publisher grant for one room. Use the
+   full-voice Android configuration or pair the local app with that temporary
+   token. Never enter a provider key in the room-token field.
+5. Check a two-turn call, interruption, a network disconnect and immediate
+   microphone release on hang-up and background. Check that room access
+   expires for a new join and a different participant cannot send commands.
+   Record only outcomes, never tokens or private audio.
+
+This worker accepts the AI Brain mobile dispatch metadata and a matching
+signed-in participant identity. It has no tools, text channel, database or
+video input. It never forwards audio to another provider on failure.
+The setup is unverified on live infrastructure.
+
+## Command audio
+
+The command worker provides STT and TTS without moving action authority out of the app.
 
 ```text
 Nimmy Flutter app
@@ -17,7 +56,7 @@ This agent (Python)
   └─ no LLM, no database, no tools, no audit writes
 ```
 
-## Why no LLM in the agent
+## Why the command worker has no LLM
 
 Nimmy already has one brain: the app's intent parser, confirmation gate, and
 `ToolRegistry`. Adding a second conversational LLM would bypass that pipeline

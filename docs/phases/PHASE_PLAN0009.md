@@ -8,6 +8,20 @@
 - P06. Check Home → Type a message focuses the composer. Settings → Battery & Performance offers Full Performance, Battery Saver and Auto Battery Saver. Toggle Android power saving while in Auto, restart, then compare idle motion with live voice response.
 - Local verification used the five dependency-free protocol checks in scripts/plan0009.py and git diff --check. Android CI, actual device and provider checks have separate evidence requirements. No credentials, deployment, release or gate closure here.
 
+### P04 and P05 · Gemini Live dispatch
+
+The optional [realtime worker](../../services/voice-agent/app/realtime.py)
+uses the existing authenticated Nimmy dispatch, while nimmy-voice keeps
+handling command audio. [Server setup and live checks](../../services/voice-agent/README.md)
+include avoiding duplicate registrations, checking interruption and releasing audio.
+An existing LiveKit account alone does not verify that a worker was deployed.
+
+[First Android run](https://github.com/Mannish2323/Nimmy/actions/runs/50900854508)
+passed native owner checks and analysis. A full-screen microphone fixture did
+not deliver its callback. The suite now explicitly sets a foreground lifecycle
+and also checks cancellation before a delayed permission result. Verify the
+rerun before distributing an APK.
+
 ## GOAL
 Make the Nimmy plan resumable by another contributor from a clean checkout.
 

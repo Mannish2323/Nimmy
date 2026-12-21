@@ -5,9 +5,10 @@ set +x
 root=$(cd "$(dirname "$0")/.." && pwd)
 case "${1:-}" in
   worker) cd "$root/services/voice-agent"; command=(python3 -m app.agent start) ;;
+  realtime) cd "$root/services/voice-agent"; command=(python3 -m app.realtime start) ;;
   brain) cd "$root/services/ai-brain"; command=(python3 -m uvicorn app.main:app --host 127.0.0.1 --port 8000) ;;
   check) command=() ;;
-  *) echo "Usage: $0 check|worker|brain" >&2; exit 2 ;;
+  *) echo "Usage: $0 check|worker|realtime|brain" >&2; exit 2 ;;
 esac
 project=nimmy-gnq0ra7y
 if [[ -z ${LIVEKIT_API_KEY:-} && -z ${LIVEKIT_API_SECRET:-} && -z ${LIVEKIT_URL:-} ]]; then
@@ -37,6 +38,10 @@ export NIMMY_VOICE_AGENT_NAME=nimmy-voice NIMMY_VOICE_ALLOW_LOCAL=false NIMMY_AL
 if [[ $1 == check ]]; then
   echo 'Nimmy server settings present. No network or credential validation performed.'
   exit 0
+fi
+if [[ $1 == realtime && ! ${GOOGLE_API_KEY:-} =~ [^[:space:]] ]]; then
+  echo 'Set GOOGLE_API_KEY in the worker secret store for Gemini Live.' >&2
+  exit 1
 fi
 if [[ $1 == brain && ( -z ${SUPABASE_URL:-} || -z ${SUPABASE_ANON_KEY:-} || ! ${NIMMY_OWNER_SUBJECTS:-} =~ [^,[:space:]] ) ]]; then
   echo 'Supply SUPABASE_URL, SUPABASE_ANON_KEY and NIMMY_OWNER_SUBJECTS for authenticated voice.' >&2

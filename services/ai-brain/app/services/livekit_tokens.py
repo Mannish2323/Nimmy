@@ -4,7 +4,7 @@ Security contract:
 
 * The API secret never leaves this service.
 * A token grants exactly one room, one participant identity, and a short TTL.
-* The token explicitly dispatches the ``nimmy-voice`` agent into the room.
+* The token explicitly dispatches one agent for command audio or a live call.
 * Authenticated users get ``user-<supabase uuid>`` identities. Local-only
   installs are allowed only when ``NIMMY_VOICE_ALLOW_LOCAL=true`` and are
   bound to a client-generated device id.
@@ -118,6 +118,9 @@ def build_voice_token(
     """Mint one short-lived, room-scoped LiveKit token."""
 
     config.validate()
+    realtime = config.agent_name == "Nimmy"
+    if realtime and not user_id:
+        raise InvalidIdentityError("A signed-in identity is required for Gemini Live.")
     identity = resolve_identity(user_id=user_id, device_id=device_id)
     room = f"nimmy-{identity}-{secrets.token_hex(4)}"
     expires_at = datetime.now(timezone.utc) + timedelta(seconds=config.ttl_seconds)
@@ -136,7 +139,9 @@ def build_voice_token(
                 room_join=True,
                 room=room,
                 can_publish=True,
-                can_publish_data=True,
+                # Only the command transport needs the nimmy.voice data topic.
+                can_publish_data=not realtime,
+                can_publish_sources=["microphone"] if realtime else None,
                 can_subscribe=True,
             )
         )

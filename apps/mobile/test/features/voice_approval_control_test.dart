@@ -171,6 +171,11 @@ Future<_Environment> _open(
   bool fullScreen = false,
   WakeWordService? wakeOverride,
 }) async {
+  // A microphone request is only valid on a resumed route. Flutter's
+  // isolated test binding can start without a platform lifecycle event.
+  if (fullScreen) {
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+  }
   tester.view.physicalSize = const Size(800, 1400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
@@ -348,6 +353,7 @@ void main() {
       );
       await tester.tap(find.text('Start listening'));
       await _flush(tester);
+      expect(env.voice.starts, 1);
       env.voice.sound!(-50);
       env.voice.sound!(-20);
       await _flush(tester);
@@ -367,6 +373,22 @@ void main() {
       );
     },
   );
+  testWidgets('a late grant cannot start a microphone after backgrounding', (tester) async {
+    final env = await _open(tester, fullScreen: true);
+    final gate = Completer<NimmyPermissionStatus>();
+    env.permissions.gate = gate;
+    await tester.tap(find.text('Start listening'));
+    await _flush(tester);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    gate.complete(NimmyPermissionStatus.allowed);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await _flush(tester);
+    expect(env.voice.starts, 0);
+    expect(find.text('Start listening'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'revoked proposal cannot start capture after permission resolves',
     (tester) async {
