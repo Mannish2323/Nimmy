@@ -132,24 +132,24 @@ jobs:
   database:
     name: 🗄️ Database (SQL)
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: pgvector/pgvector:1.0.0-pg16-bookworm
-        env:
-          POSTGRES_DB: nimmy_ci
-          POSTGRES_PASSWORD: nimmy-disposable-ci-only
-        options: >-
-          --health-cmd "pg_isready -U postgres -d nimmy_ci"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
     steps:
       - uses: actions/checkout@v4
+      - name: Start isolated test database
+        run: |
+          set -euo pipefail
+          export POSTGRES_PASSWORD="$(openssl rand -hex 32)"
+          test -n "$POSTGRES_PASSWORD"
+          container=$(docker run -d --network none -e POSTGRES_PASSWORD -e POSTGRES_DB=nimmy_ci pgvector/pgvector:1.0.0-pg16-bookworm)
+          unset POSTGRES_PASSWORD
+          echo "NIMMY_TEST_CONTAINER=$container" >> "$GITHUB_ENV"
+          for attempt in {1..30}; do
+            if docker exec "$container" pg_isready -h 127.0.0.1 -U postgres -d nimmy_ci; then exit 0; fi
+            sleep 2
+          done
+          exit 1
       - name: Check migration owner-policy coverage
         run: python3 -m unittest discover -s database/tests -p 'test_*.py' -v
       - name: Apply migrations in disposable PostgreSQL
-        env:
-          NIMMY_TEST_CONTAINER: ${{ job.services.postgres.id }}
         run: |
           set -euo pipefail
           docker exec -i "$NIMMY_TEST_CONTAINER" psql -U postgres -d nimmy_ci -v ON_ERROR_STOP=1 < database/tests/ci_bootstrap.sql
@@ -157,6 +157,7 @@ jobs:
             docker exec -i "$NIMMY_TEST_CONTAINER" psql -U postgres -d nimmy_ci -v ON_ERROR_STOP=1 < "$f"
           done
       - name: Execute two-owner and anonymous RLS regression checks
-        env:
-          NIMMY_TEST_CONTAINER: ${{ job.services.postgres.id }}
         run: docker exec -i "$NIMMY_TEST_CONTAINER" psql -U postgres -d nimmy_ci -v ON_ERROR_STOP=1 < database/tests/rls_isolation.sql
+      - name: Remove disposable database
+        if: always() && env.NIMMY_TEST_CONTAINER != ''
+        run: docker rm -fv "$NIMMY_TEST_CONTAINER"

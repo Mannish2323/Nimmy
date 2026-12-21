@@ -4,13 +4,14 @@ name: Primary Android checks
   workflow_dispatch:
     inputs:
       build_mode:
-        description: 'APK configuration (cloud requires the three NIMMY_PUBLIC_* repository variables)'
+        description: 'Full voice requires public Supabase settings and NIMMY_PUBLIC_BRAIN_URL'
         type: choice
         required: true
         default: local
         options:
           - local
           - cloud
+          - full_voice
   pull_request:
     paths:
       - 'apps/mobile/**'
@@ -64,8 +65,9 @@ jobs:
 
       - name: Validate and prepare the requested APK configuration
         env:
-          SUPABASE_URL: ${{ github.event_name == 'workflow_dispatch' && inputs.build_mode == 'cloud' && vars.NIMMY_PUBLIC_SUPABASE_URL || '' }}
-          SUPABASE_ANON_KEY: ${{ github.event_name == 'workflow_dispatch' && inputs.build_mode == 'cloud' && vars.NIMMY_PUBLIC_SUPABASE_ANON_KEY || '' }}
+          SUPABASE_URL: ${{ github.event_name == 'workflow_dispatch' && inputs.build_mode != 'local' && vars.NIMMY_PUBLIC_SUPABASE_URL || '' }}
+          SUPABASE_ANON_KEY: ${{ github.event_name == 'workflow_dispatch' && inputs.build_mode != 'local' && vars.NIMMY_PUBLIC_SUPABASE_ANON_KEY || '' }}
+          BRAIN_URL: ${{ github.event_name == 'workflow_dispatch' && inputs.build_mode == 'full_voice' && vars.NIMMY_PUBLIC_BRAIN_URL || '' }}
           NIMMY_AI_BASE_URL: ${{ github.event_name == 'workflow_dispatch' && inputs.build_mode == 'cloud' && vars.NIMMY_PUBLIC_AI_BASE_URL || '' }}
         run: |
           python3 ../../scripts/test_build_cloud_apk.py -v
@@ -73,11 +75,16 @@ jobs:
             local)
               echo "NIMMY_APK_ARTIFACT=nimmy-primary-debug-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_ENV"
               ;;
-            cloud)
+            cloud|full_voice)
               nimmy_public_config="$RUNNER_TEMP/nimmy-public-dart-config.json"
-              python3 ../../scripts/build_cloud_apk.py --write-config "$nimmy_public_config"
+              args=()
+              if [[ "$NIMMY_BUILD_MODE" == full_voice ]]; then
+                export NIMMY_AI_BASE_URL="$BRAIN_URL"
+                args+=(--full-voice)
+              fi
+              python3 ../../scripts/build_cloud_apk.py "${args[@]}" --write-config "$nimmy_public_config"
               echo "NIMMY_PUBLIC_CONFIG_FILE=$nimmy_public_config" >> "$GITHUB_ENV"
-              echo "NIMMY_APK_ARTIFACT=nimmy-primary-cloud-debug-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_ENV"
+              echo "NIMMY_APK_ARTIFACT=nimmy-primary-$NIMMY_BUILD_MODE-debug-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_ENV"
               ;;
             *) exit 2 ;;
           esac
@@ -140,8 +147,8 @@ jobs:
               'run_id': os.environ['GITHUB_RUN_ID'],
               'run_attempt': os.environ['GITHUB_RUN_ATTEMPT'],
               'build_mode': os.environ['NIMMY_BUILD_MODE'],
-              'cloud_ai_configured': os.environ['NIMMY_BUILD_MODE'] == 'cloud',
-              'gateway_mode': 'chat_only' if os.environ['NIMMY_BUILD_MODE'] == 'cloud' else None,
+              'cloud_ai_configured': os.environ['NIMMY_BUILD_MODE'] != 'local',
+              'gateway_mode': {'cloud': 'chat_only', 'full_voice': 'full'}.get(os.environ['NIMMY_BUILD_MODE']),
               'live_provider_tested': False,
           }
           path = pathlib.Path(os.environ['NIMMY_LOG_DIR']) / 'build-source.json'

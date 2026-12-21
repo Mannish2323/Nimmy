@@ -17,6 +17,19 @@ def sample_token(role):
 
 
 class CloudBuildConfigTests(unittest.TestCase):
+    def test_full_voice_is_explicit_and_keeps_commands_local(self):
+        with patch.dict(os.environ, {
+            "SUPABASE_URL": "https://owner.example.org",
+            "SUPABASE_ANON_KEY": "sb_publishable_fixture",
+            "NIMMY_AI_BASE_URL": "https://brain.example.org",
+            "LIVEKIT_API_SECRET": "excluded",
+        }):
+            config = public_configuration(full_voice=True)
+            self.assertEqual(config["NIMMY_AI_GATEWAY_MODE"], "full")
+            self.assertEqual(config["NIMMY_VOICE_TRANSPORT"], "device")
+            self.assertNotIn("excluded", json.dumps(config))
+            self.assertEqual(public_configuration()["NIMMY_AI_GATEWAY_MODE"], "chat_only")
+
     def test_https_origin_only(self):
         with patch.dict(os.environ, {"NIMMY_AI_BASE_URL": "https://nimmy.example.invalid/"}):
             self.assertEqual(https_url("NIMMY_AI_BASE_URL"), "https://nimmy.example.invalid")

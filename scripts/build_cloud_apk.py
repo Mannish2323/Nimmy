@@ -54,13 +54,13 @@ def run(*args):
     subprocess.run(args, cwd=MOBILE, check=True)
 
 
-def public_configuration():
+def public_configuration(*, full_voice=False):
     """Select known public fields; never serialize the process environment."""
     return {
         "NIMMY_AI_BASE_URL": https_url("NIMMY_AI_BASE_URL"),
         "SUPABASE_URL": https_url("SUPABASE_URL"),
         "SUPABASE_ANON_KEY": public_key(),
-        "NIMMY_AI_GATEWAY_MODE": "chat_only",
+        "NIMMY_AI_GATEWAY_MODE": "full" if full_voice else "chat_only",
         "NIMMY_TIMEZONE": "Asia/Kolkata",
         "NIMMY_VOICE_TRANSPORT": "device",
     }
@@ -78,19 +78,22 @@ def write_public_configuration(path, public):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--full-voice", action="store_true",
+                        help="Use the full authenticated AI Brain for realtime calls")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check-config", action="store_true",
                       help="Validate public configuration without building or making requests")
     mode.add_argument("--write-config", type=Path, metavar="PATH",
                       help="Write validated public Dart defines for the verified CI build; no requests")
     args = parser.parse_args()
-    public = public_configuration()
+    public = public_configuration(full_voice=args.full_voice)
+    gateway = public["NIMMY_AI_GATEWAY_MODE"]
     if args.check_config:
-        print("Cloud build configuration valid: chat_only; public values only.")
+        print(f"Cloud build configuration valid: {gateway}; public values only.")
         return
     if args.write_config is not None:
         write_public_configuration(args.write_config, public)
-        print("Cloud build configuration prepared: chat_only; public values only.")
+        print(f"Cloud build configuration prepared: {gateway}; public values only.")
         return
     version = json.loads(subprocess.check_output(["flutter", "--version", "--machine"], text=True))
     if version.get("frameworkVersion") != "3.47.2" or version.get("frameworkRevision") != "d3b14c876900e553bc736ca19295fc09e3853e8e":
@@ -110,7 +113,7 @@ def main():
     apk = MOBILE / "build/app/outputs/flutter-apk/app-debug.apk"
     with apk.open("rb") as file:
         checksum = hashlib.file_digest(file, "sha256").hexdigest()
-    print(f"APK: {apk}\nSHA256: {checksum}\nGateway mode: chat_only")
+    print(f"APK: {apk}\nSHA256: {checksum}\nGateway mode: {gateway}")
     print("Build result only; live owner sign-in, provider response and phone checks remain separate.")
 
 
