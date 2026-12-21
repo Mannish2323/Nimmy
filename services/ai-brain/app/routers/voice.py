@@ -6,6 +6,8 @@ this service and is never returned to a client.
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from fastapi import APIRouter, HTTPException, Request
 
 from ..config import settings
@@ -94,6 +96,10 @@ async def _resolve_supabase_user(request: Request) -> str | None:
 @router.post("/token", response_model=VoiceTokenResponse)
 async def create_voice_token(request: Request) -> VoiceTokenResponse:
     config = _token_config()
+    realtime = request.query_params.get("mode") == "realtime"
+    if realtime:
+        # The hosted conversational agent is separate from the tool transport.
+        config = replace(config, agent_name="Nimmy")
     if not config.configured:
         raise HTTPException(
             status_code=503,
@@ -109,12 +115,12 @@ async def create_voice_token(request: Request) -> VoiceTokenResponse:
         auth_mode="supabase" if user_id else "local",
     ))
 
-    if user_id is None and not settings.NIMMY_VOICE_ALLOW_LOCAL:
+    if user_id is None and (realtime or not settings.NIMMY_VOICE_ALLOW_LOCAL):
         raise HTTPException(
             status_code=401,
             detail=_detail(
                 "authentication_required",
-                "Sign in, or enable NIMMY_VOICE_ALLOW_LOCAL on the server.",
+                "Sign in to use voice.",
             ),
         )
 

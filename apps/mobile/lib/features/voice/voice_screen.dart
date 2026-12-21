@@ -28,6 +28,7 @@ import '../../widgets/reminder_review.dart';
 import '../nimmy_orb/nimmy_orb_widget.dart';
 import '../settings/ai_connection_entry.dart';
 import 'voice_approval_control.dart';
+import 'live_call.dart';
 
 /// One in-memory, user-initiated Talk tap. A recreated route must not
 /// reuse a previous tap to turn on the microphone after backgrounding.
@@ -1089,6 +1090,16 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
                       ? 'Cancel capture'
                       : 'Start listening',
                 ),
+              ),
+              OutlinedButton.icon(
+                onPressed: controller.isBusy || _isSpeaking || _isListening ||
+                        _isStarting || _isStoppingCapture || _initializing
+                    ? null
+                    : () => Navigator.of(context).push(MaterialPageRoute<void>(
+                        builder: (_) => const LiveCall(),
+                      )),
+                icon: const Icon(Icons.graphic_eq),
+                label: const Text('Live call · Aoede'),
               ),
               if (controller.isBusy || _isSpeaking)
                 OutlinedButton.icon(

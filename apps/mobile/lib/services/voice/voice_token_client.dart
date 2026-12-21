@@ -52,6 +52,7 @@ class VoiceTokenClient implements VoiceTokenSource {
     required String baseUrl,
     http.Client? client,
     this.accessTokenProvider,
+    this.realtime = false,
     this.deviceIdProvider,
     this.timeout = const Duration(seconds: 10),
   }) : _baseUrl = baseUrl.endsWith('/')
@@ -60,6 +61,7 @@ class VoiceTokenClient implements VoiceTokenSource {
        _client = client ?? http.Client();
 
   final String _baseUrl;
+  final bool realtime;
   final http.Client _client;
   final Future<String?> Function()? accessTokenProvider;
   final Future<String?> Function()? deviceIdProvider;
@@ -86,7 +88,9 @@ class VoiceTokenClient implements VoiceTokenSource {
     try {
       response = await _client
           .post(
-            Uri.parse('$_baseUrl/api/v1/voice/token'),
+            Uri.parse('$_baseUrl/api/v1/voice/token').replace(
+              queryParameters: realtime ? const {'mode': 'realtime'} : null,
+            ),
             headers: headers,
             body: jsonEncode(const {'client': 'nimmy-mobile'}),
           )
@@ -128,6 +132,13 @@ class VoiceTokenClient implements VoiceTokenSource {
       );
     }
 
+    if (realtime && (body['agent_name'] != 'Nimmy' ||
+        Uri.tryParse(url)?.scheme != 'wss')) {
+      throw const VoiceTokenException(
+        'Update the signed-in voice backend to support Nimmy Live.',
+        code: 'wrong_agent',
+      );
+    }
     return VoiceCredentials(
       url: url,
       token: token,
