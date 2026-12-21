@@ -2,7 +2,7 @@
 
 import React, { useId } from "react";
 import { motion } from "framer-motion";
-import type { OrbState } from "@/components/NimmyOrb3D";
+import type { OrbState } from "@/lib/orbState";
 import {
   SLIME_THEMES,
   type WebSlimeEyeId,
@@ -47,6 +47,7 @@ const STATE_LABEL_MAP: Record<SlimeExpression, string | null> = {
  * Glossy translucent water-droplet mascot ("Nimmy Jadugar")
  * matching the HydroAssistantBubble expressive slime + optional starry wizard hat.
  */
+/** Legacy vector mascot. The primary companion now uses the uploaded GLB. */
 export default function HydroSlimeMascot({
   state = "idle",
   size = 180,

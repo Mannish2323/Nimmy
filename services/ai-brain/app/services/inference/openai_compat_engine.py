@@ -27,11 +27,15 @@ class OpenAICompatEngine(InferenceEngine):
         api_key: Optional[str] = None,
         is_cloud: bool = False,
         timeout: float = 30.0,
+        token_field: str = "max_tokens",
     ) -> None:
         self._host = (host or "http://localhost:8080").rstrip("/")
         self._api_key = (api_key or "").strip() or None
         self.is_cloud = is_cloud
         self._timeout = timeout
+        if token_field not in {"max_tokens", "max_completion_tokens"}:
+            raise ValueError("Unsupported OpenAI-compatible token field")
+        self._token_field = token_field
 
     def _headers(self) -> Dict[str, str]:
         if self._api_key:
@@ -73,10 +77,11 @@ class OpenAICompatEngine(InferenceEngine):
         payload: Dict[str, Any] = {
             "model": model,
             "messages": list(messages),
-            "temperature": temperature,
-            "max_tokens": max_tokens,
+            self._token_field: max_tokens,
             "stream": False,
         }
+        if self._token_field == "max_tokens":
+            payload["temperature"] = temperature
         if tools:
             payload["tools"] = to_openai_tools(tools)
             payload["tool_choice"] = "auto"

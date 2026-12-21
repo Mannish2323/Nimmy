@@ -25,8 +25,8 @@ from typing import Any, Mapping
 PROTOCOL_VERSION = 1
 TOPIC = "nimmy.voice"
 
-# Reliable LiveKit data packets are limited to ~15 KiB after transport headers.
-MAX_PACKET_BYTES = 16 * 1024
+# Leave transport-header space within LiveKit's reliable packet limit.
+MAX_PACKET_BYTES = 15 * 1024
 MAX_SPEAK_CHARS = 1200
 MAX_TRANSCRIPT_CHARS = 8000
 _REQUEST_ID_PATTERN = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
@@ -116,7 +116,7 @@ def decode_client_message(
         )
 
     message_type = body.get("type")
-    if message_type not in CLIENT_MESSAGE_TYPES:
+    if not isinstance(message_type, str) or message_type not in CLIENT_MESSAGE_TYPES:
         raise ProtocolError("unsupported_type", "Unsupported voice message type.")
 
     request_id: str | None = None
@@ -160,6 +160,19 @@ def _base(event_type: str) -> dict[str, Any]:
     return {"v": PROTOCOL_VERSION, "type": event_type}
 
 
+def _json_packet(payload: Mapping[str, Any]) -> str:
+    # Use one serialization for sizing and sending, including JSON escaping.
+    return json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
+
+
+def serialize_server_event(payload: Mapping[str, Any]) -> str:
+    """Return exactly the bounded UTF-8 packet sent by the voice worker."""
+    encoded = _json_packet(payload)
+    if len(encoded.encode("utf-8")) > MAX_PACKET_BYTES:
+        raise ProtocolError("packet_too_large", "Voice event exceeds the transport limit.")
+    return encoded
+
+
 def transcript_event(
     *,
     request_id: str,
@@ -177,6 +190,19 @@ def transcript_event(
     )
     if language:
         event["language"] = language[:32]
+    if len(_json_packet(event).encode("utf-8")) > MAX_PACKET_BYTES:
+        # Truncate at a Unicode code-point boundary. UTF-8 bytes alone are not
+        # enough: quotes, backslashes and control characters expand in JSON.
+        bounded_text = event["text"]
+        low, high = 0, len(bounded_text)
+        while low < high:
+            midpoint = (low + high + 1) // 2
+            event["text"] = bounded_text[:midpoint]
+            if len(_json_packet(event).encode("utf-8")) <= MAX_PACKET_BYTES:
+                low = midpoint
+            else:
+                high = midpoint - 1
+        event["text"] = bounded_text[:low]
     return event
 
 

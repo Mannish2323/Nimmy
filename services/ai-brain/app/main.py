@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from .config import settings
-from .routers import automations, chat, intelligence, memory, skills, summarize, tasks, tools, voice
+from .routers import automations, chat, chat_stream, intelligence, memory, skills, summarize, tasks, tools, voice
 from .services.auth_guard import AuthContext, resolve_auth_context
 from .services.memory_vault import memory_vault
 from .services.security import RateLimitConfig, RateLimiter
@@ -47,11 +47,11 @@ app.state.rate_limiter = api_rate_limiter
 @app.middleware("http")
 async def enforce_api_rate_limit(request: Request, call_next):
     if request.url.path.startswith("/api/v1/"):
-        device_id = request.headers.get("x-nimmy-device-id", "").strip()
-        auth_header = request.headers.get("authorization", "").strip()
+        # Pre-authentication admission uses the connection address supplied by
+        # ASGI, not caller-controlled device IDs or unverified bearer strings.
+        # Deployments must configure their trusted proxy boundary separately.
         client_host = request.client.host if request.client else "unknown"
-        bucket_key = device_id or (f"auth:{hash(auth_header)}" if auth_header else client_host)
-        allowed, retry_after = api_rate_limiter.check(bucket_key)
+        allowed, retry_after = api_rate_limiter.check(client_host)
         if not allowed:
             return JSONResponse(
                 status_code=429,
@@ -66,6 +66,7 @@ async def enforce_api_rate_limit(request: Request, call_next):
     return await call_next(request)
 
 app.include_router(chat.router, prefix="/api/v1/chat", tags=["Chat & Cognition"])
+app.include_router(chat_stream.router, prefix="/api/v1/chat", tags=["Chat & Cognition"])
 app.include_router(tools.router, prefix="/api/v1/tools", tags=["Controlled Tools & Audit"])
 app.include_router(memory.router, prefix="/api/v1/memory", tags=["Semantic Memory"])
 app.include_router(summarize.router, prefix="/api/v1/summarize", tags=["Summarization"])

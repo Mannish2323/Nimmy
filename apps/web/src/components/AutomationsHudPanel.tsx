@@ -46,10 +46,11 @@ export interface AutomationsHudPanelProps {
   automations: AutomationRule[];
   proposalStates: Record<
     string,
-    { state: "pending" | "executed" | "cancelled" | "error"; note?: string }
+    { state: "pending" | "working" | "executed" | "cancelled" | "error" | "cancel_unconfirmed"; note?: string }
   >;
   onConfirmProposal: (prop: ToolProposal) => Promise<void>;
   onCancelProposal: (prop: ToolProposal) => Promise<void>;
+  onCheckProposal: (prop: ToolProposal) => Promise<void>;
   onRefresh: () => Promise<void>;
 }
 
@@ -58,6 +59,7 @@ export default function AutomationsHudPanel({
   proposalStates,
   onConfirmProposal,
   onCancelProposal,
+  onCheckProposal,
   onRefresh,
 }: AutomationsHudPanelProps) {
   const [name, setName] = useState("");
@@ -204,7 +206,7 @@ export default function AutomationsHudPanel({
                     </span>
                   </div>
                   <p className="text-slate-200">{prop.summary}</p>
-                  {note && <p className="text-[11px] text-emerald-300">{note}</p>}
+                  {note && <p className={`text-[11px] ${st === "executed" ? "text-emerald-300" : "text-amber-200"}`}>{note}</p>}
                   {st === "pending" && (
                     <div className="flex gap-2">
                       <button
@@ -223,6 +225,12 @@ export default function AutomationsHudPanel({
                         <XCircle className="w-3.5 h-3.5" />
                         Cancel
                       </button>
+                    </div>
+                  )}
+                  {st === "cancel_unconfirmed" && (
+                    <div className="flex flex-wrap gap-2">
+                      <button type="button" onClick={() => onCancelProposal(prop)} className="min-h-11 px-3 rounded-lg border border-white/30 text-xs text-amber-100">Retry cancellation</button>
+                      <button type="button" onClick={() => onCheckProposal(prop)} className="min-h-11 px-3 rounded-lg border border-white/30 text-xs text-amber-100">Check saved status</button>
                     </div>
                   )}
                 </div>

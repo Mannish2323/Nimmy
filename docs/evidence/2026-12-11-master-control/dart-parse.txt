@@ -1,0 +1,24 @@
+COMMAND: cached pinned Dart format --output=none apps/mobile/lib/core/router/app_router.dart apps/mobile/lib/core/state/nimmy_controller.dart apps/mobile/lib/features/dashboard/dashboard_screen.dart apps/mobile/lib/features/more/more_screen.dart apps/mobile/lib/features/tasks/tasks_screen.dart apps/mobile/lib/features/control/control_catalog.dart apps/mobile/lib/features/control/master_control_screen.dart apps/mobile/test/features/master_control_screen_test.dart apps/mobile/test/features/master_control_navigation_test.dart
+
+Changed apps/mobile/lib/core/router/app_router.dart
+Changed apps/mobile/lib/features/dashboard/dashboard_screen.dart
+Changed apps/mobile/lib/features/more/more_screen.dart
+Changed apps/mobile/lib/features/tasks/tasks_screen.dart
+Formatted 9 files (4 changed) in 0.32 seconds.
+Warning: Package resolution error when reading "analysis_options.yaml" file for "apps/mobile/lib/core/router/app_router.dart":
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "<repo>/apps/mobile/analysis_options.yaml".
+Warning: Package resolution error when reading "analysis_options.yaml" file for "apps/mobile/lib/core/state/nimmy_controller.dart":
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "<repo>/apps/mobile/analysis_options.yaml".
+Warning: Package resolution error when reading "analysis_options.yaml" file for "apps/mobile/lib/features/dashboard/dashboard_screen.dart":
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "<repo>/apps/mobile/analysis_options.yaml".
+Warning: Package resolution error when reading "analysis_options.yaml" file for "apps/mobile/lib/features/more/more_screen.dart":
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "<repo>/apps/mobile/analysis_options.yaml".
+Warning: Package resolution error when reading "analysis_options.yaml" file for "apps/mobile/lib/features/tasks/tasks_screen.dart":
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "<repo>/apps/mobile/analysis_options.yaml".
+Warning: Package resolution error when reading "analysis_options.yaml" file for "apps/mobile/lib/features/control/control_catalog.dart":
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "<repo>/apps/mobile/analysis_options.yaml".
+Warning: Package resolution error when reading "analysis_options.yaml" file for "apps/mobile/test/features/master_control_screen_test.dart":
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "<repo>/apps/mobile/analysis_options.yaml".
+
+EXIT_CODE: 0
+NOTE: output=none parses source without writing formatting changes. Missing package configuration prevents this from establishing Flutter analysis/test success.

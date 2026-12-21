@@ -1,20 +1,41 @@
 import '../../widgets/paper_heading.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
+import '../../core/state/nimmy_controller.dart';
 import '../../core/theme/app_theme.dart';
 import '../../widgets/glass_card.dart';
-import '../../widgets/status_badge.dart';
 
 class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final controller = context.watch<NimmyController>();
+    final fullBrainConfigured =
+        controller.aiGatewayConfigured && !controller.chatOnlyGateway;
+    final fullBrainRequirement = controller.chatOnlyGateway
+        ? 'Needs the full AI Brain; this connection supports chat only'
+        : 'Connect the full AI Brain to use this tool';
     final items = <_MoreItem>[
+      const _MoreItem(
+        'Master Control',
+        'Find every tool and adjust voice and bubble controls',
+        Icons.dashboard_customize_outlined,
+        '/control',
+        true,
+      ),
       const _MoreItem('Missions', 'Goals with editable steps', Icons.flag_outlined, '/missions', true),
-      const _MoreItem('LiveKit voice', 'Talk using cloud transcription and speech',
-        Icons.spatial_audio_outlined, '/voice?transport=livekit', true),
+      _MoreItem(
+        'LiveKit voice',
+        fullBrainConfigured
+            ? 'Cloud voice requires LiveKit server setup'
+            : fullBrainRequirement,
+        Icons.spatial_audio_outlined,
+        '/voice?transport=livekit',
+        fullBrainConfigured,
+      ),
       const _MoreItem(
         'Bubble Studio',
         'Customize themes, hats, eyes & speed',
@@ -57,12 +78,14 @@ class MoreScreen extends StatelessWidget {
         '/tools/recordings',
         true,
       ),
-      const _MoreItem(
+      _MoreItem(
         'Automations',
-        'Rules that stay under your control',
+        controller.supportsAutomations
+            ? 'Manage rules through your configured AI Brain'
+            : fullBrainRequirement,
         Icons.account_tree_outlined,
         '/tools/automations',
-        true,
+        controller.supportsAutomations,
       ),
       const _MoreItem(
         'Messages',
@@ -133,7 +156,7 @@ class MoreScreen extends StatelessWidget {
               itemBuilder: (context, index) {
                 final item = items[index];
                 return GlassCard(
-                  onTap: item.route == null
+                  onTap: !item.available || item.route == null
                       ? null
                       : () => context.push(item.route!),
                   child: Row(
@@ -164,13 +187,12 @@ class MoreScreen extends StatelessWidget {
                           ],
                         ),
                       ),
-                      if (!item.available)
-                        const StatusBadge(label: 'COMING SOON')
-                      else
-                        const Icon(
-                          Icons.chevron_right_rounded,
-                          color: NimmyColors.textMuted,
-                        ),
+                      Icon(
+                        item.available
+                            ? Icons.chevron_right_rounded
+                            : Icons.info_outline_rounded,
+                        color: NimmyColors.textMuted,
+                      ),
                     ],
                   ),
                 );

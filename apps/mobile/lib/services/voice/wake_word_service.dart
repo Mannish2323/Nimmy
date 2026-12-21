@@ -66,10 +66,13 @@ class WakeWordService extends ChangeNotifier {
       _capabilities.recommendedThreshold > 0 &&
       _capabilities.recommendedThreshold < 1;
 
-  /// Persisted consent never starts a new microphone run by itself.
-  void restoreOptIn(bool enabled) {
+  /// Production opts into restarting the previously consented foreground
+  /// listener. No microphone may start until the device/owner scope is admitted.
+  /// Other callers keep the explicit-start behavior unless they opt in.
+  void restoreOptIn(bool enabled, {bool autoStartOnForeground = false}) {
+    if (_disposed) return;
     _optedIn = enabled;
-    _explicitRunRequested = false;
+    _explicitRunRequested = enabled && autoStartOnForeground;
     notifyListeners();
   }
 
@@ -96,7 +99,7 @@ class WakeWordService extends ChangeNotifier {
     } else if (_optedIn && _explicitRunRequested && !hasAudioOwner) {
       await resume();
     }
-    notifyListeners();
+    if (!_disposed) notifyListeners();
   }
 
   Future<void> initialize() => _initialization ??= _initialize();

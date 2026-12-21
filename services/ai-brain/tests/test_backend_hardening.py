@@ -227,6 +227,7 @@ async def test_actual_provider_failure_paths_omit_secrets(monkeypatch, caplog, c
     secret = "fixture-provider-key-never-log-this"
     private_text = "fixture-private-prompt-never-log-this"
     monkeypatch.setattr(settings, "NIMMY_LLM_PROVIDER", provider)
+    monkeypatch.setattr(settings, "GEMINI_MODEL", "gemini-3.5-flash-lite")
     monkeypatch.setattr(settings, "GEMINI_API_KEY", secret if provider == "gemini" else "")
     monkeypatch.setattr(settings, "OLLAMA_HOST", "https://model.example.invalid")
     monkeypatch.setattr(settings, "OPENAI_COMPAT_HOST", "https://model.example.invalid")

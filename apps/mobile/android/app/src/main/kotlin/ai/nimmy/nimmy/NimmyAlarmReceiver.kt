@@ -7,9 +7,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import android.Manifest
-import android.content.pm.PackageManager
-import androidx.core.content.ContextCompat
 
 /**
  * 🟣 NIMMY — Native Alarm & Reminder Broadcast Receiver (Kotlin)
@@ -19,25 +16,18 @@ import androidx.core.content.ContextCompat
 class NimmyAlarmReceiver : BroadcastReceiver() {
 
     companion object {
-        private const val TAG = "NimmyAlarmReceiver"
         const val ALARM_CHANNEL_ID = "nimmy_alarm_channel"
         const val EXTRA_TITLE = "extra_alarm_title"
         const val EXTRA_BODY = "extra_alarm_body"
-        const val EXTRA_ID = "extra_alarm_id"
     }
 
     override fun onReceive(context: Context, intent: Intent) {
-        val title = intent.getStringExtra(EXTRA_TITLE) ?: "Nimmy Reminder"
-        val body = intent.getStringExtra(EXTRA_BODY) ?: "You have a scheduled reminder."
-        val notificationId = intent.getIntExtra(EXTRA_ID, System.currentTimeMillis().toInt())
-
-        if (!context.getSharedPreferences("nimmy_notification_preferences", Context.MODE_PRIVATE).getBoolean("alerts_enabled", true)) return
-        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
-        val currentManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (!currentManager.areNotificationsEnabled()) return
-
-        createAlarmChannel(context)
-        showNotification(context, title, body, notificationId)
+        ReminderAlarms.deliverIfCurrent(context, intent) { tag ->
+            val title = intent.getStringExtra(EXTRA_TITLE)?.takeIf { it.isNotBlank() } ?: return@deliverIfCurrent false
+            val body = intent.getStringExtra(EXTRA_BODY)?.takeIf { it.isNotBlank() } ?: return@deliverIfCurrent false
+            createAlarmChannel(context)
+            showNotification(context, title, body, tag)
+        }
     }
 
     private fun createAlarmChannel(context: Context) {
@@ -55,11 +45,11 @@ class NimmyAlarmReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun showNotification(context: Context, title: String, body: String, notificationId: Int) {
-        val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)
+    private fun showNotification(context: Context, title: String, body: String, tag: String): Boolean {
+        val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return false
         val pendingIntent = PendingIntent.getActivity(
             context,
-            notificationId,
+            0,
             launchIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
@@ -85,7 +75,8 @@ class NimmyAlarmReceiver : BroadcastReceiver() {
                 .build()
         }
 
-        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
-        manager?.notify(notificationId, notification)
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return false
+        manager.notify(tag, 0, notification)
+        return true
     }
 }

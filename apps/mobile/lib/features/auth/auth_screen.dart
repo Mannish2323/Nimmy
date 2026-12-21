@@ -20,6 +20,7 @@ class _AuthScreenState extends State<AuthScreen> {
   bool _isSignUp = false;
   bool _obscurePassword = true;
   bool _isLoading = false;
+  bool _confirmationRequired = false;
 
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
@@ -35,6 +36,7 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   Future<void> _submit() async {
+    if (_isLoading) return;
     if (!_formKey.currentState!.validate()) return;
 
     final authService = context.read<AuthService>();
@@ -50,17 +52,25 @@ class _AuthScreenState extends State<AuthScreen> {
 
     try {
       if (_isSignUp) {
-        await authService.signUp(
+        final outcome = await authService.signUp(
           email: _emailController.text,
           password: _passwordController.text,
           displayName: _nameController.text.trim().isNotEmpty
               ? _nameController.text.trim()
               : null,
         );
-        if (mounted) {
+        if (!mounted) return;
+        if (outcome == SignUpOutcome.confirmationRequired) {
+          _passwordController.clear();
+          FocusScope.of(context).unfocus();
+          setState(() {
+            _isSignUp = false;
+            _confirmationRequired = true;
+          });
+        } else {
           NimmySnackbar.showSuccess(
             context,
-            'Account created! Welcome to Nimmy.',
+            'Account created. You are signed in.',
           );
           context.pop();
         }
@@ -103,7 +113,10 @@ class _AuthScreenState extends State<AuthScreen> {
     if (confirmed == true && mounted) {
       final email = emailCtrl.text.trim();
       if (email.isEmpty) {
-        NimmySnackbar.showWarning(context, 'Please enter a valid email address.');
+        NimmySnackbar.showWarning(
+          context,
+          'Please enter a valid email address.',
+        );
         return;
       }
 
@@ -178,9 +191,8 @@ class _AuthScreenState extends State<AuthScreen> {
               Center(
                 child: Text(
                   'Nimmy OS Account',
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: Theme.of(context).textTheme.headlineSmall
+                      ?.copyWith(fontWeight: FontWeight.bold),
                 ),
               ),
               const SizedBox(height: NimmySpacing.xs),
@@ -190,9 +202,8 @@ class _AuthScreenState extends State<AuthScreen> {
                       ? 'Create an account for connected services. Data sync is paused.'
                       : 'Sign in to connected services. Cloud sync is currently paused.',
                   textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: NimmyColors.textSecondary,
-                  ),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: NimmyColors.textSecondary),
                 ),
               ),
               const SizedBox(height: NimmySpacing.xl),
@@ -209,12 +220,16 @@ class _AuthScreenState extends State<AuthScreen> {
                   children: [
                     Expanded(
                       child: GestureDetector(
-                        onTap: () => setState(() => _isSignUp = false),
+                        onTap: _isLoading
+                            ? null
+                            : () => setState(() => _isSignUp = false),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 200),
                           padding: const EdgeInsets.symmetric(vertical: 10),
                           decoration: BoxDecoration(
-                            color: !_isSignUp ? NimmyColors.purple : Colors.transparent,
+                            color: !_isSignUp
+                                ? NimmyColors.purple
+                                : Colors.transparent,
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Center(
@@ -222,7 +237,9 @@ class _AuthScreenState extends State<AuthScreen> {
                               'Sign In',
                               style: TextStyle(
                                 fontWeight: FontWeight.w600,
-                                color: !_isSignUp ? Colors.white : NimmyColors.textSecondary,
+                                color: !_isSignUp
+                                    ? Colors.white
+                                    : NimmyColors.textSecondary,
                               ),
                             ),
                           ),
@@ -231,12 +248,19 @@ class _AuthScreenState extends State<AuthScreen> {
                     ),
                     Expanded(
                       child: GestureDetector(
-                        onTap: () => setState(() => _isSignUp = true),
+                        onTap: _isLoading
+                            ? null
+                            : () => setState(() {
+                                _isSignUp = true;
+                                _confirmationRequired = false;
+                              }),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 200),
                           padding: const EdgeInsets.symmetric(vertical: 10),
                           decoration: BoxDecoration(
-                            color: _isSignUp ? NimmyColors.purple : Colors.transparent,
+                            color: _isSignUp
+                                ? NimmyColors.purple
+                                : Colors.transparent,
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Center(
@@ -244,7 +268,9 @@ class _AuthScreenState extends State<AuthScreen> {
                               'Create Account',
                               style: TextStyle(
                                 fontWeight: FontWeight.w600,
-                                color: _isSignUp ? Colors.white : NimmyColors.textSecondary,
+                                color: _isSignUp
+                                    ? Colors.white
+                                    : NimmyColors.textSecondary,
                               ),
                             ),
                           ),
@@ -256,6 +282,21 @@ class _AuthScreenState extends State<AuthScreen> {
               ),
               const SizedBox(height: NimmySpacing.lg),
 
+              if (_confirmationRequired) ...[
+                Semantics(
+                  liveRegion: true,
+                  child: GlassCard(
+                    key: const Key('auth_confirmation_required'),
+                    child: Text(
+                      'You are not signed in yet. If a confirmation email arrives, '
+                      'open its link, then return to Nimmy and sign in below.',
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: NimmySpacing.md),
+              ],
+
               // Auth Form Card
               GlassCard(
                 child: Form(
@@ -266,6 +307,7 @@ class _AuthScreenState extends State<AuthScreen> {
                       if (_isSignUp) ...[
                         TextFormField(
                           controller: _nameController,
+                          enabled: !_isLoading,
                           decoration: const InputDecoration(
                             labelText: 'Full Name',
                             prefixIcon: Icon(Icons.person_outline_rounded),
@@ -275,7 +317,14 @@ class _AuthScreenState extends State<AuthScreen> {
                         const SizedBox(height: NimmySpacing.md),
                       ],
                       TextFormField(
+                        key: const Key('auth_email'),
                         controller: _emailController,
+                        enabled: !_isLoading,
+                        onChanged: (_) {
+                          if (_confirmationRequired) {
+                            setState(() => _confirmationRequired = false);
+                          }
+                        },
                         keyboardType: TextInputType.emailAddress,
                         decoration: const InputDecoration(
                           labelText: 'Email Address',
@@ -294,7 +343,9 @@ class _AuthScreenState extends State<AuthScreen> {
                       ),
                       const SizedBox(height: NimmySpacing.md),
                       TextFormField(
+                        key: const Key('auth_password'),
                         controller: _passwordController,
+                        enabled: !_isLoading,
                         obscureText: _obscurePassword,
                         decoration: InputDecoration(
                           labelText: 'Password',
@@ -332,6 +383,7 @@ class _AuthScreenState extends State<AuthScreen> {
                       ],
                       const SizedBox(height: NimmySpacing.md),
                       GlowButton(
+                        key: const Key('auth_submit'),
                         label: _isLoading
                             ? 'Please wait...'
                             : (_isSignUp ? 'Create Account' : 'Sign In'),

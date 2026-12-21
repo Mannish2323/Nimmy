@@ -1,0 +1,233 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-11",
+  "repository": "Mannish2323/Nimmy",
+  "pull_request": 8,
+  "pull_request_url": "https://github.com/Mannish2323/Nimmy/pull/8",
+  "source": {
+    "code_commit": "cf6337957bb9c9cb6ce9dc7b3427d812cb4ccea1",
+    "tree": "a149763aef5036d136476d6fe1e9134f89c432b0",
+    "component_trees": {
+      "apps/mobile": "502a07997a8d2bff662e2992f74d9256e0cfb2fd",
+      "apps/web": "913721f3a90129da3e887e92e752560e46f00d96",
+      "services/ai-brain": "1a088be22e5e307d84ecd8961fc28463ec3e0656",
+      "services/nimmy-cloud-gateway": "bbc98e02bd96f455cb8b06629adbfc887b781299",
+      "services/voice-agent": "11f0768e9a3d191ec4b4f7e255c38fb6fd37ec66",
+      "services/gateway": "be77fac65c12b93633f0342ada5d066009aeb99e",
+      "services/performance": "3bf205d535fd7cd46bfdd130ad290e762d774e28",
+      "database": "5ba6fa22cbbf724efecb5f0fdd22b317322bdcd1"
+    },
+    "changed_files": 120,
+    "tracked_files": 678,
+    "comparison_baseline": "c40b4d57241e582eea32e79d0f06245583a87b86",
+    "hosted_merge_checkout": "ab19371be2fecaede03ccbf1d22148f51a212e2e",
+    "hosted_merge_tree": "a149763aef5036d136476d6fe1e9134f89c432b0",
+    "full_reviewed_and_hosted_tree_match": true,
+    "inventory": "final-changed-files.txt",
+    "documentation_followup_changes_no_component_tree": true
+  },
+  "workflow_runs": [
+    {
+      "id": 48711187254,
+      "name": "Nimmy Cloud Gateway security and contract tests",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Mannish2323/Nimmy/actions/runs/48711187254"
+    },
+    {
+      "id": 48711187432,
+      "name": "🟣 Nimmy CI/CD",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Mannish2323/Nimmy/actions/runs/48711187432"
+    },
+    {
+      "id": 48711187077,
+      "name": "Primary Android checks",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Mannish2323/Nimmy/actions/runs/48711187077"
+    }
+  ],
+  "checks": [
+    {
+      "component": "Android analyzer",
+      "result": "pass",
+      "job_id": 149734619712,
+      "detail": "No issues found"
+    },
+    {
+      "component": "Flutter regressions",
+      "result": "pass",
+      "cases_passed": 395,
+      "job_id": 149734619712
+    },
+    {
+      "component": "Reminder authority",
+      "result": "pass",
+      "cases_passed": 16,
+      "assertions": 150,
+      "job_id": 149734619712,
+      "detail": "Production Java class with mock store, strict JDK 17 --release 17"
+    },
+    {
+      "component": "Native wake/audio frontend",
+      "result": "pass",
+      "host_checks_passed": 47,
+      "job_id": 149734619712,
+      "detail": "Includes real ONNX streaming parity; not physical microphone acceptance"
+    },
+    {
+      "component": "Android debug APK",
+      "result": "pass",
+      "build_attempt": 1,
+      "assemble_debug_seconds": 216.6,
+      "job_id": 149734619712
+    },
+    {
+      "component": "AI Brain",
+      "result": "pass",
+      "cases_passed": 231,
+      "warnings": 4,
+      "job_id": 149734620446
+    },
+    {
+      "component": "Web",
+      "result": "pass",
+      "cases_passed": 40,
+      "lint": "pass",
+      "nextjs_typescript_build": "pass",
+      "job_id": 149734620353
+    },
+    {
+      "component": "Voice protocol",
+      "result": "pass",
+      "cases_passed": 26,
+      "job_id": 149734620570
+    },
+    {
+      "component": "Rust",
+      "result": "pass",
+      "cases_passed": 13,
+      "job_id": 149734620775
+    },
+    {
+      "component": "Go",
+      "result": "compiled",
+      "behavioral_tests_present": false,
+      "job_id": 149734620648
+    },
+    {
+      "component": "PostgreSQL",
+      "result": "pass",
+      "static_cases_passed": 4,
+      "migrations_executed": true,
+      "owner_isolation_fixture": "Two owners, anonymous denial, CRUD, linked records, append-only audit; rolled back",
+      "job_id": 149734621092
+    },
+    {
+      "component": "Compose",
+      "result": "pass",
+      "scope": "Configuration validation with gateway and voice profiles only; image build/startup untested",
+      "job_id": 149734620706
+    },
+    {
+      "component": "Stateless gateway",
+      "result": "pass",
+      "cases_passed": 97,
+      "warnings": 1,
+      "job_id": 149734620116
+    },
+    {
+      "component": "Cloud build config helper",
+      "result": "pass",
+      "cases_passed": 10,
+      "job_ids": [
+        149734620116,
+        149734619712
+      ]
+    },
+    {
+      "component": "Gateway probe helper",
+      "result": "pass",
+      "cases_passed": 9,
+      "job_id": 149734620116
+    },
+    {
+      "component": "Android build helper",
+      "result": "pass",
+      "cases_passed": 12,
+      "job_id": 149734619712
+    }
+  ],
+  "build_source": {
+    "checkout_commit": "ab19371be2fecaede03ccbf1d22148f51a212e2e",
+    "mobile_tree": "502a07997a8d2bff662e2992f74d9256e0cfb2fd",
+    "workflow_sha": "ab19371be2fecaede03ccbf1d22148f51a212e2e",
+    "event": "pull_request",
+    "run_id": "48711187077",
+    "run_attempt": "1",
+    "build_mode": "local",
+    "cloud_ai_configured": false,
+    "gateway_mode": null,
+    "live_provider_tested": false
+  },
+  "artifacts": [
+    {
+      "id": 16486766002,
+      "name": "nimmy-primary-checks-48711187077-1",
+      "size_in_bytes": 22451,
+      "digest": "sha256:8fdb6cac8462b8a9ea95439bf39395b66cd894a4675a4d802d160d98a1d7c5f3",
+      "created_at": "2026-12-11T04:15:58Z",
+      "expires_at": "2026-12-18T04:15:58Z",
+      "url": "https://github.com/Mannish2323/Nimmy/actions/runs/48711187077/artifacts/16486766002",
+      "source_commit": "cf6337957bb9c9cb6ce9dc7b3427d812cb4ccea1"
+    },
+    {
+      "id": 16486488012,
+      "name": "nimmy-primary-debug-48711187077-1",
+      "size_in_bytes": 267755032,
+      "digest": "sha256:97accf3abf59c907d10e0bad8208654574c70f68517937a463e9e31e31f65195",
+      "created_at": "2026-12-11T04:15:58Z",
+      "expires_at": "2026-12-18T04:15:56Z",
+      "url": "https://github.com/Mannish2323/Nimmy/actions/runs/48711187077/artifacts/16486488012",
+      "source_commit": "cf6337957bb9c9cb6ce9dc7b3427d812cb4ccea1"
+    }
+  ],
+  "expected_apk_sha256": "07806f690dbcc93de2abbf6d34d0aa54489177ff85037216d985e2f5d18015bd",
+  "local_download_verification": {
+    "verified_on": "2026-12-11",
+    "checks_archive_github_digest_matches": true,
+    "apk_archive_github_digest_matches": true,
+    "apk_archive_size_bytes": 267755032,
+    "archive_contains_exactly": [
+      "app-debug.apk"
+    ],
+    "apk_size_bytes": 267754892,
+    "apk_sha256": "07806f690dbcc93de2abbf6d34d0aa54489177ff85037216d985e2f5d18015bd",
+    "apk_sha256_matches_ci_record": true,
+    "checks_source_matches_reviewed_mobile_tree": true,
+    "hosted_merge_full_tree_matches_reviewed_code": true
+  },
+  "signing_and_device": {
+    "apk_signature_independently_verified": false,
+    "signing_certificate_compared_with_previous_release": false,
+    "in_place_update_verified": false,
+    "physical_install_tested": false,
+    "explanation": "Existing local aapt2/apksigner binaries unavailable. The current CI compiles the debug APK and records its hash; it does not run APK signing inspection. No substitute custom verifier or new toolchain was used."
+  },
+  "warnings": [
+    "Current pinned Flutter build succeeded with forward-compatibility warnings for Kotlin Gradle Plugin use in device_info_plus and flutter_webrtc.",
+    "Java reported generic deprecated/unchecked API notes without identifying source files."
+  ],
+  "remaining_boundaries": [
+    "Live gateway deployment, actual owner login and model acceptance remain unverified; the current build has local configuration.",
+    "Browser sign-in/refresh and cross-store synchronization remain unfinished.",
+    "Reminder/device delivery, owner switching, notification settings, microphone/wake, Doze and installation/update need physical evidence.",
+    "Reminder boot/timezone recovery and automatic next-occurrence delivery are not implemented.",
+    "Container images were not built or started in these checks.",
+    "Full AI Brain fallbacks lack one total end-to-end deadline; rate-limit admission is process-local.",
+    "Automation worker, MCP execution, background audio/STT/retention, export/restore/delete and wider roadmap features remain incomplete.",
+    "No production database migration, PR merge or production release publication was performed."
+  ]
+}

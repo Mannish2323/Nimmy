@@ -1,0 +1,30 @@
+PARTIAL LOCAL CHECK: existing Java compiler; source/target17. Exact Java17 API signatures remain a separate hosted gate.
+
+Command: /usr/bin/java --module jdk.compiler/com.sun.tools.javac.Main -source 17 -target 17 -Xlint:all,-options -Werror -d /tmp/nimmy-reminder-review-jiu4q2ym /workspace/scratch/7d6c49325954/Nimmy/apps/mobile/android/app/src/main/java/ai/nimmy/nimmy/reminders/ReminderAuthority.java /workspace/scratch/7d6c49325954/Nimmy/apps/mobile/android/host-tests/ReminderAuthorityHostTest.java
+
+Exit: 0
+
+Command: /usr/bin/java -ea -Xmx128m -cp /tmp/nimmy-reminder-review-jiu4q2ym ReminderAuthorityHostTest
+PASS stable digests and complete delivery identity
+PASS reconstructed runtime delivery and durable consumption
+PASS durable revocation rejects the old epoch
+PASS inactive cleanup retry cannot target a newly bound owner
+PASS same reminder ID remains owner scoped
+PASS A1 to B to A2 rejects stale cleanup
+PASS invalid, early and stale broadcasts cannot consume
+PASS rescheduling replaces the delivery revision
+PASS restoration requires exact native acceptance
+PASS cancelled acceptance cannot be restored from stale app data
+PASS failed writes block the current runtime
+PASS failed reads cannot become default permission
+PASS published state and snapshots cannot mutate the registry
+PASS closed leases and non-future schedules are rejected
+PASS late scheduling after an owner switch is rejected
+PASS concurrent delivery consumes a revision once
+PASS 16 reminder authority cases; 150 assertions.
+Production Java registry tested with an in-memory durable Store; no Android delivery APIs executed.
+NOT VERIFIED: AlarmManager, PendingIntent, notification display/removal, process kill, reboot, Doze or device permissions.
+
+Exit: 0
+
+No Android API, AlarmManager, PendingIntent or physical notification delivery was exercised.

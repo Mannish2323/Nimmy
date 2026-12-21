@@ -1,0 +1,3 @@
+Compiling production owner admission policy with --release 17.
+PASS owner access policy: 8 cases; 62 assertions.
+Production Java admission policy tested; Android prompts, Activity callbacks and physical phone behavior are not exercised.

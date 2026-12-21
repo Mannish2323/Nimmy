@@ -6,6 +6,7 @@ import 'package:nimmy/core/bootstrap/app_bootstrap.dart';
 import 'package:nimmy/core/config/app_config.dart';
 import 'package:nimmy/core/router/app_router.dart';
 import 'package:nimmy/core/state/nimmy_controller.dart';
+import 'package:nimmy/core/state/companion_settings_controller.dart';
 import 'package:nimmy/features/voice/voice_screen.dart';
 import 'package:nimmy/main.dart';
 import 'package:nimmy/models/wake_word.dart';
@@ -87,6 +88,10 @@ Future<AppBootstrap> _createTestBootstrap() async {
     toolRegistry: registry,
   );
   await controller.initialize();
+  final companion = CompanionSettingsController(
+    store: InMemoryCompanionConfigStore(),
+  );
+  await companion.update(companion.config.copyWith(batterySaverAnimation: true));
   return AppBootstrap(
     config: const AppConfig(
       supabaseUrl: '',
@@ -95,6 +100,7 @@ Future<AppBootstrap> _createTestBootstrap() async {
       defaultTimezone: 'Asia/Kolkata',
     ),
     controller: controller,
+    companionSettings: companion,
     authService: AuthService(client: null),
     voiceService: VoiceService(),
     permissionService: PermissionService(),
@@ -160,7 +166,7 @@ void main() {
       // 8. Close voice modal
       await tester.tap(find.byTooltip('Close'));
       // Start the separate rapid-navigation check only after route dismissal.
-      // Home has no perpetual animation; bound settlement to three seconds.
+      // Battery saver disables perpetual motion; bound settlement to three seconds.
       await tester.pumpAndSettle(
         const Duration(milliseconds: 100),
         EnginePhase.sendSemanticsUpdate,

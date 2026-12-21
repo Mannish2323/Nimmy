@@ -1366,15 +1366,21 @@ class NimmyStore:
             ).fetchall()
             return [self._automation_row_to_dict(r) for r in rows]
 
-    def list_due_automations(self, *, user_id: str, now_iso: str) -> List[Dict[str, Any]]:
+    def list_due_automations(
+        self, *, user_id: str, now_iso: str, limit: int = 50, read_only_only: bool = False,
+    ) -> List[Dict[str, Any]]:
+        if type(limit) is not int or not 1 <= limit <= 100:
+            raise ValueError("limit must be an integer between 1 and 100")
         with self._lock, self._connect() as conn:
             rows = conn.execute(
                 """
                 SELECT * FROM automations
                 WHERE user_id = ? AND status = 'active' AND next_run_at IS NOT NULL AND next_run_at <= ?
-                ORDER BY next_run_at ASC
+                  AND (? = 0 OR action_type = 'daily_briefing')
+                ORDER BY next_run_at ASC, id ASC
+                LIMIT ?
                 """,
-                (user_id, now_iso),
+                (user_id, now_iso, int(read_only_only), limit),
             ).fetchall()
             return [self._automation_row_to_dict(r) for r in rows]
 

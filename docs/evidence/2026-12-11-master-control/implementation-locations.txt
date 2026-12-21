@@ -1,0 +1,85 @@
+apps/mobile/test/features/master_control_navigation_test.dart:131:      chatOnlyGateway: true,
+apps/mobile/test/features/master_control_navigation_test.dart:202:  testWidgets('Home opens Master Control and Back returns to Home', (
+apps/mobile/test/features/master_control_navigation_test.dart:207:      final entry = find.byKey(const Key('home_master_control'));
+apps/mobile/test/features/master_control_navigation_test.dart:216:      expect(NimmyRouter.router.state.uri.path, '/control');
+apps/mobile/test/features/master_control_navigation_test.dart:223:      expect(find.byKey(const Key('home_master_control')), findsOneWidget);
+apps/mobile/test/features/master_control_navigation_test.dart:230:  testWidgets('More opens the same Master Control destination', (tester) async {
+apps/mobile/test/features/master_control_navigation_test.dart:240:      expect(NimmyRouter.router.state.uri.path, '/control');
+apps/mobile/test/features/master_control_navigation_test.dart:253:  testWidgets('Master Control opens a shell module and Back restores search', (
+apps/mobile/test/features/master_control_navigation_test.dart:258:      final homeEntry = find.byKey(const Key('home_master_control'));
+apps/mobile/test/features/master_control_navigation_test.dart:266:      expect(NimmyRouter.router.state.uri.path, '/control');
+apps/mobile/test/features/master_control_navigation_test.dart:288:      expect(NimmyRouter.router.state.uri.path, '/control');
+apps/mobile/test/features/master_control_navigation_test.dart:309:    testWidgets('${destination.$1} deep link opens its tab and create form', (
+apps/mobile/test/features/master_control_navigation_test.dart:350:  testWidgets('changing a tasks query updates the existing destination tab', (
+apps/mobile/test/features/master_control_navigation_test.dart:377:  testWidgets('an invalid productivity deep link falls back to Tasks', (
+apps/mobile/lib/features/dashboard/dashboard_screen.dart:54:                key: const Key('home_master_control'),
+apps/mobile/lib/features/dashboard/dashboard_screen.dart:55:                onPressed: () => context.push('/control'),
+apps/mobile/lib/core/state/nimmy_controller.dart:51:    bool chatOnlyGateway = false,
+apps/mobile/lib/core/state/nimmy_controller.dart:63:       _chatOnlyGateway = chatOnlyGateway,
+apps/mobile/lib/core/state/nimmy_controller.dart:79:  final bool _chatOnlyGateway;
+apps/mobile/lib/core/state/nimmy_controller.dart:85:  bool get aiGatewayConfigured => _apiClient != null;
+apps/mobile/lib/core/state/nimmy_controller.dart:86:  bool get chatOnlyGateway => _chatOnlyGateway;
+apps/mobile/lib/core/state/nimmy_controller.dart:89:  bool get supportsAutomations => aiGatewayConfigured && !_chatOnlyGateway;
+apps/mobile/lib/core/state/nimmy_controller.dart:341:      if (_chatOnlyGateway || personalAi != null) {
+apps/mobile/lib/core/state/nimmy_controller.dart:401:          (!_chatOnlyGateway ||
+apps/mobile/lib/core/state/nimmy_controller.dart:440:      _assistantMessage = _chatOnlyGateway
+apps/mobile/lib/core/state/nimmy_controller.dart:475:      if (_chatOnlyGateway && text.runes.length > 4000) {
+apps/mobile/lib/core/state/nimmy_controller.dart:480:      final historyPayload = _chatOnlyGateway
+apps/mobile/lib/core/state/nimmy_controller.dart:494:      final contextPayload = _chatOnlyGateway
+apps/mobile/lib/core/state/nimmy_controller.dart:560:      if (_chatOnlyGateway && !response.isChatOnlyReply) {
+apps/mobile/lib/core/state/nimmy_controller.dart:590:      final reply = _chatOnlyGateway
+apps/mobile/lib/core/state/nimmy_controller.dart:593:      if (_chatOnlyGateway) {
+apps/mobile/lib/core/state/nimmy_controller.dart:1122:    if (_chatOnlyGateway) {
+apps/mobile/lib/core/state/nimmy_controller.dart:1219:      if (_apiClient != null && !_chatOnlyGateway && result.success) {
+apps/mobile/lib/core/state/nimmy_controller.dart:1325:      if (!_chatOnlyGateway) {
+apps/mobile/lib/core/state/nimmy_controller.dart:1343:    if (_chatOnlyGateway) {
+apps/mobile/lib/core/router/app_router.dart:10:import '../../features/control/master_control_screen.dart';
+apps/mobile/lib/core/router/app_router.dart:98:      _modalRoute('/control', const MasterControlScreen()),
+apps/mobile/lib/features/more/more_screen.dart:17:        controller.aiGatewayConfigured && !controller.chatOnlyGateway;
+apps/mobile/lib/features/more/more_screen.dart:18:    final fullBrainRequirement = controller.chatOnlyGateway
+apps/mobile/lib/features/more/more_screen.dart:26:        '/control',
+apps/mobile/lib/features/more/more_screen.dart:83:        controller.supportsAutomations
+apps/mobile/lib/features/more/more_screen.dart:88:        controller.supportsAutomations,
+apps/mobile/test/features/master_control_screen_test.dart:11:import 'package:nimmy/features/control/control_catalog.dart';
+apps/mobile/test/features/master_control_screen_test.dart:12:import 'package:nimmy/features/control/master_control_screen.dart';
+apps/mobile/test/features/master_control_screen_test.dart:181:      chatOnlyGateway: chatOnly,
+apps/mobile/test/features/master_control_screen_test.dart:200:      initialLocation: '/control',
+apps/mobile/test/features/master_control_screen_test.dart:203:          path: '/control',
+apps/mobile/test/features/master_control_screen_test.dart:306:  test(
+apps/mobile/test/features/master_control_screen_test.dart:316:        final ids = searchControlCatalog(query)
+apps/mobile/test/features/master_control_screen_test.dart:322:        searchControlCatalog('API key')
+apps/mobile/test/features/master_control_screen_test.dart:336:  testWidgets('Hinglish search opens the specific productivity tab', (
+apps/mobile/test/features/master_control_screen_test.dart:352:  testWidgets('multiword search and empty results can be cleared', (
+apps/mobile/test/features/master_control_screen_test.dart:376:    testWidgets('capability status is accurate: ${capability.$4}', (
+apps/mobile/test/features/master_control_screen_test.dart:405:        expect(app.router.state.uri.path, '/control');
+apps/mobile/test/features/master_control_screen_test.dart:418:  testWidgets(
+apps/mobile/test/features/master_control_screen_test.dart:439:  testWidgets(
+apps/mobile/test/features/master_control_screen_test.dart:473:  testWidgets(
+apps/mobile/test/features/master_control_screen_test.dart:494:  testWidgets(
+apps/mobile/test/features/master_control_screen_test.dart:518:    testWidgets(
+apps/mobile/test/features/master_control_screen_test.dart:546:  testWidgets(
+apps/mobile/test/features/master_control_screen_test.dart:571:  testWidgets(
+apps/mobile/test/features/master_control_screen_test.dart:593:  testWidgets(
+apps/mobile/test/features/master_control_screen_test.dart:638:  testWidgets('stop is unavailable during an entered local action commit', (
+apps/mobile/test/features/master_control_screen_test.dart:665:    testWidgets('controls and search work on a ${layout.$3}', (tester) async {
+apps/mobile/lib/features/tasks/tasks_screen.dart:18:enum ProductivityTab {
+apps/mobile/lib/features/tasks/tasks_screen.dart:58:  void didUpdateWidget(TasksScreen oldWidget) {
+apps/mobile/lib/features/tasks/tasks_screen.dart:59:    super.didUpdateWidget(oldWidget);
+apps/mobile/lib/features/control/master_control_screen.dart:18:class MasterControlScreen extends StatefulWidget {
+apps/mobile/lib/features/control/master_control_screen.dart:57:  Future<void> _saveCompanion({
+apps/mobile/lib/features/control/master_control_screen.dart:86:  Future<void> _saveWake({
+apps/mobile/lib/features/control/master_control_screen.dart:137:  String? _unavailableReason(ControlEntry entry, NimmyController controller) {
+apps/mobile/lib/features/control/master_control_screen.dart:140:      ControlCapability.automations => controller.supportsAutomations,
+apps/mobile/lib/features/control/master_control_screen.dart:142:        controller.aiGatewayConfigured && !controller.chatOnlyGateway,
+apps/mobile/lib/features/control/master_control_screen.dart:145:    if (controller.chatOnlyGateway && controller.aiGatewayConfigured) {
+apps/mobile/lib/features/control/master_control_screen.dart:186:    final groups = searchControlCatalog(_search.text);
+apps/mobile/lib/features/control/master_control_screen.dart:259:                          _connectionCard(controller, ownerAvailable),
+apps/mobile/lib/features/control/master_control_screen.dart:288:                                      ? (value) => _saveCompanion(
+apps/mobile/lib/features/control/master_control_screen.dart:308:                                      ? (value) => _saveCompanion(
+apps/mobile/lib/features/control/master_control_screen.dart:336:                                      ? (value) => _saveWake(
+apps/mobile/lib/features/control/master_control_screen.dart:419:                                                    _unavailableReason(
+apps/mobile/lib/features/control/master_control_screen.dart:451:  Widget _connectionCard(NimmyController controller, bool ownerAvailable) {
+apps/mobile/lib/features/control/master_control_screen.dart:452:    final configured = controller.aiGatewayConfigured;
+apps/mobile/lib/features/control/master_control_screen.dart:455:        : controller.chatOnlyGateway
+apps/mobile/lib/features/control/control_catalog.dart:43:const controlCatalog = <ControlGroup>[
+apps/mobile/lib/features/control/control_catalog.dart:278:List<ControlGroup> searchControlCatalog(String query) => [

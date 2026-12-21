@@ -1,0 +1,357 @@
+{
+  "schema_version": 1,
+  "observed_date": "2026-12-11",
+  "repository": "Mannish2323/Nimmy",
+  "pull_request": 8,
+  "source": {
+    "commit": "fefaad98bcb1b61be124a12df4e9d9e75dc12cb5",
+    "tree": "196fba620b9b93bf5ade9c0023d373f16941326f",
+    "pull_request_merge_checkout": "c27e430e2a76b4af6fba764a6585d0b1a2929a46",
+    "scope": "These results apply to this published source, before the four subsequent test-only corrections."
+  },
+  "general_ci": {
+    "run_id": 48747820559,
+    "url": "https://github.com/Mannish2323/Nimmy/actions/runs/48747820559",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "id": 149855791332,
+        "name": "Web (Next.js)",
+        "url": "https://github.com/Mannish2323/Nimmy/actions/runs/48747820559/job/149855791332",
+        "conclusion": "success",
+        "checks": {
+          "offline_bridge_node": {
+            "passed": 10,
+            "failed": 0
+          },
+          "web_node": {
+            "passed": 55,
+            "failed": 0
+          },
+          "assets_and_generated_bundle": "passed",
+          "lint": "passed",
+          "production_build": "passed",
+          "real_browser": {
+            "passed": 12,
+            "failed": 0
+          },
+          "offline_browser": "VERIFIED"
+        }
+      },
+      {
+        "id": 149855791743,
+        "name": "Performance (Rust)",
+        "url": "https://github.com/Mannish2323/Nimmy/actions/runs/48747820559/job/149855791743",
+        "conclusion": "success",
+        "checks": {
+          "unit_tests": {
+            "passed": 13,
+            "failed": 0
+          },
+          "doc_tests": {
+            "passed": 0,
+            "failed": 0
+          }
+        }
+      },
+      {
+        "id": 149855791795,
+        "name": "Voice Agent (Python)",
+        "url": "https://github.com/Mannish2323/Nimmy/actions/runs/48747820559/job/149855791795",
+        "conclusion": "success",
+        "checks": {
+          "pytest": {
+            "passed": 26,
+            "failed": 0
+          }
+        }
+      },
+      {
+        "id": 149855791819,
+        "name": "Gateway (Go)",
+        "url": "https://github.com/Mannish2323/Nimmy/actions/runs/48747820559/job/149855791819",
+        "conclusion": "success",
+        "checks": {
+          "build": "passed",
+          "go_test": "passed",
+          "packages_reporting_no_test_files": 4,
+          "test_case_count": 0
+        }
+      },
+      {
+        "id": 149855791852,
+        "name": "Database (SQL)",
+        "url": "https://github.com/Mannish2323/Nimmy/actions/runs/48747820559/job/149855791852",
+        "conclusion": "success",
+        "checks": {
+          "policy_coverage_unittests": {
+            "passed": 4,
+            "failed": 0
+          },
+          "disposable_postgres_rls": "passed",
+          "sql_assertion_count": null,
+          "raw_summary": "RLS assertions passed: two owners, anonymous denial, CRUD, linked records, append-only audit. Fixtures rolled back."
+        }
+      },
+      {
+        "id": 149855791858,
+        "name": "AI Brain (Python)",
+        "url": "https://github.com/Mannish2323/Nimmy/actions/runs/48747820559/job/149855791858",
+        "conclusion": "success",
+        "checks": {
+          "pytest": {
+            "passed": 231,
+            "failed": 0,
+            "warnings": 4
+          }
+        }
+      },
+      {
+        "id": 149855792015,
+        "name": "Development container configuration",
+        "url": "https://github.com/Mannish2323/Nimmy/actions/runs/48747820559/job/149855792015",
+        "conclusion": "success",
+        "checks": {
+          "command": "docker compose --profile gateway --profile voice config --quiet",
+          "result": "passed"
+        }
+      }
+    ],
+    "artifacts": [
+      {
+        "id": 16502497340,
+        "name": "nimmy-purple-ai-browser-c27e430e2a76b4af6fba764a6585d0b1a2929a46",
+        "bytes": 2282371,
+        "sha256": "00e30140f9ff6296209a65e565189a1fdbb183400d1c3b8a96745d4dfd6d08af",
+        "created_at_utc": "2026-12-11T08:48:21Z",
+        "expires_at_utc": "2026-12-18T08:48:19Z",
+        "url": "https://github.com/Mannish2323/Nimmy/actions/runs/48747820559/artifacts/16502497340"
+      }
+    ]
+  },
+  "cloud_gateway_ci": {
+    "run_id": 48747820615,
+    "url": "https://github.com/Mannish2323/Nimmy/actions/runs/48747820615",
+    "conclusion": "success",
+    "job": {
+      "id": 149855791651,
+      "name": "test-gateway",
+      "url": "https://github.com/Mannish2323/Nimmy/actions/runs/48747820615/job/149855791651",
+      "conclusion": "success"
+    },
+    "checks": {
+      "gateway_pytest": {
+        "passed": 97,
+        "failed": 0,
+        "warnings": 1
+      },
+      "cloud_build_config_unittests": {
+        "passed": 10,
+        "failed": 0
+      },
+      "gateway_probe_unittests": {
+        "passed": 9,
+        "failed": 0
+      }
+    },
+    "artifacts": []
+  },
+  "android_ci": {
+    "run_id": 48747820546,
+    "url": "https://github.com/Mannish2323/Nimmy/actions/runs/48747820546",
+    "conclusion": "failure",
+    "job": {
+      "id": 149855791821,
+      "name": "Analyze, test and build the primary Flutter app",
+      "url": "https://github.com/Mannish2323/Nimmy/actions/runs/48747820546/job/149855791821",
+      "conclusion": "failure"
+    },
+    "analyzer": "passed; No issues found",
+    "native_host_checks": {
+      "compiler_gate": "JDK 17 strict --release 17 compilation passed",
+      "reminder_authority": {
+        "cases": 16,
+        "assertions": 150,
+        "result": "passed"
+      },
+      "companion_asset_policy": {
+        "fixed_assets": 4,
+        "assertions": 112,
+        "result": "passed"
+      },
+      "owner_access_policy": {
+        "cases": 8,
+        "assertions": 62,
+        "result": "passed"
+      }
+    },
+    "flutter": {
+      "passed": 427,
+      "failed": 9,
+      "total": 436,
+      "raw_summary": "00:41 +427 -9: Some tests failed.",
+      "failed_test_names": [
+        "shows validation errors on empty submission without contacting Auth",
+        "shows validation error on short password without contacting Auth",
+        "confirmation stays on Sign In and supports manual return then login",
+        "rejected signup shows an error without claiming confirmation or login",
+        "Studio opens the real companion route and Back restores the preview",
+        "default app reaches real Home without app authentication or wake start",
+        "background hides the workspace; returning opens direct Home",
+        "background hides the workspace; returning keeps app lock",
+        "mounting while already paused never mounts a stale admitted subtree"
+      ]
+    },
+    "failure_analysis": {
+      "auth_route_assertions": 4,
+      "companion_route_mount_timing": 1,
+      "direct_home_lifecycle_frame_fixtures": 4,
+      "evidence_file": "third-android-failures.txt",
+      "follow_up": "Four test-only file corrections were reviewed locally; their hosted results are not represented by this run."
+    },
+    "apk_build": "skipped after Flutter test failure",
+    "apk_signature_verification": "skipped",
+    "apk_upload": "skipped",
+    "artifacts": [
+      {
+        "id": 16501562094,
+        "name": "nimmy-primary-checks-48747820546-1",
+        "bytes": 23179,
+        "sha256": "38fc819814b3a1b56f9e45b102ac5172bd54de2bc4fa46ccdaeef04f22babdec",
+        "created_at_utc": "2026-12-11T08:48:30Z",
+        "expires_at_utc": "2026-12-18T08:48:29Z",
+        "url": "https://github.com/Mannish2323/Nimmy/actions/runs/48747820546/artifacts/16501562094"
+      }
+    ]
+  },
+  "browser_evidence": {
+    "execution_environment": "GitHub Ubuntu runner, headless Chromium with SwiftShader software WebGL",
+    "web": {
+      "outcome": "passed",
+      "browser": "Chrome/158.0.8127.88",
+      "runtime_sha256": "dd5b8046f38486f01169d22ee1b88430591fd428e6cbd1799c96fdaba5992813",
+      "model_sha256": "c97da14054c156b805e82119aa866d90232af0c9784d33c72a69b1642890ae42",
+      "checks": [
+        {
+          "name": "/studio 1440px: actual model ready, one viewer canvas",
+          "passed": true
+        },
+        {
+          "name": "Global floating assistant uses the actual-model portrait without another 3D canvas",
+          "passed": true
+        },
+        {
+          "name": "Studio button turn/zoom alter real rendered pixels; reset restores the same pixels",
+          "passed": true
+        },
+        {
+          "name": "Studio keyboard turn/Home and pointer drag control real model",
+          "passed": true
+        },
+        {
+          "name": "Reduced motion produces a static model; preference changes stop/restart real GPU draws",
+          "passed": true
+        },
+        {
+          "name": "/studio 390px: actual model ready, one viewer canvas",
+          "passed": true
+        },
+        {
+          "name": "Narrow Studio has no horizontal overflow and offscreen model stops GPU draws",
+          "passed": true
+        },
+        {
+          "name": "/dashboard 1440px: actual model ready, one viewer canvas",
+          "passed": true
+        },
+        {
+          "name": "/dashboard 390px: actual model ready, one viewer canvas",
+          "passed": true
+        },
+        {
+          "name": "Dashboard desktop controls and narrow layout render the actual companion",
+          "passed": true
+        },
+        {
+          "name": "Blocked model shows real poster/error without canvas; Retry loads one live model",
+          "passed": true
+        },
+        {
+          "name": "No uncaught browser JavaScript exceptions",
+          "passed": true
+        }
+      ],
+      "uncaught_exceptions": []
+    },
+    "offline": {
+      "status": "VERIFIED",
+      "observation_started_at_utc": "2026-12-11T08:48:01.579Z",
+      "browser": "Chrome/158.0.8127.88",
+      "webgl": [
+        {
+          "kind": "webgl2",
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "vendor": "Google Inc. (Google)",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+        }
+      ],
+      "build_manifest_sha256": "3e46544ada00c9c2c2e2ef919cb11ab5e648610affc0d2a6aa982932f740cc53",
+      "checks": {
+        "loading_then_ready": true,
+        "native_controls_hidden": true,
+        "initial_inactive_raf_callbacks": 0,
+        "rotation_changed_pixel_fraction": 0.26591746794871796,
+        "zoom_changed_pixel_fraction": 0.3222355769230769,
+        "reset_changed_pixel_fraction": 0,
+        "active_raf_callbacks": 2,
+        "paused_raf_callbacks": 0,
+        "motion_disabled_raf_callbacks": 0,
+        "disposed_raf_callbacks": 0,
+        "rendered_model_pixel_fraction": 0.2726201923076923,
+        "disposed_canvas_count": 0,
+        "model_error_poster_fallback": true,
+        "preview_active_raf_callbacks": 2,
+        "preview_paused_raf_callbacks": 0,
+        "browser_preview_controls": true,
+        "served_assets": [
+          "/index.html",
+          "/nimmy-purple-ai-poster.webp",
+          "/nimmy-purple-ai.glb",
+          "/viewer.js"
+        ],
+        "local_requests_only": true
+      },
+      "unexpected_requests": [],
+      "page_errors": []
+    },
+    "artifact_file_inventory": [
+      "offline/results.json",
+      "offline/screenshots/viewer-disposed.png",
+      "offline/screenshots/viewer-model-error.png",
+      "offline/screenshots/viewer-ready.png",
+      "offline/screenshots/viewer-reset.png",
+      "offline/screenshots/viewer-rotated.png",
+      "offline/screenshots/viewer-zoomed.png",
+      "web/results.json",
+      "web/screenshots/dashboard-desktop.png",
+      "web/screenshots/dashboard-narrow.png",
+      "web/screenshots/studio-desktop.png",
+      "web/screenshots/studio-fallback.png",
+      "web/screenshots/studio-narrow.png"
+    ],
+    "extracted_file_count": 13,
+    "downloaded_archive_sha256": "00e30140f9ff6296209a65e565189a1fdbb183400d1c3b8a96745d4dfd6d08af",
+    "downloaded_archive_matches_github_digest": true
+  },
+  "limitations": [
+    "Real browser rendering passed; software WebGL does not verify Android WebView, physical GPU performance, device lifecycle or battery use.",
+    "This source did not produce an APK: the Flutter regression gate failed and build/signature/upload steps were skipped.",
+    "The native host harnesses verify pure Java authority/policy contracts, not Android framework integration.",
+    "Gateway tests use controlled test dependencies; this run is not proof of a real owner-authenticated cloud provider request."
+  ],
+  "evidence_sources": [
+    "GitHub workflow jobs, steps, raw job logs and artifact metadata for the three run IDs above.",
+    "Downloaded artifact web/results.json and offline/results.json; archive SHA-256 independently recomputed.",
+    "Exact nine Android exception blocks retained in third-android-failures.txt."
+  ]
+}

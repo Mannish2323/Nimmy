@@ -23,8 +23,8 @@ Run locally (requires LiveKit credentials in the environment):
 from __future__ import annotations
 
 import asyncio
-import json
 import logging
+import os
 from typing import Any
 
 from dotenv import load_dotenv
@@ -52,6 +52,7 @@ from .protocol import (
     ProtocolError,
     decode_client_message,
     error_event,
+    serialize_server_event,
     speech_done_event,
     speech_started_event,
     state_event,
@@ -131,7 +132,7 @@ class SessionBridge:
             return
         try:
             await self._room.local_participant.publish_data(
-                json.dumps(payload, separators=(",", ":")),
+                serialize_server_event(payload),
                 reliable=True,
                 topic=TOPIC,
             )
@@ -159,12 +160,13 @@ class SessionBridge:
             self._capture_request = message.request_id
             await self.publish(state_event("listening"))
         elif message.type in (CAPTURE_STOP, CAPTURE_CANCEL):
-            self._capture_request = None
-            await self.publish(state_event("idle"))
+            if message.request_id == self._capture_request:
+                self._capture_request = None
+                await self.publish(state_event("idle"))
         elif message.type == SPEAK:
             assert message.request_id is not None and message.text is not None
             await self._start_speech(message.request_id, message.text)
-        elif message.type == SPEAK_STOP:
+        elif message.type == SPEAK_STOP and message.request_id == self._speech_request:
             await self._stop_speech()
         elif message.type == PING:
             await self.publish(state_event("idle"))
@@ -257,6 +259,18 @@ class SessionBridge:
         )
 
 
+def build_speech_engine():
+    """Select one configured provider. Never redirect speech on failure."""
+    eleven_id = os.getenv("NIMMY_ELEVEN_VOICE_ID", "").strip()
+    if not eleven_id:
+        return inference.TTS(model=CONFIG.tts_model, voice=CONFIG.tts_voice)
+    if not os.getenv("ELEVEN_API_KEY", "").strip():
+        raise RuntimeError("Set ELEVEN_API_KEY for the configured ElevenLabs voice")
+    from livekit.plugins import elevenlabs
+
+    return elevenlabs.TTS(voice_id=eleven_id, model="eleven_multilingual_v2")
+
+
 server = AgentServer()
 
 
@@ -269,10 +283,7 @@ async def nimmy_voice_session(ctx: agents.JobContext) -> None:
             model=CONFIG.stt_model,
             language=CONFIG.stt_language,
         ),
-        tts=inference.TTS(
-            model=CONFIG.tts_model,
-            voice=CONFIG.tts_voice,
-        ),
+        tts=build_speech_engine(),
         turn_handling=TurnHandlingOptions(
             turn_detection=inference.TurnDetector(),
         ),

@@ -25,6 +25,7 @@ import httpx
 from ..config import settings
 from ..schemas import ChatMessage, ChatResponse, ToolCall, ToolProposal
 from .inference import InferenceEngine, OllamaEngine, OpenAICompatEngine
+from .inference.answer_stream import valid_gemini_model
 from .intelligence.correction_engine import correction_engine
 from .intelligence.knowledge_router import knowledge_router
 from .intelligence.what_happened_engine import what_happened_engine
@@ -261,6 +262,8 @@ class LLMEngine:
 
     @property
     def api_keys(self) -> List[str]:
+        if not valid_gemini_model(settings.GEMINI_MODEL):
+            return []
         raw = settings.GEMINI_API_KEY.strip()
         return [k.strip() for k in raw.split(",") if k.strip()]
 
@@ -485,6 +488,7 @@ class LLMEngine:
                     OpenAICompatEngine(
                         host=host,
                         api_key=settings.OPENAI_COMPAT_API_KEY or None,
+                        token_field=settings.OPENAI_COMPAT_TOKEN_FIELD,
                     ),
                     settings.OPENAI_COMPAT_MODEL or "local-model",
                 )
@@ -672,7 +676,7 @@ class LLMEngine:
             for _ in range(3):
                 payload = {
                     "contents": contents,
-                    "system_instruction": system_instruction,
+                    "systemInstruction": system_instruction,
                     "tools": [{"functionDeclarations": _GEMINI_TOOL_DECLARATIONS}],
                     "generationConfig": {
                         "temperature": 0.4,
@@ -686,12 +690,22 @@ class LLMEngine:
                 if not candidates:
                     break
 
-                parts = candidates[0].get("content", {}).get("parts", [])
+                candidate = candidates[0]
+                if candidate.get("finishReason") not in (None, "STOP"):
+                    raise RuntimeError("Gemini did not complete the response")
+                parts = candidate.get("content", {}).get("parts", [])
+                if not isinstance(parts, list) or any(not isinstance(p, dict) for p in parts):
+                    raise RuntimeError("Invalid Gemini response parts")
                 fn_calls = [p["functionCall"] for p in parts if "functionCall" in p]
-                text_parts = [p.get("text", "") for p in parts if "text" in p and p.get("text")]
+                text_parts = [
+                    p["text"] for p in parts
+                    if isinstance(p.get("text"), str) and p["text"] and not p.get("thought")
+                ]
 
                 if not fn_calls:
-                    reply = "\n".join(text_parts).strip() or "How can I help you next?"
+                    reply = "\n".join(text_parts).strip()
+                    if not reply:
+                        raise RuntimeError("Gemini returned no visible answer")
                     return ChatResponse(
                         reply=reply,
                         role="assistant",
@@ -715,9 +729,12 @@ class LLMEngine:
                     proposals=proposals,
                     tool_calls=tool_calls,
                 )
+                # Echo actual Gemini call IDs when present; never invent one.
+                call_ids = {str(fc["id"]) for fc in fn_calls if fc.get("id")}
                 read_only_responses: List[Dict[str, Any]] = [
-                    {"functionResponse": {"name": fn_name, "response": obs}}
-                    for _call_id, fn_name, obs in read_only_obs
+                    {"functionResponse": {"name": fn_name, "response": obs,
+                        **({"id": call_id} if call_id in call_ids else {})}}
+                    for call_id, fn_name, obs in read_only_obs
                 ]
 
                 if proposals:

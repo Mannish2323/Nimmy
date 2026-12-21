@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,6 +37,41 @@ Widget _reduceMotion(BuildContext context, Widget? child) => MediaQuery(
   data: MediaQuery.of(context).copyWith(disableAnimations: true),
   child: child!,
 );
+
+Future<void> _scrollStudioTo(
+  WidgetTester tester,
+  Finder target, {
+  double delta = 250,
+}) async {
+  // Studio uses a lazy ListView: the requested control may not be built yet.
+  await tester.scrollUntilVisible(
+    target,
+    delta,
+    scrollable: find.descendant(
+      of: find.byType(BubbleStudioScreen),
+      matching: find.byType(Scrollable),
+    ),
+    maxScrolls: 20,
+  );
+  await tester.pump();
+  expect(target, findsOneWidget);
+}
+
+class _WaitingConfigStore implements CompanionConfigStore {
+  String? raw;
+  int writes = 0;
+  Completer<void>? pending;
+
+  @override
+  Future<String?> readRaw() async => raw;
+
+  @override
+  Future<void> writeRaw(String value) async {
+    writes++;
+    if (pending != null) await pending!.future;
+    raw = value;
+  }
+}
 
 void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
@@ -79,19 +116,23 @@ void main() {
       expect(restored.sleepModeEnabled, isTrue);
     });
 
-    test(
-      'missing or unknown style selects droplets without deleting accessories',
-      () {
-        expect(const NimmyCompanionConfig().orbStyle, NimmyOrbStyle.droplets);
-        final old = NimmyCompanionConfig.fromJson({'hat': 'crown'});
-        expect(old.orbStyle, NimmyOrbStyle.droplets);
-        expect(old.hat, SlimeHat.crown);
+    test('missing or unknown style selects purple model without deleting accessories', () {
+      expect(const NimmyCompanionConfig().orbStyle, NimmyOrbStyle.purpleModel);
+      final old = NimmyCompanionConfig.fromJson({'hat': 'crown'});
+      expect(old.orbStyle, NimmyOrbStyle.purpleModel);
+      expect(old.hat, SlimeHat.crown);
+      expect(
+        NimmyCompanionConfig.fromJson({'orbStyle': 'future'}).orbStyle,
+        NimmyOrbStyle.purpleModel,
+      );
+      for (final style in NimmyOrbStyle.values) {
         expect(
-          NimmyCompanionConfig.fromJson({'orbStyle': 'future'}).orbStyle,
-          NimmyOrbStyle.droplets,
+          NimmyCompanionConfig.fromJson({'orbStyle': style.name}).orbStyle,
+          style,
+          reason: 'Explicit saved styles remain valid',
         );
-      },
-    );
+      }
+    });
 
     test('persists and reloads state via store', () async {
       final store = InMemoryCompanionConfigStore();
@@ -112,6 +153,63 @@ void main() {
   });
 
   group('BubbleStudioScreen & SettingsScreen', () {
+    for (final fail in [false, true]) {
+      testWidgets(
+        'style save awaits persistence and ${fail ? 'shows failure' : 'reloads the accepted selection'}',
+        (tester) async {
+          final store = _WaitingConfigStore();
+          final companion = CompanionSettingsController(store: store);
+          await companion.initialize();
+          addTearDown(companion.dispose);
+          await tester.pumpWidget(
+            ChangeNotifierProvider.value(
+              value: companion,
+              child: MaterialApp(
+                theme: JadugarTheme.magicalTheme,
+                builder: _reduceMotion,
+                home: const BubbleStudioScreen(),
+              ),
+            ),
+          );
+          await tester.pump();
+          final character = find.widgetWithText(ChoiceChip, 'Character');
+          await _scrollStudioTo(tester, character);
+          store.pending = Completer<void>();
+          await tester.tap(character);
+          await tester.pump();
+          final other = find.widgetWithText(ChoiceChip, 'Water droplets');
+          expect(tester.widget<ChoiceChip>(other).onSelected, isNull);
+          // A second selection is deliberately blocked while its write waits.
+          await tester.tap(other, warnIfMissed: false);
+          expect(store.writes, 1);
+          expect(store.raw, isNull);
+          if (fail) {
+            store.pending!.completeError(StateError('fixture write failure'));
+          } else {
+            store.pending!.complete();
+          }
+          await tester.pump();
+          await tester.pump();
+          if (fail) {
+            await _scrollStudioTo(
+              tester,
+              find.byKey(const Key('companion-settings-error')),
+              delta: -250,
+            );
+            expect(find.textContaining('could not be saved'), findsOneWidget);
+            expect(store.raw, isNull);
+          } else {
+            final restored = CompanionSettingsController(store: store);
+            await restored.initialize();
+            expect(restored.config.orbStyle, NimmyOrbStyle.companion);
+            restored.dispose();
+          }
+          expect(tester.takeException(), isNull);
+          await tester.pumpWidget(const SizedBox.shrink());
+        },
+      );
+    }
+
     testWidgets(
       'Bubble Studio switches theme and hat and persists selections',
       (tester) async {
@@ -143,20 +241,22 @@ void main() {
         await tester.pump();
         expect(nimmy.orbState, NimmyOrbState.idle);
         expect(find.text('Microphone off'), findsOneWidget);
-        await tester.ensureVisible(find.text('Purple Magic'));
+        expect(find.text('COLOR THEME'), findsNothing);
+        expect(find.text('Royal Crown'), findsNothing);
+        final character = find.widgetWithText(ChoiceChip, 'Character');
+        await _scrollStudioTo(tester, character);
+        await tester.tap(character);
         await tester.pump();
-        await tester.tap(find.text('Purple Magic'));
+        expect(companion.config.orbStyle, NimmyOrbStyle.companion);
+        final purple = find.widgetWithText(ChoiceChip, 'Purple Magic');
+        await _scrollStudioTo(tester, purple);
+        await tester.tap(purple);
         await tester.pump();
         expect(companion.config.theme, SlimeTheme.purpleMagic);
 
-        await tester.ensureVisible(find.text('Character'));
-        await tester.pump();
-        await tester.tap(find.text('Character'));
-        await tester.pump();
-        expect(companion.config.orbStyle, NimmyOrbStyle.companion);
-        await tester.ensureVisible(find.text('Royal Crown'));
-        await tester.pump();
-        await tester.tap(find.text('Royal Crown'));
+        final crown = find.widgetWithText(ChoiceChip, 'Royal Crown');
+        await _scrollStudioTo(tester, crown);
+        await tester.tap(crown);
         await tester.pump();
         expect(companion.config.hat, SlimeHat.crown);
         await tester.pumpWidget(const SizedBox.shrink());
@@ -168,6 +268,38 @@ void main() {
         reloaded.dispose();
       },
     );
+
+    test('auto follows system power without persisting the Android reading', () async {
+      final power = StreamController<bool>.broadcast(sync: true);
+      final store = InMemoryCompanionConfigStore();
+      await store.writeRaw('{"batterySaverAnimation":true}');
+      final first = CompanionSettingsController(store: store, powerMode: power.stream);
+      await first.initialize();
+      expect(first.config.batterySaverAnimation, isTrue);
+      expect(first.config.autoBatterySaver, isFalse);
+      expect(power.hasListener, isFalse);
+      await first.update(first.config.copyWith(autoBatterySaver: true));
+      power.add(true);
+      expect(first.config.batterySaverAnimation, isTrue);
+      await first.update(first.config.copyWith(voiceVolume: 0.6));
+      first.dispose();
+      expect(power.hasListener, isFalse);
+      final next = CompanionSettingsController(store: store, powerMode: power.stream);
+      await next.initialize();
+      expect(next.config.autoBatterySaver, isTrue);
+      expect(next.config.batterySaverAnimation, isFalse);
+      power.add(true);
+      expect(next.config.batterySaverAnimation, isTrue);
+      power.add(false);
+      expect(next.config.batterySaverAnimation, isFalse);
+      expect(next.config.voiceVolume, 0.6);
+      await next.update(next.config.copyWith(autoBatterySaver: false));
+      expect(power.hasListener, isFalse);
+      power.add(true);
+      expect(next.config.batterySaverAnimation, isFalse);
+      next.dispose();
+      await power.close();
+    });
 
     testWidgets('SettingsScreen displays appearance, animation and behavior', (
       tester,
@@ -202,6 +334,14 @@ void main() {
         await tester.scrollUntilVisible(find.text(title), 300);
         expect(find.text(title), findsOneWidget);
       }
+      await tester.scrollUntilVisible(find.text('Battery Saver'), 350);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Battery Saver'));
+      await tester.pump();
+      expect(companion.config.batterySaverAnimation, isTrue);
+      expect(companion.config.voiceTtsEnabled, isTrue);
+      expect(find.text('Auto Battery Saver'), findsOneWidget);
+      expect(find.text('Battery Saver Animation'), findsNothing);
       await tester.pumpWidget(const SizedBox.shrink());
       nimmy.dispose();
       auth.dispose();

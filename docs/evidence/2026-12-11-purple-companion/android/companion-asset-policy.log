@@ -1,0 +1,3 @@
+Compiling production companion URL policy with --release 17.
+PASS companion asset policy: 4 fixed assets; 112 assertions.
+Production Java URL admission tested; WebView/GPU/device behavior is not exercised.

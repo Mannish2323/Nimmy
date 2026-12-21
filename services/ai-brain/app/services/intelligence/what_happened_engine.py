@@ -48,6 +48,32 @@ def _matches_date(iso_str: Optional[str], display_date: str) -> bool:
     return iso_str.strip().startswith(display_date)
 
 
+def _sort_timestamp(value: Optional[str], display_date: str) -> datetime:
+    """Preserve real instants; parse legacy clock-only cache values separately."""
+    unknown = datetime.max.replace(tzinfo=timezone.utc)
+    if not value:
+        return unknown
+    raw = value.strip()
+    try:
+        parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    except ValueError:
+        parsed = None
+        for clock_format in ("%I:%M %p", "%I %p", "%H:%M:%S", "%H:%M"):
+            try:
+                clock = datetime.strptime(raw.removesuffix(" UTC"), clock_format)
+                parsed = datetime.fromisoformat(display_date).replace(
+                    hour=clock.hour, minute=clock.minute, second=clock.second
+                )
+                break
+            except ValueError:
+                continue
+        if parsed is None:
+            return unknown
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
 class WhatHappenedEngine:
     def __init__(self, store: Optional[NimmyStore] = None) -> None:
         self._store = store or nimmy_store
@@ -65,43 +91,51 @@ class WhatHappenedEngine:
     ) -> WhatHappenedResponse:
         display_date = _resolve_target_date(target_date)
         events: List[TimelineEvent] = []
+        timestamps: Dict[int, datetime] = {}
+
+        def append_event(event: TimelineEvent, timestamp: Optional[str]) -> None:
+            timestamps[id(event)] = _sort_timestamp(timestamp, display_date)
+            events.append(event)
 
         # If caller explicitly supplied collections (e.g. unit test / mobile offline cache),
         # synthesize from those; otherwise read real persisted user records from DB.
         if user_events is not None:
             for ev in user_events:
-                events.append(
+                append_event(
                     TimelineEvent(
                         time=_extract_display_time(ev.get("time") or ev.get("start_time")),
                         source="calendar",
                         title=ev.get("title", "Scheduled Event"),
                         detail=ev.get("detail") or ev.get("description"),
                         status=ev.get("status", "confirmed"),
-                    )
+                    ),
+                    ev.get("time") or ev.get("start_time"),
                 )
         else:
             for ev in self._store.list_events(user_id, limit=100):
                 if _matches_date(ev.get("start_time"), display_date) or _matches_date(ev.get("created_at"), display_date):
-                    events.append(
+                    append_event(
                         TimelineEvent(
                             time=_extract_display_time(ev.get("start_time")),
                             source="calendar",
                             title=ev["title"],
                             detail=ev.get("location") or ev.get("description") or ev.get("event_type"),
                             status="scheduled",
-                        )
+                        ),
+                        ev.get("start_time"),
                     )
 
         if user_tasks is not None:
             for t in user_tasks:
-                events.append(
+                append_event(
                     TimelineEvent(
                         time=_extract_display_time(t.get("time") or t.get("completed_at") or t.get("updated_at")),
                         source="task",
                         title=t.get("title", "Task"),
                         detail=f"Priority: {t.get('priority', 'medium')}",
                         status=t.get("status", "todo"),
-                    )
+                    ),
+                    t.get("time") or t.get("completed_at") or t.get("updated_at"),
                 )
         else:
             for t in self._store.list_tasks(user_id, limit=100):
@@ -110,7 +144,7 @@ class WhatHappenedEngine:
                     or _matches_date(t.get("due_date"), display_date)
                     or _matches_date(t.get("created_at"), display_date)
                 ):
-                    events.append(
+                    append_event(
                         TimelineEvent(
                             time=_extract_display_time(
                                 t.get("completed_at") or t.get("due_date") or t.get("created_at")
@@ -119,95 +153,103 @@ class WhatHappenedEngine:
                             title=t["title"],
                             detail=f"Priority: {t.get('priority', 'medium')}",
                             status=t.get("status", "todo"),
-                        )
+                        ),
+                        t.get("completed_at") or t.get("due_date") or t.get("created_at"),
                     )
 
         if user_reminders is not None:
             for r in user_reminders:
-                events.append(
+                append_event(
                     TimelineEvent(
                         time=_extract_display_time(r.get("scheduled_at") or r.get("time")),
                         source="reminder",
                         title=r.get("title", "Reminder"),
                         detail=r.get("notes"),
                         status=r.get("status", "pending"),
-                    )
+                    ),
+                    r.get("scheduled_at") or r.get("time"),
                 )
         elif user_tasks is None and user_events is None:
             for r in self._store.list_reminders(user_id, limit=100):
                 if _matches_date(r.get("scheduled_at"), display_date) or _matches_date(r.get("created_at"), display_date):
-                    events.append(
+                    append_event(
                         TimelineEvent(
                             time=_extract_display_time(r.get("scheduled_at")),
                             source="reminder",
                             title=r["title"],
                             detail=r.get("notes"),
                             status=r.get("status", "pending"),
-                        )
+                        ),
+                        r.get("scheduled_at"),
                     )
 
         if user_notes is not None:
             for n in user_notes:
-                events.append(
+                append_event(
                     TimelineEvent(
                         time=_extract_display_time(n.get("time") or n.get("created_at")),
                         source="note",
                         title=f"Note: {n.get('title') or 'Quick note'}",
                         detail=n.get("preview") or n.get("content"),
                         status="saved",
-                    )
+                    ),
+                    n.get("time") or n.get("created_at"),
                 )
         elif user_tasks is None and user_events is None:
             for n in self._store.list_notes(user_id, limit=100):
                 if _matches_date(n.get("created_at"), display_date):
-                    events.append(
+                    append_event(
                         TimelineEvent(
                             time=_extract_display_time(n.get("created_at")),
                             source="note",
                             title=f"Note: {n.get('title') or 'Quick note'}",
                             detail=(n.get("content") or "")[:120],
                             status="saved",
-                        )
+                        ),
+                        n.get("created_at"),
                     )
 
         if user_memories is not None:
             for m in user_memories:
-                events.append(
+                append_event(
                     TimelineEvent(
                         time=_extract_display_time(m.get("time") or m.get("created_at")),
                         source="memory",
                         title=f"Memory ({m.get('category', 'note')})",
                         detail=m.get("content", ""),
                         status="active",
-                    )
+                    ),
+                    m.get("time") or m.get("created_at"),
                 )
         elif user_tasks is None and user_events is None:
             for m in self._store.list_memories(user_id, limit=100):
                 if _matches_date(m.get("created_at"), display_date):
-                    events.append(
+                    append_event(
                         TimelineEvent(
                             time=_extract_display_time(m.get("created_at")),
                             source="memory",
                             title=f"Memory ({m.get('category', 'note')})",
                             detail=m.get("content", ""),
                             status=m.get("status", "active"),
-                        )
+                        ),
+                        m.get("created_at"),
                     )
 
         if user_tasks is None and user_events is None:
             for rec in self._store.list_recordings(user_id, limit=50):
                 if _matches_date(rec.get("created_at"), display_date):
-                    events.append(
+                    append_event(
                         TimelineEvent(
                             time=_extract_display_time(rec.get("created_at")),
                             source="recording",
                             title=rec.get("title") or "Voice Recording",
                             detail=rec.get("summary") or rec.get("transcript", "")[:120],
                             status=rec.get("retention_status", "temporary"),
-                        )
+                        ),
+                        rec.get("created_at"),
                     )
 
-        events.sort(key=lambda e: e.time)
+        events.sort(key=lambda event: timestamps[id(event)])
 
         if not events:
             summary = (

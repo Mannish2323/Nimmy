@@ -1,0 +1,13 @@
+Command: python3 -m unittest discover -s database/tests -p 'test_*.py' -v
+Working directory: /workspace/scratch/7d6c49325954/Nimmy
+Exit code: 0
+
+test_all_created_tables_enable_rls (test_rls_policy_coverage.OwnerPolicyCoverageTests.test_all_created_tables_enable_rls) ... ok
+test_audit_history_has_no_mutating_or_all_policy (test_rls_policy_coverage.OwnerPolicyCoverageTests.test_audit_history_has_no_mutating_or_all_policy) ... ok
+test_each_table_has_owner_policy (test_rls_policy_coverage.OwnerPolicyCoverageTests.test_each_table_has_owner_policy) ... ok
+test_self_referencing_tables_have_nonrecursive_select_policy (test_rls_policy_coverage.OwnerPolicyCoverageTests.test_self_referencing_tables_have_nonrecursive_select_policy) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.005s
+
+OK

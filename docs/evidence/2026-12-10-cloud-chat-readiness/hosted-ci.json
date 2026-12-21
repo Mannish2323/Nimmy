@@ -1,0 +1,59 @@
+{
+  "verified_code_head": "410f58bbcffc1fc4ff00f6b8ea9bf91f3f25eabf",
+  "base_main": "d986569a544cab6410c9b8a2bdf63d05acd01fae",
+  "android": {
+    "run_id": 48600024818,
+    "job_id": 149343313222,
+    "run_attempt": 1,
+    "all_individual_steps": "completed/success",
+    "aggregate_status_observed": "in_progress",
+    "aggregate_conclusion_observed": null,
+    "aggregate_status_note": "Run/jobs summary lagged despite all individual steps completing successfully and both artifacts being finalized; no successful aggregate conclusion is asserted.",
+    "checkout_commit": "712eaa4a1139990dc605c11a28cbbb2d6f9b2aa2",
+    "mobile_tree": "eb1258f9eb6bd6bd0de14b38aa7b3c4197e0ecac",
+    "matches_branch_mobile_tree": true,
+    "analyzer": "No issues found",
+    "flutter_tests_passed": 308,
+    "native_checks_passed": 47,
+    "build_helper_tests_passed": 10,
+    "apk_build": "success",
+    "apk_upload": "success"
+  },
+  "gateway": {
+    "run_id": 48600024802,
+    "job_id": 149343310733,
+    "tests_passed": 97,
+    "build_config_tests_passed": 7,
+    "probe_tests_passed": 9,
+    "upstream_http": "mocked"
+  },
+  "broader_ci": {
+    "run_id": 48600025121,
+    "all_six_jobs": "success",
+    "ai_brain_tests_passed": 157,
+    "voice_agent_tests_passed": 16,
+    "sql_check": "nonempty migration files only; not RLS validation"
+  },
+  "artifacts": [
+    {
+      "id": 16431323207,
+      "name": "nimmy-primary-checks-48600024818-1",
+      "size_in_bytes": 18789,
+      "archive_digest": "sha256:a1afadd4b60d5c3a90be0241e3eadbce5c8bd8ea4078c5e1e9822979cd7c7883",
+      "expires_at": "2026-12-17T17:08:54Z",
+      "url": "https://github.com/Mannish2323/Nimmy/actions/runs/48600024818/artifacts/16431323207"
+    },
+    {
+      "id": 16431298273,
+      "name": "nimmy-primary-debug-48600024818-1",
+      "size_in_bytes": 267684081,
+      "archive_digest": "sha256:db7ff38b2ac2e302b4266718a3b99c2b90b5e140835e80a098bd8eae4317f581",
+      "expires_at": "2026-12-17T17:08:51Z",
+      "url": "https://github.com/Mannish2323/Nimmy/actions/runs/48600024818/artifacts/16431298273"
+    }
+  ],
+  "live_provider_verified": false,
+  "cloud_configured_apk": false,
+  "physical_android_verified": false,
+  "production_release": false
+}

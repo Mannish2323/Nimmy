@@ -1,5 +1,3 @@
-version: '3.9'
-
 # =============================================
 # 🟣 NIMMY — Local Development Docker Compose
 # =============================================
@@ -10,23 +8,28 @@ services:
     build: ./services/ai-brain
     container_name: nimmy-ai-brain
     ports:
-      - "8001:8000"
+      - "127.0.0.1:8001:8000"
     environment:
       - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - GEMINI_MODEL=${GEMINI_MODEL:-}
+      - NIMMY_LLM_PROVIDER=${NIMMY_LLM_PROVIDER:-auto}
       - SUPABASE_URL=${SUPABASE_URL}
       - SUPABASE_KEY=${SUPABASE_KEY}
       - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}
+      - NIMMY_OWNER_SUBJECTS=${NIMMY_OWNER_SUBJECTS:-}
+      - NIMMY_DB_PATH=/data/nimmy_brain.db
       - LIVEKIT_URL=${LIVEKIT_URL}
       - LIVEKIT_API_KEY=${LIVEKIT_API_KEY}
       - LIVEKIT_API_SECRET=${LIVEKIT_API_SECRET}
       - NIMMY_VOICE_AGENT_NAME=${NIMMY_VOICE_AGENT_NAME:-nimmy-voice}
       - NIMMY_VOICE_ALLOW_LOCAL=${NIMMY_VOICE_ALLOW_LOCAL:-false}
     volumes:
-      - ./services/ai-brain:/app
+      - nimmy-brain-data:/data
     restart: unless-stopped
 
   # 🎙️ LiveKit Voice Agent (STT/TTS transport only)
   voice-agent:
+    profiles: [voice]
     build: ./services/voice-agent
     container_name: nimmy-voice-agent
     environment:
@@ -42,15 +45,14 @@ services:
 
   # 🔵 Go API Gateway
   gateway:
+    profiles: [gateway]
     build: ./services/gateway
     container_name: nimmy-gateway
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     environment:
       - PORT=8080
       - AI_BRAIN_URL=http://ai-brain:8000
-      - SUPABASE_URL=${SUPABASE_URL}
-      - SUPABASE_KEY=${SUPABASE_KEY}
     depends_on:
       - ai-brain
     restart: unless-stopped
@@ -60,12 +62,17 @@ services:
     build: ./apps/web
     container_name: nimmy-web
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     environment:
-      - NEXT_PUBLIC_GATEWAY_URL=http://localhost:8080
+      - AI_BRAIN_INTERNAL_URL=http://ai-brain:8000
       - NEXT_PUBLIC_SUPABASE_URL=${SUPABASE_URL}
-      - NEXT_PUBLIC_SUPABASE_ANON_KEY=${SUPABASE_KEY}
+      - NEXT_PUBLIC_SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}
     volumes:
       - ./apps/web:/app
       - /app/node_modules
+    depends_on:
+      - ai-brain
     restart: unless-stopped
+
+volumes:
+  nimmy-brain-data:

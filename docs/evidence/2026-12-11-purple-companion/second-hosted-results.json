@@ -1,0 +1,210 @@
+{
+  "head": "c74913125b1f1e5366731f9718ba39d59a53b2d7",
+  "merge": "2a86192801ac948ad278f0f225a2a226d8dde362",
+  "tree": "6a4620dda88e5e4e2ce17c13323cfff096745c17",
+  "general_run": 48746799453,
+  "browser_artifact": {
+    "id": 16501815718,
+    "bytes": 2055122,
+    "verified_zip_sha256": "57b8a2fcbe88106d17e859fe6a3c3130df56cebfa2d3a20bd4c6feeaa47e83a7"
+  },
+  "web": {
+    "outcome": "passed",
+    "browserExecuted": true,
+    "environment": "Local headless Chromium with SwiftShader software WebGL; not physical device/GPU evidence",
+    "browserVersion": {
+      "protocolVersion": "1.3",
+      "product": "Chrome/158.0.8127.107",
+      "revision": "@03768130ff041b65ae5b9ec12e4f1902756ffb44",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "jsVersion": "15.8.62.84"
+    },
+    "runtimeSha256": "dd5b8046f38486f01169d22ee1b88430591fd428e6cbd1799c96fdaba5992813",
+    "modelSha256": "c97da14054c156b805e82119aa866d90232af0c9784d33c72a69b1642890ae42",
+    "checks": [
+      {
+        "name": "/studio 1440px: actual model ready, one viewer canvas",
+        "passed": true
+      },
+      {
+        "name": "Global floating assistant uses the actual-model portrait without another 3D canvas",
+        "passed": true
+      },
+      {
+        "name": "Studio button turn/zoom alter real rendered pixels; reset restores the same pixels",
+        "passed": true
+      },
+      {
+        "name": "Studio keyboard turn/Home and pointer drag control real model",
+        "passed": true
+      },
+      {
+        "name": "Reduced motion produces a static model; preference changes stop/restart real GPU draws",
+        "passed": true
+      },
+      {
+        "name": "/studio 390px: actual model ready, one viewer canvas",
+        "passed": true
+      },
+      {
+        "name": "Narrow Studio has no horizontal overflow and offscreen model stops GPU draws",
+        "passed": true
+      },
+      {
+        "name": "/dashboard 1440px: actual model ready, one viewer canvas",
+        "passed": true
+      },
+      {
+        "name": "/dashboard 390px: actual model ready, one viewer canvas",
+        "passed": true
+      },
+      {
+        "name": "Dashboard desktop controls and narrow layout render the actual companion",
+        "passed": true
+      },
+      {
+        "name": "Blocked model shows real poster/error without canvas; Retry loads one live model",
+        "passed": true
+      },
+      {
+        "name": "No uncaught browser JavaScript exceptions",
+        "passed": true
+      }
+    ],
+    "uncaughtExceptions": [],
+    "assetResponses": [
+      {
+        "path": "/models/nimmy-purple-ai-poster.webp",
+        "status": 200
+      },
+      {
+        "path": "/models/nimmy-purple-ai-avatar.webp",
+        "status": 200
+      },
+      {
+        "path": "/models/nimmy-purple-ai.glb",
+        "status": 200
+      },
+      {
+        "path": "/models/nimmy-purple-ai-poster.webp",
+        "status": 304
+      },
+      {
+        "path": "/models/nimmy-purple-ai-avatar.webp",
+        "status": 304
+      },
+      {
+        "path": "/models/nimmy-purple-ai.glb",
+        "status": 200
+      },
+      {
+        "path": "/models/nimmy-purple-ai-poster.webp",
+        "status": 304
+      },
+      {
+        "path": "/models/nimmy-purple-ai.glb",
+        "status": 200
+      },
+      {
+        "path": "/models/nimmy-purple-ai-poster.webp",
+        "status": 304
+      },
+      {
+        "path": "/models/nimmy-purple-ai.glb",
+        "status": 200
+      },
+      {
+        "path": "/models/nimmy-purple-ai-poster.webp",
+        "status": 200
+      },
+      {
+        "path": "/models/nimmy-purple-ai-avatar.webp",
+        "status": 200
+      },
+      {
+        "path": "/models/nimmy-purple-ai.glb",
+        "status": 200
+      }
+    ],
+    "screenshotDirectory": "/home/runner/work/_temp/companion-browser/web/screenshots"
+  },
+  "offline": {
+    "observed_at_utc": "2026-12-11T08:41:37.990Z",
+    "status": "FAILED",
+    "kind": "Chromium software WebGL over Node 24 CDP, not an Android device",
+    "build_manifest_sha256": "3e46544ada00c9c2c2e2ef919cb11ab5e648610affc0d2a6aa982932f740cc53",
+    "browser": {
+      "protocolVersion": "1.3",
+      "product": "Chrome/158.0.8127.107",
+      "revision": "@03768130ff041b65ae5b9ec12e4f1902756ffb44",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "jsVersion": "15.8.62.84"
+    },
+    "webgl": [
+      {
+        "kind": "webgl2",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "vendor": "Google Inc. (Google)",
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      }
+    ],
+    "checks": {
+      "loading_then_ready": true,
+      "native_controls_hidden": true,
+      "initial_inactive_raf_callbacks": 0,
+      "rotation_changed_pixel_fraction": 0.26591746794871796,
+      "zoom_changed_pixel_fraction": 0.3222355769230769,
+      "reset_changed_pixel_fraction": 0,
+      "active_raf_callbacks": 0
+    },
+    "requests": [],
+    "unexpected_requests": [],
+    "page_errors": [],
+    "screenshots": [
+      {
+        "name": "viewer-ready.png",
+        "bytes": 217493,
+        "sha256": "e9f1270af798853c8a598368db943ed0d7a1aa3f80e37811f228ab1d6665cbf0"
+      },
+      {
+        "name": "viewer-rotated.png",
+        "bytes": 214815,
+        "sha256": "41d7fec4640f27080220a1eea150a41e9b50efa7585020b0167d71f08344d70d"
+      },
+      {
+        "name": "viewer-zoomed.png",
+        "bytes": 248207,
+        "sha256": "91a70541100ece4b7d10ba1b80e4ac7c5aa7f79125dc2f77055bcdddebfc7f07"
+      },
+      {
+        "name": "viewer-reset.png",
+        "bytes": 217493,
+        "sha256": "e9f1270af798853c8a598368db943ed0d7a1aa3f80e37811f228ab1d6665cbf0"
+      }
+    ],
+    "failure": "The expression evaluated to a falsy value:\n\n  assert.ok(evidence.checks.active_raf_callbacks > 0)\n"
+  },
+  "android": {
+    "run": 48746799443,
+    "job": 149852366977,
+    "outcome": "analyzer_failed",
+    "finding": "single unnecessary_import in companion_screen_test.dart",
+    "strict_jdk17": {
+      "reminder_cases": 16,
+      "reminder_assertions": 150,
+      "companion_assertions": 112,
+      "owner_access_cases": 8,
+      "owner_access_assertions": 62
+    },
+    "flutter_tests": "skipped",
+    "apk": "not_built"
+  },
+  "gateway": {
+    "run": 48746799379,
+    "job": 149852367286,
+    "outcome": "success",
+    "gateway_tests": 97,
+    "build_config_tests": 10,
+    "smoke_helper_tests": 9
+  }
+}

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nimmy/core/bootstrap/app_bootstrap.dart';
 import 'package:nimmy/core/config/app_config.dart';
 import 'package:nimmy/core/state/nimmy_controller.dart';
+import 'package:nimmy/core/state/companion_settings_controller.dart';
 import 'package:nimmy/main.dart';
 import 'package:nimmy/models/wake_word.dart';
 import 'package:nimmy/services/ai/intent_parser.dart';
@@ -45,6 +46,10 @@ void main() {
     await controller.initialize();
     final wakeWord = WakeWordService(platform: _UnavailableWakeWordPlatform());
     addTearDown(wakeWord.dispose);
+    final companion = CompanionSettingsController(
+      store: InMemoryCompanionConfigStore(),
+    );
+    await companion.update(companion.config.copyWith(batterySaverAnimation: true));
     final bootstrap = AppBootstrap(
       config: const AppConfig(
         supabaseUrl: '',
@@ -53,6 +58,7 @@ void main() {
         defaultTimezone: 'Asia/Kolkata',
       ),
       controller: controller,
+      companionSettings: companion,
       authService: AuthService(client: null),
       voiceService: VoiceService(),
       permissionService: PermissionService(),

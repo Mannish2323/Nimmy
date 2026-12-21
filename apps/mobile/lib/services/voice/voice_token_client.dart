@@ -52,6 +52,7 @@ class VoiceTokenClient implements VoiceTokenSource {
     required String baseUrl,
     http.Client? client,
     this.accessTokenProvider,
+    this.realtime = false,
     this.deviceIdProvider,
     this.timeout = const Duration(seconds: 10),
   }) : _baseUrl = baseUrl.endsWith('/')
@@ -60,6 +61,7 @@ class VoiceTokenClient implements VoiceTokenSource {
        _client = client ?? http.Client();
 
   final String _baseUrl;
+  final bool realtime;
   final http.Client _client;
   final Future<String?> Function()? accessTokenProvider;
   final Future<String?> Function()? deviceIdProvider;
@@ -73,6 +75,12 @@ class VoiceTokenClient implements VoiceTokenSource {
     };
 
     final accessToken = await accessTokenProvider?.call();
+    if (realtime && (accessToken == null || accessToken.trim().isEmpty)) {
+      throw const VoiceTokenException(
+        'Sign in again to start Nimmy Live.',
+        code: 'authentication_required',
+      );
+    }
     if (accessToken != null && accessToken.isNotEmpty) {
       headers['authorization'] = 'Bearer $accessToken';
     }
@@ -86,7 +94,9 @@ class VoiceTokenClient implements VoiceTokenSource {
     try {
       response = await _client
           .post(
-            Uri.parse('$_baseUrl/api/v1/voice/token'),
+            Uri.parse('$_baseUrl/api/v1/voice/token').replace(
+              queryParameters: realtime ? const {'mode': 'realtime'} : null,
+            ),
             headers: headers,
             body: jsonEncode(const {'client': 'nimmy-mobile'}),
           )
@@ -128,6 +138,16 @@ class VoiceTokenClient implements VoiceTokenSource {
       );
     }
 
+    final endpoint = Uri.tryParse(url);
+    if (realtime && (body['agent_name'] != 'Nimmy' ||
+        endpoint == null || endpoint.scheme != 'wss' || endpoint.host.isEmpty ||
+        endpoint.userInfo.isNotEmpty || endpoint.hasQuery || endpoint.hasFragment ||
+        room.trim().isEmpty || identity.trim().isEmpty)) {
+      throw const VoiceTokenException(
+        'Update the signed-in voice backend to support Nimmy Live.',
+        code: 'wrong_agent',
+      );
+    }
     return VoiceCredentials(
       url: url,
       token: token,

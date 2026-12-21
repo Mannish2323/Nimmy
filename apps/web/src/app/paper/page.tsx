@@ -1,269 +1,228 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Feather, Trash2, Search, Heart } from "lucide-react";
-
-interface PaperNote {
-  id: string;
-  title: string;
-  content: string;
-  category: "journal" | "thought" | "plan";
-  date: string;
-  likes: number;
-}
+import { ArrowLeft, Feather, RefreshCw, Search } from "lucide-react";
+import { apiErrorMessage, cancelToolProposal, checkToolProposalOutcome, type NoteItem } from "@/lib/api";
+import {
+  fetchPaperNotes,
+  preparePaperNote,
+  saveReviewedPaperNote,
+  type NoteReview,
+} from "@/lib/paperNotes";
 
 export default function PaperUIPage() {
-  const [notes, setNotes] = useState<PaperNote[]>([
-    {
-      id: "1",
-      title: "First Reflections on Nimmy",
-      content:
-        "Building a voice-first operating system changes the tactile relationship between human and thought. In this paper view, thoughts feel permanent, deliberate, and calm.",
-      category: "journal",
-      date: "Monday, Nov 23, 2026",
-      likes: 12,
-    },
-    {
-      id: "2",
-      title: "Tactile Paper Principles",
-      content:
-        "Paper is quiet. It doesn't scream with notifications or flash vibrant neon glow. It holds your words gently with deckled edges and ink-black sincerity.",
-      category: "thought",
-      date: "Sunday, Nov 22, 2026",
-      likes: 8,
-    },
-    {
-      id: "3",
-      title: "Weekly Creative Roadmap",
-      content:
-        "1. Complete multi-language voice tutor for Japanese and French.\n2. Verify lockscreen activation on Android.\n3. Keep the user interface neat, clean, and distraction-free.",
-      category: "plan",
-      date: "Saturday, Nov 21, 2026",
-      likes: 15,
-    },
-  ]);
-
+  const [notes, setNotes] = useState<NoteItem[]>([]);
   const [newTitle, setNewTitle] = useState("");
   const [newContent, setNewContent] = useState("");
-  const [newCategory, setNewCategory] = useState<"journal" | "thought" | "plan">("journal");
-  const [filter, setFilter] = useState<string>("all");
   const [search, setSearch] = useState("");
+  const [review, setReview] = useState<NoteReview | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [cancelUnconfirmed, setCancelUnconfirmed] = useState(false);
+  const busyRef = useRef(false);
+  const loadVersionRef = useRef(0);
 
-  const handleAddNote = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newContent.trim()) return;
+  useEffect(() => {
+    const version = ++loadVersionRef.current;
+    void fetchPaperNotes().then((saved) => {
+      if (version === loadVersionRef.current) setNotes(saved);
+    }).catch((error: unknown) => {
+      if (version === loadVersionRef.current) setLoadError(apiErrorMessage(error, "Notes could not be loaded. Retry when the service is available."));
+    }).finally(() => {
+      if (version === loadVersionRef.current) setLoading(false);
+    });
+    return () => { loadVersionRef.current += 1; };
+  }, []);
 
-    const newNote: PaperNote = {
-      id: Date.now().toString(),
-      title: newTitle.trim() || "Untitled Note",
-      content: newContent.trim(),
-      category: newCategory,
-      date: new Date().toLocaleDateString("en-US", {
-        weekday: "long",
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      }),
-      likes: 1,
-    };
-
-    setNotes([newNote, ...notes]);
-    setNewTitle("");
-    setNewContent("");
+  const reloadNotes = async () => {
+    const version = ++loadVersionRef.current;
+    setLoading(true);
+    setLoadError(null);
+    try {
+      const saved = await fetchPaperNotes();
+      if (version === loadVersionRef.current) setNotes(saved);
+    } catch (error: unknown) {
+      if (version === loadVersionRef.current) setLoadError(apiErrorMessage(error, "Notes could not be reloaded. Your existing list is still shown."));
+    } finally {
+      if (version === loadVersionRef.current) setLoading(false);
+    }
   };
 
-  const handleDelete = (id: string) => {
-    setNotes(notes.filter((n) => n.id !== id));
+  const beginOperation = () => {
+    if (busyRef.current) return false;
+    busyRef.current = true;
+    setBusy(true);
+    setSaveError(null);
+    setNotice(null);
+    return true;
   };
 
-  const filteredNotes = notes.filter((n) => {
-    const matchesFilter = filter === "all" || n.category === filter;
-    const matchesSearch =
-      n.title.toLowerCase().includes(search.toLowerCase()) ||
-      n.content.toLowerCase().includes(search.toLowerCase());
-    return matchesFilter && matchesSearch;
-  });
+  const finishOperation = () => {
+    busyRef.current = false;
+    setBusy(false);
+  };
+
+  const handleReview = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (review || !beginOperation()) return;
+    try {
+      setReview(await preparePaperNote({ title: newTitle, content: newContent }));
+      setCancelUnconfirmed(false);
+    } catch (error: unknown) {
+      setSaveError(apiErrorMessage(error, "A note review could not be prepared. Your draft is still here."));
+    } finally {
+      finishOperation();
+    }
+  };
+
+  const handleConfirm = async () => {
+    if (!review || cancelUnconfirmed || !beginOperation()) return;
+    try {
+      // Keep the same review and approval nonce after an uncertain result.
+      const result = await saveReviewedPaperNote(review);
+      if (!result.success) {
+        setSaveError(`Saving is unconfirmed. ${result.message}`);
+        return;
+      }
+      setNewTitle("");
+      setNewContent("");
+      setReview(null);
+      setNotice("Note saved by your Nimmy service.");
+      await reloadNotes();
+    } catch (error: unknown) {
+      setSaveError(apiErrorMessage(error, "Saving is unconfirmed. Your draft and review are still here; check saved notes before retrying."));
+    } finally {
+      finishOperation();
+    }
+  };
+
+  const handleCancelReview = async () => {
+    if (!review || !beginOperation()) return;
+    try {
+      const result = await cancelToolProposal({
+        request_id: review.proposal.request_id,
+        tool_name: "create_note",
+        reason: "user_returned_to_note_draft",
+      });
+      if (!result.synced) {
+        setCancelUnconfirmed(true);
+        setSaveError(result.message);
+        return;
+      }
+      setReview(null);
+      setCancelUnconfirmed(false);
+      setNotice("Review cancelled. Your draft is still here to edit.");
+    } finally {
+      finishOperation();
+    }
+  };
+
+  const handleCheckReview = async () => {
+    if (!review || !beginOperation()) return;
+    try {
+      const outcome = await checkToolProposalOutcome(review.proposal);
+      if (outcome.state === "executed" && typeof outcome.result?.record_id === "string" && outcome.result.record_id.trim()) {
+        setNewTitle("");
+        setNewContent("");
+        setReview(null);
+        setCancelUnconfirmed(false);
+        setNotice("The server confirms this note was saved.");
+        await reloadNotes();
+      } else if (outcome.state === "cancelled" || outcome.state === "failed") {
+        setReview(null);
+        setCancelUnconfirmed(false);
+        setNotice(outcome.state === "cancelled" ? "Review cancelled. Your draft is still here to edit." : null);
+        if (outcome.state === "failed") setSaveError(`${outcome.message} Your draft is still here.`);
+      } else {
+        setSaveError(outcome.state === "executed" ? "The saved note could not be identified. Reload saved notes before starting another review." : outcome.message);
+      }
+    } finally {
+      finishOperation();
+    }
+  };
+
+  const query = search.trim().toLowerCase();
+  const filteredNotes = notes.filter((note) => `${note.title} ${note.content}`.toLowerCase().includes(query));
 
   return (
     <div className="min-h-screen bg-[#F7F4EE] text-[#1C1917] font-serif selection:bg-[#E8E2D2] selection:text-[#1C1917]">
-      {/* Editorial Header */}
       <header className="border-b border-[#E7E2D6] bg-[#FAF8F5]/90 sticky top-0 z-40 backdrop-blur-md">
-        <div className="max-w-5xl mx-auto px-6 h-18 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2 text-sm font-sans font-medium text-[#78716C] hover:text-[#1C1917] transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span>Back to Studio</span>
-            </Link>
-            <div className="h-4 w-px bg-[#D6CEBF]" />
-            <div className="flex items-center gap-2">
-              <span className="text-xl">📜</span>
-              <span className="font-bold text-lg tracking-tight text-[#1C1917]">
-                Nimmy Paper Edition
-              </span>
-              <span className="text-xs font-sans uppercase tracking-widest px-2 py-0.5 rounded bg-[#EBE5D8] text-[#57534E] font-semibold border border-[#DCD5C6]">
-                Tactile UX
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <span className="text-xs font-sans text-[#78716C]">
-              Clean • Distraction-free • Organic
-            </span>
-          </div>
+        <div className="max-w-5xl mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+          <Link href="/" className="inline-flex min-h-11 items-center gap-2 text-sm font-sans font-medium text-[#57534E] hover:text-[#1C1917]">
+            <ArrowLeft className="w-4 h-4" />
+            Back to Console
+          </Link>
+          <span className="font-bold text-lg tracking-tight">Nimmy Paper Edition</span>
         </div>
       </header>
 
-      {/* Main Content Layout */}
-      <main className="max-w-5xl mx-auto px-6 py-12">
-        {/* Intro Paper Banner */}
-        <div className="mb-12 text-center max-w-2xl mx-auto">
-          <p className="font-sans text-xs uppercase tracking-widest text-[#A8A29E] font-semibold mb-2">
-            The Analog Mindset for Artificial Intelligence
+      <main className="max-w-5xl mx-auto px-6 py-10">
+        <div className="mb-8 text-center max-w-2xl mx-auto">
+          <h1 className="text-3xl sm:text-4xl font-normal mb-4 tracking-tight">Your saved notes</h1>
+          <p className="text-[#57534E] text-base leading-relaxed font-sans">
+            Notes load from your configured Nimmy service. Review your words before saving them.
           </p>
-          <h1 className="text-4xl sm:text-5xl font-normal text-[#1C1917] mb-4 tracking-tight leading-tight">
-            Quiet, Neat &amp; Thoughtful Paper Design
-          </h1>
-          <p className="text-[#57534E] text-base leading-relaxed font-sans max-w-xl mx-auto">
-            Experience Nimmy’s memory, journal, and thought logs formatted like hand-pressed linen paper.
+          <p className="mt-3 text-sm text-[#57534E] font-sans">
+            Saving requires the full backend and an authenticated owner session. Web sign-in is not connected in this build.
           </p>
         </div>
 
-        {/* Note Writing Quill Card */}
-        <div className="mb-14 bg-[#FFFDF9] border border-[#EBE6DC] rounded-xl shadow-sm p-6 sm:p-8 relative overflow-hidden">
-          {/* Subtle Red Margin Line */}
-          <div className="absolute left-10 top-0 bottom-0 w-px bg-red-400/25 pointer-events-none hidden sm:block" />
-
-          <form onSubmit={handleAddNote} className="sm:pl-8">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2">
-                <Feather className="w-5 h-5 text-[#78716C]" />
-                <h2 className="text-xl font-medium text-[#1C1917]">
-                  Inscribe a Note
-                </h2>
-              </div>
-              <div className="flex gap-2">
-                {(["journal", "thought", "plan"] as const).map((cat) => (
-                  <button
-                    type="button"
-                    key={cat}
-                    onClick={() => setNewCategory(cat)}
-                    className={`text-xs font-sans capitalize px-3 py-1 rounded-full border transition-all ${
-                      newCategory === cat
-                        ? "bg-[#292524] text-white border-[#292524]"
-                        : "bg-white text-[#78716C] border-[#E7E5E4] hover:border-[#D6CEBF]"
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <input
-              type="text"
-              placeholder="Title of this page..."
-              value={newTitle}
-              onChange={(e) => setNewTitle(e.target.value)}
-              className="w-full bg-transparent text-xl font-medium border-b border-[#E7E5E4] pb-2 mb-4 focus:outline-none focus:border-[#78716C] placeholder-[#A8A29E]"
-            />
-
-            <textarea
-              placeholder="Let your thoughts flow onto the page..."
-              rows={4}
-              value={newContent}
-              onChange={(e) => setNewContent(e.target.value)}
-              className="w-full bg-transparent text-base text-[#292524] leading-relaxed resize-none focus:outline-none placeholder-[#A8A29E] mb-4"
-            />
-
-            <div className="flex justify-end">
-              <button
-                type="submit"
-                className="font-sans text-sm font-semibold px-5 py-2.5 rounded-lg bg-[#292524] text-[#FDFBF7] hover:bg-[#1C1917] transition-all shadow-sm"
-              >
-                Seal &amp; Save
-              </button>
-            </div>
+        <section className="mb-10 bg-[#FFFDF9] border border-[#EBE6DC] rounded-xl shadow-sm p-6 sm:p-8">
+          <form onSubmit={handleReview}>
+            <h2 className="text-xl font-medium flex items-center gap-2 mb-5"><Feather className="w-5 h-5" />Write a note</h2>
+            <label htmlFor="note-title" className="block text-sm font-sans font-medium mb-2">Title</label>
+            <input id="note-title" value={newTitle} onChange={(event) => setNewTitle(event.target.value)} disabled={busy || Boolean(review)}
+              placeholder="Untitled Note" className="w-full min-h-11 bg-transparent text-xl border-b border-[#D6CEBF] pb-2 mb-4 focus:outline-none focus:border-[#57534E] disabled:opacity-75" />
+            <label htmlFor="note-content" className="block text-sm font-sans font-medium mb-2">Note</label>
+            <textarea id="note-content" value={newContent} onChange={(event) => setNewContent(event.target.value)} disabled={busy || Boolean(review)} rows={5}
+              placeholder="Write what you want to keep…" className="w-full bg-transparent text-base leading-relaxed resize-y border border-[#D6CEBF] rounded-lg p-3 mb-4 focus:outline-none focus:border-[#57534E] disabled:opacity-75" />
+            {!review && <button type="submit" disabled={busy || !newContent.trim()} className="min-h-11 font-sans text-sm font-semibold px-5 py-2.5 rounded-lg bg-[#292524] text-white disabled:opacity-50">
+              {busy ? "Preparing review…" : "Review note"}
+            </button>}
+            <p className="mt-3 text-sm font-sans text-[#57534E]">Unsaved drafts stay on this page. Keep it open until saving is confirmed.</p>
           </form>
-        </div>
 
-        {/* Filter and Search Bar */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-8">
-          <div className="flex items-center gap-2 w-full sm:w-auto overflow-x-auto pb-2 sm:pb-0">
-            {["all", "journal", "thought", "plan"].map((tag) => (
-              <button
-                key={tag}
-                onClick={() => setFilter(tag)}
-                className={`text-xs font-sans uppercase tracking-wider px-3.5 py-1.5 rounded-lg font-medium transition-all ${
-                  filter === tag
-                    ? "bg-[#E6DFC F] text-[#1C1917] font-bold"
-                    : "text-[#78716C] hover:text-[#1C1917]"
-                }`}
-              >
-                {tag}
-              </button>
-            ))}
-          </div>
-
-          <div className="relative w-full sm:w-72">
-            <Search className="w-4 h-4 text-[#A8A29E] absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              placeholder="Search parchment..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 text-sm font-sans bg-white border border-[#E7E2D6] rounded-lg focus:outline-none focus:border-[#78716C] placeholder-[#A8A29E]"
-            />
-          </div>
-        </div>
-
-        {/* Notes Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {filteredNotes.map((note) => (
-            <div
-              key={note.id}
-              className="bg-[#FFFDF9] border border-[#EBE6DC] rounded-xl p-6 relative shadow-sm hover:shadow-md transition-shadow group overflow-hidden"
-            >
-              {/* Paper Corner Fold Accent */}
-              <div className="absolute top-0 right-0 w-8 h-8 bg-[#EFE9DD] border-b border-l border-[#DCD5C6] rounded-bl-lg transform translate-x-1 -translate-y-1 shadow-xs" />
-
-              <div className="flex items-center justify-between mb-3 pr-6">
-                <span className="text-xs font-sans uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-[#F4EFEA] text-[#78716C] border border-[#E5DFD4] font-semibold">
-                  {note.category}
-                </span>
-                <span className="text-xs font-sans text-[#A8A29E]">
-                  {note.date}
-                </span>
-              </div>
-
-              <h3 className="text-xl font-medium text-[#1C1917] mb-2">
-                {note.title}
-              </h3>
-
-              <p className="text-[#44403C] text-sm leading-relaxed whitespace-pre-line mb-6">
-                {note.content}
-              </p>
-
-              <div className="flex items-center justify-between border-t border-[#F2ECE1] pt-4 font-sans text-xs text-[#78716C]">
-                <div className="flex items-center gap-1.5 text-[#A8A29E]">
-                  <Heart className="w-3.5 h-3.5 fill-red-400/20 text-red-500" />
-                  <span>{note.likes} readers</span>
-                </div>
-                <button
-                  onClick={() => handleDelete(note.id)}
-                  className="opacity-0 group-hover:opacity-100 hover:text-red-600 transition-opacity p-1"
-                  title="Remove"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </div>
+          {review && <section aria-label="Note review" className="mt-6 border-t border-[#D6CEBF] pt-5">
+            <h3 className="text-lg font-semibold mb-3">Review this exact note</h3>
+            <p className="font-semibold break-words">{review.draft.title}</p>
+            <p className="mt-2 whitespace-pre-wrap break-words leading-relaxed">{review.draft.content}</p>
+            <div className="flex flex-wrap gap-3 mt-5 font-sans">
+              <button type="button" onClick={() => void handleConfirm()} disabled={busy || cancelUnconfirmed} className="min-h-11 px-5 py-2.5 rounded-lg bg-[#292524] text-white text-sm font-semibold disabled:opacity-50">Confirm &amp; save</button>
+              <button type="button" onClick={() => void handleCancelReview()} disabled={busy} className="min-h-11 px-5 py-2.5 rounded-lg border border-[#78716C] text-sm font-semibold disabled:opacity-50">{cancelUnconfirmed ? "Retry cancellation" : "Cancel review & edit draft"}</button>
+              <button type="button" onClick={() => void handleCheckReview()} disabled={busy} className="min-h-11 px-5 py-2.5 rounded-lg border border-[#78716C] text-sm font-semibold disabled:opacity-50">Check saved status</button>
             </div>
-          ))}
-        </div>
+            {busy && <p role="status" className="mt-3 font-sans text-sm">Waiting for the service to confirm…</p>}
+          </section>}
+          {saveError && <p role="alert" className="mt-4 font-sans text-sm text-red-800">{saveError}</p>}
+          {notice && <p role="status" className="mt-4 font-sans text-sm text-[#375445]">{notice}</p>}
+        </section>
+
+        <section aria-label="Saved notes">
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-5 font-sans">
+            <label className="block flex-1 min-w-0 max-w-md">
+              <span className="block text-sm font-medium mb-2">Search saved notes</span>
+              <span className="relative block">
+                <Search className="w-4 h-4 text-[#57534E] absolute left-3 top-1/2 -translate-y-1/2" />
+                <input value={search} onChange={(event) => setSearch(event.target.value)} className="w-full min-h-11 pl-9 pr-3 py-2 text-sm bg-white border border-[#D6CEBF] rounded-lg" />
+              </span>
+            </label>
+            <button type="button" disabled={loading || busy} onClick={() => void reloadNotes()} className="min-h-11 inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-[#78716C] text-sm disabled:opacity-50"><RefreshCw className="w-4 h-4" />Reload notes</button>
+          </div>
+          {loadError && <p role="alert" className="mb-5 font-sans text-sm text-red-800">{loadError}</p>}
+          {loading && <p role="status" className="mb-5 font-sans text-sm">Loading saved notes…</p>}
+          {!loading && !loadError && filteredNotes.length === 0 && <p className="p-6 bg-[#FFFDF9] rounded-xl border border-[#EBE6DC]">{query ? "No saved notes match this search." : "No saved notes yet. Write your first note above."}</p>}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {filteredNotes.map((note) => <article key={note.id} className="bg-[#FFFDF9] border border-[#EBE6DC] rounded-xl p-6 shadow-sm">
+              <h3 className="text-xl font-medium mb-3 break-words">{note.title || "Untitled Note"}</h3>
+              <p className="text-[#44403C] text-sm leading-relaxed whitespace-pre-wrap break-words mb-5">{note.content}</p>
+              <p className="border-t border-[#EBE6DC] pt-3 font-sans text-xs text-[#57534E]">Saved {new Date(note.created_at).toLocaleString()}</p>
+            </article>)}
+          </div>
+        </section>
       </main>
     </div>
   );

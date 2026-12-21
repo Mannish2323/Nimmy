@@ -2,8 +2,9 @@
  * 🟣 NIMMY — Client API Service
  * ==============================
  * Connects Next.js Web Control Center directly to Python AI Brain (port 8000/8001)
- * with user/device isolation (`X-Nimmy-Device-Id`), controlled tool proposals,
- * confirmation execution, and honest offline reporting (never fabricates fake DB data).
+ * with controlled tool proposals, confirmation execution, and explicit errors.
+ * The device header is metadata, not production authentication. An owner-session
+ * sign-in/token-refresh flow is still required for authenticated deployments.
  */
 
 export interface ChatMessage {
@@ -67,7 +68,8 @@ export interface ChatResponse {
   session_id: string;
   timestamp: string;
   offline?: boolean;
-  transport_mode?: "live_gateway" | "live_ai_brain" | "local_offline";
+  transport_mode?: "live_gateway" | "live_ai_brain" | "local_offline" | "request_failed";
+  error?: { code: string; status?: number };
 }
 
 export interface MemoryNode {
@@ -288,6 +290,7 @@ export interface BrainTelemetry {
   trace_stats?: TraceStats;
   supabase_configured?: boolean;
   model_in_use?: string;
+  error_message?: string;
 }
 
 export interface VoiceStatusInfo {
@@ -318,24 +321,116 @@ function defaultHeaders(): Record<string, string> {
   };
 }
 
+export class ApiRequestError extends Error {
+  readonly code: string;
+  readonly status?: number;
+
+  constructor(code: string, message: string, status?: number) {
+    super(message);
+    this.name = "ApiRequestError";
+    this.code = code;
+    this.status = status;
+  }
+}
+
+function responseError(status: number): ApiRequestError {
+  if (status === 401) {
+    return new ApiRequestError(
+      "authentication_required",
+      "This service requires an authenticated owner session. Web sign-in is not connected in this build.",
+      status
+    );
+  }
+  if (status === 403) return new ApiRequestError("access_denied", "This identity is not allowed to use this Nimmy service.", status);
+  if (status === 404) return new ApiRequestError("feature_unavailable", "This feature is not available on the configured backend.", status);
+  if (status === 409) return new ApiRequestError("action_conflict", "This action changed or already finished. Check its saved status before retrying.", status);
+  if (status === 429) return new ApiRequestError("rate_limited", "Too many requests. Wait a moment and try again.", status);
+  if (status >= 500) return new ApiRequestError("service_unavailable", "The Nimmy service is temporarily unavailable. Try again later.", status);
+  return new ApiRequestError("request_rejected", "The request was not accepted. Review your input and try again.", status);
+}
+
+export function apiErrorMessage(error: unknown, fallback = "The request could not be completed. Try again."): string {
+  return error instanceof ApiRequestError ? error.message : fallback;
+}
+
+export function brainStatusLabel(status?: string): string {
+  if (status === "operational") return "ONLINE";
+  if (status === "authentication_required") return "SIGN IN REQUIRED";
+  if (status === "access_denied") return "ACCESS DENIED";
+  if (status === "rate_limited") return "RATE LIMITED";
+  if (status === "request_timeout") return "TIMED OUT";
+  if (status === "offline" || status === "network_unreachable") return "OFFLINE";
+  return status ? "UNAVAILABLE" : "CHECKING";
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function isOptionalText(value: unknown): boolean {
+  return value == null || typeof value === "string";
+}
+
+function isToolProposal(value: unknown): value is ToolProposal {
+  return isRecord(value) &&
+    typeof value.request_id === "string" && Boolean(value.request_id.trim()) &&
+    typeof value.tool_name === "string" && Boolean(value.tool_name.trim()) &&
+    typeof value.intent === "string" && isRecord(value.arguments) &&
+    ["read_only", "persistent", "external", "destructive", "financial"].includes(String(value.risk_level)) &&
+    typeof value.requires_confirmation === "boolean" && typeof value.summary === "string" &&
+    isOptionalText(value.clarification_needed) && isOptionalText(value.expires_at) &&
+    (value.arguments_hash == null || (typeof value.arguments_hash === "string" && /^[0-9a-f]{64}$/.test(value.arguments_hash))) &&
+    (value.execution_supported === undefined || typeof value.execution_supported === "boolean");
+}
+
+function isChatResponse(value: unknown, sessionId: string): value is ChatResponse {
+  return isRecord(value) && value.role === "assistant" &&
+    typeof value.reply === "string" && Boolean(value.reply.trim()) &&
+    typeof value.intent === "string" && value.session_id === sessionId &&
+    typeof value.timestamp === "string" && Number.isFinite(Date.parse(value.timestamp)) &&
+    Array.isArray(value.tool_calls) && value.tool_calls.every((call) =>
+      isRecord(call) && typeof call.name === "string" && isRecord(call.arguments)) &&
+    (value.tool_proposals === undefined || (Array.isArray(value.tool_proposals) && value.tool_proposals.every(isToolProposal))) &&
+    (value.requires_confirmation === undefined || typeof value.requires_confirmation === "boolean") &&
+    isOptionalText(value.clarification);
+}
+
+function isExecutionResponse(value: unknown, requestId: string, toolName: string): value is ToolExecuteResponse {
+  return isRecord(value) && typeof value.success === "boolean" &&
+    value.request_id === requestId && value.tool_name === toolName &&
+    typeof value.message === "string" && Boolean(value.message.trim()) &&
+    typeof value.was_duplicate === "boolean" && isOptionalText(value.record_id) &&
+    isOptionalText(value.audit_id) && isOptionalText(value.warning) &&
+    (value.data == null || isRecord(value.data));
+}
+
 async function requestJson<T>(
   path: string,
   init: RequestInit = {},
   timeoutMs: number = 10000
 ): Promise<T> {
-  const res = await fetch(`${AI_BRAIN_BASE_URL}${path}`, {
-    ...init,
-    headers: {
-      ...defaultHeaders(),
-      ...(init.headers || {}),
-    },
-    signal: AbortSignal.timeout(timeoutMs),
-  });
-  if (!res.ok) {
-    const errText = await res.text().catch(() => res.statusText);
-    throw new Error(`API ${res.status}: ${errText}`);
+  const headers = { ...defaultHeaders(), ...(init.headers || {}) };
+  let res: Response;
+  try {
+    res = await fetch(`${AI_BRAIN_BASE_URL}${path}`, {
+      ...init,
+      headers,
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+  } catch (error: unknown) {
+    if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) {
+      throw new ApiRequestError("request_timeout", "The request timed out. Its result is unconfirmed; check saved status before retrying.");
+    }
+    throw new ApiRequestError("network_unreachable", "The Nimmy service could not be reached. Check your connection and try again.");
   }
-  return (await res.json()) as T;
+  if (!res.ok) {
+    throw responseError(res.status);
+  }
+  try {
+    return (await res.json()) as T;
+  } catch {
+    throw new ApiRequestError("invalid_response", "The service returned an unreadable result. Check saved status before retrying.");
+  }
 }
 
 export async function checkBrainHealth(): Promise<BrainHealthStatus> {
@@ -361,7 +456,7 @@ export async function sendChatMessage(
   context?: Record<string, unknown>
 ): Promise<ChatResponse> {
   try {
-    const res = await requestJson<ChatResponse>(
+    const res = await requestJson<unknown>(
       "/api/v1/chat",
       {
         method: "POST",
@@ -378,25 +473,29 @@ export async function sendChatMessage(
       },
       15000
     );
+    if (!isChatResponse(res, sessionId)) {
+      throw new ApiRequestError("invalid_response", "The service returned an invalid chat response. Try again.");
+    }
     return {
       ...res,
       transport_mode: "live_ai_brain",
     };
-  } catch {
+  } catch (error: unknown) {
+    const failure = error instanceof ApiRequestError
+      ? error
+      : new ApiRequestError("request_failed", "The request could not be completed. Try again.");
     return {
-      reply:
-        "AI Brain backend is unreachable on " +
-        AI_BRAIN_BASE_URL +
-        ". Start `services/ai-brain` to unlock full reasoning, tool proposals, and persistent memory.",
+      reply: failure.message,
       role: "assistant",
-      intent: "offline",
+      intent: failure.code,
       tool_calls: [],
       tool_proposals: [],
       requires_confirmation: false,
       session_id: sessionId,
       timestamp: new Date().toISOString(),
-      offline: true,
-      transport_mode: "local_offline",
+      offline: failure.code === "network_unreachable",
+      transport_mode: "request_failed",
+      error: { code: failure.code, status: failure.status },
     };
   }
 }
@@ -439,18 +538,20 @@ export async function executeToolProposal(params: {
       return fail("The action changed after review. Request a new proposal before continuing.");
     }
     if (!approval) {
-      const response = await requestJson<{ request_id: string; approval_token: string; expires_at: string }>(
+      const response = await requestJson<unknown>(
         `/api/v1/tools/proposals/${encodeURIComponent(params.request_id)}/approve`,
         { method: "POST", body: JSON.stringify({ arguments_hash: params.arguments_hash }) }
       );
-      if (response.request_id !== params.request_id || !response.approval_token) {
+      if (!isRecord(response) || response.request_id !== params.request_id ||
+          typeof response.approval_token !== "string" || !response.approval_token.trim() || response.approval_token.length > 256 ||
+          typeof response.expires_at !== "string" || !Number.isFinite(Date.parse(response.expires_at))) {
         return fail("Approval could not be verified. Review the action again.");
       }
       approval = { token: response.approval_token, hash: params.arguments_hash, fingerprint };
       if (toolApprovals.size >= 128) toolApprovals.delete(toolApprovals.keys().next().value!);
       toolApprovals.set(cacheKey, approval);
     }
-    return await requestJson<ToolExecuteResponse>("/api/v1/tools/execute", {
+    const result = await requestJson<unknown>("/api/v1/tools/execute", {
       method: "POST",
       body: JSON.stringify({
         request_id: params.request_id, tool_name: params.tool_name,
@@ -459,6 +560,10 @@ export async function executeToolProposal(params: {
         approval_token: approval.token,
       }),
     });
+    if (!isExecutionResponse(result, params.request_id, params.tool_name)) {
+      return fail("The action outcome is unconfirmed because the service response did not match this reviewed action. Check its saved status before retrying.");
+    }
+    return result;
   } catch (err: unknown) {
     // Keep the original bound nonce after uncertainty; do not silently mint a
     // new approval. The server validates expiry/state and returns cached outcomes.
@@ -476,7 +581,7 @@ export async function cancelToolProposal(
     | string,
   toolName?: string,
   reason?: string
-): Promise<{ synced: boolean }> {
+): Promise<{ synced: boolean; message: string }> {
   const payload =
     typeof paramsOrRequestId === "string"
       ? {
@@ -487,15 +592,71 @@ export async function cancelToolProposal(
       : paramsOrRequestId;
 
   try {
-    await requestJson("/api/v1/tools/cancel", {
+    const result = await requestJson<{ status?: string; request_id?: string }>("/api/v1/tools/cancel", {
       method: "POST",
       body: JSON.stringify(payload),
     });
+    if (result.status !== "cancelled" || result.request_id !== payload.request_id) {
+      return { synced: false, message: "Cancellation was not confirmed. Check the action's saved status before retrying." };
+    }
     toolApprovals.delete(`${getDeviceId()}:${payload.request_id}`);
-    return { synced: true };
-  } catch {
-    return { synced: false };
+    return { synced: true, message: "Cancellation confirmed by the server." };
+  } catch (error: unknown) {
+    return { synced: false, message: `Cancellation is unconfirmed. ${apiErrorMessage(error, "Check the action's saved status before retrying.")}` };
   }
+}
+
+export interface ToolProposalOutcome {
+  state: "pending" | "executed" | "failed" | "cancelled" | "unconfirmed";
+  message: string;
+  result?: ToolExecuteResponse;
+}
+
+// Read the original owner-bound review without approving or executing anything.
+export async function checkToolProposalOutcome(proposal: ToolProposal): Promise<ToolProposalOutcome> {
+  const unconfirmed = (message: string): ToolProposalOutcome => ({ state: "unconfirmed", message });
+  if (!proposal.arguments_hash || !/^[0-9a-f]{64}$/.test(proposal.arguments_hash)) {
+    return unconfirmed("This review cannot be verified. Check your saved data before starting another action.");
+  }
+  try {
+    const status = await requestJson<unknown>(`/api/v1/tools/proposals/${encodeURIComponent(proposal.request_id)}`);
+    if (!isRecord(status) || status.request_id !== proposal.request_id || status.tool_name !== proposal.tool_name ||
+        status.arguments_hash !== proposal.arguments_hash || !isRecord(status.arguments) ||
+        stableJson(status.arguments) !== stableJson(proposal.arguments)) {
+      return unconfirmed("The saved status did not match this exact review. Its outcome remains unconfirmed.");
+    }
+    if (status.state === "canceled") {
+      toolApprovals.delete(`${getDeviceId()}:${proposal.request_id}`);
+      return { state: "cancelled", message: "The server confirms this review was cancelled." };
+    }
+    if (status.state === "executed" || status.state === "failed") {
+      if (!isExecutionResponse(status.result, proposal.request_id, proposal.tool_name) ||
+          status.result.success !== (status.state === "executed")) {
+        return unconfirmed("The saved action result could not be verified. Check your saved data before retrying.");
+      }
+      return { state: status.state, message: status.result.message, result: status.result };
+    }
+    if (status.state === "pending" || status.state === "approved") {
+      return { state: "pending", message: "The server still has this review pending. You can retry cancellation or check again." };
+    }
+    return unconfirmed("The service has no verified server execution result for this review. Check your saved data.");
+  } catch (error: unknown) {
+    return unconfirmed(`The action outcome is unconfirmed. ${apiErrorMessage(error)}`);
+  }
+}
+
+export async function prepareToolProposal(
+  toolName: string,
+  args: Record<string, unknown>
+): Promise<ToolProposal> {
+  const proposal = await requestJson<unknown>("/api/v1/tools/proposals", {
+    method: "POST",
+    body: JSON.stringify({ tool_name: toolName, arguments: args, source: "manual" }),
+  });
+  if (!isToolProposal(proposal) || proposal.tool_name !== toolName) {
+    throw new ApiRequestError("invalid_proposal", "The service returned an invalid action review. Your draft has not been submitted for execution.");
+  }
+  return proposal;
 }
 
 export async function fetchTasks(status?: string): Promise<TaskItem[]> {
@@ -676,10 +837,11 @@ export async function fetchVoiceStatus(): Promise<VoiceStatusInfo | null> {
 export async function fetchBrainTelemetry(): Promise<BrainTelemetry> {
   try {
     return await requestJson<BrainTelemetry>("/telemetry", {}, 2500);
-  } catch {
+  } catch (error: unknown) {
     return {
       service: "nimmy-ai-brain",
-      status: "offline",
+      status: error instanceof ApiRequestError ? error.code : "request_failed",
+      error_message: apiErrorMessage(error),
     };
   }
 }

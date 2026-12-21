@@ -117,33 +117,82 @@ class NimmyNativeBridge {
     }
   }
 
-  /// Schedule an inexact, user-confirmed Android alarm.
-  static Future<Map<String, dynamic>> scheduleAlarm({
-    required String title,
-    required String body,
-    required DateTime scheduledTime,
-    int? id,
-  }) async {
+  /// Bind one owner lease before native scheduling. No permission is requested.
+  /// A missing platform is distinct from an Android ownership/persistence error.
+  static Future<String?> activateReminderOwner(String ownerId) async {
     try {
-      final result = await _channel
-          .invokeMapMethod<String, dynamic>('scheduleAlarm', {
-            'title': title,
-            'body': body,
-            'triggerAtMillis': scheduledTime.millisecondsSinceEpoch,
-            'id': id ?? scheduledTime.millisecondsSinceEpoch ~/ 1000,
-          });
-      return result ?? {'scheduled': false};
-    } on PlatformException catch (e) {
-      return {'scheduled': false, 'error': e.message};
-    } catch (e) {
-      return {'scheduled': false, 'error': e.toString()};
+      final result = await _channel.invokeMapMethod<String, dynamic>(
+        'activateReminderOwner',
+        {'ownerId': ownerId},
+      );
+      final epoch = result?['epoch'];
+      if (result?['active'] != true || epoch is! String || epoch.isEmpty) {
+        throw StateError('Android reminder ownership was not confirmed.');
+      }
+      return epoch;
+    } on MissingPluginException {
+      return null;
     }
   }
 
-  static Future<bool> cancelAlarm(int id) async {
+  static Future<bool> deactivateReminderOwner({
+    required String ownerId,
+    required String epoch,
+  }) async {
+    try {
+      return await _channel.invokeMethod<bool>('deactivateReminderOwner', {
+            'ownerId': ownerId,
+            'epoch': epoch,
+          }) ==
+          true;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  /// Schedule an inexact, user-confirmed Android alarm for this owner lease.
+  /// Restoration is restricted natively to an already accepted matching time.
+  static Future<Map<String, dynamic>> scheduleAlarm({
+    required String ownerId,
+    required String epoch,
+    required String reminderId,
+    required String title,
+    required String body,
+    required DateTime scheduledTime,
+    bool restoreOnly = false,
+  }) async {
+    try {
+      final result = await _channel.invokeMapMethod<String, dynamic>(
+        restoreOnly ? 'restoreReminderAlarm' : 'scheduleAlarm',
+        {
+          'ownerId': ownerId,
+          'epoch': epoch,
+          'reminderId': reminderId,
+          'title': title,
+          'body': body,
+          'triggerAtMillis': scheduledTime.millisecondsSinceEpoch,
+        },
+      );
+      return result ?? {'scheduled': false};
+    } on PlatformException {
+      return {'scheduled': false, 'reason': 'native_unavailable'};
+    } on MissingPluginException {
+      return {'scheduled': false, 'reason': 'native_unavailable'};
+    }
+  }
+
+  static Future<bool> cancelAlarm({
+    required String ownerId,
+    required String epoch,
+    required String reminderId,
+  }) async {
     try {
       final result = await _channel.invokeMethod<bool>('cancelAlarm', {
-        'id': id,
+        'ownerId': ownerId,
+        'epoch': epoch,
+        'reminderId': reminderId,
       });
       return result ?? false;
     } on PlatformException {
@@ -219,11 +268,12 @@ class NimmyNativeBridge {
   static Future<bool> startFloatingBubbleOverlay({
     String theme = 'magicBlue',
     String hat = 'auto',
+    String style = 'purpleModel',
   }) async {
     try {
       final result = await _channel.invokeMethod<bool>(
         'startFloatingBubbleOverlay',
-        {'theme': theme, 'hat': hat},
+        {'theme': theme, 'hat': hat, 'style': style},
       );
       return result ?? false;
     } catch (_) {

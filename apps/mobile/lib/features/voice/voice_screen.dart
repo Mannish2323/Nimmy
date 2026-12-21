@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show MethodChannel;
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -12,6 +13,7 @@ import '../../models/companion_config.dart';
 import '../../models/tool_action.dart';
 import '../../models/reminder.dart';
 import '../../services/auth/auth_service.dart';
+import '../../services/auth/owner_lock_service.dart';
 import '../../services/permissions/permission_service.dart';
 import '../../services/voice/voice_gateway_factory.dart';
 import '../../services/voice/voice_service.dart';
@@ -19,16 +21,37 @@ import '../../services/voice/livekit_voice_service.dart';
 import '../../services/voice/wake_word_service.dart';
 import '../../services/voice/wake_activation_coordinator.dart';
 import '../../services/voice/speech_level_normalizer.dart';
+import '../../services/voice/natural_voice_envelope.dart';
 import '../../services/voice/voice_approval_session.dart';
 import '../../services/voice/wake_phrase_parser.dart';
 import '../../widgets/confirmation_sheet.dart';
 import '../../widgets/reminder_review.dart';
 import '../nimmy_orb/nimmy_orb_widget.dart';
+import '../settings/ai_connection_entry.dart';
 import 'voice_approval_control.dart';
+import 'live_call.dart';
+import 'microphone_admission.dart';
+
+/// One in-memory, user-initiated Talk tap. A recreated route must not
+/// reuse a previous tap to turn on the microphone after backgrounding.
+class VoiceLaunchRequest {
+  bool _consumed = false;
+  bool consume() {
+    if (_consumed) return false;
+    _consumed = true;
+    return true;
+  }
+}
 
 class VoiceScreen extends StatefulWidget {
-  const VoiceScreen({super.key, this.compose, this.cloudVoice = false});
+  const VoiceScreen({
+    super.key,
+    this.compose,
+    this.cloudVoice = false,
+    this.launchRequest,
+  });
   final bool cloudVoice;
+  final VoiceLaunchRequest? launchRequest;
   final String? compose;
   @override
   State<VoiceScreen> createState() => _VoiceScreenState();
@@ -52,14 +75,18 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
   final _phraseParser = const WakePhraseParser();
   Future<VoiceCaptureStartResult>? _pendingStart;
   Timer? _captureDeadline;
+  Timer? _playbackMeter;
   bool _finalTranscriptHandled = false;
   VoiceGateway? _voiceService;
   bool _initializing = false;
   bool _ownsGateway = false;
+  String? _transportNotice;
   WakeWordService? _wakeWordService;
   WakeActivationCoordinator? _wakeCoordinator;
   bool _wakeActivationScheduled = false;
   bool _typing = false;
+  int? _permissionDialog;
+  int? _coveredPermission;
   double? _level;
 
   NimmyCompanionConfig get _preferences {
@@ -85,7 +112,22 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
       'memory' => 'Remember that ',
       _ => '',
     };
-    if (prefix.isNotEmpty) {
+    // Only an explicit in-app Talk/orb tap supplies this extra. A URL or
+    // ordinary route entry cannot request microphone permission by itself.
+    if (!widget.cloudVoice && prefix.isEmpty &&
+        (widget.launchRequest?.consume() ?? false)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted &&
+            ModalRoute.of(context)?.isCurrent == true &&
+            _voiceService != null &&
+            _voiceService is! LiveKitVoiceService &&
+            _wakeCoordinator?.pending == null &&
+            !_isStarting && !_isListening) {
+          unawaited(_toggleListening());
+        }
+      });
+    }
+    if (prefix.isNotEmpty || widget.compose == 'chat') {
       _typing = true;
       _textController.value = TextEditingValue(
         text: prefix,
@@ -101,6 +143,14 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
     if (_initializing || _voiceService != null) return;
     final shared = context.read<VoiceGateway>();
     if (widget.cloudVoice && shared is! LiveKitVoiceService) {
+      final config = context.read<AppConfig>();
+      if (!config.hasSecureAiEndpoint || config.usesChatOnlyGateway ||
+          !context.read<AuthService>().isAuthenticated) {
+        _transportNotice = 'LiveKit needs a signed-in voice backend. Use Gemini natural voice or text.';
+        _voiceService = shared;
+        _bindWakeWord();
+        return;
+      }
       _initializing = true;
       unawaited(_prepareCloud());
       return;
@@ -170,9 +220,8 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
       );
       if (token == null || coordinator == null) return;
       unawaited(
-        _captureCommand(
-          wakeActivation: token,
-        ).whenComplete(() => coordinator.completeActivation(token)),
+        _captureCommand(wakeActivation: token)
+            .whenComplete(() => coordinator.completeActivation(token)),
       );
     });
     // A reduced-motion/idle Voice page may have no ticker scheduling a frame.
@@ -182,7 +231,15 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed) {
-      unawaited(_cancelCapture(resumeWake: false));
+      if (state == AppLifecycleState.inactive && _permissionDialog != null &&
+          _permissionDialog == _captureGeneration &&
+          context.read<OwnerLockService?>()?.phoneOnly == true) {
+        // The grant is pending; no audio has been acquired. Preserve only
+        // this button tap. Hidden/paused always invalidate it.
+        _coveredPermission = _permissionDialog;
+      } else {
+        unawaited(_cancelCapture(resumeWake: false));
+      }
       unawaited(_cancelPlayback(resumeWake: false));
     }
   }
@@ -192,6 +249,7 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     _captureGeneration++;
     _playbackGeneration++;
+    _playbackMeter?.cancel();
     _captureDeadline?.cancel();
     final owned = _ownedInteractionGeneration;
     if (owned != null) {
@@ -252,8 +310,7 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
           });
           _controller?.setOrbState(
             NimmyOrbState.error,
-            message:
-                'Microphone stop was not confirmed. Tap Cancel capture to retry.',
+            message: 'Microphone stop was not confirmed. Tap Cancel capture to retry.',
           );
         }
         return false;
@@ -276,7 +333,10 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
     bool update = true,
     bool resumeWake = true,
   }) async {
+    _controller?.personalAi?.stopVoice();
     final cancellation = ++_playbackGeneration;
+    _playbackMeter?.cancel();
+    _playbackMeter = null;
     final audioOwner = _playbackAudioOwner;
     if (audioOwner != null &&
         (_wakeWordService?.audioOwnedBy(audioOwner) ?? false)) {
@@ -292,8 +352,7 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
           setState(() => _isSpeaking = true);
           _controller?.setOrbState(
             NimmyOrbState.error,
-            message:
-                'Voice stop was not confirmed. Tap Stop current interaction to retry.',
+            message: 'Voice stop was not confirmed. Tap Stop current interaction to retry.',
           );
         }
         return false;
@@ -303,7 +362,10 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
     }
     if (identical(_playbackAudioOwner, audioOwner)) _playbackAudioOwner = null;
     if (mounted && update && cancellation == _playbackGeneration) {
-      setState(() => _isSpeaking = false);
+      setState(() {
+        _isSpeaking = false;
+        _level = null;
+      });
     }
     return true;
   }
@@ -361,8 +423,7 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
       setState(() => _isStarting = false);
       controller.setOrbState(
         NimmyOrbState.error,
-        message:
-            'Microphone handoff was not confirmed. Stop other audio or use text.',
+        message: 'Microphone handoff was not confirmed. Stop other audio or use text.',
       );
       return;
     }
@@ -514,8 +575,7 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
       if (!await _cancelCapture()) return;
       _controller?.setOrbState(
         NimmyOrbState.idle,
-        message:
-            'Capture cancelled. Nothing was submitted; you can edit the transcript.',
+        message: 'Capture cancelled. Nothing was submitted; you can edit the transcript.',
       );
       return;
     }
@@ -526,29 +586,46 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
     final interaction = controller.interactionGeneration;
     final permissionRequest = ++_captureGeneration;
     setState(() => _isStarting = true);
+    final access = context.read<OwnerLockService?>();
+    final route = ModalRoute.of(context);
+    bool current() => mounted && permissionRequest == _captureGeneration &&
+        controller.sessionActive && owner == controller.sessionGeneration &&
+        route?.isCurrent != false &&
+        (interaction == controller.interactionGeneration ||
+            (_coveredPermission == permissionRequest &&
+                controller.interactionGeneration == interaction + 1));
     final NimmyPermissionStatus permission;
+    _permissionDialog = permissionRequest;
     try {
       permission = await context.read<PermissionService>().request(
         NimmyPermission.microphone,
       );
+      if (!await microphoneAdmitted(access, current)) {
+        if (current()) {
+          controller.setOrbState(NimmyOrbState.idle,
+              message: 'Return to Nimmy and tap Start listening.');
+        }
+        return;
+      }
     } catch (_) {
-      if (_captureCurrent(permissionRequest, owner, interaction)) {
-        setState(() => _isStarting = false);
+      if (current()) {
         controller.setOrbState(
           NimmyOrbState.error,
-          message:
-              'Microphone permission could not be checked. You can type instead.',
+          message: 'Microphone permission could not be checked. You can type instead.',
         );
       }
       return;
+    } finally {
+      if (_permissionDialog == permissionRequest) _permissionDialog = null;
+      if (mounted && permissionRequest == _captureGeneration) {
+        setState(() => _isStarting = false);
+      }
     }
-    if (!_captureCurrent(permissionRequest, owner, interaction)) return;
-    setState(() => _isStarting = false);
+    if (!current()) return;
     if (permission != NimmyPermissionStatus.allowed) {
       controller.setOrbState(
         NimmyOrbState.error,
-        message:
-            'Microphone access is off. You can type instead or enable it in Permissions.',
+        message: 'Microphone access is off. You can type instead or enable it in Permissions.',
       );
       return;
     }
@@ -574,6 +651,14 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
     if (voice == null || !config.voiceTtsEnabled || !controller.sessionActive) {
       return;
     }
+    if (voice is VoiceService) {
+      final turns = controller.conversationHistory;
+      if (turns.isEmpty || turns.last.intent != 'personal_ai_conversation' ||
+          turns.last.isError || turns.last.text != text ||
+          controller.personalAi?.hasVoiceReply(text) != true) {
+        return;
+      }
+    }
     final existingOwner = _playbackAudioOwner;
     if (existingOwner != null &&
         (_wakeWordService?.audioOwnedBy(existingOwner) ?? false)) {
@@ -589,7 +674,16 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
     _playbackAudioOwner = audioOwner;
     final owner = controller.sessionGeneration;
     final interaction = controller.interactionGeneration;
-    if (!await _wakeWordService!.acquireAudio(audioOwner)) return;
+    if (!await _wakeWordService!.acquireAudio(audioOwner)) {
+      if (identical(_playbackAudioOwner, audioOwner)) _playbackAudioOwner = null;
+      if (mounted && playback == _playbackGeneration &&
+          controller.sessionActive && owner == controller.sessionGeneration &&
+          interaction == controller.interactionGeneration) {
+        controller.setOrbState(after, message:
+            '$text Voice playback is unavailable while another audio session is active.');
+      }
+      return;
+    }
     if (!mounted ||
         playback != _playbackGeneration ||
         !controller.sessionActive ||
@@ -607,10 +701,66 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
       _isSpeaking = true;
       _level = null;
     });
-    controller.setOrbState(NimmyOrbState.speaking);
+    controller.setOrbState(voice is VoiceService
+        ? NimmyOrbState.understanding : NimmyOrbState.speaking);
     bool spoken;
     try {
-      spoken = await voice.speak(text);
+      if (voice is VoiceService) {
+        bool current() => mounted && playback == _playbackGeneration &&
+            controller.sessionActive && owner == controller.sessionGeneration &&
+            interaction == controller.interactionGeneration;
+        final wav = await controller.personalAi?.renderReply(text, current: current);
+        if (wav == null || !current()) {
+          spoken = false;
+        } else {
+          const bridge = MethodChannel('ai.nimmy.nimmy/bridge');
+          controller.setOrbState(NimmyOrbState.speaking);
+          final envelope = NaturalVoiceEnvelope.parse(wav);
+          final playbackResult = bridge.invokeMethod<bool>('playNaturalVoice', {
+            'wav': wav, 'volume': config.voiceVolume.clamp(0.0, 1.0),
+          });
+          Timer? meter;
+          var waiting = false;
+          if (envelope != null) {
+            meter = Timer.periodic(const Duration(milliseconds: 80), (_) async {
+              if (!current() || waiting) return;
+              waiting = true;
+              try {
+                final position = await bridge.invokeMethod<int>('naturalVoicePosition');
+                if (current() && _isSpeaking) {
+                  final level = position == null ? null : envelope.levelAt(position);
+                  if (_level != level) setState(() => _level = level);
+                }
+              } catch (_) {
+                // Missing clock or unsupported platform: no invented mouth motion.
+                if (current() && _level != null) setState(() => _level = null);
+              } finally {
+                waiting = false;
+              }
+            });
+            _playbackMeter = meter;
+          }
+          try {
+            spoken = await playbackResult.timeout(const Duration(seconds: 90)) ?? false;
+          } finally {
+            meter?.cancel();
+            if (identical(_playbackMeter, meter)) _playbackMeter = null;
+          }
+        }
+      } else {
+        spoken = await voice.speak(text).timeout(const Duration(seconds: 90));
+      }
+    } on TimeoutException {
+      // Do not release the lease until playback stop is acknowledged.
+      if (mounted && playback == _playbackGeneration) {
+        final stopped = await _cancelPlayback();
+        if (stopped && mounted && controller.sessionActive &&
+            owner == controller.sessionGeneration &&
+            interaction == controller.interactionGeneration) {
+          controller.setOrbState(after, message: '$text Voice playback timed out.');
+        }
+      }
+      return;
     } catch (_) {
       spoken = false;
     }
@@ -624,6 +774,8 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
           after,
           message: spoken
               ? text
+              : voice is VoiceService
+              ? '$text\n\nAudio unavailable. Check Gemini natural voice in AI connections and your speech quota.'
               : '$text Voice playback did not complete; the text above is the result.',
         );
       }
@@ -657,8 +809,7 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
     if (_phraseParser.isAffirmative(text)) {
       controller.setOrbState(
         NimmyOrbState.idle,
-        message:
-            'Use the confirmation microphone inside the current review, or its buttons.',
+        message: 'Use the confirmation microphone inside the current review, or its buttons.',
       );
       return;
     }
@@ -685,8 +836,8 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
       return;
     }
     if (controller.pendingProposal == null) {
-      if (source == InteractionSource.voice &&
-          controller.assistantMessage.isNotEmpty) {
+      if (controller.assistantMessage.isNotEmpty &&
+          (source == InteractionSource.voice || _voiceService is! LiveKitVoiceService)) {
         await _speak(controller.assistantMessage);
       }
       return;
@@ -842,23 +993,23 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final controller = context.watch<NimmyController>();
     final scheme = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF87E9DF),
+      seedColor: const Color(0xFFBFA4FF),
       brightness: Brightness.dark,
-      surface: const Color(0xFF08151B),
+      surface: const Color(0xFF131124),
     );
     final voiceTheme = ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      scaffoldBackgroundColor: const Color(0xFF08151B),
+      scaffoldBackgroundColor: const Color(0xFF131124),
       appBarTheme: const AppBarTheme(
-        backgroundColor: Color(0xFF08151B),
+        backgroundColor: Color(0xFF131124),
         foregroundColor: Color(0xFFE9F8F6),
         elevation: 0,
         scrolledUnderElevation: 0,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: const Color(0xFF12272D),
+        fillColor: const Color(0xFF29243F),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(18),
           borderSide: BorderSide.none,
@@ -880,6 +1031,7 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
             PopupMenuButton<String>(
               onSelected: (route) => context.push(route),
               itemBuilder: (_) => const [
+                PopupMenuItem(value: '/companion', child: Text('3D companion')),
                 PopupMenuItem(value: '/audit', child: Text('Activity history')),
                 PopupMenuItem(
                   value: '/permissions',
@@ -894,9 +1046,10 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
             padding: const EdgeInsets.all(20),
             children: [
               Text(
-                widget.cloudVoice || _voiceService is LiveKitVoiceService
+                _transportNotice ?? (_initializing ? 'Preparing voice…' :
+                    _voiceService is LiveKitVoiceService
                     ? 'Cloud voice · LiveKit'
-                    : 'Device speech · tap to talk',
+                    : 'Phone mic · Gemini natural voice or text'),
                 textAlign: TextAlign.center,
                 style: voiceTheme.textTheme.labelMedium?.copyWith(
                   color: scheme.onSurfaceVariant,
@@ -906,8 +1059,9 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
               Center(
                 child: NimmyOrbWidget(
                   size: 220,
+                  auroraBloom: true,
                   state: controller.orbState,
-                  audioLevel: _isListening ? _level : null,
+                  audioLevel: (_isListening || _isSpeaking) ? _level : null,
                 ),
               ),
               Semantics(
@@ -937,7 +1091,7 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
                   maxLines: 4,
                   decoration: InputDecoration(
                     filled: true,
-                    fillColor: const Color(0xFF12272D),
+                    fillColor: const Color(0xFF29243F),
                     hintText: 'Type your request',
                     suffixIcon: IconButton(
                       tooltip: 'Send',
@@ -971,6 +1125,16 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
                       : 'Start listening',
                 ),
               ),
+              OutlinedButton.icon(
+                onPressed: controller.isBusy || _isSpeaking || _isListening ||
+                        _isStarting || _isStoppingCapture || _initializing
+                    ? null
+                    : () => Navigator.of(context).push(MaterialPageRoute<void>(
+                        builder: (_) => const LiveCall(),
+                      )),
+                icon: const Icon(Icons.graphic_eq),
+                label: const Text('Live call · Aoede'),
+              ),
               if (controller.isBusy || _isSpeaking)
                 OutlinedButton.icon(
                   onPressed: _stopInteraction,
@@ -1002,8 +1166,8 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
                           ),
                   ),
                 ),
-              if (controller.isLocalOnly)
-                const Text('Local mode', textAlign: TextAlign.center),
+              const SizedBox(height: 16),
+              const AiConnectionEntry(),
             ],
           ),
         ),

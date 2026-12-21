@@ -1,4 +1,5 @@
 import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_theme.dart';
@@ -17,6 +18,7 @@ class NimmyDialog extends StatelessWidget {
     this.onConfirm,
     this.onCancel,
     this.isDestructive = false,
+    this.isBusy = false,
   });
 
   final String title;
@@ -28,6 +30,7 @@ class NimmyDialog extends StatelessWidget {
   final VoidCallback? onConfirm;
   final VoidCallback? onCancel;
   final bool isDestructive;
+  final bool isBusy;
 
   static Future<bool?> showConfirmation(
     BuildContext context, {
@@ -52,10 +55,7 @@ class NimmyDialog extends StatelessWidget {
         isDestructive: isDestructive,
         onConfirm: () => Navigator.of(ctx).pop(true),
         onCancel: () => Navigator.of(ctx).pop(false),
-        content: Text(
-          message,
-          style: Theme.of(ctx).textTheme.bodyMedium,
-        ),
+        content: Text(message, style: Theme.of(ctx).textTheme.bodyMedium),
       ),
     );
   }
@@ -79,10 +79,7 @@ class NimmyDialog extends StatelessWidget {
         confirmLabel: buttonLabel,
         cancelLabel: null,
         onConfirm: () => Navigator.of(ctx).pop(),
-        content: Text(
-          message,
-          style: Theme.of(ctx).textTheme.bodyMedium,
-        ),
+        content: Text(message, style: Theme.of(ctx).textTheme.bodyMedium),
       ),
     );
   }
@@ -138,39 +135,45 @@ class NimmyDialog extends StatelessWidget {
                   ],
                   Text(
                     title,
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w700,
-                        ),
+                    style: Theme.of(context).textTheme.headlineMedium
+                        ?.copyWith(fontSize: 20, fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: NimmySpacing.sm),
-                  Flexible(
-                    child: SingleChildScrollView(
-                      child: content,
-                    ),
-                  ),
+                  Flexible(child: SingleChildScrollView(child: content)),
                   const SizedBox(height: NimmySpacing.xl),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       if (cancelLabel != null) ...[
                         OutlinedButton(
-                          onPressed: onCancel ?? () => Navigator.of(context).pop(false),
+                          onPressed: isBusy
+                              ? null
+                              : onCancel ??
+                                    () => Navigator.of(context).pop(false),
                           style: OutlinedButton.styleFrom(
                             minimumSize: const Size(80, 48),
-                            padding: const EdgeInsets.symmetric(horizontal: NimmySpacing.md),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: NimmySpacing.md,
+                            ),
                           ),
                           child: Text(cancelLabel!),
                         ),
                         const SizedBox(width: NimmySpacing.sm),
                       ],
                       FilledButton(
-                        onPressed: onConfirm ?? () => Navigator.of(context).pop(true),
+                        onPressed: isBusy
+                            ? null
+                            : onConfirm ??
+                                  () => Navigator.of(context).pop(true),
                         style: FilledButton.styleFrom(
-                          backgroundColor: isDestructive ? NimmyColors.red : NimmyColors.purple,
+                          backgroundColor: isDestructive
+                              ? NimmyColors.red
+                              : NimmyColors.purple,
                           foregroundColor: Colors.white,
                           minimumSize: const Size(88, 48),
-                          padding: const EdgeInsets.symmetric(horizontal: NimmySpacing.lg),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: NimmySpacing.lg,
+                          ),
                         ),
                         child: Text(confirmLabel),
                       ),

@@ -87,3 +87,19 @@ def test_token_contains_scoped_grant_and_agent_dispatch():
     encoded_claims = json.dumps(payload)
     assert "nimmy-voice" in encoded_claims
     assert "nimmy-mobile" in encoded_claims
+
+
+def test_realtime_never_issues_local_room():
+    with pytest.raises(InvalidIdentityError):
+        build_voice_token(config(agent_name="Nimmy"), user_id=None, device_id="device_1234")
+
+
+def test_realtime_dispatch_is_voice_only():
+    pytest.importorskip("livekit")
+    issued = build_voice_token(config(agent_name="Nimmy"), user_id="owner")
+    payload = json.loads(base64.urlsafe_b64decode(issued.token.split(".")[1] + "=="))
+    assert payload["video"]["room"] == issued.room
+    assert payload["video"]["canPublishSources"] == ["microphone"]
+    assert payload["video"]["canPublishData"] is False
+    assert payload["roomConfig"]["agents"][0]["agentName"] == "Nimmy"
+    assert issued.identity == "user-owner"

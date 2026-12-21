@@ -13,6 +13,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import {
+  apiErrorMessage,
   summarizeText,
   parseTaskIntent,
   createTask,
@@ -56,8 +57,8 @@ export default function MagicToolsScreen() {
     setError(null);
     try {
       setSumResult(await summarizeText(sumInput));
-    } catch {
-      setError("AI Brain backend is unavailable.");
+    } catch (error: unknown) {
+      setError(apiErrorMessage(error));
     } finally {
       setBusy(false);
     }
@@ -71,8 +72,8 @@ export default function MagicToolsScreen() {
     setTaskSavedMsg(null);
     try {
       setTaskParsed(await parseTaskIntent(taskInput));
-    } catch {
-      setError("AI Brain backend is unavailable.");
+    } catch (error: unknown) {
+      setError(apiErrorMessage(error));
     } finally {
       setBusy(false);
     }
@@ -88,8 +89,8 @@ export default function MagicToolsScreen() {
         due_date: taskParsed.due_date,
       });
       setTaskSavedMsg("Task saved after your confirmation!");
-    } catch {
-      setError("Could not save task.");
+    } catch (error: unknown) {
+      setError(apiErrorMessage(error, "Saving is unconfirmed. Check your tasks before retrying."));
     } finally {
       setBusy(false);
     }
@@ -101,8 +102,8 @@ export default function MagicToolsScreen() {
     setError(null);
     try {
       setTutorResult(await languageTutor(tutorLang, tutorTopic));
-    } catch {
-      setError("AI Brain backend is unavailable.");
+    } catch (error: unknown) {
+      setError(apiErrorMessage(error));
     } finally {
       setBusy(false);
     }
@@ -113,8 +114,8 @@ export default function MagicToolsScreen() {
     setError(null);
     try {
       setPlanResult(await planDay());
-    } catch {
-      setError("AI Brain backend is unavailable.");
+    } catch (error: unknown) {
+      setError(apiErrorMessage(error));
     } finally {
       setBusy(false);
     }
@@ -127,8 +128,8 @@ export default function MagicToolsScreen() {
     setError(null);
     try {
       setRecResult(await extractRecordingCandidates(recTranscript, "Web Transcript"));
-    } catch {
-      setError("AI Brain backend is unavailable.");
+    } catch (error: unknown) {
+      setError(apiErrorMessage(error));
     } finally {
       setBusy(false);
     }

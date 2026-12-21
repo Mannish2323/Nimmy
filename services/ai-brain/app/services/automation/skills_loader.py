@@ -73,11 +73,17 @@ def parse_skill_toml(toml_text: str) -> SkillManifest:
 
 
 def _render_args(template: str, variables: Dict[str, Any]) -> Dict[str, Any]:
+    # The documented/default empty JSON object is a literal, not an unnamed
+    # positional str.format field. Existing escaped templates still work.
+    if template.strip() == "{}":
+        return {}
     safe_vars = {k: str(v) for k, v in variables.items()}
     try:
         rendered = template.format(**safe_vars)
     except KeyError as exc:
         raise ValueError(f"Missing variable {exc} for skill template") from exc
+    except (IndexError, ValueError) as exc:
+        raise ValueError("Invalid skill argument template; use named variables and escaped JSON braces") from exc
     parsed = json.loads(rendered)
     if not isinstance(parsed, dict):
         raise ValueError("Skill arguments_template must render to a JSON object")

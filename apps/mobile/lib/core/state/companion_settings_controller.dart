@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 import '../../models/companion_config.dart';
@@ -43,8 +45,9 @@ class InMemoryCompanionConfigStore implements CompanionConfigStore {
 /// Manages real persisted Bubble Studio & 10-category Companion Settings,
 /// plus Android SYSTEM_ALERT_WINDOW overlay bridge state.
 class CompanionSettingsController extends ChangeNotifier {
-  CompanionSettingsController({CompanionConfigStore? store})
-    : _store = store ?? HiveCompanionConfigStore();
+  CompanionSettingsController({CompanionConfigStore? store, Stream<bool>? powerMode})
+    : _powerMode = powerMode,
+      _store = store ?? HiveCompanionConfigStore();
 
   final CompanionConfigStore _store;
 
@@ -54,7 +57,42 @@ class CompanionSettingsController extends ChangeNotifier {
   String? _overlayError;
   String? _settingsError;
 
-  NimmyCompanionConfig get config => _config;
+  static const _power = EventChannel('ai.nimmy.nimmy/power');
+  final Stream<bool>? _powerMode;
+  StreamSubscription<bool>? _subscription;
+  bool? _systemSaver;
+  bool? get systemSaver => _systemSaver;
+
+  // The Android value is transient. Only the user's mode belongs in Hive.
+  NimmyCompanionConfig get config => _config.autoBatterySaver
+      ? _config.copyWith(batterySaverAnimation: _systemSaver == true)
+      : _config;
+
+  void _syncPowerMode() {
+    if (!_config.autoBatterySaver) {
+      unawaited(_subscription?.cancel());
+      _subscription = null;
+      _systemSaver = null;
+      return;
+    }
+    if (_subscription != null) return;
+    final stream = _powerMode ?? _power.receiveBroadcastStream().cast<bool>();
+    _subscription = stream.listen((value) {
+      if (_systemSaver == value) return;
+      _systemSaver = value;
+      notifyListeners();
+    }, onError: (Object _) {
+      _systemSaver = null;
+      notifyListeners();
+    });
+  }
+
+  @override
+  void dispose() {
+    unawaited(_subscription?.cancel());
+    super.dispose();
+  }
+
   bool get overlayPermissionGranted => _overlayPermissionGranted;
   bool get systemOverlayRunning => _systemOverlayRunning;
   String? get overlayError => _overlayError;
@@ -72,6 +110,7 @@ class CompanionSettingsController extends ChangeNotifier {
     } catch (_) {
       _config = const NimmyCompanionConfig();
     }
+    _syncPowerMode();
     await refreshSystemOverlayStatus();
     notifyListeners();
   }
@@ -96,6 +135,7 @@ class CompanionSettingsController extends ChangeNotifier {
       }
     }
     _config = next;
+    _syncPowerMode();
     _overlayError = null;
     notifyListeners();
     try {
@@ -109,6 +149,7 @@ class CompanionSettingsController extends ChangeNotifier {
       await NimmyNativeBridge.startFloatingBubbleOverlay(
         theme: next.theme.name,
         hat: next.hat.name,
+        style: next.orbStyle.name,
       );
     }
   }
@@ -138,6 +179,7 @@ class CompanionSettingsController extends ChangeNotifier {
     final started = await NimmyNativeBridge.startFloatingBubbleOverlay(
       theme: _config.theme.name,
       hat: _config.hat.name,
+      style: _config.orbStyle.name,
     );
     _systemOverlayRunning = started;
     if (!started) {

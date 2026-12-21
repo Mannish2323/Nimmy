@@ -31,7 +31,9 @@ import {
   X,
 } from "lucide-react";
 import {
+  brainStatusLabel,
   cancelToolProposal,
+  checkToolProposalOutcome,
   executeToolProposal,
   fetchBrainTelemetry,
   sendChatMessage,
@@ -50,8 +52,8 @@ import {
   type ShatterParticle,
   type ViewportBounds,
 } from "@/lib/hydroBubblePhysics";
-import { ORB_STATE_CONFIG, type OrbState } from "@/components/NimmyOrb3D";
-import HydroSlimeMascot from "@/components/HydroSlimeMascot";
+import { ORB_STATE_CONFIG, type OrbState } from "@/lib/orbState";
+import PurpleCompanionPoster from "@/components/PurpleCompanionPoster";
 import {
   DEFAULT_HYDRO_STUDIO_CONFIG,
   readHydroStudioConfig,
@@ -67,7 +69,7 @@ interface BubbleFeedMessage {
   timestamp: string;
   offline?: boolean;
   proposals?: ToolProposal[];
-  proposalStates?: Record<string, "pending" | "executed" | "cancelled" | "failed">;
+  proposalStates?: Record<string, "pending" | "working" | "executed" | "cancelled" | "failed" | "cancel_unconfirmed">;
   proposalFeedback?: Record<string, string>;
   error?: boolean;
 }
@@ -186,7 +188,6 @@ export default function HydroAssistantBubble() {
   const [ttsEnabled, setTtsEnabled] = useState(true);
   const [voiceNotice, setVoiceNotice] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [hatOverride, setHatOverride] = useState<boolean | null>(null);
   const [messages, setMessages] = useState<BubbleFeedMessage[]>(loadInitialMessages);
   const studioCfg = useSyncExternalStore(
     subscribeHydroStudioConfig,
@@ -215,6 +216,7 @@ export default function HydroAssistantBubble() {
   });
   const speechRecRef = useRef<BrowserSpeechRecognition | null>(null);
   const feedEndRef = useRef<HTMLDivElement>(null);
+  const proposalRequestsRef = useRef(new Set<string>());
 
   const refreshHealth = useCallback(async () => {
     const status = await fetchBrainTelemetry();
@@ -440,7 +442,8 @@ export default function HydroAssistantBubble() {
         const isOffline = Boolean(res.offline);
         setTelemetry((prev) => ({
           ...prev,
-          status: isOffline ? "offline" : "operational",
+          status: res.error?.code ?? (isOffline ? "offline" : "operational"),
+          error_message: res.error ? res.reply : undefined,
         }));
 
         const initialStates: Record<string, "pending"> = {};
@@ -457,6 +460,7 @@ export default function HydroAssistantBubble() {
             minute: "2-digit",
           }),
           offline: isOffline,
+          error: Boolean(res.error),
           proposals: res.tool_proposals,
           proposalStates: initialStates,
           proposalFeedback: {},
@@ -492,6 +496,13 @@ export default function HydroAssistantBubble() {
     messageId: string,
     proposal: ToolProposal
   ) => {
+    if (proposalRequestsRef.current.has(proposal.request_id)) return;
+    proposalRequestsRef.current.add(proposal.request_id);
+    setMessages((prev) => prev.map((m): BubbleFeedMessage => m.id !== messageId ? m : {
+      ...m,
+      proposalStates: { ...m.proposalStates, [proposal.request_id]: "working" },
+      proposalFeedback: { ...m.proposalFeedback, [proposal.request_id]: "Submitting the reviewed action…" },
+    }));
     setOrbState("thinking");
     let success = false;
     let feedbackMsg = "";
@@ -512,6 +523,8 @@ export default function HydroAssistantBubble() {
         err instanceof Error
           ? err.message
           : "Execution failed because AI Brain is unreachable.";
+    } finally {
+      proposalRequestsRef.current.delete(proposal.request_id);
     }
 
     setMessages((prev) =>
@@ -542,36 +555,50 @@ export default function HydroAssistantBubble() {
     messageId: string,
     proposal: ToolProposal
   ) => {
-    let synced = false;
+    if (proposalRequestsRef.current.has(proposal.request_id)) return;
+    proposalRequestsRef.current.add(proposal.request_id);
+    setMessages((prev) => prev.map((m): BubbleFeedMessage => m.id !== messageId ? m : {
+      ...m,
+      proposalStates: { ...m.proposalStates, [proposal.request_id]: "working" },
+      proposalFeedback: { ...m.proposalFeedback, [proposal.request_id]: "Waiting for cancellation confirmation…" },
+    }));
     try {
-      await cancelToolProposal({
+      const result = await cancelToolProposal({
         request_id: proposal.request_id,
         tool_name: proposal.tool_name,
         reason: "user_cancelled",
       });
-      synced = true;
-    } catch {
-      synced = false;
+      setMessages((prev) => prev.map((m): BubbleFeedMessage => m.id !== messageId ? m : {
+        ...m,
+        proposalStates: { ...m.proposalStates, [proposal.request_id]: result.synced ? "cancelled" : "cancel_unconfirmed" },
+        proposalFeedback: { ...m.proposalFeedback, [proposal.request_id]: result.message },
+      }));
+    } finally {
+      proposalRequestsRef.current.delete(proposal.request_id);
     }
+  };
 
-    setMessages((prev) =>
-      prev.map((m) => {
-        if (m.id !== messageId) return m;
-        return {
-          ...m,
-          proposalStates: {
-            ...(m.proposalStates ?? {}),
-            [proposal.request_id]: "cancelled",
-          },
-          proposalFeedback: {
-            ...(m.proposalFeedback ?? {}),
-            [proposal.request_id]: synced
-              ? "Cancelled and logged in audit trail."
-              : "Cancelled locally (backend offline).",
-          },
-        };
-      })
-    );
+  const handleCheckProposal = async (messageId: string, proposal: ToolProposal) => {
+    if (proposalRequestsRef.current.has(proposal.request_id)) return;
+    proposalRequestsRef.current.add(proposal.request_id);
+    setMessages((prev) => prev.map((m): BubbleFeedMessage => m.id !== messageId ? m : {
+      ...m,
+      proposalStates: { ...m.proposalStates, [proposal.request_id]: "working" },
+      proposalFeedback: { ...m.proposalFeedback, [proposal.request_id]: "Checking this review's saved status…" },
+    }));
+    try {
+      const outcome = await checkToolProposalOutcome(proposal);
+      setMessages((prev) => prev.map((m): BubbleFeedMessage => m.id !== messageId ? m : {
+        ...m,
+        proposalStates: {
+          ...m.proposalStates,
+          [proposal.request_id]: outcome.state === "executed" || outcome.state === "cancelled" || outcome.state === "failed" ? outcome.state : "cancel_unconfirmed",
+        },
+        proposalFeedback: { ...m.proposalFeedback, [proposal.request_id]: outcome.message },
+      }));
+    } finally {
+      proposalRequestsRef.current.delete(proposal.request_id);
+    }
   };
 
   const toggleVoiceCapture = () => {
@@ -720,7 +747,7 @@ export default function HydroAssistantBubble() {
   if (!isClient) return null;
   if (pathname === "/" || pathname === "/dashboard") return null;
 
-  const isOnline = telemetry.status !== "offline";
+  const isOnline = telemetry.status === "operational";
   const currentConfig = ORB_STATE_CONFIG[orbState];
   const panelWidth = Math.min(380, Math.max(290, viewport.width - 24));
   const panelLeft = Math.min(
@@ -785,31 +812,15 @@ export default function HydroAssistantBubble() {
         </div>
       )}
 
-      {/* AI Assistant Translucent Water-Glass Card with Peeking Hydro Slime */}
+      {/* The same uploaded companion as the 3D stage, without another WebGL context. */}
       {!isDismissed && isOpen && (
         <section
-          aria-label="Nimmy Hydro Assistant Panel"
+          aria-label="Nimmy Assistant Panel"
           style={panelStyle}
           className="fixed z-[64] flex flex-col overflow-visible"
         >
-          {/* Peeking Nimmy Jadugar Water Slime with Gripping Paws (Image 1 & 2) */}
-          <div className="relative flex justify-center -mb-[14px] z-20 pointer-events-none">
-            <HydroSlimeMascot
-              state={
-                studioCfg.sleepMode && orbState === "idle"
-                  ? "sleeping"
-                  : orbState === "idle"
-                  ? studioCfg.mood
-                  : orbState
-              }
-              size={146}
-              peeking
-              showHat={hatOverride ?? orbState !== "idle"}
-              hatMode={hatOverride !== null ? undefined : studioCfg.hat}
-              slimeTheme={studioCfg.theme}
-              eyeStyle={studioCfg.eyeStyle}
-              animationSpeed={studioCfg.animationSpeed}
-            />
+          <div className="relative mx-auto h-[128px] w-[146px] -mb-[14px] z-20 pointer-events-none">
+            <PurpleCompanionPoster portrait alt="" />
           </div>
 
           {/* Translucent Glossy Ice-Blue Water-Glass Shell */}
@@ -829,7 +840,7 @@ export default function HydroAssistantBubble() {
             <div className="px-4 pt-3 pb-2 border-b border-white/15 flex items-center justify-between gap-2 pr-11">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="text-xs font-bold tracking-tight text-white truncate">
-                  Nimmy Jadugar
+                  Nimmy
                 </span>
                 <span
                   className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-mono ${
@@ -843,27 +854,11 @@ export default function HydroAssistantBubble() {
                       isOnline ? "bg-emerald-300" : "bg-amber-300"
                     }`}
                   />
-                  {isOnline ? "Live" : "Offline"}
+                  {brainStatusLabel(telemetry.status)}
                 </span>
               </div>
 
               <div className="flex items-center gap-1 shrink-0">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setHatOverride((prev) =>
-                      prev === null ? orbState === "idle" : !prev
-                    )
-                  }
-                  title="Toggle Jadugar Wizard Hat"
-                  className={`p-1.5 rounded-xl transition-colors cursor-pointer ${
-                    (hatOverride ?? orbState !== "idle")
-                      ? "text-amber-200 bg-amber-400/20"
-                      : "text-sky-100/80 hover:text-white hover:bg-white/15"
-                  }`}
-                >
-                  <Sparkles className="w-3.5 h-3.5" />
-                </button>
                 <button
                   type="button"
                   onClick={() => void refreshHealth()}
@@ -949,10 +944,10 @@ export default function HydroAssistantBubble() {
                           <Sparkles className="w-2.5 h-2.5 text-sky-300" />
                           <span>
                             {msg.offline
-                              ? "Backend offline (no remote mutation)"
+                              ? "Service unreachable"
                               : msg.error
-                              ? "Connection error"
-                              : "AI Brain synced"}
+                              ? "Request failed"
+                              : "Message"}
                           </span>
                         </div>
                         <div className="flex items-center gap-1.5">
@@ -1038,9 +1033,15 @@ export default function HydroAssistantBubble() {
                               </button>
                             </div>
                           ) : (
-                            <div className="flex items-center gap-1 text-[10px] font-medium text-sky-100">
-                              <CheckCircle2 className="w-3 h-3 text-emerald-300 shrink-0" />
+                            <div className={`flex items-center gap-1 text-[10px] font-medium ${pState === "executed" ? "text-emerald-100" : "text-amber-100"}`}>
+                              {pState === "executed" && <CheckCircle2 className="w-3 h-3 text-emerald-300 shrink-0" />}
                               <span>{feedback ?? pState}</span>
+                            </div>
+                          )}
+                          {pState === "cancel_unconfirmed" && (
+                            <div className="flex flex-wrap gap-2">
+                              <button type="button" onClick={() => void handleCancelProposal(msg.id, proposal)} className="min-h-11 px-3 rounded-lg border border-white/30 text-xs text-amber-100">Retry cancellation</button>
+                              <button type="button" onClick={() => void handleCheckProposal(msg.id, proposal)} className="min-h-11 px-3 rounded-lg border border-white/30 text-xs text-amber-100">Check saved status</button>
                             </div>
                           )}
                         </div>
@@ -1153,7 +1154,7 @@ export default function HydroAssistantBubble() {
         <div
           role="button"
           tabIndex={0}
-          aria-label={`Open Nimmy Hydro AI Assistant (${currentConfig.label})`}
+          aria-label={`Open Nimmy AI Assistant (${currentConfig.label})`}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
@@ -1192,22 +1193,7 @@ export default function HydroAssistantBubble() {
           }}
           className="fixed z-[65] rounded-full cursor-grab active:cursor-grabbing select-none focus:outline-none focus:ring-2 focus:ring-sky-400 flex items-center justify-center"
         >
-          <HydroSlimeMascot
-            state={
-              studioCfg.sleepMode && orbState === "idle"
-                ? "sleeping"
-                : orbState === "idle"
-                ? studioCfg.mood
-                : orbState
-            }
-            size={bubbleDiameter}
-            showHat={hatOverride ?? (orbState !== "idle" || isHovering || isOpen)}
-            hatMode={hatOverride !== null ? undefined : studioCfg.hat}
-            slimeTheme={studioCfg.theme}
-            eyeStyle={studioCfg.eyeStyle}
-            animationSpeed={studioCfg.animationSpeed}
-            inBinZone={inBinZone}
-          />
+          <PurpleCompanionPoster portrait alt="" />
           <span
             className="absolute bottom-1 right-1 w-3 h-3 rounded-full border-2 border-[#060a14] shadow-sm"
             style={{ backgroundColor: currentConfig.primaryColor }}

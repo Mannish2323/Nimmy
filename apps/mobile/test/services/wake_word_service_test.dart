@@ -111,6 +111,23 @@ void main() {
     expect(service.optedIn, isTrue);
     expect(platform.starts, 0);
   });
+  test('saved foreground auto-start waits for scope and stops on background', () async {
+    await service.updateActivationScope(allowed: false);
+    service.restoreOptIn(true, autoStartOnForeground: true);
+    expect(platform.starts, 0);
+    await service.updateActivationScope(allowed: true);
+    expect(platform.starts, 1);
+    expect(service.status, WakeWordStatus.active);
+    await service.updateActivationScope(allowed: false);
+    expect(platform.stops, 1);
+    expect(service.optedIn, isTrue);
+    await service.updateActivationScope(allowed: true);
+    expect(platform.starts, 2);
+    await service.disable();
+    await service.updateActivationScope(allowed: false);
+    await service.updateActivationScope(allowed: true);
+    expect(platform.starts, 2);
+  });
   test('audio owner waits for native release acknowledgement', () async {
     await service.setOptIn(true);
     platform.pauseGate = Completer<WakeWordOperationResult>();
