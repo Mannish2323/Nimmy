@@ -75,6 +75,12 @@ class VoiceTokenClient implements VoiceTokenSource {
     };
 
     final accessToken = await accessTokenProvider?.call();
+    if (realtime && (accessToken == null || accessToken.trim().isEmpty)) {
+      throw const VoiceTokenException(
+        'Sign in again to start Nimmy Live.',
+        code: 'authentication_required',
+      );
+    }
     if (accessToken != null && accessToken.isNotEmpty) {
       headers['authorization'] = 'Bearer $accessToken';
     }
@@ -132,8 +138,11 @@ class VoiceTokenClient implements VoiceTokenSource {
       );
     }
 
+    final endpoint = Uri.tryParse(url);
     if (realtime && (body['agent_name'] != 'Nimmy' ||
-        Uri.tryParse(url)?.scheme != 'wss')) {
+        endpoint == null || endpoint.scheme != 'wss' || endpoint.host.isEmpty ||
+        endpoint.userInfo.isNotEmpty || endpoint.hasQuery || endpoint.hasFragment ||
+        room.trim().isEmpty || identity.trim().isEmpty)) {
       throw const VoiceTokenException(
         'Update the signed-in voice backend to support Nimmy Live.',
         code: 'wrong_agent',

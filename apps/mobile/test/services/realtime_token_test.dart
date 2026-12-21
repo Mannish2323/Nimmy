@@ -5,6 +5,22 @@ import 'package:http/testing.dart';
 import 'package:nimmy/services/voice/voice_token_client.dart';
 
 void main() {
+  test('Live requires a current login before any network request', () async {
+    var called = false;
+    final client = VoiceTokenClient(
+      baseUrl: 'https://example.org',
+      realtime: true,
+      client: MockClient((_) async {
+        called = true;
+        return http.Response('', 401);
+      }),
+    );
+    addTearDown(client.close);
+    await expectLater(client.fetch(), throwsA(isA<VoiceTokenException>()
+        .having((e) => e.code, 'code', 'authentication_required')));
+    expect(called, isFalse);
+  });
+
   for (final agent in ['Nimmy', 'nimmy-voice']) {
     test('Live requests only the conversational agent ($agent)', () async {
       final client = VoiceTokenClient(

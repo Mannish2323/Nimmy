@@ -112,6 +112,10 @@ class _LiveCallState extends State<LiveCall> with WidgetsBindingObserver {
     final wake = context.read<WakeWordService>();
     final ticket = _ticket.text.trim();
     _ticket.clear();
+    if (paired && !RegExp(r'^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$').hasMatch(ticket)) {
+      setState(() => _error = 'Use a temporary room token from your Nimmy server.');
+      return;
+    }
     _wake = wake;
     _owner = owner;
     _session = owner.sessionGeneration;
@@ -139,10 +143,9 @@ class _LiveCallState extends State<LiveCall> with WidgetsBindingObserver {
       if (!acquired) return await _end('Stop other audio and retry.');
       final String url;
       final String token;
+      String? expectedRoom;
+      String? expectedIdentity;
       if (paired) {
-        if (ticket.split('.').length != 3) {
-          return await _end('Use a temporary room token from your Nimmy server.');
-        }
         url = 'wss://nimmy-gnq0ra7y.livekit.cloud';
         token = ticket;
       } else {
@@ -157,6 +160,8 @@ class _LiveCallState extends State<LiveCall> with WidgetsBindingObserver {
         if (credentials.isExpired) return await _end('Session expired. Retry.');
         url = credentials.url;
         token = credentials.token;
+        expectedRoom = credentials.room;
+        expectedIdentity = credentials.identity;
       }
       final room = lk.Room();
       _room = room;
@@ -167,6 +172,21 @@ class _LiveCallState extends State<LiveCall> with WidgetsBindingObserver {
       if (!current()) return;
       final local = room.localParticipant;
       if (local == null) return await _end('Room unavailable.');
+      if (!paired && (room.name != expectedRoom || local.identity != expectedIdentity)) {
+        return await _end('Room details changed. Start a fresh call.');
+      }
+      // Wait for agent dispatch before publishing any microphone audio.
+      while (current() && room.agentParticipants.isEmpty) {
+        if (room.connectionState == lk.ConnectionState.disconnected) {
+          return await _end('Disconnected before Nimmy joined. Retry.');
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
+      if (!current()) return;
+      if (room.agentParticipants.length != 1 || room.remoteParticipants.length != 1) {
+        return await _end('A private Nimmy room is required.');
+      }
+      final agent = room.agentParticipants.single;
       await local.setMicrophoneEnabled(true);
       if (!current()) {
         await local.setMicrophoneEnabled(false);
@@ -178,17 +198,18 @@ class _LiveCallState extends State<LiveCall> with WidgetsBindingObserver {
           unawaited(_end('Call disconnected. Tap to reconnect.'));
           return;
         }
-        final agents = room.remoteParticipants.values.where(
-          (p) => p.audioTrackPublications.any((a) => a.track != null),
-        );
-        if (agents.isEmpty) {
-          if (_connected) unawaited(_end('Nimmy left the call.'));
+        if (room.remoteParticipants.length != 1 ||
+            !identical(room.remoteParticipants[agent.identity], agent)) {
+          unawaited(_end('Room participants changed. Start a fresh call.'));
+          return;
+        }
+        if (!agent.audioTrackPublications.any((a) => a.track != null)) {
+          if (_connected) unawaited(_end('Nimmy audio stopped. Retry.'));
           return;
         }
         _deadline?.cancel();
-        final remote = agents.first;
-        final speaking = remote.isSpeaking && !local.isSpeaking;
-        final level = speaking ? remote.audioLevel : local.audioLevel;
+        final speaking = agent.isSpeaking && !local.isSpeaking;
+        final level = speaking ? agent.audioLevel : local.audioLevel;
         if (_connected && speaking == _speaking && level == _level) return;
         setState(() {
           _connected = true;
