@@ -66,7 +66,9 @@ class _OwnerLockGateState extends State<OwnerLockGate>
       // The Activity may still be returning from a permission sheet.
       for (final delay in const [80, 160, 320]) {
         if (!mounted || generation != _syncGeneration || !service.phoneOnly ||
-            service.unlocked || service.error != null) break;
+            service.unlocked || service.error != null) {
+          break;
+        }
         await Future<void>.delayed(Duration(milliseconds: delay));
         if (!mounted || generation != _syncGeneration || !_foreground) return;
         await service.refresh();

@@ -33,6 +33,7 @@ def main() -> None:
     assets = args.assets or android / "app/src/main/assets"
     args.cache.mkdir(parents=True, exist_ok=True)
     for name, (path, expected) in ARTIFACTS.items():
+        print(f"Checking pinned Maven artifact {name}", flush=True)
         ensure_artifact(args.cache, name, path, expected)
     environment = dict(os.environ, ORT_DISABLE_TELEMETRY="1")
     with tempfile.TemporaryDirectory(prefix="nimmy-wake-classes-") as directory:
