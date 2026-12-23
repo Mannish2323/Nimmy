@@ -584,6 +584,8 @@ class SettingsScreen extends StatelessWidget {
                 ('Battery Saver', Icons.battery_saver_rounded, 'Pause idle movement. Keep voice and chat available.'),
                 ('Auto Battery Saver', Icons.battery_charging_full_rounded, 'Follow Android Battery Saver.'),
               ])
+                if (companion?.allowBatterySaver != false ||
+                    mode.$1 == 'Full Performance')
                 Builder(builder: (context) {
                   final auto = mode.$1 == 'Auto Battery Saver';
                   final saver = mode.$1 == 'Battery Saver';

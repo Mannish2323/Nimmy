@@ -269,6 +269,29 @@ void main() {
       },
     );
 
+    test('personal full performance ignores saved manual and automatic saver', () async {
+      final power = StreamController<bool>.broadcast(sync: true);
+      final store = InMemoryCompanionConfigStore();
+      await store.writeRaw('{"autoBatterySaver":true,"batterySaverAnimation":true}');
+      final companion = CompanionSettingsController(
+        store: store, powerMode: power.stream, allowBatterySaver: false,
+      );
+      await companion.initialize();
+      expect(companion.config.autoBatterySaver, isFalse);
+      expect(companion.config.batterySaverAnimation, isFalse);
+      expect(power.hasListener, isFalse);
+      await companion.update(companion.config.copyWith(
+        autoBatterySaver: true, batterySaverAnimation: true, voiceVolume: 0.6,
+      ));
+      power.add(true);
+      expect(companion.config.autoBatterySaver, isFalse);
+      expect(companion.config.batterySaverAnimation, isFalse);
+      expect(companion.config.voiceVolume, 0.6);
+      expect(power.hasListener, isFalse);
+      companion.dispose();
+      await power.close();
+    });
+
     test('auto follows system power without persisting the Android reading', () async {
       final power = StreamController<bool>.broadcast(sync: true);
       final store = InMemoryCompanionConfigStore();

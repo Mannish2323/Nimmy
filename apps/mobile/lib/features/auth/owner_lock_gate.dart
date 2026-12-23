@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../services/auth/owner_lock_service.dart';
+import '../nimmy_orb/aurora_bloom_orb.dart' show NimmyStartupJelly;
 
 class OwnerLockGate extends StatefulWidget {
   const OwnerLockGate({
@@ -25,6 +26,8 @@ class _OwnerLockGateState extends State<OwnerLockGate>
   late bool _awaitingAdmission;
   int _syncGeneration = 0;
   bool _covered = false;
+  Timer? _admissionRetry;
+  static const _phoneAdmissionDelays = [80, 160, 320, 640, 1000, 1000];
 
   // Android onPause is reported as inactive, before hidden/paused. Conceal
   // private content then too; the service preserves pending OS verification.
@@ -60,30 +63,45 @@ class _OwnerLockGateState extends State<OwnerLockGate>
     });
   }
 
+  bool _currentAdmission(int generation, OwnerLockService service) =>
+      mounted &&
+      generation == _syncGeneration &&
+      identical(service, widget.service);
+
   Future<void> _reconcile(int generation) async {
+    _admissionRetry?.cancel();
     final service = widget.service;
     if (_foreground) {
       await service.resume();
-      // The Activity may still be returning from a permission sheet.
-      for (final delay in const [80, 160, 320]) {
-        if (!mounted || generation != _syncGeneration || !service.phoneOnly ||
-            service.unlocked || service.error != null) {
-          break;
-        }
-        await Future<void>.delayed(Duration(milliseconds: delay));
-        if (!mounted || generation != _syncGeneration || !_foreground) return;
-        await service.refresh();
-      }
+      _finishOrRetry(generation, service, 0);
     } else {
       await service.suspend();
+      if (!_currentAdmission(generation, service)) return;
+      _awaitingAdmission = false;
+      _changed();
     }
-    if (!mounted ||
-        generation != _syncGeneration ||
-        !identical(service, widget.service)) {
+  }
+
+  void _finishOrRetry(int generation, OwnerLockService service, int attempt) {
+    if (!_currentAdmission(generation, service) || !_foreground) return;
+    // Flutter can resume before an Android permission dialog/keyguard has
+    // completely returned. Wait for real native admission, never authenticate.
+    // Cancel the timer on background, owner replacement or disposal.
+    if (service.phoneOnly &&
+        !service.unlocked &&
+        attempt < _phoneAdmissionDelays.length) {
+      _admissionRetry = Timer(
+        Duration(milliseconds: _phoneAdmissionDelays[attempt]),
+        () async {
+          if (!_currentAdmission(generation, service) || !_foreground) return;
+          await service.refresh();
+          _finishOrRetry(generation, service, attempt + 1);
+        },
+      );
       return;
     }
     _awaitingAdmission = false;
-    if (_foreground) _covered = false;
+    _covered = false;
     _changed();
   }
 
@@ -91,6 +109,7 @@ class _OwnerLockGateState extends State<OwnerLockGate>
   void didUpdateWidget(covariant OwnerLockGate oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.service != widget.service) {
+      _admissionRetry?.cancel();
       _covered = false;
       oldWidget.service.removeListener(_changed);
       _foreground = _isForeground(WidgetsBinding.instance.lifecycleState);
@@ -120,6 +139,7 @@ class _OwnerLockGateState extends State<OwnerLockGate>
 
   @override
   void dispose() {
+    _admissionRetry?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     widget.service.removeListener(_changed);
     super.dispose();
@@ -140,13 +160,23 @@ class _OwnerLockGateState extends State<OwnerLockGate>
       );
     }
     if (_showPrivate) return widget.child;
-    if (widget.service.phoneOnly && (!_foreground || _awaitingAdmission)) {
+    if (!_foreground && widget.service.phoneOnly) {
       return const ColoredBox(color: Color(0xFF131124));
     }
-    if (!widget.service.appLockEnabled && _foreground && _awaitingAdmission &&
+    if (widget.service.phoneOnly && _awaitingAdmission) {
+      return const ColoredBox(
+        color: Color(0xFF131124),
+        child: Center(child: NimmyStartupJelly()),
+      );
+    }
+    if (!widget.service.appLockEnabled &&
+        _foreground &&
+        _awaitingAdmission &&
         (widget.service.unlocked || widget.service.checkingDirectAccess)) {
-      return const ColoredBox(color: Color(0xFF161428),
-        child: Center(child: CircularProgressIndicator()));
+      return const ColoredBox(
+        color: Color(0xFF161428),
+        child: Center(child: CircularProgressIndicator()),
+      );
     }
     return Theme(
       data: ThemeData.dark(useMaterial3: true),
@@ -160,19 +190,25 @@ class _OwnerLockGateState extends State<OwnerLockGate>
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.shield_moon_outlined, size: 48, color: Color(0xFFBDAAFF)),
+                    const Icon(
+                      Icons.shield_moon_outlined,
+                      size: 48,
+                      color: Color(0xFFBDAAFF),
+                    ),
                     const SizedBox(height: 20),
                     Text(
-                      widget.service.appLockEnabled
+                      widget.service.phoneOnly
+                          ? 'Waiting for Android'
+                          : widget.service.appLockEnabled
                           ? 'Nimmy is locked'
                           : 'Open Nimmy',
                       style: const TextStyle(fontSize: 24),
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      widget.service.appLockEnabled
-                          ? 'Use your fingerprint or phone PIN.'
-                          : 'Unlock your phone and return to Nimmy.',
+                      widget.service.phoneOnly || !widget.service.appLockEnabled
+                          ? 'Unlock your phone and return to Nimmy.'
+                          : 'Use your fingerprint or phone PIN.',
                       textAlign: TextAlign.center,
                     ),
                     if (widget.service.error != null)
@@ -188,7 +224,8 @@ class _OwnerLockGateState extends State<OwnerLockGate>
                       onPressed:
                           widget.service.authenticating || _awaitingAdmission
                           ? null
-                          : widget.service.appLockEnabled
+                          : widget.service.appLockEnabled &&
+                                !widget.service.phoneOnly
                           ? widget.service.unlock
                           : widget.service.retryAdmission,
                       child: Text(
@@ -196,18 +233,24 @@ class _OwnerLockGateState extends State<OwnerLockGate>
                             ? 'Checking access…'
                             : widget.service.authenticating
                             ? 'Verifying…'
-                            : widget.service.appLockEnabled
+                            : widget.service.appLockEnabled &&
+                                  !widget.service.phoneOnly
                             ? 'Unlock Nimmy'
                             : 'Retry',
                       ),
                     ),
-                    if (widget.service.supportsAppLockPreference &&
+                    if (!widget.service.phoneOnly &&
+                        widget.service.supportsAppLockPreference &&
                         widget.service.appLockEnabled)
                       TextButton(
-                        onPressed: !_foreground || _awaitingAdmission ||
-                            widget.service.authenticating ? null : () async {
-                          await widget.service.setAppLockEnabled(false);
-                        },
+                        onPressed:
+                            !_foreground ||
+                                _awaitingAdmission ||
+                                widget.service.authenticating
+                            ? null
+                            : () async {
+                                await widget.service.setAppLockEnabled(false);
+                              },
                         child: const Text('Verify & turn off Nimmy app lock'),
                       ),
                     TextButton(
