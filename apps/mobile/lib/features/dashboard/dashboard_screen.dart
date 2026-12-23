@@ -4,6 +4,8 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/state/nimmy_controller.dart';
+import '../../core/state/companion_settings_controller.dart';
+import '../../models/companion_config.dart' show NimmyCompanionConfig;
 import '../../core/config/app_config.dart';
 import '../../services/auth/owner_lock_service.dart';
 import '../../services/auth/auth_service.dart';
@@ -29,6 +31,8 @@ class DashboardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<NimmyController>();
+    final name = context.watch<CompanionSettingsController?>()?.config.assistantName ??
+        NimmyCompanionConfig.defaultAssistantName;
     final next = controller.nextReminder;
     final count = controller.tasks.where((task) => !task.isCompleted).length;
     final scheme = ColorScheme.fromSeed(seedColor: _mint,
@@ -47,13 +51,15 @@ class DashboardScreen extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(18, 12, 18, 112),
               children: [
                 Row(children: [
-                  const Expanded(child: Column(
+                  Expanded(child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('nimmy ✦', style: TextStyle(color: _ink,
+                      Text(name == NimmyCompanionConfig.defaultAssistantName ? 'nimmy ✦' : '$name ✦',
+                        maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: _ink,
                         fontSize: 24, fontWeight: FontWeight.w700, letterSpacing: -.7)),
-                      SizedBox(height: 3),
-                      Text('PERSONAL WORKSPACE', style: TextStyle(color: _muted,
+                      const SizedBox(height: 3),
+                      const Text('PERSONAL WORKSPACE', style: TextStyle(color: _muted,
                         fontSize: 10, letterSpacing: 2.4)),
                     ],
                   )),
@@ -73,7 +79,7 @@ class DashboardScreen extends StatelessWidget {
                   style: FilledButton.styleFrom(backgroundColor: _mint,
                     foregroundColor: _bg, minimumSize: const Size.fromHeight(52)),
                   icon: const Icon(Icons.mic_none_rounded),
-                  label: const Text('Talk to Nimmy'),
+                  label: Text('Talk to $name'),
                 ),
                 const SizedBox(height: 10),
                 const AiConnectionEntry(),

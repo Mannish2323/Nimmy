@@ -324,6 +324,60 @@ void main() {
       await power.close();
     });
 
+    test('assistant name validates, persists and loads legacy defaults', () async {
+      final store = InMemoryCompanionConfigStore();
+      await store.writeRaw('{"assistantName":42}');
+      final first = CompanionSettingsController(store: store);
+      await first.initialize();
+      expect(first.config.assistantName, 'Nimmy');
+      expect(NimmyCompanionConfig.isValidAssistantName('डैबी'), isTrue);
+      expect(NimmyCompanionConfig.isValidAssistantName('Dabby\nAdmin'), isFalse);
+      expect(NimmyCompanionConfig.isValidAssistantName(''), isFalse);
+      await first.update(first.config.copyWith(assistantName: ' Dabby '));
+      first.dispose();
+      final next = CompanionSettingsController(store: store);
+      await next.initialize();
+      expect(next.config.assistantName, 'Dabby');
+      expect(next.config.copyWith(bounceEnabled: false).assistantName, 'Dabby');
+      next.dispose();
+    });
+
+    testWidgets('assistant name can be edited and reset from Settings', (tester) async {
+      final nimmy = await _makeController();
+      final auth = AuthService(client: null);
+      await auth.initialize();
+      final store = InMemoryCompanionConfigStore();
+      final companion = CompanionSettingsController(store: store);
+      await companion.initialize();
+      await tester.pumpWidget(MultiProvider(
+        providers: [
+          ChangeNotifierProvider<NimmyController>.value(value: nimmy),
+          ChangeNotifierProvider<AuthService>.value(value: auth),
+          ChangeNotifierProvider<CompanionSettingsController>.value(value: companion),
+        ],
+        child: MaterialApp(theme: JadugarTheme.magicalTheme, builder: _reduceMotion,
+          home: const SettingsScreen()),
+      ));
+      final setting = find.byKey(const Key('assistant-name-setting'));
+      await tester.scrollUntilVisible(setting, 250);
+      await tester.tap(setting);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('assistant-name-field')), 'Dabby');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(companion.config.assistantName, 'Dabby');
+      expect(find.widgetWithText(ListTile, 'Dabby'), findsOneWidget);
+      await tester.tap(setting);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Reset'));
+      await tester.pumpAndSettle();
+      expect(companion.config.assistantName, 'Nimmy');
+      await tester.pumpWidget(const SizedBox.shrink());
+      nimmy.dispose();
+      auth.dispose();
+      companion.dispose();
+    });
+
     testWidgets('SettingsScreen displays appearance, animation and behavior', (
       tester,
     ) async {

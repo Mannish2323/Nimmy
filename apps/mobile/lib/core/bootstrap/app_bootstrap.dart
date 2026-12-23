@@ -153,6 +153,7 @@ class AppBootstrap {
           ownerId: owner,
           ownerActive: () => auth.currentUser.id == owner,
           storage: secure,
+          assistantName: () => companion.config.assistantName,
         ),
       );
       await controller.initialize();

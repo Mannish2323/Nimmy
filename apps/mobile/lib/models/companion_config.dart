@@ -55,7 +55,22 @@ extension SlimeThemePalette on SlimeTheme {
 }
 
 class NimmyCompanionConfig {
+  static const defaultAssistantName = 'Nimmy';
+
+  static bool isValidAssistantName(String value) {
+    final name = value.trim();
+    return name.isNotEmpty && name.runes.length <= 24 &&
+        RegExp(r"^[\p{L}\p{N}][\p{L}\p{M}\p{N} '’-]*$", unicode: true)
+            .hasMatch(name);
+  }
+
+  static String normalizeAssistantName(Object? value) =>
+      value is String && isValidAssistantName(value)
+          ? value.trim()
+          : defaultAssistantName;
+
   const NimmyCompanionConfig({
+    this.assistantName = defaultAssistantName,
     this.orbStyle = NimmyOrbStyle.purpleModel,
     this.theme = SlimeTheme.magicBlue,
     this.hat = SlimeHat.auto,
@@ -83,6 +98,7 @@ class NimmyCompanionConfig {
     this.developerDiagnostics = false,
   });
 
+  final String assistantName;
   final NimmyOrbStyle orbStyle;
   final SlimeTheme theme;
   final SlimeHat hat;
@@ -110,6 +126,7 @@ class NimmyCompanionConfig {
   final bool developerDiagnostics;
 
   NimmyCompanionConfig copyWith({
+    String? assistantName,
     NimmyOrbStyle? orbStyle,
     SlimeTheme? theme,
     SlimeHat? hat,
@@ -137,6 +154,7 @@ class NimmyCompanionConfig {
     bool? developerDiagnostics,
   }) {
     return NimmyCompanionConfig(
+      assistantName: normalizeAssistantName(assistantName ?? this.assistantName),
       orbStyle: orbStyle ?? this.orbStyle,
       theme: theme ?? this.theme,
       hat: hat ?? this.hat,
@@ -169,6 +187,7 @@ class NimmyCompanionConfig {
   }
 
   Map<String, dynamic> toJson() => {
+    'assistantName': assistantName,
     'orbStyle': orbStyle.name,
     'theme': theme.name,
     'hat': hat.name,
@@ -207,6 +226,7 @@ class NimmyCompanionConfig {
     }
 
     return const NimmyCompanionConfig().copyWith(
+      assistantName: normalizeAssistantName(json['assistantName']),
       orbStyle: enumValue(
         NimmyOrbStyle.values,
         json['orbStyle'],

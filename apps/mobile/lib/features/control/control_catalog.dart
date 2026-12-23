@@ -256,6 +256,14 @@ const controlCatalog = <ControlGroup>[
         aliases: ['login', 'sign in', 'owner', 'profile', 'khata'],
       ),
       ControlEntry(
+        id: 'developer-studio',
+        label: 'Developer Studio',
+        description: 'Customize frontend settings, configure AI providers and inspect backend status.',
+        route: '/developer-studio',
+        icon: Icons.code_rounded,
+        aliases: ['developer', 'customize', 'personalization', 'name', 'frontend', 'backend', 'github'],
+      ),
+      ControlEntry(
         id: 'settings',
         label: 'Settings',
         description: 'Manage appearance, voice and app preferences.',

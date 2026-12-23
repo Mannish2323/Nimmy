@@ -57,6 +57,54 @@ class SettingsScreen extends StatelessWidget {
       }
     }
 
+    Future<void> editAssistantName() async {
+      if (companion == null) return;
+      final formKey = GlobalKey<FormState>();
+      var name = companion.config.assistantName;
+      final chosen = await showDialog<String>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Assistant name'),
+          content: Form(
+            key: formKey,
+            child: TextFormField(
+              key: const Key('assistant-name-field'),
+              initialValue: name,
+              autofocus: true,
+              maxLength: 24,
+              textCapitalization: TextCapitalization.words,
+              decoration: const InputDecoration(
+                labelText: 'Choose a name',
+                helperText: 'Display and personal AI chat. Wake phrase remains Hey Nimmy.',
+              ),
+              onChanged: (value) => name = value,
+              validator: (value) => NimmyCompanionConfig.isValidAssistantName(value ?? '')
+                  ? null
+                  : 'Enter 1–24 letters or numbers, spaces, apostrophes or hyphens.',
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, NimmyCompanionConfig.defaultAssistantName),
+              child: const Text('Reset'),
+            ),
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
+            FilledButton(
+              onPressed: () {
+                if (formKey.currentState?.validate() == true) {
+                  Navigator.pop(dialogContext, name.trim());
+                }
+              },
+              child: const Text('Save'),
+            ),
+          ],
+        ),
+      );
+      if (chosen != null && context.mounted) {
+        await save(companion.config.copyWith(assistantName: chosen));
+      }
+    }
+
     Future<void> closeCloudSession() async {
       try {
         await authService.signOut();
@@ -194,6 +242,21 @@ class SettingsScreen extends StatelessWidget {
           _Section(
             title: '1. Appearance',
             children: [
+              _SettingsTile(
+                icon: Icons.code_rounded,
+                title: 'Developer Studio',
+                subtitle: 'Frontend customization and backend controls',
+                onTap: () => context.push('/developer-studio'),
+              ),
+              ListTile(
+                key: const Key('assistant-name-setting'),
+                leading: const Icon(Icons.edit_outlined),
+                title: const Text('Assistant name'),
+                subtitle: Text(cfg.assistantName),
+                trailing: const Icon(Icons.chevron_right),
+                enabled: companion != null,
+                onTap: companion == null ? null : editAssistantName,
+              ),
               _SettingsTile(
                 icon: Icons.palette_outlined,
                 title: 'Open Bubble Studio',

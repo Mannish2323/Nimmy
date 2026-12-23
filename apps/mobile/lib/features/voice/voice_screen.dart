@@ -992,6 +992,8 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<NimmyController>();
+    final name = context.watch<CompanionSettingsController?>()?.config.assistantName ??
+        NimmyCompanionConfig.defaultAssistantName;
     final scheme = ColorScheme.fromSeed(
       seedColor: const Color(0xFFBFA4FF),
       brightness: Brightness.dark,
@@ -1021,7 +1023,7 @@ class _VoiceScreenState extends State<VoiceScreen> with WidgetsBindingObserver {
       child: Scaffold(
         appBar: AppBar(
           centerTitle: true,
-          title: const Text('Nimmy'),
+          title: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
           leading: IconButton(
             tooltip: 'Close',
             icon: const Icon(Icons.arrow_back),

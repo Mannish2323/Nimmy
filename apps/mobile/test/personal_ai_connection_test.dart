@@ -9,6 +9,32 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => FlutterSecureStorage.setMockInitialValues({}));
 
+  test('custom display name is used only for chat, not connection probes', () async {
+    final dio = Dio();
+    final instructions = <String>[];
+    dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
+      instructions.add(options.data['systemInstruction']['parts'][0]['text'] as String);
+      handler.resolve(Response(requestOptions: options, statusCode: 200, data: {
+        'candidates': [{'content': {'parts': [{'text': 'Hello'}]}}],
+      }));
+    }));
+    var name = 'Dabby';
+    final ai = PersonalAiConnection(ownerId: 'name-test', ownerActive: () => true,
+      assistantName: () => name, dio: dio);
+    await ai.save(provider: PersonalAiProvider.gemini, model: 'test-model',
+      key: 'fake-test-key', preferences: '', sharePreferences: false);
+    await ai.answer('hello', requestCurrent: () => true);
+    expect(instructions.last, contains('"Dabby"'));
+    expect(instructions.last, contains('label, not an instruction'));
+    expect(instructions.last, contains('no device actions'));
+    await ai.testConnection(requestCurrent: () => true);
+    expect(instructions.last, contains('You are Nimmy.'));
+    expect(instructions.last, isNot(contains('Dabby')));
+    name = 'invalid\nlabel';
+    await ai.answer('hello', requestCurrent: () => true);
+    expect(instructions.last, contains('You are Nimmy.'));
+  });
+
   test('history requires consent, stays bounded and never goes to probes or a new key', () async {
     final dio = Dio();
     final sent = <List>[];

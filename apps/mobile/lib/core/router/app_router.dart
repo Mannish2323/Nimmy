@@ -11,6 +11,7 @@ import '../../features/calendar/calendar_screen.dart';
 import '../../features/control/master_control_screen.dart';
 import '../../features/companion/companion_screen.dart';
 import '../../features/dashboard/dashboard_screen.dart';
+import '../../features/developer/developer_studio_screen.dart';
 import '../../features/memory/memory_screen.dart';
 import '../../features/more/more_screen.dart';
 import '../../features/notes/notes_screen.dart';
@@ -95,6 +96,7 @@ class NimmyRouter {
       for (final tool in UtilityTool.values)
         _modalRoute('/tools/${tool.name}', ToolsScreen(tool: tool)),
       _modalRoute('/settings', const SettingsScreen()),
+      _modalRoute('/developer-studio', const DeveloperStudioScreen()),
       _modalRoute('/auth', const AuthScreen()),
     ],
   );

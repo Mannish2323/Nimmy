@@ -6,6 +6,8 @@ import 'package:provider/provider.dart';
 
 import '../../core/config/app_config.dart';
 import '../../core/state/nimmy_controller.dart';
+import '../../core/state/companion_settings_controller.dart';
+import '../../models/companion_config.dart' show NimmyCompanionConfig;
 import '../../services/auth/auth_service.dart';
 import '../../services/auth/owner_lock_service.dart';
 import '../../services/permissions/permission_service.dart';
@@ -241,12 +243,14 @@ class _LiveCallState extends State<LiveCall> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final config = context.read<AppConfig>();
+    final name = context.watch<CompanionSettingsController?>()?.config.assistantName ??
+        NimmyCompanionConfig.defaultAssistantName;
     final paired = !config.hasSecureAiEndpoint || config.usesChatOnlyGateway ||
         !context.read<AuthService>().isAuthenticated;
     final active = _lease != null;
     return Scaffold(
       backgroundColor: const Color(0xff0b1021),
-      appBar: AppBar(title: const Text('Nimmy Live')),
+      appBar: AppBar(title: Text('$name Live', maxLines: 1, overflow: TextOverflow.ellipsis)),
       body: SafeArea(child: ListView(
         padding: const EdgeInsets.all(24),
         children: [

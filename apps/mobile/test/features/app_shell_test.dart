@@ -109,6 +109,33 @@ Future<AppBootstrap> _createTestBootstrap() async {
 }
 
 void main() {
+  testWidgets('custom name updates Home and Developer Studio opens real controls', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final bootstrap = await _createTestBootstrap();
+    await bootstrap.companionSettings.update(
+      bootstrap.companionSettings.config.copyWith(assistantName: 'Dabby'),
+    );
+    NimmyRouter.router.go('/home');
+    await tester.pumpWidget(NimmyApp(bootstrap: bootstrap));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Dabby ✦'), findsOneWidget);
+    expect(find.text('Talk to Dabby'), findsOneWidget);
+    NimmyRouter.router.go('/developer-studio');
+    await tester.pump();
+    await tester.pumpAndSettle();
+    expect(find.text('Developer Studio'), findsOneWidget);
+    expect(find.text('Frontend'), findsOneWidget);
+    expect(find.text('Backend'), findsOneWidget);
+    expect(find.text('Assistant: Dabby • Edit in Settings'), findsOneWidget);
+    expect(find.text('No HTTPS endpoint in this build'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    NimmyRouter.router.go('/home');
+  });
+
   group('AppShell Navigation & Destinations', () {
     testWidgets('renders all destinations and navigates through tabs and voice modal', (tester) async {
       tester.view.physicalSize = const Size(1080, 2400);
