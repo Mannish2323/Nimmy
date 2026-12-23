@@ -23,6 +23,36 @@ void main() {
     }
   });
 
+  testWidgets('startup jelly shows no private content and can leave immediately',
+      (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: Scaffold(
+      body: Center(child: NimmyStartupJelly()),
+    )));
+    expect(find.text('Opening Nimmy…'), findsOneWidget);
+    expect(find.byType(AuroraBloomOrb), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(tester.binding.hasScheduledFrame, isTrue);
+    await tester.pumpWidget(const MaterialApp(home: Text('Direct Home')));
+    expect(find.text('Direct Home'), findsOneWidget);
+    expect(find.byType(NimmyStartupJelly), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('jelly ticks repaint without rebuilding its painter', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: Center(
+      child: AuroraBloomOrb(size: 220, state: NimmyOrbState.idle),
+    )));
+    final canvas = find.byKey(const ValueKey('aurora_bloom_canvas'));
+    final initialPainter = tester.widget<CustomPaint>(canvas).painter;
+    await tester.pump(const Duration(milliseconds: 16));
+    await tester.pump(const Duration(milliseconds: 16));
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(tester.widget<CustomPaint>(canvas).painter, same(initialPainter));
+    expect(tester.binding.hasScheduledFrame, isTrue);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('motion is active, taps work, and power saving settles it', (
     tester,
   ) async {

@@ -33,6 +33,23 @@ class AuroraBloomOrb extends StatefulWidget {
   State<AuroraBloomOrb> createState() => _AuroraBloomOrbState();
 }
 
+/// Public, data-free startup animation. It fills existing initialization
+/// time only; no timer or navigation prevents direct Home from opening.
+class NimmyStartupJelly extends StatelessWidget {
+  const NimmyStartupJelly({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      AuroraBloomOrb(size: 160, state: NimmyOrbState.thinking),
+      SizedBox(height: 12),
+      Text('Opening Nimmy…', textDirection: TextDirection.ltr,
+        style: TextStyle(color: Color(0xFFD5C2FF), fontSize: 15)),
+    ],
+  );
+}
+
 class _AuroraBloomOrbState extends State<AuroraBloomOrb>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late final AnimationController _motion;
@@ -117,17 +134,14 @@ class _AuroraBloomOrbState extends State<AuroraBloomOrb>
           child: SizedBox.square(
             dimension: widget.size,
             child: RepaintBoundary(
-              child: AnimatedBuilder(
-                animation: _motion,
-                builder: (context, child) => CustomPaint(
-                  painter: _BloomPainter(
-                    state: widget.state,
-                    phase: _animated ? _motion.value : 0,
-                    animated: _animated,
-                    blink: widget.blinkEnabled,
-                    level: audio,
-                  ),
-                  child: child,
+              child: CustomPaint(
+                key: const ValueKey('aurora_bloom_canvas'),
+                painter: _BloomPainter(
+                  state: widget.state,
+                  motion: _motion,
+                  animated: _animated,
+                  blink: widget.blinkEnabled,
+                  level: audio,
                 ),
                 child: const SizedBox.expand(),
               ),
@@ -140,16 +154,19 @@ class _AuroraBloomOrbState extends State<AuroraBloomOrb>
 }
 
 class _BloomPainter extends CustomPainter {
-  const _BloomPainter({
+  _BloomPainter({
     required this.state,
-    required this.phase,
+    required this.motion,
     required this.animated,
     required this.blink,
     required this.level,
-  });
+  }) : super(repaint: animated ? motion : null);
 
   final NimmyOrbState state;
-  final double phase;
+  final Animation<double> motion;
+  // Repaint directly on each vsync; avoid building a new painter/widget tree
+  // for every frame of the jelly animation.
+  double get phase => animated ? motion.value : 0;
   final bool animated;
   final bool blink;
   final double? level;
@@ -368,7 +385,7 @@ class _BloomPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _BloomPainter oldDelegate) =>
-      oldDelegate.state != state || oldDelegate.phase != phase ||
+      oldDelegate.state != state || oldDelegate.motion != motion ||
       oldDelegate.animated != animated || oldDelegate.blink != blink ||
       oldDelegate.level != level;
 }

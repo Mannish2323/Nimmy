@@ -12,6 +12,7 @@ import 'core/state/companion_settings_controller.dart';
 import 'core/state/nimmy_controller.dart';
 import 'core/theme/jadugar_theme.dart';
 import 'features/auth/owner_lock_gate.dart';
+import 'features/nimmy_orb/aurora_bloom_orb.dart' show NimmyStartupJelly;
 import 'services/auth/auth_service.dart';
 import 'services/auth/owner_lock_service.dart';
 import 'services/permissions/permission_service.dart';
@@ -174,11 +175,12 @@ class _NimmyApplicationState extends State<NimmyApplication> {
       debugShowCheckedModeBanner: false,
       theme: ThemeData.dark(useMaterial3: true),
       home: Scaffold(
+        backgroundColor: const Color(0xFF131124),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(28),
             child: _loading
-                ? const CircularProgressIndicator()
+                ? const NimmyStartupJelly()
                 : Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [

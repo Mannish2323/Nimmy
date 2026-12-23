@@ -577,6 +577,149 @@ void main() {
       'phoneUnlocked': phoneUnlocked,
     };
 
+    test(
+      'personal APK retry never starts a second phone verification',
+      () async {
+        final calls = <String>[];
+        var admitted = false;
+        binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+          call,
+        ) async {
+          calls.add(call.method);
+          if (call.method == 'closeSession') return null;
+          if (call.method == 'authenticate' ||
+              call.method == 'setAppLockEnabled' ||
+              call.method == 'lock') {
+            fail('Personal phone-only mode must not invoke ${call.method}');
+          }
+          return {...snapshot(7), 'unlocked': admitted};
+        });
+        final service = OwnerLockService();
+        addTearDown(service.dispose);
+        await service.initialize();
+        await service.retryAdmission();
+        expect(await service.unlock(), isFalse);
+        expect(await service.setAppLockEnabled(true), isFalse);
+        expect(service.unlocked, isFalse);
+        admitted = true;
+        await service.retryAdmission();
+        expect(service.unlocked, isTrue);
+        expect(calls, isNot(contains('authenticate')));
+        expect(calls, isNot(contains('setAppLockEnabled')));
+        await service.closeOwnerSession();
+      },
+    );
+
+    testWidgets(
+      'slow native resume after a permission sheet restores Home without a PIN',
+      (tester) async {
+        final calls = <String>[];
+        var admitted = true;
+        var version = 1;
+        var failNextRead = false;
+        binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+          call,
+        ) async {
+          calls.add(call.method);
+          if (call.method == 'closeSession') return null;
+          if (call.method == 'readState' && failNextRead) {
+            failNextRead = false;
+            throw PlatformException(code: 'TEMPORARY_NATIVE_READ');
+          }
+          return {
+            ...snapshot(7),
+            'stateVersion': version,
+            'unlocked': admitted,
+            'foreground': admitted,
+          };
+        });
+        final service = OwnerLockService();
+        addTearDown(service.dispose);
+        addTearDown(
+          () =>
+              binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed),
+        );
+        await service.initialize();
+        var stops = 0;
+        await tester.pumpWidget(
+          MaterialApp(
+            home: OwnerLockGate(
+              service: service,
+              onLock: () => stops++,
+              child: const Scaffold(body: Text('Home workspace')),
+            ),
+          ),
+        );
+        await tester.pump();
+        final home = find.text('Home workspace');
+        final original = tester.element(home);
+        binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+        await tester.pump();
+        expect(home, findsNothing);
+        expect(stops, 1);
+        admitted = false;
+        version++;
+        failNextRead = true;
+        binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        await tester.pump();
+        for (final delay in [80, 160, 320, 640]) {
+          await tester.pump(Duration(milliseconds: delay));
+          expect(home, findsNothing);
+          expect(find.text('Unlock Nimmy'), findsNothing);
+        }
+        // The previous 560 ms retry window would have discarded this route.
+        admitted = true;
+        version++;
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pump();
+        expect(service.unlocked, isTrue);
+        expect(tester.element(home), same(original));
+        expect(stops, 1);
+        expect(calls, isNot(contains('authenticate')));
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox.shrink());
+        await service.closeOwnerSession();
+      },
+    );
+
+    testWidgets('personal APK locked phone shows only Android recovery, then retries Home',
+        (tester) async {
+      final methods = <String>[];
+      var phoneReady = false;
+      binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
+        methods.add(call.method);
+        if (call.method == 'closeSession') return null;
+        return {
+          ...snapshot(7, phoneUnlocked: phoneReady),
+          'unlocked': phoneReady,
+          'stateVersion': phoneReady ? 2 : 1,
+        };
+      });
+      final service = OwnerLockService();
+      addTearDown(service.dispose);
+      await service.initialize();
+      await tester.pumpWidget(MaterialApp(home: OwnerLockGate(
+        service: service, child: const Text('PRIVATE_HOME'),
+      )));
+      await tester.pump();
+      for (final delay in [80, 160, 320, 640, 1000, 1000]) {
+        await tester.pump(Duration(milliseconds: delay));
+      }
+      await tester.pump();
+      expect(find.text('PRIVATE_HOME'), findsNothing);
+      expect(find.text('Waiting for Android'), findsOneWidget);
+      expect(find.text('Unlock Nimmy'), findsNothing);
+      expect(find.text('Verify & turn off Nimmy app lock'), findsNothing);
+      phoneReady = true;
+      await tester.tap(find.text('Retry'));
+      await tester.pump();
+      expect(find.text('PRIVATE_HOME'), findsOneWidget);
+      expect(methods, isNot(contains('authenticate')));
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await service.closeOwnerSession();
+    });
+
     testWidgets('personal APK hides but retains the admitted route across a sheet',
         (tester) async {
       final calls = <String>[];

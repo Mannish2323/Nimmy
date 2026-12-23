@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:supabase/supabase.dart';
 import 'package:uuid/uuid.dart';
@@ -78,7 +79,9 @@ class AppBootstrap {
     NativeReminderScheduler? ownedScheduler;
     OwnerLockService? ownedLock;
     try {
-      final companion = CompanionSettingsController();
+      final companion = CompanionSettingsController(
+        allowBatterySaver: !kDebugMode,
+      );
       await companion.initialize();
       late final NativeReminderScheduler scheduler;
       scheduler = NativeReminderScheduler(

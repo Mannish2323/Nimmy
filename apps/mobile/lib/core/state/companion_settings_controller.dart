@@ -45,11 +45,22 @@ class InMemoryCompanionConfigStore implements CompanionConfigStore {
 /// Manages real persisted Bubble Studio & 10-category Companion Settings,
 /// plus Android SYSTEM_ALERT_WINDOW overlay bridge state.
 class CompanionSettingsController extends ChangeNotifier {
-  CompanionSettingsController({CompanionConfigStore? store, Stream<bool>? powerMode})
+  CompanionSettingsController({
+    CompanionConfigStore? store,
+    Stream<bool>? powerMode,
+    this.allowBatterySaver = true,
+  })
     : _powerMode = powerMode,
       _store = store ?? HiveCompanionConfigStore();
 
   final CompanionConfigStore _store;
+
+  /// Personal debug APK can stay at full animation performance.
+  final bool allowBatterySaver;
+
+  NimmyCompanionConfig _effective(NimmyCompanionConfig value) => allowBatterySaver
+      ? value
+      : value.copyWith(autoBatterySaver: false, batterySaverAnimation: false);
 
   NimmyCompanionConfig _config = const NimmyCompanionConfig();
   bool _overlayPermissionGranted = false;
@@ -64,12 +75,14 @@ class CompanionSettingsController extends ChangeNotifier {
   bool? get systemSaver => _systemSaver;
 
   // The Android value is transient. Only the user's mode belongs in Hive.
-  NimmyCompanionConfig get config => _config.autoBatterySaver
-      ? _config.copyWith(batterySaverAnimation: _systemSaver == true)
-      : _config;
+  NimmyCompanionConfig get config => !allowBatterySaver
+      ? _effective(_config)
+      : _config.autoBatterySaver
+          ? _config.copyWith(batterySaverAnimation: _systemSaver == true)
+          : _config;
 
   void _syncPowerMode() {
-    if (!_config.autoBatterySaver) {
+    if (!allowBatterySaver || !_config.autoBatterySaver) {
       unawaited(_subscription?.cancel());
       _subscription = null;
       _systemSaver = null;
@@ -122,6 +135,7 @@ class CompanionSettingsController extends ChangeNotifier {
   }
 
   Future<void> update(NimmyCompanionConfig next) async {
+    next = _effective(next);
     _settingsError = null;
     if (next.reminderAlertsEnabled != _config.reminderAlertsEnabled) {
       final accepted = await NimmyNativeBridge.setReminderAlertsEnabled(
